@@ -1,0 +1,416 @@
+import React, { useState, useMemo, useEffect } from 'react';
+
+// En una app real, importarías tus CSS aquí
+// import './css/variables-globales.css';
+import '../css/Cart/carrito.css';
+// import './css/Header/header.css';
+// import './css/Footer/footer.css';
+
+// Datos iniciales de los eventos (reemplaza el HTML estático)
+const eventosIniciales = [
+  {
+    id: 'evento1',
+    nombre: 'SANTIAGO MOTORIZADO',
+    fecha: 'VIERNES 22 DE AGOSTO',
+    horario: 'HORARIO: 22:05 hs',
+    img: 'img/img-eventos/Fondo degrade Inicio de sesion Morado. 16.png',
+    tipos: [
+      { id: 'e1-vip', nombre: 'VIP', precio: 32000, cantidad: 0 },
+      { id: 'e1-gen', nombre: 'General', precio: 22000, cantidad: 0 },
+    ],
+  },
+  {
+    id: 'evento2',
+    nombre: 'TEATRO SELECTRO',
+    fecha: 'Viernes 22 de Agosto',
+    horario: 'Horario: 22:05 hs',
+    img: 'img/img-eventos/image 24.png',
+    tipos: [
+      { id: 'e2-vip', nombre: 'VIP', precio: 15000, cantidad: 0 },
+      { id: 'e2-gen', nombre: 'General', precio: 10000, cantidad: 0 },
+    ],
+  },
+];
+
+// --- Componente Principal del Carrito ---
+function Carrito() {
+  // --- ESTADOS ---
+
+  // Estado para la sección activa (reemplaza botones-carrito.js)
+  const [seccionActiva, setSeccionActiva] = useState('orden'); // 'orden', 'pago', 'envio', 'confirmacion'
+
+  // Estado para los eventos y cantidades (reemplaza cantidad-ticket.js)
+  const [eventos, setEventos] = useState(eventosIniciales);
+
+  // Estado para el formulario de pago
+  const [paymentData, setPaymentData] = useState({
+    nombre: '',
+    numero: '',
+    vencimiento: '',
+    cvv: '',
+  });
+
+  // Estado para el formulario de envío y regalos (reemplaza lógica de botones-carrito.js)
+  const [envioData, setEnvioData] = useState({
+    correoPrincipal: '',
+    regalos: {}, // Objeto para { ticketId: { correo: '', mensaje: '' } }
+  });
+
+  // --- CÁLCULOS DERIVADOS (reemplaza actualizarTotal() y más) ---
+  const resumenCompra = useMemo(() => {
+    let total = 0;
+    let cantidadTotal = 0;
+    let detalleEventos = []; // Para el resumen en <SeccionOrden>
+    let entradasParaStorage = []; // Para localStorage y <SeccionConfirmacion>
+    let entradasParaEnvio = []; // Para <SeccionEnvio>
+
+    eventos.forEach((evento) => {
+      let entradasDelEventoHtml = [];
+      evento.tipos.forEach((tipo) => {
+        if (tipo.cantidad > 0) {
+          const subtotal = tipo.precio * tipo.cantidad;
+          total += subtotal;
+          cantidadTotal += tipo.cantidad;
+
+          // 1. Para el resumen de la sección "Orden"
+          entradasDelEventoHtml.push({
+            tipo: tipo.nombre,
+            cantidad: tipo.cantidad,
+            subtotal,
+          });
+
+          // 2. Para el localStorage (formato de cantidad-ticket.js)
+          entradasParaStorage.push({
+            evento: evento.nombre,
+            tipo: tipo.nombre,
+            cantidad: tipo.cantidad,
+            precio: tipo.precio, // Precio unitario
+          });
+
+          // 3. Para la sección "Envío" (1 tarjeta por cada ticket individual)
+          for (let i = 0; i < tipo.cantidad; i++) {
+            entradasParaEnvio.push({
+              id: `${evento.id}-${tipo.id}-${i + 1}`,
+              texto: `${evento.nombre} - ${tipo.nombre} (Entrada ${i + 1})`,
+            });
+          }
+        }
+      });
+
+      if (entradasDelEventoHtml.length > 0) {
+        detalleEventos.push({
+          nombre: evento.nombre,
+          entradas: entradasDelEventoHtml,
+        });
+      }
+    });
+
+    return {
+      total,
+      cantidadTotal,
+      detalleEventos, // Para el resumen de la Orden
+      entradasParaEnvio, // Para la seccion Envio
+      resumenStorage: { // Para localStorage y seccion Confirmacion
+        entradas: entradasParaStorage,
+        total,
+      },
+    };
+  }, [eventos]); // Se recalcula solo si 'eventos' cambia
+
+  // --- EFECTO SECUNDARIO (reemplaza el guardado en localStorage) ---
+  useEffect(() => {
+    // Guarda en localStorage cada vez que el resumen cambia
+    localStorage.setItem(
+      'resumenCompra',
+      JSON.stringify(resumenCompra.resumenStorage)
+    );
+  }, [resumenCompra]);
+
+  // --- MANEJADORES DE EVENTOS ---
+
+  // Manejador para cambiar la cantidad de tickets
+  const handleCantidadChange = (eventoId, tipoId, nuevaCantidad) => {
+    const cant = Math.max(0, nuevaCantidad); // No permite negativos
+    setEventos((prevEventos) =>
+      prevEventos.map((evento) => {
+        if (evento.id !== eventoId) return evento;
+        return {
+          ...evento,
+          tipos: evento.tipos.map((tipo) =>
+            tipo.id === tipoId ? { ...tipo, cantidad: cant } : tipo
+          ),
+        };
+      })
+    );
+  };
+
+  // Manejador para los inputs de pago
+  const handlePaymentChange = (e) => {
+    const { id, value } = e.target;
+    setPaymentData((prev) => ({ ...prev, [id]: value }));
+  };
+
+  // Manejador para los inputs de envío
+  const handleEnvioChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'correo-principal') {
+      setEnvioData((prev) => ({ ...prev, correoPrincipal: value }));
+    } else {
+      // Maneja los inputs dinámicos de regalo
+      const [campo, ticketId] = name.split('-'); // ej: "correo-evento1-e1-vip-1"
+      setEnvioData((prev) => ({
+        ...prev,
+        regalos: {
+          ...prev.regalos,
+          [ticketId]: {
+            ...prev.regalos[ticketId],
+            [campo]: value,
+          },
+        },
+      }));
+    }
+  };
+
+  // Manejador para el botón de regalo (reemplaza lógica de botones-carrito.js)
+  const toggleRegalo = (ticketId) => {
+    setEnvioData((prev) => {
+      const nuevosRegalos = { ...prev.regalos };
+      if (nuevosRegalos[ticketId]) {
+        // Si ya existe, lo quita
+        delete nuevosRegalos[ticketId];
+      } else {
+        // Si no existe, lo añade
+        nuevosRegalos[ticketId] = { correo: '', mensaje: '' };
+      }
+      return { ...prev, regalos: nuevosRegalos };
+    });
+  };
+
+  // --- RENDERIZADO ---
+  const secciones = [
+    { id: 'orden', texto: 'Orden' },
+    { id: 'pago', texto: 'Pago' },
+    { id: 'envio', texto: 'Envío' },
+    { id: 'confirmacion', texto: 'Confirmación' },
+  ];
+
+  return (
+    <>
+    
+      <div className="contenedor-principal">
+        <div className="contenedor-botones">
+          <div className="nav-buttons">
+            {secciones.map((sec) => (
+              <button
+                key={sec.id}
+                className={`button ${seccionActiva === sec.id ? 'activo' : ''}`}
+                onClick={() => setSeccionActiva(sec.id)}
+              >
+                <span className="contenido-button">{sec.texto}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* --- SECCIÓN 1: ORDEN --- */}
+        <section id="orden" className={`seccion ${seccionActiva !== 'orden' ? 'oculto' : ''}`}>
+          <div id="carrito" className="contenedor-dinamico">
+            <div className="contenedor-carrito">
+              <h2 className="titulo-carrito">Carrito</h2>
+
+              {eventos.map((evento) => (
+                <div className="box-event" key={evento.id}>
+                  <div className="tarjeta-evento">
+                    <img src={evento.img} alt={evento.nombre} className="img-event" />
+                    <div className="informacion-event">
+                      <h2 className="description-event name-event">{evento.nombre}</h2>
+                      <h4 className="description-event">{evento.fecha}</h4>
+                      <h4 className="description-event">{evento.horario}</h4>
+                    </div>
+                  </div>
+                  <div className="seleccion-tickets">
+                    {evento.tipos.map((tipo) => (
+                      <div className="opciones-tickets" key={tipo.id}>
+                        <div className="tipo-ticket" data-precio={tipo.precio}>
+                          <h4 className="tipo-ticket">
+                            {tipo.nombre}{' '}
+                            <span className="precio-entrada">
+                              - {tipo.precio.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                            </span>
+                          </h4>
+                        </div>
+                        <div className="cantidad-ticket">
+                          <span>Cantidad:</span>
+                          <div className="contador">
+                            <button className="menos" onClick={() => handleCantidadChange(evento.id, tipo.id, tipo.cantidad - 1)}>
+                              -
+                            </button>
+                            <span className="valor">{tipo.cantidad}</span>
+                            <button className="mas" onClick={() => handleCantidadChange(evento.id, tipo.id, tipo.cantidad + 1)}>
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              <div className="resumen-factura" id="resumenFactura">
+                <h3>Resumen de compra</h3>
+                <div id="detalleFacturaEventos">
+                  {resumenCompra.detalleEventos.map((evento) => (
+                    <div className="evento-factura" key={evento.nombre}>
+                      <p className="nombre-evento">
+                        <strong>{evento.nombre}</strong>
+                      </p>
+                      {evento.entradas.map((e) => (
+                        <React.Fragment key={e.tipo}>
+                          <p className="tipo-entrada">Tipo: {e.tipo}</p>
+                          <p className="cantidad-entrada">Cantidad: {e.cantidad}</p>
+                          <p className="subtotal-entrada">
+                            Subtotal: {e.subtotal.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                          </p>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+                <p>
+                  <strong>Cantidad total:</strong> <span id="cantidadTotal">{resumenCompra.cantidadTotal}</span>
+                </p>
+                <p>
+                  <strong>Total a pagar:</strong> <span id="totalFactura">
+                    {resumenCompra.total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* --- SECCIÓN 2: PAGO --- */}
+        <section id="pago" className={`seccion ${seccionActiva !== 'pago' ? 'oculto' : ''}`}>
+          <div className="contenedor-pago">
+            <h2 className="titulo-pago">Métodos de Pago</h2>
+            <div className="formulario-tarjeta">
+              <label htmlFor="nombre">Nombre en la tarjeta</label>
+              <input type="text" id="nombre" placeholder="Ej: Uriel Rojas" value={paymentData.nombre} onChange={handlePaymentChange} />
+              
+              <label htmlFor="numero">Número de tarjeta</label>
+              <input type="text" id="numero" placeholder="XXXX XXXX XXXX XXXX" value={paymentData.numero} onChange={handlePaymentChange} />
+              
+              <div className="tarjeta-detalles">
+                <div>
+                  <label htmlFor="vencimiento">Vencimiento</label>
+                  <input type="text" id="vencimiento" placeholder="MM/AA" value={paymentData.vencimiento} onChange={handlePaymentChange} />
+                </div>
+                <div>
+                  <label htmlFor="cvv">CVV</label>
+                  <input type="text" id="cvv" placeholder="123" value={paymentData.cvv} onChange={handlePaymentChange} />
+                </div>
+              </div>
+            </div>
+            {/* ... otros métodos de pago ... */}
+            <button className="pagar">Confirmar y Pagar</button>
+          </div>
+        </section>
+
+        {/* --- SECCIÓN 3: ENVÍO --- */}
+        <section id="envio" className={`seccion ${seccionActiva !== 'envio' ? 'oculto' : ''}`}>
+          <div className="contenedor-envio">
+            <h2 className="titulo-envio">Datos de Envío de Entradas</h2>
+            <form id="form-envio">
+              <div className="campo">
+                <label htmlFor="correo-principal">Tu correo electrónico:</label>
+                <input
+                  type="email"
+                  id="correo-principal"
+                  name="correo-principal"
+                  value={envioData.correoPrincipal}
+                  onChange={handleEnvioChange}
+                  required
+                />
+              </div>
+              <div id="tarjetas-entradas" className="campo">
+                {resumenCompra.entradasParaEnvio.map((entrada) => {
+                  const isRegalo = !!envioData.regalos[entrada.id];
+                  return (
+                    <div className="tarjeta-regalo" id={entrada.id} key={entrada.id}>
+                      <p>
+                        <strong>{entrada.texto}</strong>
+                      </p>
+                      <button
+                        type="button"
+                        className={`boton-regalo ${isRegalo ? 'activo' : ''}`}
+                        onClick={() => toggleRegalo(entrada.id)}
+                      >
+                        <i className={`fa-solid ${isRegalo ? 'fa-xmark' : 'fa-gift'}`}></i>
+                      </button>
+                      <div className={`campos-extra ${!isRegalo ? 'oculto' : ''}`}>
+                        <label>Correo destinatario:</label>
+                        <input
+                          type="email"
+                          name={`correo-${entrada.id}`}
+                          value={isRegalo ? envioData.regalos[entrada.id].correo : ''}
+                          onChange={handleEnvioChange}
+                          required={isRegalo}
+                        />
+                        <label>Mensaje personalizado:</label>
+                        <textarea
+                          name={`mensaje-${entrada.id}`}
+                          rows="2"
+                          placeholder="¡Disfrutá el evento!"
+                          value={isRegalo ? envioData.regalos[entrada.id].mensaje : ''}
+                          onChange={handleEnvioChange}
+                        ></textarea>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <button type="submit" className="button-enviar">Continuar</button>
+            </form>
+          </div>
+        </section>
+
+        {/* --- SECCIÓN 4: CONFIRMACIÓN --- */}
+        <section id="confirmacion" className={`seccion ${seccionActiva !== 'confirmacion' ? 'oculto' : ''}`}>
+          <div className="contenedor-confirmacion">
+            <h2>Revisión final</h2>
+            <div id="resumen-confirmacion">
+              {resumenCompra.resumenStorage.entradas.length > 0 ? (
+                resumenCompra.resumenStorage.entradas.map((entrada, index) => (
+                  <div key={`${entrada.evento}-${entrada.tipo}-${index}`}>
+                    <p><strong>Evento:</strong> {entrada.evento}</p>
+                    <p><strong>Tipo:</strong> {entrada.tipo}</p>
+                    <p><strong>Cantidad:</strong> {entrada.cantidad}</p>
+                    <p>
+                      <strong>Subtotal:</strong> {(entrada.precio * entrada.cantidad)
+                        .toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                    </p>
+                    <hr />
+                  </div>
+                ))
+              ) : (
+                <p>No hay datos disponibles para mostrar.</p>
+              )}
+              <div className="pago-total">
+                <p>
+                  <strong>Total a pagar:</strong> {resumenCompra.total
+                    .toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                </p>
+              </div>
+            </div>
+            <button id="boton-confirmar" className="pagar">Confirmar compra</button>
+          </div>
+        </section>
+      </div>
+
+      <footer id="footer"></footer>
+    </>
+  );
+}
+
+export default Carrito;

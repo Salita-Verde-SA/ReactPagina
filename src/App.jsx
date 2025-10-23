@@ -10,6 +10,7 @@ import './css/Footer/footer.css';
 import PaginaPrincipal from './pages/PaginaPrincipal';
 import IniciarSesion from './pages/IniciarSesion';
 import Registrarse from './pages/Registrarse';
+import Carrito from './pages/Carrito';
 
 
 const useThemeManager = () => {
@@ -63,6 +64,7 @@ function App() {
 
         <Route element={<AppLayout />}>
           <Route path="/" element={<PaginaPrincipal />} />
+          <Route path="/carrito" element={<Carrito />} />
         </Route>
 
         <Route element={<AuthLayout />}>

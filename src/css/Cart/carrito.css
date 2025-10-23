@@ -1,0 +1,768 @@
+/* --- ESTILOS GENERALES (Asegúrate de importar variables-globales.css antes que este) --- */
+/* Quitamos las reglas de * y body de aquí, ya que se manejan globalmente */
+
+/* --- CONTENEDOR PRINCIPAL --- */
+.contenedor-principal {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px; /* Espacio entre contenedores */
+  padding: 20px; /* Espacio alrededor */
+  font-family: var(--tipografia-general); /* Fuente global */
+}
+
+/* --- CONTENEDOR DE BOTONES IZQUIERDA --- */
+.contenedor-botones {
+  width: 24%;
+  background-color: var(--color-contenedor);
+  border-radius: var(--borde-contenedor, 15px); /* Usar variable para bordes */
+  margin: 0; /* Quitamos margen específico, el gap del padre lo maneja */
+  padding: 20px;
+  position: sticky; /* Para que se quede fijo al hacer scroll */
+  top: 80px; /* Ajusta según la altura de tu header */
+  align-self: flex-start;
+  transition: background-color 0.5s ease-in-out;
+}
+body.claro .contenedor-botones {
+  background-color: var(--fondo-blanco-contenedor);
+}
+
+/* Botones de Navegación (Secciones) */
+.nav-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Espacio entre botones */
+}
+
+.button {
+  display: flex;
+  width: 100%;
+  padding: 13px 15px; /* Ajuste padding */
+  border: none;
+  border-radius: 10px; /* Bordes más suaves */
+  margin: 0; /* Quitamos margen vertical */
+  background-color: var(--color-botones-carrito);
+  justify-content: space-between; /* Mantenemos espacio */
+  align-items: center; /* Centrar verticalmente */
+  color: var(--color-letra);
+  font-weight: bold;
+  font-size: 16px; /* Tamaño más estándar */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent; /* Para el indicador activo */
+}
+body.claro .button {
+  background-color: var(--fondo-blanco); /* Usar fondo blanco normal en claro */
+  color: var(--fondo-blanco-color);
+}
+
+.button:hover {
+  background-color: #444; /* Un hover sutil */
+}
+body.claro .button:hover {
+  background-color: #ddd;
+}
+
+.button.activo {
+  background-color: var(--color-botones-activos);
+  color: #fff; /* Asegurar texto blanco en activo */
+  border-bottom: 1px solid #00c853; /* Indicador verde abajo */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+body.claro .button.activo {
+  background-color: #bfbfbf; /* Gris más oscuro para activo en claro */
+  color: #000;
+  border-bottom-color: #00a040; /* Verde más oscuro */
+}
+
+.contenido-button {
+  margin-left: 0; /* Quitamos margen extra */
+}
+/* .icono-flecha { display: none; } */ /* Podrías ocultar la flecha si no la usas */
+
+
+/* --- SECCIONES (Contenedores de Contenido: Orden, Pago, etc.) --- */
+.seccion {
+  flex: 1; /* Ocupa el espacio restante */
+  background-color: var(--color-contenedor);
+  border-radius: var(--borde-contenedor, 15px);
+  padding: 25px;
+  min-height: 400px; /* Altura mínima para evitar colapsos */
+  transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+}
+body.claro .seccion {
+  background-color: var(--fondo-blanco-contenedor);
+  color: var(--fondo-blanco-color);
+}
+
+/* Regla para ocultar secciones principales */
+.seccion.oculto {
+  display: none;
+}
+
+/* --- REGLA AÑADIDA (DE TU CSS ORIGINAL) --- */
+/* Esta clase la usa tu JS para ocultar los campos de regalo */
+.oculto {
+  display: none;
+}
+/* --- FIN DE LA REGLA AÑADIDA --- */
+
+
+/* Títulos dentro de las secciones */
+.seccion h2 {
+  font-size: 24px; /* Tamaño consistente */
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #555; /* Separador sutil */
+  color: var(--color-letra);
+}
+body.claro .seccion h2 {
+    color: var(--fondo-blanco-color);
+    border-bottom-color: #ccc;
+}
+
+
+/* --- SECCIÓN 1: ORDEN --- */
+.contenedor-carrito {
+  /* Estos estilos ahora van en .seccion */
+  padding: 0; /* Quitamos padding extra */
+  background: none; /* Quitamos fondo extra */
+  border-radius: 0;
+  text-align: left; /* Alineación general a la izquierda */
+}
+
+/* Mensaje carrito vacío (del CSS "bonito") */
+.carrito-vacio-mensaje {
+    text-align: center;
+    padding: 50px 20px;
+    font-size: 1.2em;
+    color: #888;
+}
+.carrito-vacio-mensaje i {
+    font-size: 3em;
+    display: block;
+    margin-bottom: 15px;
+}
+body.claro .carrito-vacio-mensaje {
+    color: #666;
+}
+
+/* Mensaje de carrito vacío (de tu CSS original) */
+.contenedor-carrito:empty::before {
+  padding: 0;
+  content: "TU CARRITO ESTÁ VACÍO";
+  font-family: Impact;
+  font-size: 30px;
+  display: block;
+  height: 400px;
+  background-image: url("/img/carrito-vacio6.png");
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Tarjeta de cada evento en el carrito */
+.box-event {
+  border-bottom: 1px solid #444; /* Borde más sutil */
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+}
+body.claro .box-event {
+  border-bottom-color: #ddd;
+}
+.box-event:last-child {
+    border-bottom: none; /* Sin borde en el último */
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.tarjeta-evento {
+  display: flex;
+  gap: 20px; /* Espacio entre imagen e info */
+  align-items: center; /* Centrar verticalmente */
+  width: 100%;
+  padding: 0; /* Quitamos padding extra */
+}
+
+.img-event {
+  width: 100px; /* Tamaño fijo para la imagen */
+  height: 100px;
+  object-fit: cover; /* Asegura que la imagen cubra */
+  border-radius: 8px; /* Bordes suaves */
+  margin: 0;
+  flex-shrink: 0; /* Evita que se encoja */
+}
+
+.informacion-event {
+  text-align: left;
+  flex-grow: 1; /* Ocupa el espacio restante */
+}
+.informacion-event h2, .informacion-event h4 {
+    margin: 0 0 5px 0; /* Quitamos márgenes extra */
+    line-height: 1.3;
+}
+.name-event {
+  font-size: 1.3em; /* Tamaño relativo */
+  font-weight: bold;
+  color: var(--color-letra);
+}
+body.claro .name-event {
+    color: var(--fondo-blanco-color);
+}
+.description-event { /* Para fecha y hora */
+  font-size: 0.9em;
+  color: #aaa; /* Grisáceo */
+}
+body.claro .description-event {
+    color: #555;
+}
+
+
+/* Selección de tickets */
+.seleccion-tickets {
+  text-align: left;
+  margin-top: 15px; /* Separación de la info del evento */
+}
+
+.opciones-tickets {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0; /* Espacio vertical entre tipos */
+  padding: 10px;
+  background-color: rgba(0,0,0,0.1); /* Fondo ligero */
+  border-radius: 8px;
+}
+body.claro .opciones-tickets {
+  background-color: rgba(0,0,0,0.05);
+}
+
+.tipo-ticket h4 {
+  margin: 0;
+  font-size: 1em;
+  font-weight: normal;
+}
+.precio-entrada {
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+/* Contenedor de cantidad */
+.cantidad-ticket {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9em;
+}
+
+/* Contador de cantidad */
+.contador {
+  display: flex;
+  align-items: center;
+}
+
+.contador button {
+  background-color: var(--color-botones-carrito);
+  color: var(--color-letra);
+  border: none;
+  width: 30px; /* Botones cuadrados */
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  font-size: 1.2em;
+  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.2s ease;
+}
+body.claro .contador button {
+    background-color: #eee;
+    color: var(--fondo-blanco-color);
+}
+
+.contador button:hover {
+  background-color: #444;
+}
+body.claro .contador button:hover {
+  background-color: #ddd;
+}
+
+
+.contador .valor {
+  padding: 5px 15px; /* Más espacio horizontal */
+  background: none; /* Sin fondo */
+  color: var(--color-letra);
+  min-width: 30px;
+  text-align: center;
+  font-size: 1em;
+  font-weight: bold;
+}
+body.claro .contador .valor {
+    color: var(--fondo-blanco-color);
+}
+
+
+/* --- Resumen de Factura (en Orden y Confirmación) --- */
+.resumen-factura {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: rgba(0,0,0,0.15); /* Fondo un poco más oscuro */
+  border-radius: var(--borde-contenedor, 15px);
+  color: var(--color-letra);
+  transition: all 0.5s ease-in-out;
+  border: 1px solid #444; /* Borde sutil */
+}
+body.claro .resumen-factura {
+  background-color: rgba(0,0,0,0.08);
+  color: var(--fondo-blanco-color);
+  border-color: #ccc;
+}
+
+.resumen-factura h3 {
+  font-size: 1.2em;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #555;
+}
+body.claro .resumen-factura h3 {
+    border-bottom-color: #ddd;
+}
+
+.resumen-factura .evento-factura {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #555;
+}
+.resumen-factura .evento-factura:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+body.claro .resumen-factura .evento-factura {
+    border-bottom-color: #ddd;
+}
+
+
+.resumen-factura p {
+  font-size: 1em; /* Tamaño base */
+  margin: 8px 0; /* Espaciado Párrafos */
+  line-height: 1.4;
+}
+.resumen-factura .nombre-evento strong {
+  font-size: 1.1em;
+  color: var(--color-letra); /* Resaltar nombre */
+}
+body.claro .resumen-factura .nombre-evento strong {
+    color: var(--fondo-blanco-color);
+}
+
+.resumen-factura .tipo-entrada {
+    margin-left: 15px; /* Indentación */
+    color: #ccc;
+}
+body.claro .resumen-factura .tipo-entrada {
+    color: #444;
+}
+
+.resumen-factura .cantidad-entrada {
+      margin-left: 15px;
+      font-size: 0.9em;
+}
+.resumen-factura .subtotal-entrada {
+      margin-left: 15px;
+      font-weight: bold;
+}
+
+/* Total final */
+.resumen-factura .pago-total {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #555;
+}
+body.claro .resumen-factura .pago-total {
+    border-top-color: #ddd;
+}
+.resumen-factura .pago-total p {
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: right; /* Alinear total a la derecha */
+}
+
+
+/* Botón Pagar / Confirmar Compra */
+.pagar, .button-enviar, #boton-confirmar {
+  background-color: #00c853; /* Verde principal */
+  color: white; /* Texto blanco */
+  border: none;
+  border-radius: 8px; /* Bordes suaves */
+  padding: 12px 25px; /* Padding generoso */
+  font-size: 1.1em;
+  font-weight: bold;
+  cursor: pointer;
+  width: auto; /* Ancho automático o 100% según necesites */
+  display: inline-flex; /* Para alinear con íconos si los hubiera */
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 0.3s ease;
+  margin-top: 20px; /* Espacio arriba */
+}
+body.claro .pagar,
+body.claro .button-enviar,
+body.claro #boton-confirmar {
+    background-color: #00c853; /* Verde más oscuro en claro */
+}
+
+.pagar:hover, .button-enviar:hover, #boton-confirmar:hover {
+  background-color: #00a040; /* Verde más oscuro al pasar ratón */
+}
+body.claro .pagar:hover,
+body.claro .button-enviar:hover,
+body.claro #boton-confirmar:hover {
+  background-color: #00702d; /* Verde aún más oscuro */
+}
+
+
+/* --- SECCIÓN 2: PAGO --- */
+.contenedor-pago { padding: 0; background: none; border-radius: 0; } /* Estilos van en .seccion */
+
+.formulario-tarjeta label {
+  display: block; /* Para que ocupen línea completa */
+  font-weight: bold;
+  margin: 15px 0 5px 0; /* Espaciado */
+  font-size: 0.9em;
+}
+body.claro .formulario-tarjeta label { color: #444; }
+
+
+.formulario-tarjeta input {
+  width: 100%;
+  padding: 12px 15px; /* Más padding */
+  margin: 0;
+  border-radius: 8px; /* Bordes suaves */
+  border: 1px solid #555; /* Borde oscuro */
+  font-size: 1em;
+  background-color: var(--color-botones-carrito); /* Fondo oscuro */
+  color: var(--color-letra);
+  box-sizing: border-box; /* Incluir padding/border en el ancho */
+  transition: border-color 0.3s ease, background-color 0.5s ease;
+}
+body.claro .formulario-tarjeta input {
+  background-color: #fff; /* Fondo blanco en modo claro */
+  color: var(--fondo-blanco-color);
+  border-color: #ccc;
+}
+.formulario-tarjeta input:focus {
+    outline: none;
+    border-color: #00c853; /* Borde verde al enfocar */
+}
+
+.tarjeta-detalles {
+  display: grid; /* Usar grid para alinear mejor */
+  grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+  gap: 20px;
+  margin-top: 15px;
+}
+
+/* Otros métodos (botones genéricos) */
+.metodos-alternativos, .wallets {
+    margin-top: 30px;
+}
+.metodos-alternativos h3, .wallets h3 {
+  font-size: 1.1em;
+  margin-bottom: 15px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #555;
+}
+body.claro .metodos-alternativos h3, body.claro .wallets h3 {
+    border-bottom-color: #ccc;
+}
+
+.metodo-pago, .wallet-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-botones-carrito);
+  color: var(--color-letra);
+  font-size: 1em;
+  cursor: pointer;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%; /* Ocupar ancho */
+  transition: background-color 0.3s ease;
+}
+body.claro .metodo-pago, body.claro .wallet-button {
+  background-color: #eee;
+  color: var(--fondo-blanco-color);
+}
+
+.metodo-pago:hover, .wallet-button:hover {
+  background-color: #444;
+}
+body.claro .metodo-pago:hover, body.claro .wallet-button:hover {
+  background-color: #ddd;
+}
+
+
+/* --- SECCIÓN 3: ENVÍO --- */
+.contenedor-envio { padding: 0; background: none; border-radius: 0; } /* Estilos van en .seccion */
+
+/* Formulario de envío */
+#form-envio {
+  display: flex;
+  flex-direction: column;
+  gap: 25px; /* Más espacio entre campos/secciones */
+}
+
+/* Campos del formulario */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Espacio entre label e input */
+}
+.campo label {
+  font-weight: bold;
+  font-size: 0.9em;
+}
+body.claro .campo label { color: #444; }
+
+
+.campo input, .campo textarea {
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid #555;
+  font-size: 1em;
+  background-color: var(--color-botones-carrito);
+  color: var(--color-letra);
+  resize: vertical; /* Permitir redimensionar solo verticalmente */
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, background-color 0.5s ease;
+}
+body.claro .campo input, body.claro .campo textarea {
+  background-color: #fff;
+  color: var(--fondo-blanco-color);
+  border-color: #ccc;
+}
+.campo input:focus, .campo textarea:focus {
+    outline: none;
+    border-color: #00c853;
+}
+
+/* Tarjetas de entrada (para regalo) */
+#tarjetas-entradas {
+    margin-top: 10px; /* Separación del campo de correo */
+}
+
+.tarjeta-regalo {
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+  background-color: rgba(0,0,0,0.1);
+  transition: all 0.3s ease-in-out;
+  display: flex;
+  flex-direction: row; /* Alinear horizontalmente */
+  justify-content: space-between; /* Espaciar contenido y botón */
+  align-items: flex-start; /* Alinear arriba */
+  gap: 15px;
+  flex-wrap: wrap; /* <--- Importante para que .campos-extra funcione */
+}
+body.claro .tarjeta-regalo {
+  background-color: rgba(0,0,0,0.05);
+  border-color: #ddd;
+}
+.tarjeta-regalo p strong {
+    font-size: 1.05em; /* Resaltar un poco el nombre */
+}
+
+/* Botón de regalo */
+.boton-regalo {
+  background-color: #555; /* Gris oscuro por defecto */
+  color: #ccc;
+  border: none;
+  padding: 0; /* Sin padding */
+  border-radius: 50%;
+  cursor: pointer;
+  width: 40px; /* Tamaño fijo */
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  flex-shrink: 0; /* Evitar que se encoja */
+}
+body.claro .boton-regalo {
+    background-color: #ddd;
+    color: #555;
+}
+
+.boton-regalo i {
+  font-size: 18px; /* Tamaño del ícono */
+}
+
+/* --- REGLA MODIFICADA --- */
+/* Usamos el .activo del CSS original para la funcionalidad */
+.boton-regalo.activo {
+  background-color: rgb(55, 199, 7); /* Rojo para indicar 'activo' */
+  color: #000; /* Texto negro */
+  transform: rotate(360deg); /* Mantenemos la animación moderna */
+}
+body.claro .boton-regalo.activo {
+  background-color: rgb(55, 199, 7);
+  color: white;
+}
+/* Mantenemos el cambio de ícono del CSS "bonito" */
+.boton-regalo.activo i::before {
+    content: "\f00d"; /* Cambiar ícono a 'X' (FontAwesome) si usas fa-solid */
+}
+
+
+.campos-extra {
+  margin-top: 10px;
+  /* padding-left: 15px; */ /* Sin indentación extra */
+  display: flex; /* Esta regla se mantiene, .oculto la sobrescribe */
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.3s ease-in-out;
+  flex-basis: 100%; /* Ocupar todo el ancho en la flex column */
+}
+
+
+/* Esta regla es más específica y anulará el 'display: flex' */
+.campos-extra.oculto {
+  display: none;
+}
+/* --- FIN CORRECCIÓN 1 --- */
+
+
+.campos-extra label {
+  font-weight: bold;
+  font-size: 0.9em;
+}
+body.claro .campos-extra label { color: #444; }
+
+.campos-extra input, .campos-extra textarea {
+  width: 100%;
+  box-sizing: border-box;
+  /* Heredan el estilo de .campo input/textarea */
+}
+
+/* --- CORRECCIÓN 2: AÑADIR ESTILOS LIGHT-MODE FALTANTES --- */
+/* Esta regla (de tu CSS original) faltaba en el CSS "bonito" */
+body.claro .campos-extra input,
+body.claro .campos-extra textarea {
+  background-color: var(--fondo-blanco);
+  color: var(--fondo-blanco-color);
+  border-color: #ccc; /* Ajustado de #111 a #ccc para coincidir */
+}
+/* --- FIN CORRECCIÓN 2 --- */
+
+
+/* --- SECCIÓN 4: CONFIRMACIÓN --- */
+.contenedor-confirmacion { padding: 0; background: none; border-radius: 0; } /* Estilos van en .seccion */
+
+#resumen-confirmacion {
+  background-color: rgba(0,0,0,0.15); /* Mismo fondo que resumen en Orden */
+  padding: 20px;
+  border-radius: var(--borde-contenedor, 15px);
+  box-shadow: none; /* Sin sombra extra */
+  border: 1px solid #444;
+}
+body.claro #resumen-confirmacion {
+  background-color: rgba(0,0,0,0.08);
+  border-color: #ccc;
+}
+#resumen-confirmacion hr {
+    border: none;
+    border-top: 1px dashed #555;
+    margin: 15px 0;
+}
+body.claro #resumen-confirmacion hr {
+    border-top-color: #ddd;
+}
+
+
+/* --- RESPONSIVIDAD --- */
+@media (max-width: 992px) {
+  .contenedor-principal {
+    flex-direction: column;
+    align-items: stretch; /* Ocupar ancho completo */
+    padding: 10px; /* Menos padding */
+  }
+
+  .contenedor-botones {
+    width: 100%;
+    max-width: none; /* Ancho completo */
+    margin: 0 0 15px 0; /* Margen inferior */
+    position: static; /* Quitar sticky */
+    order: 1;
+    padding: 15px;
+  }
+   .nav-buttons {
+      flex-direction: row; /* Botones en fila */
+      overflow-x: auto; /* Scroll si no caben */
+      padding-bottom: 5px; /* Espacio para scrollbar */
+   }
+   .button {
+      flex: 1 0 auto; /* Permitir que se encojan pero no crezcan infinitamente */
+      min-width: 100px; /* Ancho mínimo */
+      font-size: 14px;
+      padding: 10px;
+   }
+
+  .seccion {
+    width: 100%;
+    max-width: none;
+    order: 2;
+    padding: 20px;
+    min-height: auto; /* Altura automática */
+  }
+}
+
+@media (max-width: 600px) {
+  .tarjeta-evento {
+    flex-direction: column;
+    align-items: flex-start; /* Alinear a la izquierda */
+    text-align: left;
+    gap: 10px;
+  }
+  .img-event {
+    width: 80px; /* Imagen más pequeña */
+    height: 80px;
+    margin: 0 0 10px 0;
+  }
+  .informacion-event {
+      width: 100%; /* Ocupar ancho */
+  }
+  .name-event { font-size: 1.1em; margin-bottom: 3px; }
+  .description-event { font-size: 0.8em; }
+
+  .opciones-tickets {
+    flex-direction: row; /* Mantener en fila */
+    flex-wrap: wrap; /* Permitir que se envuelva si no cabe */
+    gap: 15px;
+    padding: 8px;
+    margin: 8px 0;
+  }
+  .tipo-ticket h4 { font-size: 0.9em; }
+  .cantidad-ticket { gap: 8px; font-size: 0.85em;}
+  .contador button { width: 25px; height: 25px; font-size: 1em; }
+  .contador .valor { padding: 3px 10px; min-width: 25px; }
+
+  .resumen-factura { padding: 15px; margin-top: 20px;}
+  .resumen-factura h3 { font-size: 1.1em; }
+  .resumen-factura p { font-size: 0.9em; margin: 5px 0;}
+  .resumen-factura .nombre-evento strong { font-size: 1em; }
+  .resumen-factura .pago-total p { font-size: 1.1em; }
+
+  .pagar, .button-enviar, #boton-confirmar { font-size: 1em; padding: 10px 20px;}
+
+  .tarjeta-detalles { grid-template-columns: 1fr; gap: 15px; } /* Apilar en móvil */
+  .formulario-tarjeta input { padding: 10px 12px; font-size: 0.95em; }
+
+  .tarjeta-regalo { flex-direction: column; gap: 10px; } /* Apilar contenido y botón */
+  .boton-regalo { align-self: flex-end; /* Botón a la derecha */ }
+}
