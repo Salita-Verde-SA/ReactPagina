@@ -67,6 +67,9 @@ function IniciarSesion() {
                     />
                     <form className="formulario" onSubmit={handleSubmit}>
                         <h1>Iniciar sesión</h1>
+                        {/* <img id="logo-rumble-login"
+                            src="/img/RUMBLESINICONO.png"
+                        /> */}
                         <input
                             className="input input-email"
                             type="email"

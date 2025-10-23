@@ -24,6 +24,13 @@
   border: none;
 }
 
+/* #logo-rumble-login {
+  width: 300px;
+  height: auto;
+  margin-bottom: 20px;
+  margin: 2px 2px 2px 2px;
+} */
+
 #headernone {
   backdrop-filter: none;
 }
