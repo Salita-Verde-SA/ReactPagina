@@ -1,0 +1,25 @@
+FROM node:25-alpine
+
+WORKDIR /
+
+# Copiar package.json y package-lock.json
+COPY package*.json ./
+
+# Instalar dependencias
+RUN npm install
+
+# Copiar el resto de los archivos de la app
+COPY . .
+
+# Construir la aplicación React (Vite genera 'dist')
+RUN npm run build
+
+# Instalar 'serve' para servir la app
+RUN npm install -g serve
+
+# Exponer el puerto 5173
+EXPOSE 5173
+
+# Comando para servir la aplicación (sirve 'dist' en vez de 'build')
+CMD ["serve", "-s", "dist", "-l", "5173"]
+
