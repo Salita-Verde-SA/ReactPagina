@@ -9,6 +9,7 @@ import './css/Footer/footer.css';
 
 import PaginaPrincipal from './pages/PaginaPrincipal';
 import IniciarSesion from './pages/IniciarSesion';
+import Registrarse from './pages/Registrarse';
 
 
 const useThemeManager = () => {
@@ -66,6 +67,7 @@ function App() {
 
         <Route element={<AuthLayout />}>
            <Route path="/login" element={<IniciarSesion/>} />
+           <Route path="/registro" element={<Registrarse/>} />
         </Route>
       </Routes>
     </Router>

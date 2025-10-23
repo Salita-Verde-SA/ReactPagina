@@ -70,8 +70,6 @@
 }
 
 .login-header button {
-  /* margin-left: auto; */
-  /* Ya no es necesario con flex-end */
   display: block;
   padding: 5px 10px;
   font-size: 15px;
@@ -212,6 +210,7 @@ body.claro .formulario a {
 .formulario a:hover {
   color: #00c853;
 }
+
 .formulario button {
   margin-left: auto;
   margin-top: 10px;

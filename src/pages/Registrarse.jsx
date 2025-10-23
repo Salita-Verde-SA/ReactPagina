@@ -1,0 +1,215 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import '../css/Login-and-Register/Registrarse.css'; // Asegúrate que la ruta sea correcta
+
+function Registrarse() {
+    const [currentStep, setCurrentStep] = useState(1); // Estado para el paso actual
+    const [formData, setFormData] = useState({
+        nombre: '',
+        apellido: '',
+        fechaNacimiento: '', // Nuevo campo
+        email: '',
+        celular: '',
+        // dni: '', // DNI no estaba en tu descripción de pasos, lo quité. Puedes añadirlo si quieres.
+        password: '',
+        confirmPassword: '',
+        username: '',
+        profilePic: null // Para la foto de perfil
+    });
+    const [profilePicPreview, setProfilePicPreview] = useState(null); // Para previsualizar la foto
+
+    const totalSteps = 4; // Número total de pasos
+
+    const handleChange = (e) => {
+        const { name, value, type, files } = e.target;
+        if (type === 'file') {
+            const file = files[0];
+            setFormData(prevData => ({
+                ...prevData,
+                profilePic: file
+            }));
+            // Crear previsualización
+            if (file) {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    setProfilePicPreview(reader.result);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                setProfilePicPreview(null);
+            }
+        } else {
+            setFormData(prevData => ({
+                ...prevData,
+                [name]: value
+            }));
+        }
+    };
+
+    const nextStep = () => {
+        if (currentStep < totalSteps) {
+            setCurrentStep(prevStep => prevStep + 1);
+        }
+    };
+
+    const prevStep = () => {
+        if (currentStep > 1) {
+            setCurrentStep(prevStep => prevStep - 1);
+        }
+    };
+
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        // Validar que las contraseñas coincidan antes de enviar
+        if (formData.password !== formData.confirmPassword) {
+            alert("Las contraseñas no coinciden.");
+            return; // Detiene el envío si no coinciden
+        }
+        console.log('Registrando cuenta con:', formData);
+        // Aquí iría la lógica para enviar los datos (ej. a una API)
+        // Probablemente querrás navegar a otra página después del registro exitoso
+    };
+
+    // --- Validación simple para habilitar el botón "Siguiente" ---
+    const isStepValid = () => {
+        switch (currentStep) {
+            case 1:
+                return formData.nombre.trim() !== '' && formData.apellido.trim() !== '' && formData.fechaNacimiento.trim() !== '';
+            case 2:
+                return formData.email.trim() !== '' && formData.celular.trim() !== ''; // Añadir validación de formato si quieres
+            case 3:
+                return formData.password.trim() !== '' && formData.confirmPassword.trim() !== '';
+            case 4:
+                return formData.username.trim() !== ''; // La foto de perfil podría ser opcional
+            default:
+                return false;
+        }
+    };
+
+    // --- Renderizado Condicional de Pasos ---
+    const renderStepContent = () => {
+        switch (currentStep) {
+            case 1:
+                return (
+                    <>
+                        <h2>Ingresa tus datos personales</h2>
+                        <input className="input nombre" type="text" placeholder="Nombre" name="nombre" value={formData.nombre} onChange={handleChange} />
+                        <input className="input apellido" type="text" placeholder="Apellido" name="apellido" value={formData.apellido} onChange={handleChange} />
+                        <input className="input fecha-nacimiento" type="date" placeholder="Fecha de Nacimiento" name="fechaNacimiento" value={formData.fechaNacimiento} onChange={handleChange} />
+                    </>
+                );
+            case 2:
+                return (
+                    <>
+                        <h2>Informacion de contacto</h2>
+                        <input className="input input-email" type="email" placeholder="Correo electrónico" name="email" value={formData.email} onChange={handleChange} />
+                        <input className="input numero-de-celular" type="tel" placeholder="Número de celular" name="celular" value={formData.celular} onChange={handleChange} />
+                         {/* Si quieres añadir DNI: */}
+                         {/* <input className="input dni" type="number" placeholder="DNI" name="dni" value={formData.dni} onChange={handleChange} /> */}
+                    </>
+                );
+            case 3:
+                return (
+                    <>
+                        <h2>Agrega una contraseña</h2>
+                        <input className="input input-contraseña" type="password" placeholder="Contraseña" name="password" value={formData.password} onChange={handleChange} />
+                        <input className="input input-contraseña-confirm" type="password" placeholder="Confirma tu Contraseña" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
+                         {/* Opcional: Mostrar error si no coinciden */}
+                         {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                            <p className="error-mensaje">Las contraseñas no coinciden</p>
+                         )}
+                    </>
+                );
+            case 4:
+                return (
+                    <>
+                        <h2>Configura tu Perfil</h2>
+                        <input className="input nombre-de-usuario" type="text" placeholder="Nombre de usuario" name="username" value={formData.username} onChange={handleChange} />
+                        <label htmlFor="profilePicInput" className="profile-pic-label">
+                            {profilePicPreview ? (
+                                <img src={profilePicPreview} alt="Vista previa" className="profile-pic-preview" />
+                            ) : (
+                                <span>Seleccionar foto de perfil</span>
+                            )}
+                        </label>
+                        <input
+                            id="profilePicInput"
+                            className="input profile-pic-input"
+                            type="file"
+                            accept="image/*" // Aceptar solo imágenes
+                            name="profilePic"
+                            onChange={handleChange}
+                            style={{ display: 'none' }} // Ocultar el input feo
+                        />
+                    </>
+                );
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <>
+            <div className="fondo">
+                {/* Mantenemos el header simple de login/registro */}
+                <header className="login-header" id="headernone">
+                    <div className="inicio-cuenta-header">
+                        <Link to="/"> <img className="logo-inicio-header" src="/img/paletaenverde.png" alt="Logo paleta" /> </Link>
+                        <Link to="/login"> <button className="login-btn white-btn">Iniciar sesión</button> </Link>
+                        <Link to="/registro"> <button className="register-btn dark-btn">Registrarse</button> </Link>
+                    </div>
+                </header>
+
+                <div className="inicio inicio-multistep"> {/* Añadimos clase para posible CSS específico */}
+                    <img className="logo-inicio" src="/img/paletaenverde.png" alt="Logo paleta" />
+
+                    {/* Cambiamos el <h1> por uno dinámico o lo quitamos */}
+                    {/* <h1>Registrarse</h1> */}
+
+                    {/* Barra de Progreso */}
+                    <div className="progress-bar">
+                        {/* Creamos spans para cada paso */}
+                        {[...Array(totalSteps)].map((_, index) => (
+                             <div key={index} className={`progress-step ${index + 1 <= currentStep ? 'active' : ''}`}>
+                                 {index + 1} {/* Número del paso */}
+                             </div>
+                        ))}
+                         {/* Línea de progreso */}
+                         <div className="progress-line" style={{ width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%` }}></div>
+                    </div>
+
+
+                    <form className="formulario formulario-multistep" onSubmit={handleSubmit}>
+                        {/* Contenido del paso actual */}
+                        <div className="step-content">
+                            {renderStepContent()}
+                        </div>
+
+                        {/* Botones de Navegación */}
+                        <div className="navigation-buttons">
+                            
+                            {currentStep < totalSteps ? (
+                                <button type="button" onClick={nextStep} className="btn-next" disabled={!isStepValid()}>
+                                    Siguiente
+                                </button>
+                            ) : (
+                                // Último paso: Botón de Crear Cuenta (Submit)
+                                <button type="submit" className="btn-submit" disabled={!isStepValid()}>
+                                    Crear cuenta
+                                </button>
+                            )}
+                            {currentStep > 1 && (
+                                <button type="button" onClick={prevStep} className="btn-prev">
+                                    Anterior
+                                </button>
+                            )}
+                        </div>
+                        <Link to="/login" className="link-login-alt">Ya tengo cuenta</Link>
+                    </form>
+                </div>
+            </div>
+        </>
+    );
+}
+
+export default Registrarse;
