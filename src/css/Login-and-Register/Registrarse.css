@@ -1,0 +1,321 @@
+/* 🌍 --------- CONFIGURACIÓN GENERAL DEL BODY --------- */
+/* Importar Inter desde Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
+
+body {
+  margin: 0; /* Saca los márgenes por defecto de la página */
+  font-family: "Inter", Arial, sans-serif; /* Fuente de todo el sitio */
+  background: #111; /* Fondo negro */
+  color: white; /* Texto blanco */
+  display: flex; /* Hace que los elementos hijos se acomoden con flexbox */
+  flex-direction: column; /* Los coloca en columna (de arriba hacia abajo) */
+  min-height: 100vh; /* La página ocupa mínimo el alto de la pantalla */
+  transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+}
+
+body.claro {
+  background: #f5f5f5; /* Fondo gris claro */
+  color: #333;
+  transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+
+}
+
+/* --------- ICONOS DEL HEADER --------- */
+header .bx {
+  color: #000000; /* Iconos en negro */
+  font-size: 24px; /* Tamaño del icono */
+  margin: 2% 5%; /* Espaciado: 2% arriba/abajo y 5% izquierda/derecha */
+}
+
+header .bx-moon {
+  font-size: 22px; /* La luna un poquito más chica */
+}
+
+/* 🌞 --------- ANIMACIÓN DEL SOL --------- */
+@keyframes girar {
+  from {
+    transform: rotate(0deg);
+  } /* Empieza sin girar */
+  to {
+    transform: rotate(180deg);
+  } /* Gira 180 grados */
+}
+
+/* 🌙 --------- ANIMACIÓN DE LA LUNA --------- */
+@keyframes mecer {
+  0% {
+    transform: rotate(0deg);
+  } /* Recta */
+  25% {
+    transform: rotate(-15deg);
+  } /* Se inclina a la izquierda */
+  50% {
+    transform: rotate(15deg);
+  } /* Se inclina a la derecha */
+  75% {
+    transform: rotate(-10deg);
+  } /* Se inclina menos */
+  100% {
+    transform: rotate(0deg);
+  } /* Vuelve recta */
+}
+
+/* Cuando al sol le damos la clase "girar" se anima */
+header .bx-sun.girar {
+  animation: girar 0.7s linear;
+}
+
+/* Cuando a la luna le damos la clase "mecer" se anima */
+header .bx-moon.mecer {
+  animation: mecer 1s ease-in-out;
+}
+
+/* --------- ESTILOS DEL HEADER --------- */
+header {
+  display: flex; /* Activa flexbox */
+  align-items: center; /* Centra verticalmente los elementos */
+  justify-content: space-between; /* Espacia: uno a la izquierda y otro a la derecha */
+  padding: 15px; /* Espaciado interno */
+}
+
+header .login-btn,
+.register-btn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Botón claro en el header */
+header .white-btn {
+  background-color: #ffffff88; /* Fondo blanco semitransparente */
+  color: #000000cc; /* Texto negro semitransparente */
+}
+
+/* Botón oscuro en el header */
+header .dark-btn {
+  background-color: #000000ff; /* Fondo negro */
+  color: #ffffffcc; /* Texto blanco semitransparente */
+}
+
+/* Efecto hover en botón claro */
+header .white-btn:hover {
+  background-color: #ffffffaa;
+}
+
+/* Efecto hover en botón oscuro */
+header .dark-btn:hover {
+  background-color: #272727ff;
+}
+
+header a {
+  text-decoration: none; /* Quita el subrayado de los links */
+}
+
+header button {
+  margin-left: auto; /* Empuja el botón hacia la derecha */
+  display: block;
+  padding: 5px 10px; /* Espaciado interno */
+  font-size: 15px;
+  border: 0px; /* Sin borde */
+  border-radius: 10px; /* Bordes redondeados */
+  cursor: pointer; /* Cursor de manito */
+  transition: all 0.3s ease; /* Animación suave en hover */
+  text-align: center;
+}
+
+/* Contenedor del switch + luna + sol */
+.tema-claro-oscuro-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5px; /* Espacio entre cada elemento */
+}
+
+/* Contenedor de inicio de sesión */
+.inicio-cuenta-header {
+  margin-left: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* --------- SWITCH (botón deslizante) --------- */
+.interruptor {
+  position: relative;
+  display: inline-block;
+  width: 76px; /* Ancho */
+  height: 29px; /* Alto */
+}
+
+/* Ocultamos el checkbox real */
+.interruptor input {
+  opacity: 0; /* Lo hace invisible */
+  width: 0;
+  height: 0;
+}
+
+/* Estilos de la "cajita" del switch */
+.deslizador {
+  position: absolute;
+  cursor: pointer; /* Cursor manito */
+  top: 0px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #dadada; /* Gris de fondo */
+  transition: 0.4s; /* Transición suave */
+  border-radius: 11px; /* Bordes redondeados */
+  border: 2.3px solid #999999;
+}
+
+/* El circulito que se mueve */
+.deslizador:before {
+  position: absolute;
+  content: "";
+  height: 13px;
+  width: 13px;
+  left: 9%; /* Ubicación inicial */
+  background-color: #999999; /* Gris */
+  transition: 0.4s ease-in-out; /* Movimiento suave */
+  border-radius: 75%; /* Redondito */
+  transform: translateY(-50%);
+  top: 50%; /* Centrado vertical */
+}
+
+/* Cuando el switch está activo */
+input:checked + .deslizador:before{
+  /* height: 16px; */
+  /* width: 16px; */
+  background-color: #000000CC; /* Se pone negro */
+  left: 5%;
+}
+
+input:checked + .deslizador {
+  border: 2.3px solid #000000AA;
+}
+
+/* Cuando está activo, el fondo cambia a blanco */
+header input:checked + .deslizador {
+  background-color: #ffffff;
+}
+
+/* Movimiento del circulito al prender */
+header input:checked + .deslizador:before {
+  transform: translateX(210%) translateY(-50%);
+}
+
+/* --------- CONTENEDOR PRINCIPAL --------- */
+.fondo {
+  background: linear-gradient(
+    to right,
+    #6efd0f,
+    rgb(50, 125, 50)
+  ); /* Degradado verde */
+  margin: 30px;
+  
+  border-radius: 20px; /* Bordes redondeados */
+  padding-bottom: 50px;
+  padding-left: 10px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Caja de inicio de sesión */
+.inicio {
+  background: #fffa; /* Blanco translúcido */
+  padding: 40px;
+  border-radius: 25px; /* Bordes redondeados */
+  box-shadow: 0 0 30px #222a; /* Sombra */
+  width: 100%;
+  margin-top: 80px;
+  max-width: 400px; /* Máximo ancho */
+  backdrop-filter: blur(15px); /* Fondo borroso */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+  margin-left: 70px;
+}
+
+/* Logo grande de inicio */
+.logo-inicio {
+  width: 200px;
+  height: 200px;
+  padding: 10px;
+  margin: 0;
+  position: absolute;
+  z-index: 10;
+  top: 5%;
+  left: 95%;
+  transform: translate(-50%, -50%);
+}
+
+/* Logo chico en el header */
+.logo-inicio-header {
+  width: 35px;
+  height: 35px;
+  margin-right: 5px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Título de inicio */
+.inicio h1 {
+  margin-bottom: 20px;
+  font-size: 33px;
+  color: #0c7a2c;
+}
+
+/* Campos de formulario */
+.formulario .input {
+  width: 90%;
+  padding: 15px;
+  border: none;
+  border-bottom: 2px solid #327d32;
+  margin: 10px -15px;
+  font-size: 16px;
+  background: transparent;
+  transition: all 0.3s ease;
+  color: #232933;
+}
+
+/* Cuando el input tiene foco */
+.formulario input:focus {
+  border-color: #00c853;
+  outline: none; /* Quita borde azul del navegador */
+}
+
+/* Link dentro del formulario */
+.formulario a {
+  display: block;
+  margin: 5px 7px 10px 0px;
+  text-align: right;
+  font-size: 12px;
+  color: #444;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Botón del formulario */
+.formulario button {
+  margin-left: auto;
+  margin-top: 10px;
+  margin-right: 5px;
+  display: block;
+  padding: 6px 6px;
+  font-size: 15px;
+  border: 2px solid #00c853;
+  border-radius: 12px;
+  background-color: transparent;
+  color: #000000;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+/* Hover en botón del formulario */
+.formulario button:hover {
+  text-align: right;
+  background-color: #00c853;
+  color: white;
+}

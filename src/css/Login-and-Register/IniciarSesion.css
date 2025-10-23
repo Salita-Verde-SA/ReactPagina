@@ -1,0 +1,318 @@
+/* 🌍 --------- CONFIGURACIÓN GENERAL DEL BODY --------- */
+/* Importar Inter desde Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
+
+/* NO hay reglas de 'body' ni 'body.claro' aquí. Se manejan globalmente. */
+
+/* --- ESTILOS ELIMINADOS --- */
+/* Se eliminaron .login-header .bx, .login-header .bx-moon, .bx-sun.girar, .bx-moon.mecer */
+/* Se eliminaron .login-header .tema-claro-oscuro-header */
+/* Se eliminaron .interruptor, .deslizador y sus pseudoelementos (:before) */
+/* Se eliminaron los :checked + .deslizador */
+
+
+/* --------- ESTILOS DEL HEADER (.login-header) SIMPLIFICADO --------- */
+.login-header {
+  display: flex;
+  align-items: center;
+  /* SOLO justifica el contenido que queda (los botones) a la derecha */
+  justify-content: flex-end;
+  padding: 15px;
+  /* Quitamos cualquier fondo o sombra que pudiera tener */
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+
+#headernone {
+  backdrop-filter: none;
+}
+
+    /* Mantenemos estilos para los botones y enlaces DENTRO del .login-header */
+.login-header .login-btn,
+.login-header .register-btn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Podrías querer ajustar márgenes o padding aquí si es necesario */
+}
+
+.login-header .white-btn {
+  background-color: #ffffff88;
+  color: #000000cc;
+  border: none;
+  /* Aseguramos que no tengan borde por defecto */
+}
+
+.login-header .dark-btn {
+  background-color: #000000ff;
+  color: #ffffffcc;
+  border: none;
+}
+
+.login-header .white-btn:hover {
+  background-color: #ffffffaa;
+}
+
+.login-header .dark-btn:hover {
+  background-color: #272727ff;
+}
+
+.login-header a {
+  text-decoration: none;
+}
+
+.login-header button {
+  /* margin-left: auto; */
+  /* Ya no es necesario con flex-end */
+  display: block;
+  padding: 5px 10px;
+  font-size: 15px;
+  border: 0px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+/* Contenedor de inicio de sesión (logo y botones) */
+.login-header .inicio-cuenta-header {
+  margin-left: 0;
+  /* Quitamos margen izquierdo, ya que es el único elemento */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  /* Alinea los items a la derecha */
+  gap: 10px;
+  /* width: 100%; */
+  /* Opcional: si quieres que ocupe todo el ancho */
+}
+
+
+/* --------- CONTENEDOR PRINCIPAL (.fondo verde) --------- */
+/* (Tus estilos para .fondo, .inicio, .formulario, etc. se mantienen igual) */
+.fondo {
+  background: linear-gradient(to right, #6efd0f, rgb(50, 125, 50));
+  margin: 30px;
+  border-radius: 20px;
+  padding: 10px 10px 50px 10px;
+  /* Ajustado padding */
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Caja de inicio de sesión (.inicio) */
+.inicio {
+  background: #fffa;
+  padding: 40px;
+  border-radius: 25px;
+  box-shadow: 0 0 30px #222a;
+  width: 100%;
+  max-width: 400px;
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+  margin-left: 70px;
+  margin-top: 50px;
+  position: relative;
+}
+
+body.claro .inicio {
+  background: #ffffffcc;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+
+
+/* Logo grande de inicio */
+.logo-inicio {
+  width: 200px;
+  height: 200px;
+  padding: 10px;
+  margin: 0;
+  position: absolute;
+  z-index: 10;
+  top: 5%;
+  left: 95%;
+  transform: translate(-50%, -50%);
+}
+
+/* Logo chico en el header (dentro de .login-header) */
+.login-header .logo-inicio-header {
+  width: 35px;
+  height: 35px;
+  margin-right: 5px;
+  /* Puede que necesites ajustar esto */
+  position: relative;
+  z-index: 10;
+  
+}
+
+/* Título de inicio */
+.inicio h1 {
+  margin-bottom: 20px;
+  font-size: 33px;
+  color: #0c7a2c;
+}
+
+/* (El resto de tus estilos .formulario, .input, a, button, @media se mantienen igual) */
+.formulario .input {
+  width: 90%;
+  padding: 15px;
+  border: none;
+  border-bottom: 2px solid #327d32;
+  margin: 10px auto;
+  font-size: 16px;
+  background: transparent;
+  transition: all 0.3s ease;
+  color: #232323;
+}
+
+
+
+body.claro .formulario .input {
+  border-bottom-color: #aaa;
+}
+
+.formulario input:focus {
+  border-color: #00c853;
+  outline: none;
+}
+
+body.claro .formulario input:focus {
+  border-color: #00c853;
+}
+
+.formulario a {
+  display: block;
+  margin: 5px auto 15px auto;
+  text-align: right;
+  width: 90%;
+  max-width: calc(100% - 30px);
+  font-size: 12px;
+  color: #444;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+body.claro .formulario a {
+  color: #555;
+}
+
+.formulario a:hover {
+  color: #00c853;
+}
+.formulario button {
+  margin-left: auto;
+  margin-top: 10px;
+  margin-right: 15px;
+  display: block;
+  padding: 6px 15px;
+  font-size: 15px;
+  border: 2px solid #00c853;
+  border-radius: 12px;
+  background-color: transparent;
+  color: #000000;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+/* Hover en botón del formulario */
+
+
+body.claro .formulario button {
+  color: #333;
+  border-color: #00a040;
+}
+
+.formulario button:hover {
+  text-align: right;
+  background-color: #00c853;
+  color: white;
+}
+
+body.claro .formulario button:hover {
+  background-color: #00a040;
+  color: white;
+}
+
+/* --- ESTILOS RESPONSIVE --- */
+@media (max-width: 768px) {
+  .fondo {
+    padding-left: 15px;
+    padding-right: 15px;
+    margin: 20px;
+  }
+
+  .inicio {
+    margin-left: auto;
+    margin-right: auto;
+    width: 80%;
+    max-width: 450px;
+    padding: 30px;
+    margin-top: 30px;
+  }
+
+  .logo-inicio {
+    width: 150px;
+    height: 150px;
+    left: 90%;
+    top: 8%;
+  }
+}
+
+@media (max-width: 480px) {
+  .fondo {
+    margin: 10px;
+    padding: 10px;
+  }
+
+  .inicio {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 25px;
+    width: 90%;
+    margin-top: 20px;
+  }
+
+  .inicio h1 {
+    font-size: 28px;
+  }
+
+  .formulario .input {
+    padding: 12px;
+    font-size: 14px;
+    width: calc(100% - 30px);
+  }
+
+  .formulario a {
+    font-size: 11px;
+  }
+
+  .formulario button {
+    padding: 9px 20px;
+    font-size: 15px;
+  }
+
+  .logo-inicio {
+    position: static;
+    transform: none;
+    display: block;
+    margin: 0 auto 15px auto;
+    width: 100px;
+    height: 100px;
+  }
+
+  .login-header .inicio-cuenta-header {
+    margin-left: 10px;
+    gap: 5px;
+  }
+
+  .login-header {
+    padding: 10px;
+  }
+}

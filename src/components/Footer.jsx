@@ -1,0 +1,40 @@
+import React from 'react';
+
+function Footer({ isDarkMode }) {
+  
+  return (
+    <footer className={`footer ${isDarkMode ? '' : 'claro'}`}>
+      <div className="social">
+        <a href="#"><i title="Twitter" className="fa-brands fa-twitter"></i></a>
+        <a href="#"><i title="Instagram" className="fa-brands fa-instagram"></i></a>
+        <a href="#"><i title="YouTube" className="fa-brands fa-youtube"></i></a>
+        <a href="#"><i title="Spotify" className="fa-brands fa-spotify"></i></a>
+      </div>
+
+      <div className="colum">
+        <div>
+          <h4>Contacto</h4>
+          <a href="mailto:GroovrSupport@gmail.com">GroovrSupport@gmail.com</a>
+          <a href="mailto:Atencion@gmail.com">Atencion@gmail.com</a>
+          <a href="tel:2616686500">2616686500</a>
+          <a href="#">Ubicación</a>
+        </div>
+        <div>
+          <h4>Categorías</h4>
+          <a href="#">Techno</a>
+          <a href="#">Cachengue</a>
+          <a href="#">Cumbia</a>
+          <a href="#">Techhouse</a>
+        </div>
+        <div>
+          <h4>Legales</h4>
+          <a href="#">Política de Cambio y Devoluciones</a>
+          <a href="#">Términos de Servicio</a>
+          <a href="#">Quiénes Somos</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default Footer;
