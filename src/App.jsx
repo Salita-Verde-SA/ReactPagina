@@ -11,6 +11,7 @@ import PaginaPrincipal from './pages/PaginaPrincipal';
 import IniciarSesion from './pages/IniciarSesion';
 import Registrarse from './pages/Registrarse';
 import Carrito from './pages/Carrito';
+import Perfil from './pages/Perfil';    
 
 
 const useThemeManager = () => {
@@ -65,6 +66,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<PaginaPrincipal />} />
           <Route path="/carrito" element={<Carrito />} />
+          <Route path="/perfil" element={<Perfil />} />
         </Route>
 
         <Route element={<AuthLayout />}>

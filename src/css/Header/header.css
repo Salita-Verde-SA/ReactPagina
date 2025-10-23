@@ -310,8 +310,7 @@ input:checked + .deslizador:before {
   
 }
 
-/* 
-TODO hacer que lo de abajo se convierta 
+/* TODO hacer que lo de abajo se convierta 
 en un botón y que todo el header
 se pase a interfaz de teléfono
  */
@@ -711,6 +710,29 @@ body.claro .barra-navegacion-derecha .boton-icono {
 .menu-desplegable li {
   margin-bottom: 1px;
 }
+
+/* --- INICIO: ESTILOS MODO CLARO PARA MENÚ DESPLEGABLE --- */
+
+header.claro .menu-desplegable {
+  background-color: #ffffff; /* Fondo blanco sólido */
+  border: 1px solid #ddd; /* Borde suave */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra suave */
+}
+
+header.claro .menu-desplegable a {
+  color: #333; /* Texto oscuro */
+}
+
+header.claro .menu-desplegable i {
+  color: #333; /* Iconos oscuros */
+}
+
+header.claro .menu-desplegable a:hover {
+  background-color: #f5f5f5; /* Hover gris claro (como notificaciones) */
+}
+
+/* --- FIN: ESTILOS MODO CLARO PARA MENÚ DESPLEGABLE --- */
+
 
 .login-btn,
 .register-btn {

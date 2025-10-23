@@ -28,6 +28,7 @@ function Footer({ isDarkMode }) {
         </div>
         <div>
           <h4>Legales</h4>
+          <a href="#">Publicá tu Evento</a>
           <a href="#">Política de Cambio y Devoluciones</a>
           <a href="#">Términos de Servicio</a>
           <a href="#">Quiénes Somos</a>
