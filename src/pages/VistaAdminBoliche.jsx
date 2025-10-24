@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 
-// En una app React real, importarías tus CSS aquí,
-// pero para esta demo de un solo archivo, se omiten.
+// Asegúrate de que la ruta de importación coincida con el nuevo nombre del CSS
 import '../css/AdminDeveloper/VistaAdmBoli.css';
 // import './css/variables-globales.css';
 // import './css/Header/headerAdminDeveloper.css';
 // import './css/Footer/footer.css';
 
-// Y tus componentes de Header/Footer
 // import Header from './js/Header/headerAdm';
 // import Footer from './js/Footer/footer';
 
@@ -38,7 +36,6 @@ function VistaAdminBoliche() {
   // --- Función para manejar el envío del formulario de configuración ---
   const handleConfigSubmit = (e) => {
     e.preventDefault();
-    // Aquí iría la lógica para enviar los datos a un backend o API
     console.log('Formulario de configuración enviado con los siguientes datos:');
     console.log({
       nombreBoliche,
@@ -47,26 +44,21 @@ function VistaAdminBoliche() {
       emailContacto,
       telefonoContacto,
       emailAdmin,
-      // (No envíes contraseñas a la consola en una app real)
     });
-    // ¡NUNCA uses alert() en una app real! Esto es solo para demo.
-    // Reemplaza esto con un modal o una notificación no intrusiva.
     alert('¡Configuración guardada!');
   };
   // --- Fin de la función ---
 
   return (
     <>
-      {/* Aquí iría tu componente <Header /> 
-        Para que los iconos funcionen, asegúrate de cargar Font Awesome
-        en tu index.html principal, por ejemplo:
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-      */}
-
-      <div className="panel-principal">
-        <div className="menu-lateral">
-          <div className="perfil-boliche">
-            {/* Imagen de placeholder para el logo */}
+      {/* BLOQUE principal: admin-panel */}
+      <div className="admin-panel">
+        
+        {/* ELEMENTO: admin-panel__sidebar */}
+        <div className="admin-panel__sidebar">
+          
+          {/* ELEMENTO: admin-panel__profile */}
+          <div className="admin-panel__profile">
             <img
               src="https://placehold.co/100x100/2a2a2a/ffffff?text=Logo"
               alt="Logo del Boliche"
@@ -75,12 +67,13 @@ function VistaAdminBoliche() {
             <h3>{nombreBoliche}</h3>
             <p>{direccionBoliche}</p>
           </div>
-          <nav className="navegacion-admin">
-            {/* --- Navegación controlada por React --- */}
+          
+          {/* ELEMENTO: admin-panel__nav */}
+          <nav className="admin-panel__nav">
             <a
               href="#"
-              className={`nav-link ${
-                seccionActiva === 'estadisticas' ? 'active' : ''
+              className={`admin-panel__nav-link ${
+                seccionActiva === 'estadisticas' ? 'admin-panel__nav-link--active' : ''
               }`}
               onClick={(e) => {
                 e.preventDefault();
@@ -92,8 +85,8 @@ function VistaAdminBoliche() {
             </a>
             <a
               href="#"
-              className={`nav-link ${
-                seccionActiva === 'eventos' ? 'active' : ''
+              className={`admin-panel__nav-link ${
+                seccionActiva === 'eventos' ? 'admin-panel__nav-link--active' : ''
               }`}
               onClick={(e) => {
                 e.preventDefault();
@@ -105,8 +98,8 @@ function VistaAdminBoliche() {
             </a>
             <a
               href="#"
-              className={`nav-link ${
-                seccionActiva === 'configuracion' ? 'active' : ''
+              className={`admin-panel__nav-link ${
+                seccionActiva === 'configuracion' ? 'admin-panel__nav-link--active' : ''
               }`}
               onClick={(e) => {
                 e.preventDefault();
@@ -117,75 +110,78 @@ function VistaAdminBoliche() {
               <span>Configuración</span>
             </a>
           </nav>
-          <div className="footer-menu">
-            <a href="#" className="volver-al-sitio">
+
+          {/* ELEMENTO: admin-panel__sidebar-footer */}
+          <div className="admin-panel__sidebar-footer">
+            <a href="#" className="admin-panel__return-link">
               <i className="fas fa-sign-out-alt"></i>
               <span>Volver al Sitio</span>
             </a>
           </div>
         </div>
 
-        <div className="contenido-admin">
-          {/* --- Secciones controladas por React --- */}
+        {/* ELEMENTO: admin-panel__content */}
+        <div className="admin-panel__content">
+          
+          {/* Sección de Estadísticas */}
           <section
-            id="estadisticas"
-            className={`seccion ${
-              seccionActiva === 'estadisticas' ? 'active' : ''
+            id="section-stats" // ID cambiado
+            className={`admin-panel__section ${
+              seccionActiva === 'estadisticas' ? 'admin-panel__section--active' : ''
             }`}
           >
-            <div className="encabezado-seccion">
+            <div className="admin-panel__header">
               <h1>
                 <i className="fas fa-chart-line"></i> Resumen de Estadísticas
               </h1>
-              <select className="filtro-tiempo">
+              <select className="admin-panel__filter-select">
                 <option>Últimos 30 días</option>
                 <option>Últimos 3 meses</option>
                 <option>Todo el año</option>
               </select>
             </div>
-            <div className="grid-estadisticas">
-              <div className="tarjeta-estadistica">
+            <div className="admin-panel__stats-grid">
+              <div className="admin-panel__stat-card">
                 <div
-                  className="icono-tarjeta"
+                  className="admin-panel__stat-card-icon"
                   style={{ backgroundColor: '#2a9d8f' }}
                 >
                   <i className="fas fa-ticket-alt"></i>
                 </div>
-                <div className="info-tarjeta">
-                  <span className="valor">1,250</span>
-                  <span className="descripcion">Tickets Vendidos</span>
+                <div className="admin-panel__stat-card-info">
+                  <span className="admin-panel__stat-card-value">1,250</span>
+                  <span className="admin-panel__stat-card-label">Tickets Vendidos</span>
                 </div>
               </div>
-              <div className="tarjeta-estadistica">
+              <div className="admin-panel__stat-card">
                 <div
-                  className="icono-tarjeta"
+                  className="admin-panel__stat-card-icon"
                   style={{ backgroundColor: '#e76f51' }}
                 >
                   <i className="fas fa-dollar-sign"></i>
                 </div>
-                <div className="info-tarjeta">
-                  <span className="valor">$ 5,800,000</span>
-                  <span className="descripcion">Ingresos Generados</span>
+                <div className="admin-panel__stat-card-info">
+                  <span className="admin-panel__stat-card-value">$ 5,800,000</span>
+                  <span className="admin-panel__stat-card-label">Ingresos Generados</span>
                 </div>
               </div>
-              <div className="tarjeta-estadistica">
+              <div className="admin-panel__stat-card">
                 <div
-                  className="icono-tarjeta"
+                  className="admin-panel__stat-card-icon"
                   style={{ backgroundColor: '#f4a261' }}
                 >
                   <i className="fas fa-users"></i>
                 </div>
-                <div className="info-tarjeta">
-                  <span className="valor">85%</span>
-                  <span className="descripcion">Ocupación Promedio</span>
+                <div className="admin-panel__stat-card-info">
+                  <span className="admin-panel__stat-card-value">85%</span>
+                  <span className="admin-panel__stat-card-label">Ocupación Promedio</span>
                 </div>
               </div>
             </div>
-            <div className="grafico-container">
+            <div className="admin-panel__chart-container">
               <h2>
                 <i className="fas fa-chart-bar"></i> Rendimiento de Ventas
               </h2>
-              {/* Imagen de placeholder para el gráfico */}
               <img
                 src="https://placehold.co/600x300/333333/ffffff?text=Gráfico+de+Ventas"
                 alt="Gráfico de ventas"
@@ -199,21 +195,22 @@ function VistaAdminBoliche() {
             </div>
           </section>
 
+          {/* Sección de Eventos */}
           <section
-            id="eventos"
-            className={`seccion ${
-              seccionActiva === 'eventos' ? 'active' : ''
+            id="section-events" // ID cambiado
+            className={`admin-panel__section ${
+              seccionActiva === 'eventos' ? 'admin-panel__section--active' : ''
             }`}
           >
-            <div className="encabezado-seccion">
+            <div className="admin-panel__header">
               <h1>
                 <i className="fas fa-calendar-alt"></i> Tus Eventos
               </h1>
-              <button className="boton-primario">
+              <button className="admin-panel__btn admin-panel__btn--primary">
                 <i className="fas fa-plus"></i> Crear Nuevo Evento
               </button>
             </div>
-            <div className="tabla-container">
+            <div className="admin-panel__table-wrapper">
               <table>
                 <thead>
                   <tr>
@@ -230,11 +227,11 @@ function VistaAdminBoliche() {
                     <td>18 Oct, 2025</td>
                     <td>350 / 400</td>
                     <td>$ 1,750,000</td>
-                    <td className="acciones">
-                      <button className="boton-editar">
+                    <td className="admin-panel__table-actions">
+                      <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit">
                         <i className="fas fa-pencil-alt"></i>
                       </button>
-                      <button className="boton-eliminar">
+                      <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete">
                         <i className="fas fa-trash-alt"></i>
                       </button>
                     </td>
@@ -244,11 +241,11 @@ function VistaAdminBoliche() {
                     <td>25 Oct, 2025</td>
                     <td>280 / 350</td>
                     <td>$ 1,120,000</td>
-                    <td className="acciones">
-                      <button className="boton-editar">
+                    <td className="admin-panel__table-actions">
+                      <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit">
                         <i className="fas fa-pencil-alt"></i>
                       </button>
-                      <button className="boton-eliminar">
+                      <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete">
                         <i className="fas fa-trash-alt"></i>
                       </button>
                     </td>
@@ -258,11 +255,11 @@ function VistaAdminBoliche() {
                     <td>31 Oct, 2025</td>
                     <td>150 / 200</td>
                     <td>$ 900,000</td>
-                    <td className="acciones">
-                      <button className="boton-editar">
+                    <td className="admin-panel__table-actions">
+                      <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit">
                         <i className="fas fa-pencil-alt"></i>
                       </button>
-                      <button className="boton-eliminar">
+                      <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete">
                         <i className="fas fa-trash-alt"></i>
                       </button>
                     </td>
@@ -272,112 +269,108 @@ function VistaAdminBoliche() {
             </div>
           </section>
 
-          {/* --- Sección de Configuración (COMPLETADA) --- */}
+          {/* Sección de Configuración */}
           <section
-            id="configuracion"
-            className={`seccion ${
-              seccionActiva === 'configuracion' ? 'active' : ''
+            id="section-config" // ID cambiado
+            className={`admin-panel__section ${
+              seccionActiva === 'configuracion' ? 'admin-panel__section--active' : ''
             }`}
           >
-            <div className="encabezado-seccion">
+            <div className="admin-panel__header">
               <h1>
                 <i className="fas fa-cog"></i> Configuración de la Cuenta
               </h1>
             </div>
 
-            {/* El formulario ahora tiene un 'onSubmit' válido */}
-            <form className="form-configuracion" onSubmit={handleConfigSubmit}>
-              <div className="form-seccion">
+            <form className="admin-panel__form" onSubmit={handleConfigSubmit}>
+              <div className="admin-panel__form-section">
                 <h2>Perfil del Boliche</h2>
 
-                <div className="form-grupo">
-                  <label htmlFor="nombreBoliche">Nombre del Boliche</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-club-name">Nombre del Boliche</label>
                   <input
                     type="text"
-                    id="nombreBoliche"
+                    id="config-club-name" // ID cambiado
                     value={nombreBoliche}
                     onChange={(e) => setNombreBoliche(e.target.value)}
                   />
                 </div>
 
-                <div className="form-grupo">
-                  <label htmlFor="descripcionBoliche">Descripción Breve</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-club-description">Descripción Breve</label>
                   <textarea
-                    id="descripcionBoliche"
+                    id="config-club-description" // ID cambiado
                     value={descripcionBoliche}
                     onChange={(e) => setDescripcionBoliche(e.target.value)}
                   ></textarea>
                 </div>
 
-                <div className="form-grupo">
-                  <label htmlFor="direccionBoliche">Dirección</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-club-address">Dirección</label>
                   <input
                     type="text"
-                    id="direccionBoliche"
+                    id="config-club-address" // ID cambiado
                     value={direccionBoliche}
                     onChange={(e) => setDireccionBoliche(e.target.value)}
                   />
                 </div>
 
-                <div className="form-grupo">
-                  <label htmlFor="logoBoliche">Logo del Boliche</label>
-                  <input type="file" id="logoBoliche" />
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-club-logo">Logo del Boliche</label>
+                  <input type="file" id="config-club-logo" /> {/* ID cambiado */}
                 </div>
               </div>
 
-              <div className="form-seccion">
+              <div className="admin-panel__form-section">
                 <h2>Información de Contacto</h2>
-                <div className="form-grupo">
-                  <label htmlFor="emailContacto">
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-contact-email">
                     Email de Contacto (público)
                   </label>
                   <input
                     type="email"
-                    id="emailContacto"
+                    id="config-contact-email" // ID cambiado
                     value={emailContacto}
                     onChange={(e) => setEmailContacto(e.target.value)}
                   />
                 </div>
-                <div className="form-grupo">
-                  <label htmlFor="telefonoContacto">Teléfono de Contacto</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-contact-phone">Teléfono de Contacto</label>
                   <input
                     type="tel"
-                    id="telefonoContacto"
+                    id="config-contact-phone" // ID cambiado
                     value={telefonoContacto}
                     onChange={(e) => setTelefonoContacto(e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className="form-seccion">
+              <div className="admin-panel__form-section">
                 <h2>Seguridad de la Cuenta</h2>
-                <div className="form-grupo">
-                  <label htmlFor="emailAdmin">Email de Administrador</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-admin-email">Email de Administrador</label>
                   <input
                     type="email"
-                    id="emailAdmin"
+                    id="config-admin-email" // ID cambiado
                     value={emailAdmin}
                     onChange={(e) => setEmailAdmin(e.target.value)}
                   />
                 </div>
-                <div className="form-grupo">
-                  <label htmlFor="passwordActual">Contraseña Actual</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-admin-pass-current">Contraseña Actual</label>
                   <input
                     type="password"
-                    id="passwordActual"
+                    id="config-admin-pass-current" // ID cambiado
                     value={passwordActual}
-                    // --- ¡CORRECCIÓN! ---
-                    // Aquí estaba el typo "taget"
                     onChange={(e) => setPasswordActual(e.target.value)}
-                    // --- Fin de la corrección ---
                     placeholder="Deja en blanco para no cambiar"
                   />
                 </div>
-                <div className="form-grupo">
-                  <label htmlFor="passwordNueva">Nueva Contraseña</label>
+                <div className="admin-panel__form-group">
+                  <label htmlFor="config-admin-pass-new">Nueva Contraseña</label>
                   <input
                     type="password"
-                    id="passwordNueva"
+                    id="config-admin-pass-new" // ID cambiado
                     value={passwordNueva}
                     onChange={(e) => setPasswordNueva(e.target.value)}
                     placeholder="Deja en blanco para no cambiar"
@@ -385,8 +378,8 @@ function VistaAdminBoliche() {
                 </div>
               </div>
 
-              <div className="form-acciones">
-                <button type="submit" className="boton-primario">
+              <div className="admin-panel__form-actions">
+                <button type="submit" className="admin-panel__btn admin-panel__btn--primary">
                   <i className="fas fa-save"></i> Guardar Cambios
                 </button>
               </div>
@@ -395,11 +388,10 @@ function VistaAdminBoliche() {
         </div>
       </div>
 
-      {/* Aquí iría tu componente <Footer /> */}
+      {/* <Footer /> */}
       <footer id="footer"></footer>
     </>
   );
 }
 
 export default VistaAdminBoliche;
-

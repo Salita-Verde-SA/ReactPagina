@@ -1,34 +1,42 @@
-/* --- ESTILOS PARA EL NUEVO PANEL DE ADMIN GENERAL --- */
-*{
-  margin: 0px
+/* --- ESTILOS GLOBALES Y VARIABLES --- */
+* {
+  margin: 0px;
+  box-sizing: border-box; /* Added for better layout control */
 }
+
 :root {
   --color-fondo-panel: #000000;
   --color-contenedor-panel: #171717;
   --color-borde: #444;
   --color-primario: #00c851;
   --texto-principal: #ffffff;
-  --texto-secundario: #a0a0a0; /* Ajustado para mejor contraste */
+  --texto-secundario: #a0a0a0;
+  --fondo-blanco: #f5f5f5; /* For light mode */
+  --fondo-blanco-contenedor: #cccccc; /* For light mode */
+  --fondo-blanco-color: #333; /* For light mode */
 }
 
 body {
   background-color: var(--color-fondo-panel);
   color: var(--texto-principal);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
   line-height: 1.6;
   transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
 }
 
-/* --- ESTRUCTURA PRINCIPAL --- */
-.panel-principal {
+/* --- ESTRUCTURA PRINCIPAL (BEM) --- */
+/* BLOQUE: .general-admin */
+.general-admin {
   display: flex;
   gap: 2rem;
   padding: 1.5rem;
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 70px); /* Adjust based on header height */
 }
 
-/* --- MENÚ LATERAL --- */
-.menu-lateral {
+/* --- MENÚ LATERAL (BEM) --- */
+/* ELEMENTO: .general-admin__sidebar */
+.general-admin__sidebar {
   width: 260px;
   background-color: var(--color-contenedor-panel);
   border-radius: 12px;
@@ -39,7 +47,8 @@ body {
   transition: background-color 0.5s ease-in-out;
 }
 
-.perfil-admin {
+/* ELEMENTO: .general-admin__profile */
+.general-admin__profile {
   text-align: center;
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
@@ -47,7 +56,7 @@ body {
   transition: border-color 0.5s ease-in-out;
 }
 
-.perfil-admin img {
+.general-admin__profile img {
   width: 80px;
   height: 80px;
   border-radius: 50%;
@@ -57,12 +66,25 @@ body {
   transition: border-color 0.5s ease-in-out;
 }
 
-.perfil-admin h3 { font-size: 1.2rem; margin: 0; }
-.perfil-admin p { color: var(--texto-secundario); font-size: 0.9rem; }
+.general-admin__profile h3 {
+  font-size: 1.2rem;
+  margin: 0;
+}
 
-.navegacion-admin { display: flex; flex-direction: column; gap: 0.5rem; }
+.general-admin__profile p {
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
 
-.nav-link {
+/* ELEMENTO: .general-admin__nav */
+.general-admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ELEMENTO: .general-admin__nav-link */
+.general-admin__nav-link {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -74,37 +96,66 @@ body {
   transition: all 0.3s ease;
 }
 
-.nav-link:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--texto-principal); }
-.nav-link.active { background-color: var(--color-primario); color: #fff;  }
-.nav-link i { width: 20px; text-align: center; }
-.footer-menu { margin-top: auto; }
-
-.volver-al-sitio {
-    color: var(--texto-secundario);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.8rem 1rem;
-    border-radius: 8px;
-    transition: all 0.3s ease;
+.general-admin__nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--texto-principal);
 }
 
-.volver-al-sitio:hover { background-color: rgba(211, 79, 79, 0.1); color: #ff6b6b; }
+/* MODIFICADOR: .general-admin__nav-link--active */
+.general-admin__nav-link--active {
+  background-color: var(--color-primario);
+  color: #fff !important; /* Ensure text is white when active */
+}
 
-/* --- CONTENIDO PRINCIPAL --- */
-.contenido-admin { 
-  flex-grow: 1; 
-  background-color: var(--color-contenedor-panel); 
-  border-radius: 12px; 
-  padding: 2rem; 
+.general-admin__nav-link i {
+  width: 20px;
+  text-align: center;
+}
+
+/* ELEMENTO: .general-admin__sidebar-footer */
+.general-admin__sidebar-footer {
+  margin-top: auto;
+}
+
+/* ELEMENTO: .general-admin__return-link */
+.general-admin__return-link {
+  color: var(--texto-secundario);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.general-admin__return-link:hover {
+  background-color: rgba(211, 79, 79, 0.1);
+  color: #ff6b6b;
+}
+
+/* --- CONTENIDO PRINCIPAL (BEM) --- */
+/* ELEMENTO: .general-admin__content */
+.general-admin__content {
+  flex-grow: 1;
+  background-color: var(--color-contenedor-panel);
+  border-radius: 12px;
+  padding: 2rem;
   transition: background-color 0.5s ease-in-out;
 }
 
-.seccion { display: none; }
-.seccion.active { display: block; }
+/* ELEMENTO: .general-admin__section */
+.general-admin__section {
+  display: none;
+}
 
-.encabezado-seccion {
+/* MODIFICADOR: .general-admin__section--active */
+.general-admin__section--active {
+  display: block;
+}
+
+/* ELEMENTO: .general-admin__header */
+.general-admin__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -114,65 +165,225 @@ body {
   transition: border-color 0.5s ease-in-out;
 }
 
-h1 { font-size: 1.8rem; }
-h2 { margin-bottom: 1rem; color: var(--texto-secundario); font-size: 1.2rem; }
-
-/* --- FORMULARIOS --- */
-.contenedor-formulario {
-    background-color: #2c2c2c;
-    padding: 2rem;
-    border-radius: 10px;
-    margin-bottom: 2.5rem;
-    transition: background-color 0.5s ease-in-out;
-}
-.grilla-formulario {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1.5rem;
-}
-.grilla-formulario textarea,
-.grilla-formulario input[name="imagen-evento"] { grid-column: 1 / -1; }
-
-.grilla-formulario input, .grilla-formulario select, .grilla-formulario textarea {
-    width: 95%;
-    padding: 2% 2%;
-    background-color: #1f1f1f;
-    border: 1px solid var(--color-borde);
-    border-radius: 8px;
-    color: var(--texto-principal);
-    font-size: 1rem;
-    transition: all 0.3s ease;
-}
-.grilla-formulario input:focus, .grilla-formulario select:focus, .grilla-formulario textarea:focus {
-    outline: none;
-    border-color: var(--color-primario);
+.general-admin__header h1 {
+  font-size: 1.8rem;
+  margin: 0; /* Reset margin for h1 inside header */
+  display: flex; /* Align icon and text */
+  align-items: center;
+  gap: 0.8rem;
 }
 
-/* --- TABLAS --- */
-.tabla-container { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--color-borde); vertical-align: middle; }
-thead { background-color: #2c2c2c; transition: background-color 0.5s ease-in-out; }
-tbody tr:hover { background-color: rgba(255, 255, 255, 0.03); }
-td img { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
+.general-admin__header h1 i {
+  font-size: 1.5rem; /* Slightly smaller icon */
+}
 
-/* --- ESTADÍSTICAS --- */
-.grid-estadisticas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
-.tarjeta-estadistica { background-color: #2c2c2c; border-radius: 10px; padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; transition: background-color 0.5s ease-in-out; }
-.icono-tarjeta { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; }
-.info-tarjeta { display: flex; flex-direction: column; }
-.info-tarjeta .valor { font-size: 2rem; font-weight: bold; }
-.info-tarjeta .descripcion { color: var(--texto-secundario); font-size: 0.9rem; }
+.general-admin__content h2 {
+    margin-bottom: 1rem;
+    color: var(--texto-secundario);
+    font-size: 1.2rem;
+    display: flex; /* Align icon and text */
+    align-items: center;
+    gap: 0.6rem;
+}
 
-/* --- BOTONES --- */
-.boton-primario { background-color: var(--color-primario); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 15px; }
-.boton-primario:hover { background-color: #00a041; transform: translateY(-2px); }
-.boton-editar, .boton-eliminar { background: none; border: 1px solid var(--color-borde); color: var(--texto-secundario); width: 35px; height: 35px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; }
-.boton-editar:hover { background-color: #f4a261; color: #fff; border-color: #f4a261; }
-.boton-eliminar:hover { background-color: #e76f51; color: #fff; border-color: #e76f51; }
+.general-admin__content h2 i {
+  font-size: 1rem; /* Slightly smaller icon */
+}
+
+
+/* --- FORMULARIOS (BEM) --- */
+/* ELEMENTO: .general-admin__form-container */
+.general-admin__form-container {
+  background-color: #2c2c2c;
+  padding: 2rem;
+  border-radius: 10px;
+  margin-bottom: 2.5rem;
+  transition: background-color 0.5s ease-in-out;
+}
+
+/* ELEMENTO: .general-admin__form-grid */
+.general-admin__form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Span textarea and file input across grid */
+.general-admin__form-grid textarea,
+.general-admin__form-grid input[name="event-image-url"] { /* Adjusted selector */
+  grid-column: 1 / -1;
+}
+
+.general-admin__form-grid input,
+.general-admin__form-grid select,
+.general-admin__form-grid textarea {
+  width: 100%; /* Changed from 95% */
+  padding: 0.8rem 1rem; /* Adjusted padding */
+  background-color: #1f1f1f;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  color: var(--texto-principal);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  box-sizing: border-box; /* Ensures padding is included in width */
+}
+
+.general-admin__form-grid input:focus,
+.general-admin__form-grid select:focus,
+.general-admin__form-grid textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(0, 200, 81, 0.15); /* Added focus shadow */
+}
+
+/* --- TABLAS (BEM) --- */
+/* ELEMENTO: .general-admin__table-wrapper */
+.general-admin__table-wrapper {
+  overflow-x: auto;
+  margin-top: 1.5rem; /* Add some space above the table */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: middle;
+}
+
+thead {
+  background-color: #2c2c2c;
+  transition: background-color 0.5s ease-in-out;
+}
+
+tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+td img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* --- ESTADÍSTICAS (BEM) --- */
+/* ELEMENTO: .general-admin__stats-grid */
+.general-admin__stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ELEMENTO: .general-admin__stat-card */
+.general-admin__stat-card {
+  background-color: #2c2c2c;
+  border-radius: 10px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  transition: background-color 0.5s ease-in-out;
+}
+
+/* ELEMENTO: .general-admin__stat-card-icon */
+.general-admin__stat-card-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #fff;
+  flex-shrink: 0; /* Prevent icon from shrinking */
+}
+
+/* ELEMENTO: .general-admin__stat-card-info */
+.general-admin__stat-card-info {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ELEMENTO: .general-admin__stat-card-value */
+.general-admin__stat-card-value {
+  font-size: 2rem;
+  font-weight: bold;
+  line-height: 1.2; /* Prevent large numbers from taking too much height */
+}
+
+/* ELEMENTO: .general-admin__stat-card-label */
+.general-admin__stat-card-label {
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+}
+
+/* --- BOTONES (BEM) --- */
+/* Componente reutilizable .general-admin__btn */
+.general-admin__btn {
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem; /* Standardized padding */
+  font-size: 0.9rem; /* Slightly smaller font */
+  text-decoration: none; /* Remove underline if used as link */
+}
+
+/* MODIFICADOR: .general-admin__btn--primary */
+.general-admin__btn--primary {
+  background-color: var(--color-primario);
+  color: #fff;
+  margin-top: 15px; /* Specific margin for form submit */
+}
+
+.general-admin__btn--primary:hover {
+  background-color: #00a041;
+  transform: translateY(-2px);
+}
+
+/* MODIFICADOR: .general-admin__btn--icon */
+.general-admin__btn--icon {
+  background: none;
+  border: 1px solid var(--color-borde);
+  color: var(--texto-secundario);
+  width: 35px;
+  height: 35px;
+  padding: 0; /* Reset padding for icon buttons */
+}
+
+/* ELEMENTO: .general-admin__table-actions (Contains icon buttons) */
+.general-admin__table-actions {
+
+    gap: 0.5rem;
+}
+
+/* MODIFICADOR: .general-admin__btn--edit */
+.general-admin__btn--edit:hover {
+  background-color: #f4a261;
+  color: #fff;
+  border-color: #f4a261;
+}
+
+/* MODIFICADOR: .general-admin__btn--delete */
+.general-admin__btn--delete:hover {
+  background-color: #e76f51;
+  color: #fff;
+  border-color: #e76f51;
+}
 
 /* ✅ ==================================
-✅ MODO CLARO PARA VISTA ADMIN
+✅ MODO CLARO PARA VISTA ADMIN (BEM)
 ✅ ==================================
 */
 
@@ -181,54 +392,55 @@ body.claro {
   color: var(--fondo-blanco-color);
 }
 
-body.claro .menu-lateral,
-body.claro .contenido-admin {
+body.claro .general-admin__sidebar,
+body.claro .general-admin__content {
   background-color: var(--fondo-blanco-contenedor);
 }
 
-body.claro .perfil-admin {
+body.claro .general-admin__profile {
   border-color: #ccc;
 }
 
-body.claro .perfil-admin img {
+body.claro .general-admin__profile img {
   border-color: #ccc;
 }
 
-body.claro .perfil-admin p,
-body.claro h2,
-body.claro .info-tarjeta .descripcion,
-body.claro .volver-al-sitio {
+body.claro .general-admin__profile p,
+body.claro .general-admin__content h2, /* Updated selector */
+body.claro .general-admin__stat-card-label,
+body.claro .general-admin__return-link {
   color: #555;
 }
 
-body.claro .nav-link {
+body.claro .general-admin__nav-link {
   color: #555;
 }
 
-body.claro .nav-link:hover {
+body.claro .general-admin__nav-link:hover {
   background-color: rgba(0, 0, 0, 0.05);
   color: #000;
 }
 
-body.claro .nav-link.active {
+body.claro .general-admin__nav-link--active {
   background-color: var(--color-primario);
-  color: #fff;
+  color: #fff !important; /* Ensure contrast */
 }
 
-body.claro .encabezado-seccion,
-body.claro th, body.claro td {
+body.claro .general-admin__header,
+body.claro th,
+body.claro td {
   border-color: #ddd;
 }
 
-body.claro .contenedor-formulario,
+body.claro .general-admin__form-container,
 body.claro thead,
-body.claro .tarjeta-estadistica {
+body.claro .general-admin__stat-card {
   background-color: #f0f0f0;
 }
 
-body.claro .grilla-formulario input, 
-body.claro .grilla-formulario select, 
-body.claro .grilla-formulario textarea {
+body.claro .general-admin__form-grid input,
+body.claro .general-admin__form-grid select,
+body.claro .general-admin__form-grid textarea {
   background-color: #fff;
   border-color: #ccc;
   color: #333;
@@ -238,23 +450,65 @@ body.claro tbody tr:hover {
   background-color: rgba(0, 0, 0, 0.03);
 }
 
-body.claro .boton-editar, 
-body.claro .boton-eliminar {
+body.claro .general-admin__btn--icon {
   border-color: #ccc;
   color: #555;
 }
 
-/* --- RESPONSIVIDAD --- */
+/* --- RESPONSIVIDAD (BEM) --- */
 @media (max-width: 1200px) {
-  .panel-principal { flex-direction: column; }
-  .menu-lateral { width: 100%; flex-direction: row; justify-content: space-between; }
-  .perfil-admin, .footer-menu { display: none; }
-  .navegacion-admin { flex-direction: row; }
-  .nav-link span { display: none; }
+  .general-admin {
+    flex-direction: column;
+  }
+  .general-admin__sidebar {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center; /* Center items vertically */
+    padding: 0.5rem 1rem;
+  }
+  .general-admin__profile,
+  .general-admin__sidebar-footer { /* Hide footer on smaller screens too */
+    display: none;
+  }
+  .general-admin__nav {
+    flex-direction: row;
+    gap: 0.5rem; /* Adjust gap for horizontal layout */
+  }
+  .general-admin__nav-link span {
+    display: none;
+  }
+   .general-admin__nav-link i {
+    font-size: 1.2rem; /* Ensure icons are visible */
+  }
+  .general-admin__nav-link {
+     padding: 0.8rem; /* Adjust padding for icon-only */
+  }
+
 }
 
 @media (max-width: 768px) {
-    .grilla-formulario { grid-template-columns: 1fr; }
-    .navegacion-admin { gap: 0.2rem; }
-    .nav-link { padding: 0.8rem; }
+  .general-admin__form-grid {
+    grid-template-columns: 1fr; /* Stack form elements */
+  }
+  .general-admin__nav {
+      gap: 0.2rem; /* Reduce gap further */
+  }
+  .general-admin__nav-link {
+      padding: 0.6rem; /* Smaller padding */
+  }
+   .general-admin__header {
+      flex-direction: column; /* Stack header elements */
+      align-items: flex-start; /* Align header items left */
+      gap: 0.8rem;
+   }
+   .general-admin__stats-grid {
+      grid-template-columns: 1fr; /* Stack stat cards */
+   }
+   .general-admin__content {
+       padding: 1.5rem; /* Reduce content padding */
+   }
+   .general-admin__form-container {
+       padding: 1.5rem; /* Reduce form padding */
+   }
 }
