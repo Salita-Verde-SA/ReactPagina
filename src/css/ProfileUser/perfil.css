@@ -411,7 +411,6 @@ background: var(--color-surface);
 }
 
 .activityListCard:hover {
-  
   background-color: var(--color-surface-hover);
 }
 
