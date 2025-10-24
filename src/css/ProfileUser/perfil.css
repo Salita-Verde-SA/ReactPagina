@@ -1,347 +1,548 @@
-/* --------- ESTILOS GLOBALES --------- */
+/* --- VARIABLES GLOBALES Y ESTILOS BASE --- */
+:root {
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Colores Modo Oscuro (Default) */
+  --color-background: #121212;
+  --color-surface: #171717; /* Contenedores */
+  --color-surface-hover: #282828; /* Hover de tarjetas */
+  --color-primary-text: #ffffff;
+  --color-secondary-text: #aaaaaa;
+  --color-border: #333333;
+  --color-accent: #1DB954; /* Un verde "Spotify" para acentos */
+
+  /* Tamaños y espaciados */
+  --spacing-base: 20px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-circle: 50%;
+  --transition-speed: 0.3s ease;
+
+  /* Nuevo color de fondo para el header con la imagen */
+  --color-header-bg-start: rgba(23, 23, 23, 0.7); /* Transparente oscuro */
+  --color-header-bg-end: rgba(23, 23, 23, 1); /* Más oscuro abajo */
+}
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Arial", sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-family-base);
 }
 
 body {
-    background-color: #121212;
-    color: #ffffff;
-    min-height: 100vh;
-    transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
-    margin: 0;
-    padding: 0;
-    width: 100%;
+  background-color: var(--color-background);
+  color: var(--color-primary-text);
+  min-height: 100vh;
+  transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
 }
 
+/* --- MODO CLARO --- */
 body.claro {
-    background: #f5f5f5;
-    color: #333;
-    transition: all 0.5s ease-in-out;
+  --color-background: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-surface-hover: #eeeeee;
+  --color-primary-text: #333333;
+  --color-secondary-text: #666666;
+  --color-border: #dddddd;
+
+  --color-header-bg-start: rgba(255, 255, 255, 0.7);
+  --color-header-bg-end: rgba(255, 255, 255, 1);
 }
 
-#footer {
-    width: 100%;
+/* --- ESTRUCTURA PRINCIPAL (LAYOUT) --- */
+.profileLayout {
+  display: flex;
+  padding: var(--spacing-base);
+  gap: var(--spacing-base);
+  width: 100%;
+
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
-/* --------- CONTENEDOR PRINCIPAL CON FONDOS --------- */
-
-.contenedor-principal-fondo {
-    display: flex;
-    padding: 0px 20px 25px 20px;
-    gap: 20px;
-    border-radius: 15px;
-    margin: 20px;
-    flex: 1;
+/* --- BARRA LATERAL IZQUIERDA --- */
+.profileSidebar {
+  width: 22%;
+  min-width: 240px;
+  background-color: var(--color-surface);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-base);
+  position: sticky;
+  top: 70px;
+  align-self: flex-start;
+  max-height: calc(100vh - (var(--spacing-base) * 2));
+  overflow-y: auto;
+  transition: background-color var(--transition-speed);
+  
 }
 
-/* --------- BARRA LATERAL IZQUIERDA CON FONDO --------- */
-
-.barra-lateral-izquierda {
-    width: 20%;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    /* background-color: none; se eliminó la propiedad con valor 'none' */
-    border-radius: 10px;
-    padding: 15px;
-    min-width: 220px; /* Ancho mínimo para que no se deforme el texto */
-    position: sticky;
-    top: 70px;
-    align-self: flex-start;
-    max-height: calc(100vh - 80px);
-    overflow-y: auto;
-    transition: all 0.5s ease-in-out;
+.sidebarTitle {
+    
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-secondary-text);
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.elemento-barra-lateral {
-    display: flex;
-    align-items: center;
-    text-align: center;
-    color: #ffffff;
-    text-decoration: none;
-    transition: all 0.5s ease-in-out;
+.sidebarList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.elemento-barra-lateral img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50px;
-    margin-bottom: 5px;
+.sidebarItem {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-md);
+  color: var(--color-primary-text);
+  text-decoration: none;
+  transition: background-color var(--transition-speed);
+  font-weight: 500;
 }
 
-.elemento-barra-lateral span {
-    font-size: 15px;
-    margin-left: 5%;
-    transition: all 0.5s ease-in-out;
+.sidebarItem:hover {
+  background-color: var(--color-surface-hover);
 }
 
-body.claro .elemento-barra-lateral span {
-    color: #333;
-    transition: all 0.5s ease-in-out;
+.sidebarItem__image {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-circle);
+  object-fit: cover;
 }
 
-/* El selector '.elemento-barra-lateral-derecha span' fue eliminado por no estar presente en el HTML */
-
-/* CONTENEDOR PERFIL */
-
-.contenedor-perfil {
-    position: relative;
-    background-color: #171717;
-    display: flex;
-    /* justify-content: space-between; (Se puede quitar si solo tiene un hijo) */
-    flex-direction: row; /* CAMBIO CLAVE: Usa row para alinear foto y nombre */
-    align-items: center; /* Alineación al inicio, para que los elementos se peguen al center */
-    gap: 30px; /* Espacio entre la foto y el contenedor del nombre */
-    width: 700px;
-    height: auto;
-    padding: 50px;
-    border-radius: 10px;;
-    flex: 2;
-    margin-left: 0px;
-    margin-right: 15px;
-    transition: all 0.5s ease-in-out;
-    flex-wrap: wrap; 
+.sidebarItem__label {
+  font-size: 0.9rem;
 }
 
-body.claro .contenedor-perfil {
-    /* La sintaxis #CCCCCCCC no es válida para RGB/Hex. Se asume que quisiste poner un gris claro válido. */
-    background-color: #ccc; 
-    transition: all 0.5s ease-in-out;
+/* --- CONTENIDO PRINCIPAL (DERECHA) --- */
+.profileContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-base) * 2); 
+  min-width: 0;
 }
 
-.circulo-foto-perfil {
-    position: relative;
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: transform 0.5s ease;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #333;
-    overflow: hidden;
-    /* Para asegurar que no interfiera con el Nombre-perfil-container */
-    flex-shrink: 0; 
+/* --- ENCABEZADO DEL PERFIL --- */
+.profileHeader {
+  position: relative;
+  /* --- CAMBIOS CLAVE AQUÍ --- */
+  height: 300px; /* Altura fija para la imagen de fondo */
+  display: flex;
+  align-items: flex-end; /* Alinea el contenido (foto y nombre) abajo */
+  padding: 0; /* Quitamos padding aquí, se lo damos al content */
+  border-radius: var(--border-radius-lg);
+  overflow: hidden; /* Asegura que la imagen de fondo y el gradiente no se desborden */
+    background: var(--color-surface);
+  /* Imagen de fondo y gradiente */
+  
 }
 
-.circulo-foto-perfil img{
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-/* lapiz de cambiar foto */
-
-.cambiar-foto {
-    position: absolute;
-    background-color: rgba(0, 0, 0, 0.5);
-    width: 100%;
-    height: 100%;
-    color: white;
-    padding: 5px;
-    font-size: 14px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    /* object-position: center; (Propiedad CSS inválida aquí) */
-    font-size: 24px;
-    text-align: center;
-}
-
-.icono-lapiz{
-    color: white;
-    font-size: 24px;
-    padding: 56px;
-}
-
-.circulo-foto-perfil:hover .cambiar-foto {
-    opacity: 1;
-    transform: scale(1.05);
-}
-
-/* ------------------- ESTILOS DE EDICIÓN DE NOMBRE ------------------- */
-
-/* Contenedor del nombre (display mode) */
-.nombre-usu-display {
-    /* Inicialmente visible. Contiene H1 (NOMBRE) y el lápiz de edición (si lo agregas) */
-    display: flex; 
-    align-items: center;
-    gap: 2px;
-    cursor: pointer;
-    /* MEJORA CLAVE: Usa clamp(MIN, IDEAL(VW), MAX) para controlar el tamaño de fuente */
-    font-size: clamp(1.3rem, 5vw, 4rem); 
-    /* Permite que el contenedor del nombre ocupe solo el espacio que necesita */
-    flex-shrink: 1; 
-    /* Asegura que el nombre largo se ajuste si es necesario (generalmente no necesario con h1) */
-    margin-bottom: 5px; /* Separación del contador */
-}
-
-.nombre-usu-display h1 {
-    margin: 0;
-    margin-right: 0px;
-}
-
-/* Campo de edición (edit mode) */
-.campo-nombre-usuario {
-    /* Por defecto, lo controla JS (style="display: none;") */
-    display: flex; 
-    flex-direction: row; 
-    align-items: center;
-    gap: 10px;
-}
-
-.nombre-usuario-input-style {
-    padding: 8px;
-    border-radius: 20px;
-    border: 1px solid #999999;
-    background-color: #333;
-    color: white;
-    width: 250px;
-    height: 35px;
-    text-align: center;
+/* Nuevo contenedor para el contenido dentro del header */
+.profileHeader__content {
+  display: flex;
+  align-items: center; /* Alinea foto y texto */
+  gap: 30px;
+  padding: 40px; /* Padding interno */
+  width: 100%; /* Ocupa todo el ancho */
+  position: relative; /* Para que esté sobre el fondo */
+  z-index: 1; /* Asegura que esté por encima del fondo y el gradiente */
 }
 
 
-
-.guardar-nombre-btn, .cancelar-nombre-btn {
-    padding: 8px 15px;
-    border-radius: 20px;
-    border: none;
-    background-color: #333;
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+.profileShareButton {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 8px 12px;
+  border-radius: var(--border-radius-md);
+  border: none;
+  background-color: var(--color-surface-hover);
+  color: var(--color-primary-text);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 2; /* Mayor que el contenido para estar encima de todo */
+  transition: all var(--transition-speed);
 }
 
-.guardar-nombre-btn:hover, .cancelar-nombre-btn:hover {
-    background-color: #555;
+.profileShareButton:hover {
+  background-color: var(--color-border);
+  transform: scale(1.05);
 }
 
-/* * Las siguientes reglas fueron eliminadas por ser redundantes, no tener función o apuntar a selectores inexistentes:
-* .nombre-usu
-* .nombre-usu h1
-* .nombre-usuario (Clase genérica, mejor usar .nombre-usuario-input-style)
-* .nombre-usu-display i (No hay un ícono dentro de este div en tu HTML actual)
-* body.claro .elemento-barra-lateral-derecha span 
-* h2.claro
-*/
-
-/* BOTON COMPARTIR */
-
-.boton-compartir-perfil {
-    position: absolute; /* Permite posicionarlo con top/right */
-    top: 20px;          /* Separación del borde superior */
-    right: 20px;        /* Separación del borde derecho */
-    /* Estilos visuales */
-    padding: 8px 12px;
-    border-radius: 9px;
-    border: none;
-    background-color: #333333; /* Fondo oscuro */
-    color: white;
-    cursor: pointer;
-    font-size: 12px;
-    z-index: 10; /* Asegura que esté por encima de otros elementos */
-    transition: all 0.5s ease-in-out;
+/* Avatar del Perfil */
+.profileAvatar {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: var(--border-radius-circle);
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: hidden; 
+  border: 4px solid var(--color-surface); /* Borde para que la foto destaque */
 }
 
-.boton-compartir-perfil:hover {
-    background-color: #555;
+.profileAvatar__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* Estilo para el modo claro */
-body.claro .boton-compartir-perfil {
-    background-color: #f5f5f5;
-    color: #333;
-    transition: all 0.5s ease-in-out;
+.profileAvatar__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--transition-speed);
 }
 
-/* Contenedor Perfil */
-
-.Nombre-perfil-container {
-    position: relative;
-    display: flex;
-    flex-direction: column; /* Apila el nombre y el contador */
-    align-items: flex-start; /* Alinea todo el contenido a la izquierda */
-    justify-content: center; /* Centra el contenido si hay espacio extra */
+.profileAvatar__icon {
+  color: white;
+  font-size: 2.5rem;
 }
 
-/* ESTILOS PARA EL CONTADOR DE SEGUIDORES */
-#contador-seguidores {
-    margin-top: 1px; /* Pequeña separación del nombre */
-    font-size: 1.2rem;
-    color: #aaaaaa; /* Un color más sutil que el nombre principal */
-    font-weight: normal;
-    /* Asegurar que el texto se reduzca en pantallas pequeñas */
-    font-size: clamp(1rem, 2vw, 1.2rem); 
-    transition: all 0.5s ease-in-out;
+.profileAvatar:hover .profileAvatar__overlay {
+  opacity: 1;
 }
 
-/* Ajuste necesario para el modo claro */
-body.claro #contador-seguidores {
-    color: #666; 
-    transition: all 0.5s ease-in-out;
+/* Info del Perfil (Nombre y Stats) */
+.profileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0; 
 }
 
-#PenEdit {
-    font-size: 45px;
-    font-size: clamp(1.3rem, 2.6vw, 4rem); 
-    color: #ffffff;
-    border-radius: 100%;
-    padding: 0px;
-    transition: color 0.5s ease-in-out;
+/* Nombre (Visualización) */
+.profileInfo__nameDisplay {
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
-body.claro #PenEdit {
-    color: #333;
-    cursor: pointer;
-    transition: color 0.5s ease-in-out;
-    background-color: transparent;
-    border-radius: 100px;
+.nameDisplay__name {
+  /* --- AJUSTE AQUÍ: el tope máximo es 5.5rem ahora --- */
+  font-size: clamp(2rem, 6vw, 5.5rem); 
+  font-weight: 800;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-#PenEdit:hover {
-    color: rgb(0, 255, 13);
-    cursor: pointer;
-    transition: 0s ease-in-out;
+.nameDisplay__editIcon {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--color-secondary-text);
+  cursor: pointer;
+  transition: color var(--transition-speed);
 }
 
-body.claro #PenEdit:hover {
-    color: rgb(0, 255, 13);
-    cursor: pointer;
-    transition: 0s ease-in-out;
+.nameDisplay__editIcon:hover {
+  color: var(--color-primary-text);
+}
+
+/* Nombre (Edición) */
+.profileInfo__editForm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.editForm__input {
+  padding: 10px 15px;
+  border-radius: 50px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-hover);
+  color: var(--color-primary-text);
+  font-size: 1.2rem;
+  font-weight: 600;
+  width: 280px;
+  max-width: 100%;
+}
+
+.editForm__button {
+  padding: 10px 20px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all var(--transition-speed);
+}
+
+.editForm__button--save {
+  background-color: var(--color-accent);
+  color: var(--color-background);
+}
+.editForm__button--save:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+.editForm__button--cancel {
+  background-color: var(--color-surface-hover);
+  color: var(--color-primary-text);
+}
+.editForm__button--cancel:hover {
+  background-color: var(--color-border);
+}
+
+/* Estadísticas del Perfil */
+.profileStats {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.profileStats__item {
+  font-size: 1rem;
+  color: var(--color-primary-text);
+}
+
+.profileStats__item strong {
+  font-weight: 700;
+  margin-right: 5px;
+}
+
+/* --- TÍTULO DE SECCIÓN GENÉRICO --- */
+.sectionTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: var(--spacing-base);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --- NUEVA SECCIÓN: ACTIVIDAD FIJADA (GRID) --- */
+
+
+.pinned__grid {
+    
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--spacing-base);
+}
+
+.pinnedCard {
+
+background: var(--color-surface);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  transition: background-color var(--transition-speed);
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.pinnedCard:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.pinnedCard__imageContainer {
+  position: relative;
+  width: 100%;
+  padding-top: 100%; /* Aspect-ratio 1:1 */
+}
+
+.pinnedCard__image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pinnedCard__info {
+  padding: 15px;
+}
+
+.pinnedCard__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary-text);
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinnedCard__type {
+  font-size: 0.9rem;
+  color: var(--color-secondary-text);
+  font-weight: 500;
 }
 
 
-/* ESTILOS PARA PANTALLA CHICA (TABLET/MÓVIL) */
+/* --- SECCIÓN ACTIVIDAD RECIENTE (LISTA) --- */
+.profileActivity__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; 
+  
+}
+
+.activityListCard {
+      background: var(--color-surface);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-radius: var(--border-radius-md);
+  transition: background-color var(--transition-speed);
+  cursor: pointer;
+}
+
+.activityListCard:hover {
+  background-color: var(--color-surface);
+}
+
+.listCard__image {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: var(--border-radius-md);
+  flex-shrink: 0;
+}
+
+.listCard__info {
+  flex-grow: 1; 
+  min-width: 0; 
+}
+
+.listCard__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-primary-text);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listCard__type {
+  font-size: 0.85rem;
+  color: var(--color-secondary-text);
+}
+
+.listCard__options {
+  font-size: 1.1rem;
+  color: var(--color-secondary-text);
+  padding: 5px;
+}
+
+/* --- ESTILOS RESPONSIVOS (MÓVIL Y TABLET) --- */
 @media (max-width: 992px) {
-
-  /* 1. Cambiamos el contenedor principal a un diseño de columna */
-  .contenedor-principal-fondo {
-    flex-direction: column; /* Apila los elementos verticalmente */
-    align-items: center;    /* Centra los hijos (perfil y favoritos) */
-    margin: 10px;           /* Reducimos el margen en pantallas chicas */
+  .profileLayout {
+    flex-direction: column;
+    padding: 10px;
+    gap: 15px;
   }
 
-  /* 2. Hacemos que la barra de favoritos ocupe todo el ancho y la mandamos abajo */
-  .barra-lateral-izquierda {
-    position: static;       /* Quitamos el 'sticky' para que fluya con el resto */
-    width: 100%;            /* Ocupa todo el ancho disponible */
-    max-width: 700px;       /* Un ancho máximo para que no se vea mal en tablets */
-    order: 2;               /* MUY IMPORTANTE: La mandamos al final */
-    max-height: none;       /* Quitamos la altura máxima y el scroll interno */
-    margin-top: 25px;       /* Añadimos un espacio arriba para separarla del perfil */
-    top: auto;              /* Reseteamos la posición 'top' */
+  .profileSidebar {
+    position: static;
+    width: 100%;
+    order: 2; 
+    max-height: none;
+    top: auto;
   }
 
-  /* 3. Ajustamos el contenedor del perfil para que sea flexible y lo ponemos arriba */
-  .contenedor-perfil {
-    width: 100%;            /* Ocupa todo el ancho disponible */
-    max-width: 700px;       /* Mantenemos la consistencia del ancho máximo */
-    order: 1;               /* MUY IMPORTANTE: Lo ponemos primero */
-    margin-right: 0;        /* Eliminamos el margen derecho que ya no es necesario */
+  .profileContent {
+    width: 100%;
+    order: 1; 
+    gap: 20px;
   }
+
+ .profileHeader {
+    flex-direction: column; 
+    text-align: center;
+    padding: 20px; /* Reducimos el padding general para que la imagen tenga más espacio */
+    
+    /* --- CAMBIOS CLAVE AQUÍ --- */
+    height: auto; /* Quitamos la altura fija en móvil */
+    min-height: 250px; /* Establecemos una altura mínima para que el fondo siempre se vea */
+    
+    /* Alineamos el contenido al centro para la vista móvil */
+    align-items: center; 
+    justify-content: center; /* Centramos verticalmente si hay espacio */
+  }
+.profileHeader__content {
+    flex-direction: column;
+    text-align: center;
+    padding: 0; /* Ya no necesita padding, el header lo tiene */
+    gap: 15px; /* Ajusta el espacio entre avatar y nombre */
+  }
+.profileAvatar {
+    width: 150px; 
+    height: 150px;
+    border-width: 5px; 
+    margin-bottom: 0px; /* Eliminamos el margin-bottom aquí, el gap del content lo maneja */
+    margin-top: 10px; /* Un pequeño margen superior si el header no es lo suficientemente alto */
+  }
+  .profileInfo {
+    align-items: center; 
+  }
+.nameDisplay__name {
+    font-size: 2.7rem; 
+  }
+  .profileInfo__nameDisplay {
+    justify-content: center;
+  }
+.profileStats {
+    justify-content: center;
+    gap: 15px; /* Reducir un poco el espacio entre stats en móvil */
+  }
+
+  /* Aseguramos que el botón de compartir no se meta con el avatar */
+  .profileShareButton {
+    top: 15px; /* Un poco más arriba */
+    right: 15px; /* Más cerca del borde */
+  }
+  .profileStats {
+    justify-content: center; 
+    gap: 20px;
+  }
+  
+  .profileInfo__editForm {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .editForm__input {
+    width: 100%;
+  }
+}
+@media (max-width: 992px) {
+  .profileLayout {
+    flex-direction: column;
+  }
+
+  .profileSidebar {
+  position: static;
+  width: 100%;
+  order: 2;
+}
+/* Modo claro para el header */
+body.claro .profileHeader {
+  background: 
+    linear-gradient(to top, var(--color-header-bg-end) 0%, var(--color-header-bg-start) 40%, transparent 100%),
+    url('/img/backgrounds/profile-cover-light.jpg') no-repeat center center/cover; /* <--- REEMPLAZA ESTA IMAGEN DE MODO CLARO */
+}
 }
