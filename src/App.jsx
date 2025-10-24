@@ -12,7 +12,17 @@ import IniciarSesion from './pages/IniciarSesion';
 import Registrarse from './pages/Registrarse';
 import Carrito from './pages/Carrito';
 import Perfil from './pages/Perfil';    
-
+import Configuraciones from './pages/Configuraciones';
+import EditarPerfil from './pages/EditarPerfil';  
+import NotificacionesConfig from './pages/NotificacionesConfig';
+import IdiomaRegion from './pages/IdiomaRegion';
+import EliminarCuenta from './pages/EliminarCuenta';
+import EditarFormasPago from './pages/EditarFormasPago';
+import HistorialCompras from './pages/HistorialCompras';
+import CambiarContrasena from './pages/CambiarContrasena';
+import AutenticacionDosFactores from './pages/AutenticacionDosFactores';
+import DispositivosConectados from './pages/DispositivosConectados';
+import PoliticaPrivacidad from './pages/PoliticaPrivacidad';
 
 const useThemeManager = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -67,6 +77,17 @@ function App() {
           <Route path="/" element={<PaginaPrincipal />} />
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/perfil" element={<Perfil />} />
+          <Route path='/configuracion' element={<Configuraciones />} />
+          <Route path='/editar-perfil' element={<EditarPerfil/>} />
+          <Route path='/notificaciones-config' element={<NotificacionesConfig/>} />
+          <Route path='/idioma-region' element={<IdiomaRegion/>} />
+          <Route path='/eliminar-cuenta' element={<EliminarCuenta/>} />
+          <Route path='/editar-formas-pago' element={<EditarFormasPago/>} />
+          <Route path='/historial-compras' element={<HistorialCompras/>} />
+          <Route path='/cambiar-contrasena' element={<CambiarContrasena/>} />
+          <Route path='/autenticacion-dos-factores' element={<AutenticacionDosFactores/>} />
+          <Route path='/dispositivos-conectados' element={<DispositivosConectados/>} />
+          <Route path='/politica-privacidad' element={<PoliticaPrivacidad/>} />
         </Route>
 
         <Route element={<AuthLayout />}>
