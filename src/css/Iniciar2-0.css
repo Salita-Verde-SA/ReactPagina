@@ -76,13 +76,17 @@ body.claro {
   color: var(--fondo-blanco-color);
 }
 
+#root {
+  padding: -12px;
+}
 /* --------- CONTENEDOR PRINCIPAL CON FONDOS --------- */
 .contenedor-principal-fondo {
-  display: flex;
-  padding: 0px 20px 25px 20px;
-  gap: 20px;
-  border-radius: 15px;
-  margin: 20px;
+    display: flex;
+    padding: 0px 20px 25px 20px;
+    gap: 20px;
+    border-radius: 15px;
+    margin: 20px;
+    flex: 1;
 }
 
 /*
@@ -545,16 +549,17 @@ body.claro .acordeon-contenido {
 
   /* 3. Ajustamos el layout principal */
   .contenedor-principal-fondo {
-    flex-direction: column;
-    margin: 10px;
-    padding: 10px;
-    gap: 10px;
-  }
+  margin: 50px 20px;
+  display: flex;
+  padding: 0px 20px 25px 20px;
+  gap: 20px;
+  border-radius: 15px;
+}
 
   .contenido-principal {
     width: 100%;
     order: 2;
-    /* Lo mandamos debajo de los filtros */
+
   }
 
   .foto-event {
