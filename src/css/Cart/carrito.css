@@ -580,8 +580,8 @@ body.claro .tarjeta-regalo {
 
 /* Botón de regalo */
 .boton-regalo {
-  background-color: #555; /* Gris oscuro por defecto */
-  color: #ccc;
+  background-color: #4d4e; /* Gris oscuro por defecto */
+  color: #222;
   border: none;
   padding: 0; /* Sin padding */
   border-radius: 50%;
@@ -595,8 +595,8 @@ body.claro .tarjeta-regalo {
   flex-shrink: 0; /* Evitar que se encoja */
 }
 body.claro .boton-regalo {
-    background-color: #ddd;
-    color: #555;
+    background-color: #4d4e;
+    color: #222;
 }
 
 .boton-regalo i {
@@ -606,13 +606,13 @@ body.claro .boton-regalo {
 /* --- REGLA MODIFICADA --- */
 /* Usamos el .activo del CSS original para la funcionalidad */
 .boton-regalo.activo {
-  background-color: rgb(55, 199, 7); /* Rojo para indicar 'activo' */
-  color: #000; /* Texto negro */
+  background-color: #e44f; /* Rojo para indicar 'activo' */
+  color: #222; /* Texto negro */
   transform: rotate(360deg); /* Mantenemos la animación moderna */
 }
 body.claro .boton-regalo.activo {
-  background-color: rgb(55, 199, 7);
-  color: white;
+  background-color: #e44f;
+  color: #222;
 }
 /* Mantenemos el cambio de ícono del CSS "bonito" */
 .boton-regalo.activo i::before {
