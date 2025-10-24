@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'; // Added useState
+import { useEffect, useState } from 'react'; // Added useState
 
 // 1. Importar los estilos CSS locales con el nuevo nombre si aplica
-import '../css/AdminDeveloper/vistaAdmin.css';
+import '../css/AdminDeveloper/VistaAdmin.css';
 import '../css/variables-globales.css';
 
 // Componente VistaAdministrador
