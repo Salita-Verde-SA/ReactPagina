@@ -399,7 +399,7 @@ background: var(--color-surface);
 }
 
 .activityListCard {
-      background: var(--color-surface);
+  background: var(--color-surface);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -411,7 +411,8 @@ background: var(--color-surface);
 }
 
 .activityListCard:hover {
-  background-color: var(--color-surface);
+  
+  background-color: var(--color-surface-hover);
 }
 
 .listCard__image {
