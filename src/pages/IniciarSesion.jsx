@@ -26,22 +26,6 @@ function IniciarSesion() {
 
                 <header className="login-header" id="headernone">
                     
-                    {/* --- BLOQUE DEL INTERRUPTOR ELIMINADO --- */}
-                    {/* <div className="tema-claro-oscuro-header">
-                        <i className='bx bx-moon'></i>
-                        <label className="interruptor" id="toggle">
-                            <input
-                                type="checkbox"
-                                checked={!isDarkMode}
-                                readOnly
-                            />
-                            <span className="deslizador"></span>
-                        </label>
-                        <i className='bx bx-sun'></i>
-                    </div> */}
-                    {/* --- FIN DEL BLOQUE ELIMINADO --- */}
-
-                    {/* Dejamos solo el logo y los botones */}
                     <div className="inicio-cuenta-header">
                         <Link to="/">
                             <img

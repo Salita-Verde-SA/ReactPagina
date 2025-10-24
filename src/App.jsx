@@ -27,6 +27,7 @@ import VistaAdminBoliche from './pages/VistaAdminBoliche';
 import VistaAdministrador from './pages/VistaAdministrador';
 import MiCalendario from './pages/MiCalendario';
 import Favoritos from './pages/Favoritos';
+import VistaPrevia from './pages/VistaPrevia';
 
 const useThemeManager = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -96,6 +97,7 @@ function App() {
           <Route path='/vista-administrador' element={<VistaAdministrador />} />
           <Route path="/calendario" element={<MiCalendario />} />
           <Route path="/favoritos" element={<Favoritos />} />
+          <Route path="/vista-previa" element={<VistaPrevia />} />
           
         </Route>
 

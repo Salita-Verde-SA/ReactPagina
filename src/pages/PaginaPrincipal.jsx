@@ -54,7 +54,7 @@ const tiposDeEvento = [
 // --- Componente Principal de la Página ---
 
 function IniciarPrincipal() {
-  
+
   // --- Lógica del Acordeón (de iniciar2-0.js) ---
   const [openAccordion, setOpenAccordion] = useState(null); // 'generos' o 'tipos'
   const generosPanelRef = useRef(null);
@@ -141,14 +141,20 @@ function IniciarPrincipal() {
 
         {/* --- Contenido Principal --- */}
         <div className="contenido-principal">
-          <div className="banner">
-            <h2>Guaymallén</h2>
-            <p>Viernes 22, Agosto</p>
-          </div>
+
+
+            <Link to="/vista-previa" className="banner">
+              
+              <h2>Guaymallén</h2>
+                <p>
+                  Viernes 22, Agosto
+                </p>
+              </Link>
+   
 
           <div className="eventos-destacados">
             <div className="tarjeta-recomendado">
-              
+
               <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
               <div className="informacion">
                 <p>Nanutria<br />14/09</p>
@@ -252,7 +258,7 @@ function IniciarPrincipal() {
                   { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' }
                 ]} />
               </div>
-              
+
               <div className="tarjeta-recomendado">
                 <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
                 <div className="informacion">
