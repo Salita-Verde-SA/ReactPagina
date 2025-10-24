@@ -53,7 +53,7 @@ body.claro .Amigos-que-asistiran img {
 }
 
 body.claro .circulo-amigos-adicionales {
-  border: 3px solid var(--borde-amigos-claro, #cccccccc);
+  border: 3px solid var(--borde-amigos-claro, #cccccc);
 }
 
 /* --------- ESTILOS GLOBALES --------- */
@@ -167,6 +167,10 @@ body.claro .contenido-principal p {
 
 .banner:hover {
   transform: perspective(1000px) rotateX(3deg) translateY(-1px) scale(1.01);
+  
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+
+  transition: box-shadow 0.2s ease-in-out;
 }
 
 .banner h2 {
@@ -196,8 +200,9 @@ body.claro h6 {
 .eventos-destacados,
 .eventos-recomendados {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 20px;
+  /* Cambia 180px a un valor menor, por ejemplo 160px */
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 15px; /* Puedes reducir el espacio si quieres que estén más juntas */
 }
 
 .secciones {
@@ -215,20 +220,35 @@ body.claro h6 {
 }
 
 .tarjeta-recomendado {
+  /* width: 70%; */ /* <--- LÍNEA ELIMINADA */
   overflow: hidden;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  transition: transform 0.5s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background-color: rgba(0,0,0,0.1); /* Fondo sutil */
+  border-radius: 10px; /* Borde suave */
+  padding: 10px; /* Padding interno */
 }
 
-.Foto-event {
+body.claro .tarjeta-recomendado {
+  background-color: rgba(0,0,0,0.05);
+}
+
+.tarjeta-recomendado:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.foto-event { /* Renombrado de Foto-event a foto-event si así está en tu JSX/HTML */
   width: 100%;
-  height: 180px; /* Altura consistente para las imágenes */
-  border-radius: 10px;
+  
+  /* height: 100%; */ /* Quitado, aspect-ratio lo maneja */
+  aspect-ratio: 1 / 1; /* Para mantener la imagen cuadrada */
+  border-radius: 8px; /* Borde interno suave */
   object-fit: cover;
   display: block;
+  margin-bottom: 10px; /* Espacio antes de la info */
 }
 
 .tarjeta-recomendado .informacion {
@@ -376,8 +396,12 @@ body.claro .acordeon-contenido{
 */
 @media (max-width: 992px) {
     /* 1. Ocultamos las barras laterales originales */
-    .barra-lateral-izquierda,
+    
     .barra-lateral-derecha {
+        display: none;
+    }
+
+    .barra-lateral-izquierda {
         display: none;
     }
     
@@ -397,5 +421,12 @@ body.claro .acordeon-contenido{
     .contenido-principal {
         width: 100%;
         order: 2; /* Lo mandamos debajo de los filtros */
+    }
+
+    .foto-event {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      /* object-fit: cover; ya está aplicado arriba */
     }
 }

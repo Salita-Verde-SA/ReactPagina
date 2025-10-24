@@ -166,6 +166,18 @@ function IniciarPrincipal() {
                 <p>Talk<br />14/09</p>
               </div>
             </div>
+            <div className="tarjeta-recomendado">
+              <img src="/img/img-eventos/image 27.png" className="foto-event" alt="" />
+              <div className="informacion">
+                <p>Talk<br />14/09</p>
+              </div>
+            </div>
+            <div className="tarjeta-recomendado">
+              <img src="/img/img-eventos/image 27.png" className="foto-event" alt="" />
+              <div className="informacion">
+                <p>Talk<br />14/09</p>
+              </div>
+            </div>
           </div>
 
           <div className="secciones">
@@ -181,6 +193,18 @@ function IniciarPrincipal() {
               </div>
               <div className="tarjeta-recomendado">
                 <img src="/img/img-eventos/image 1.png" className="foto-event" alt="" />
+                <div className="informacion">
+                  <p>Peña Cordoba<br />14/09</p>
+                </div>
+              </div>
+              <div className="tarjeta-recomendado">
+                <img src="/img/img-eventos/image 15.png" className="foto-event" alt="" />
+                <div className="informacion">
+                  <p>Peña Cordoba<br />14/09</p>
+                </div>
+              </div>
+              <div className="tarjeta-recomendado">
+                <img src="/img/img-eventos/image 15.png" className="foto-event" alt="" />
                 <div className="informacion">
                   <p>Peña Cordoba<br />14/09</p>
                 </div>
@@ -241,6 +265,32 @@ function IniciarPrincipal() {
                   { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
                 ]} />
               </div>
+
+              <div className="tarjeta-recomendado">
+                <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
+                <div className="informacion">
+                  <p>Peña Cordoba<br />14/09</p>
+                </div>
+                <AmigosAsistiran amigos={[
+                  { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
+                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+                  { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
+                  { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
+                ]} />
+              </div>
+
+              <div className="tarjeta-recomendado">
+                <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
+                <div className="informacion">
+                  <p>Peña Cordoba<br />14/09</p>
+                </div>
+                <AmigosAsistiran amigos={[
+                  { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
+                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+                  { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
+                  { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
+                ]} />
+              </div>
             </div>
           </div>
 
@@ -265,6 +315,24 @@ function IniciarPrincipal() {
                 </div>
                 <div className="Contador-de-likes">
                   <h5><i className="bi bi-heart"></i> 223</h5>
+                </div>
+              </div>
+              <div className="tarjeta-recomendado">
+                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
+                <div className="informacion">
+                  <p>Peña Cordoba<br />14/09</p>
+                </div>
+                <div className="Contador-de-likes">
+                  <h5><i className="bi bi-heart"></i> 189</h5>
+                </div>
+              </div>
+              <div className="tarjeta-recomendado">
+                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
+                <div className="informacion">
+                  <p>Peña Cordoba<br />14/09</p>
+                </div>
+                <div className="Contador-de-likes">
+                  <h5><i className="bi bi-heart"></i> 189</h5>
                 </div>
               </div>
               <div className="tarjeta-recomendado">
