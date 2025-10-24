@@ -56,10 +56,10 @@ body.claro .button {
   color: var(--fondo-blanco-color);
 }
 
-.button:hover {
+.button:hover:not(:disabled) { /* No aplicar hover si está deshabilitado */
   background-color: #444; /* Un hover sutil */
 }
-body.claro .button:hover {
+body.claro .button:hover:not(:disabled) {
   background-color: #ddd;
 }
 
@@ -74,6 +74,21 @@ body.claro .button.activo {
   color: #000;
   border-bottom-color: #00a040; /* Verde más oscuro */
 }
+
+/* **NUEVO:** Estilo para botones deshabilitados */
+.button:disabled {
+    background-color: #2a2a2a; /* Gris más oscuro */
+    color: #666; /* Texto apagado */
+    cursor: not-allowed;
+    opacity: 0.7;
+
+    box-shadow: none; /* Sin sombra */
+}
+body.claro .button:disabled {
+    background-color: #e0e0e0;
+    color: #999;
+}
+
 
 .contenido-button {
   margin-left: 0; /* Quitamos margen extra */
@@ -131,7 +146,7 @@ body.claro .seccion h2 {
   text-align: left; /* Alineación general a la izquierda */
 }
 
-/* Mensaje carrito vacío (del CSS "bonito") */
+/* Mensaje carrito vacío */
 .carrito-vacio-mensaje {
     text-align: center;
     padding: 50px 20px;
@@ -145,19 +160,6 @@ body.claro .seccion h2 {
 }
 body.claro .carrito-vacio-mensaje {
     color: #666;
-}
-
-/* Mensaje de carrito vacío (de tu CSS original) */
-.contenedor-carrito:empty::before {
-  padding: 0;
-  content: "TU CARRITO ESTÁ VACÍO";
-  font-family: Impact;
-  font-size: 30px;
-  display: block;
-  height: 400px;
-  background-image: url("/img/carrito-vacio6.png");
-  background-position: center;
-  background-repeat: no-repeat;
 }
 
 /* Tarjeta de cada evento en el carrito */
@@ -389,8 +391,9 @@ body.claro .resumen-factura .pago-total {
 }
 
 
-/* Botón Pagar / Confirmar Compra */
-.pagar, .button-enviar, #boton-confirmar {
+/* Botón Pagar / Confirmar Compra / Siguiente */
+/* **MODIFICADO:** .boton-siguiente comparte estilos con .pagar */
+.pagar, .button-enviar, #boton-confirmar, .boton-siguiente {
   background-color: #00c853; /* Verde principal */
   color: white; /* Texto blanco */
   border: none;
@@ -404,22 +407,53 @@ body.claro .resumen-factura .pago-total {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, opacity 0.3s ease; /* Añadida opacidad */
   margin-top: 20px; /* Espacio arriba */
 }
 body.claro .pagar,
 body.claro .button-enviar,
-body.claro #boton-confirmar {
+body.claro #boton-confirmar,
+body.claro .boton-siguiente {
     background-color: #00c853; /* Verde más oscuro en claro */
 }
 
-.pagar:hover, .button-enviar:hover, #boton-confirmar:hover {
+/* **MODIFICADO:** Hover solo si no está deshabilitado */
+.pagar:hover:not(:disabled),
+.button-enviar:hover:not(:disabled),
+#boton-confirmar:hover:not(:disabled),
+.boton-siguiente:hover:not(:disabled) {
   background-color: #00a040; /* Verde más oscuro al pasar ratón */
 }
-body.claro .pagar:hover,
-body.claro .button-enviar:hover,
-body.claro #boton-confirmar:hover {
+body.claro .pagar:hover:not(:disabled),
+body.claro .button-enviar:hover:not(:disabled),
+body.claro #boton-confirmar:hover:not(:disabled),
+body.claro .boton-siguiente:hover:not(:disabled) {
   background-color: #00702d; /* Verde aún más oscuro */
+}
+
+/* **NUEVO:** Estilo para botón deshabilitado */
+.pagar:disabled,
+.button-enviar:disabled,
+#boton-confirmar:disabled,
+.boton-siguiente:disabled {
+    background-color: #444;
+    color: #888;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+body.claro .pagar:disabled,
+body.claro .button-enviar:disabled,
+body.claro #boton-confirmar:disabled,
+body.claro .boton-siguiente:disabled {
+    background-color: #ccc;
+    color: #999;
+}
+
+/* **NUEVO:** Contenedor para alinear el botón Siguiente */
+.contenedor-boton-siguiente {
+    display: flex;
+    justify-content: flex-end; /* Alinea el botón a la derecha */
+    margin-top: 20px; /* Espacio sobre el botón */
 }
 
 
@@ -580,62 +614,54 @@ body.claro .tarjeta-regalo {
 
 /* Botón de regalo */
 .boton-regalo {
-  background-color: #4d4e; /* Gris oscuro por defecto */
-  color: #222;
+  background-color: #555; /* Color base */
+  color: #fff; /* Color icono */
   border: none;
-  padding: 0; /* Sin padding */
+  padding: 0;
   border-radius: 50%;
   cursor: pointer;
-  width: 40px; /* Tamaño fijo */
+  width: 40px;
   height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
-  flex-shrink: 0; /* Evitar que se encoja */
+  flex-shrink: 0;
 }
 body.claro .boton-regalo {
-    background-color: #4d4e;
-    color: #222;
+    background-color: #ccc;
+    color: #333;
 }
 
 .boton-regalo i {
   font-size: 18px; /* Tamaño del ícono */
 }
 
-/* --- REGLA MODIFICADA --- */
-/* Usamos el .activo del CSS original para la funcionalidad */
 .boton-regalo.activo {
-  background-color: #e44f; /* Rojo para indicar 'activo' */
-  color: #222; /* Texto negro */
-  transform: rotate(360deg); /* Mantenemos la animación moderna */
+  background-color: #00c853; /* Verde para indicar 'activo' */
+  color: #fff;
+  transform: rotate(360deg);
 }
 body.claro .boton-regalo.activo {
-  background-color: #e44f;
-  color: #222;
+  background-color: #00a040;
+  color: #fff;
 }
-/* Mantenemos el cambio de ícono del CSS "bonito" */
-.boton-regalo.activo i::before {
-    content: "\f00d"; /* Cambiar ícono a 'X' (FontAwesome) si usas fa-solid */
-}
+/* No necesitamos cambiar el ícono con ::before si usamos clases de icono */
 
 
 .campos-extra {
   margin-top: 10px;
-  /* padding-left: 15px; */ /* Sin indentación extra */
-  display: flex; /* Esta regla se mantiene, .oculto la sobrescribe */
+  display: flex;
   flex-direction: column;
   gap: 10px;
   transition: all 0.3s ease-in-out;
   flex-basis: 100%; /* Ocupar todo el ancho en la flex column */
 }
 
-
-/* Esta regla es más específica y anulará el 'display: flex' */
+/* Anulará el 'display: flex' */
 .campos-extra.oculto {
   display: none;
 }
-/* --- FIN CORRECCIÓN 1 --- */
 
 
 .campos-extra label {
@@ -647,19 +673,14 @@ body.claro .campos-extra label { color: #444; }
 .campos-extra input, .campos-extra textarea {
   width: 100%;
   box-sizing: border-box;
-  /* Heredan el estilo de .campo input/textarea */
 }
 
-/* --- CORRECCIÓN 2: AÑADIR ESTILOS LIGHT-MODE FALTANTES --- */
-/* Esta regla (de tu CSS original) faltaba en el CSS "bonito" */
 body.claro .campos-extra input,
 body.claro .campos-extra textarea {
   background-color: var(--fondo-blanco);
   color: var(--fondo-blanco-color);
-  border-color: #ccc; /* Ajustado de #111 a #ccc para coincidir */
+  border-color: #ccc;
 }
-/* --- FIN CORRECCIÓN 2 --- */
-
 
 /* --- SECCIÓN 4: CONFIRMACIÓN --- */
 .contenedor-confirmacion { padding: 0; background: none; border-radius: 0; } /* Estilos van en .seccion */
@@ -701,16 +722,20 @@ body.claro #resumen-confirmacion hr {
     order: 1;
     padding: 15px;
   }
+   /* **MODIFICADO:** Mantiene la dirección vertical */
    .nav-buttons {
-      flex-direction: row; /* Botones en fila */
-      overflow-x: auto; /* Scroll si no caben */
-      padding-bottom: 5px; /* Espacio para scrollbar */
+      flex-direction: column;
+      overflow-x: visible; /* No necesita scroll horizontal */
+      padding-bottom: 0; /* No necesita espacio extra */
    }
+   /* **MODIFICADO:** Asegura que los botones ocupen el ancho completo */
    .button {
-      flex: 1 0 auto; /* Permitir que se encojan pero no crezcan infinitamente */
-      min-width: 100px; /* Ancho mínimo */
+      flex: 1 1 auto; /* Permite que crezcan y se encojan */
+      min-width: unset; /* Quitar ancho mínimo */
+      width: 100%; /* Ocupar ancho del contenedor */
       font-size: 14px;
       padding: 10px;
+      justify-content: center; /* Centrar texto si no hay icono */
    }
 
   .seccion {
@@ -719,6 +744,15 @@ body.claro #resumen-confirmacion hr {
     order: 2;
     padding: 20px;
     min-height: auto; /* Altura automática */
+  }
+
+  /* **NUEVO:** Asegurar que el botón Siguiente se vea bien */
+  .contenedor-boton-siguiente {
+      justify-content: center; /* Centrar en móvil */
+  }
+  .boton-siguiente {
+      width: 80%; /* Hacerlo más ancho en móvil */
+      max-width: 300px;
   }
 }
 
@@ -741,9 +775,9 @@ body.claro #resumen-confirmacion hr {
   .description-event { font-size: 0.8em; }
 
   .opciones-tickets {
-    flex-direction: row; /* Mantener en fila */
-    flex-wrap: wrap; /* Permitir que se envuelva si no cabe */
-    gap: 15px;
+    flex-direction: column; /* Apilar en pantallas muy pequeñas */
+    align-items: flex-start;
+    gap: 10px;
     padding: 8px;
     margin: 8px 0;
   }
@@ -758,7 +792,17 @@ body.claro #resumen-confirmacion hr {
   .resumen-factura .nombre-evento strong { font-size: 1em; }
   .resumen-factura .pago-total p { font-size: 1.1em; }
 
-  .pagar, .button-enviar, #boton-confirmar { font-size: 1em; padding: 10px 20px;}
+  /* **MODIFICADO:** Los botones ya tienen estilo base .pagar */
+  .pagar, .button-enviar, #boton-confirmar, .boton-siguiente {
+      font-size: 1em;
+      padding: 10px 20px;
+      width: 100%; /* Ocupar todo el ancho */
+      max-width: none;
+  }
+   .contenedor-boton-siguiente {
+      width: 100%; /* Ocupar ancho para centrar bien el botón */
+  }
+
 
   .tarjeta-detalles { grid-template-columns: 1fr; gap: 15px; } /* Apilar en móvil */
   .formulario-tarjeta input { padding: 10px 12px; font-size: 0.95em; }
@@ -766,3 +810,4 @@ body.claro #resumen-confirmacion hr {
   .tarjeta-regalo { flex-direction: column; gap: 10px; } /* Apilar contenido y botón */
   .boton-regalo { align-self: flex-end; /* Botón a la derecha */ }
 }
+

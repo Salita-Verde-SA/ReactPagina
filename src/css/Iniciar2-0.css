@@ -76,53 +76,120 @@ body.claro {
   color: var(--fondo-blanco-color);
 }
 
+#root {
+  padding: -12px;
+}
 /* --------- CONTENEDOR PRINCIPAL CON FONDOS --------- */
 .contenedor-principal-fondo {
-  display: flex;
-  padding: 0px 20px 25px 20px;
-  gap: 20px;
-  border-radius: 15px;
-  margin: 20px;
+    display: flex;
+    padding: 0px 20px 25px 20px;
+    gap: 20px;
+    border-radius: 15px;
+    margin: 20px;
+    flex: 1;
 }
 
-/* --------- BARRA LATERAL IZQUIERDA CON FONDO --------- */
+/*
+================================================================
+    ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
+================================================================
+*/
 .barra-lateral-izquierda {
   width: 20%;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 5px;
+  /* Reducido para un look más compacto */
   background-color: var(--color-contenedor);
-  border-radius: 10px;
-  padding: 15px;
+  border-radius: 12px;
+  /* Ligeramente más redondeado */
+  padding: 10px;
+  /* Reducido para dar más espacio a los elementos */
   position: sticky;
   top: 70px;
   align-self: flex-start;
   max-height: calc(100vh - 80px);
-  transition: all 0.5s ease-in-out;
+  transition: background-color 0.5s ease-in-out, box-shadow 0.3s ease;
   overflow-y: auto;
+  /* Nuevo: Sombra sutil para darle profundidad */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
+
+
+
+/* Scrollbar estilizado para navegadores WebKit */
+.barra-lateral-izquierda::-webkit-scrollbar {
+  width: 6px;
+}
+
+.barra-lateral-izquierda::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  /* Thumb claro en modo oscuro */
+  border-radius: 3px;
+}
+
+body.claro .barra-lateral-izquierda::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  /* Thumb oscuro en modo claro */
+}
+
 
 .elemento-barra-lateral {
   display: flex;
   align-items: center;
-  text-align: center;
   color: var(--color-letra);
   text-decoration: none;
   gap: 15px;
+  padding: 10px 12px;
+  /* Más padding para el área de click/hover */
+  border-radius: 8px;
+  /* Nuevo: Transiciones específicas para el hover */
+  transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
 }
 
+/* Nuevo: Efecto hover elegante (Desplazamiento horizontal) */
+.elemento-barra-lateral:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  /* Fondo sutil al hacer hover (Oscuro) */
+  transform: translateX(3px);
+  /* Deslizamiento sutil hacia la derecha */
+}
+
+body.claro .elemento-barra-lateral:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  /* Fondo sutil al hacer hover (Claro) */
+}
+
+
 .elemento-barra-lateral img {
+  /* Imágenes circulares más modernas para perfiles/categorías */
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: 50%;
+  /* Círculo completo */
+  object-fit: cover;
+  /* Nuevo: Borde delgado y sutil */
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  transition: border 0.3s ease;
+  /* Eliminamos la sombra que estaba antes: box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); */
 }
+
+.elemento-barra-lateral:hover img {
+  border: 2px solid var(--color-letra);
+  /* Borde que se resalta al hacer hover */
+}
+
+body.claro .elemento-barra-lateral:hover img {
+  border: 2px solid var(--fondo-blanco-color);
+}
+
 
 body.claro .elemento-barra-lateral span {
   color: var(--fondo-blanco-color);
   transition: all 0.5s ease-in-out;
 }
 
-/* --------- CONTENIDO PRINCIPAL --------- */
+/* --------- CONTENIDO PRINCIPAL (SIN MODIFICAR) --------- */
 .contenido-principal {
   flex: 1;
   display: flex;
@@ -149,7 +216,7 @@ body.claro .contenido-principal p {
 
 
 
-/* --------- BANNER --------- */
+/* --------- BANNER (SIN MODIFICAR) --------- */
 .banner {
   position: relative;
   border-radius: 15px;
@@ -167,8 +234,8 @@ body.claro .contenido-principal p {
 
 .banner:hover {
   transform: perspective(1000px) rotateX(3deg) translateY(-1px) scale(1.01);
-  
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 
   transition: box-shadow 0.2s ease-in-out;
 }
@@ -177,7 +244,7 @@ body.claro .contenido-principal p {
   font-size: 24px;
   margin-bottom: 5px;
   transition: all 0.5s ease-in-out;
-  
+
 }
 
 .banner p {
@@ -196,13 +263,14 @@ body.claro h6 {
   transition: all 0.5s ease-in-out;
 }
 
-/* --------- EVENTOS Y TARJETAS --------- */
+/* --------- EVENTOS Y TARJETAS (SIN MODIFICAR) --------- */
 .eventos-destacados,
 .eventos-recomendados {
   display: grid;
   /* Cambia 180px a un valor menor, por ejemplo 160px */
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 15px; /* Puedes reducir el espacio si quieres que estén más juntas */
+  gap: 15px;
+  /* Puedes reducir el espacio si quieres que estén más juntas */
 }
 
 .secciones {
@@ -215,40 +283,49 @@ body.claro h6 {
 }
 
 .secciones h6 {
-    color: var(--color-letra-secundario);
-    font-weight: normal;
+  color: var(--color-letra-secundario);
+  font-weight: normal;
 }
 
 .tarjeta-recomendado {
-  /* width: 70%; */ /* <--- LÍNEA ELIMINADA */
+  /* width: 70%; */
+  /* <--- LÍNEA ELIMINADA */
   overflow: hidden;
   position: relative;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  background-color: rgba(0,0,0,0.1); /* Fondo sutil */
-  border-radius: 10px; /* Borde suave */
-  padding: 10px; /* Padding interno */
+  background-color: rgba(0, 0, 0, 0.1);
+  /* Fondo sutil */
+  border-radius: 10px;
+  /* Borde suave */
+  padding: 10px;
+  /* Padding interno */
 }
 
 body.claro .tarjeta-recomendado {
-  background-color: rgba(0,0,0,0.05);
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .tarjeta-recomendado:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.foto-event { /* Renombrado de Foto-event a foto-event si así está en tu JSX/HTML */
+.foto-event {
+  /* Renombrado de Foto-event a foto-event si así está en tu JSX/HTML */
   width: 100%;
-  
-  /* height: 100%; */ /* Quitado, aspect-ratio lo maneja */
-  aspect-ratio: 1 / 1; /* Para mantener la imagen cuadrada */
-  border-radius: 8px; /* Borde interno suave */
+
+  /* height: 100%; */
+  /* Quitado, aspect-ratio lo maneja */
+  aspect-ratio: 1 / 1;
+  /* Para mantener la imagen cuadrada */
+  border-radius: 8px;
+  /* Borde interno suave */
   object-fit: cover;
   display: block;
-  margin-bottom: 10px; /* Espacio antes de la info */
+  margin-bottom: 10px;
+  /* Espacio antes de la info */
 }
 
 .tarjeta-recomendado .informacion {
@@ -262,25 +339,49 @@ body.claro .tarjeta-recomendado .informacion {
 
 /* LIKES */
 .Contador-de-likes {
-    margin-top: 10px;
+  margin-top: 10px;
 }
 
-/* --------- BARRA LATERAL DERECHA --------- */
+/*
+================================================================
+    ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA (SIN MODIFICAR)
+================================================================
+*/
 .barra-lateral-derecha {
   width: 20%;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 5px;
+  /* Reducido para un look más compacto */
   background-color: var(--color-contenedor);
-  border-radius: 10px;
-  padding: 15px;
+  border-radius: 12px;
+  padding: 10px;
   position: sticky;
   top: 70px;
   align-self: flex-start;
   max-height: calc(100vh - 80px);
-  transition: all 0.5s ease-in-out;
+  transition: background-color 0.5s ease-in-out, box-shadow 0.3s ease;
   overflow-y: auto;
+  /* Nuevo: Sombra sutil para darle profundidad */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
+
+/* Scrollbar estilizado para navegadores WebKit */
+.barra-lateral-derecha::-webkit-scrollbar {
+  width: 6px;
+}
+
+.barra-lateral-derecha::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  /* Thumb claro en modo oscuro */
+  border-radius: 3px;
+}
+
+body.claro .barra-lateral-derecha::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  /* Thumb oscuro en modo claro */
+}
+
 
 .elemento-barra-lateral-derecha {
   display: flex;
@@ -288,51 +389,87 @@ body.claro .tarjeta-recomendado .informacion {
   color: var(--color-letra);
   text-decoration: none;
   gap: 15px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 }
+
+/* Efecto hover elegante para elementos de la derecha */
+.elemento-barra-lateral-derecha:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  /* Fondo sutil al hacer hover (Oscuro) */
+  transform: translateX(3px);
+  /* Deslizamiento sutil hacia la derecha */
+}
+
+body.claro .elemento-barra-lateral-derecha:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  /* Fondo sutil al hacer hover (Claro) */
+}
+
 
 .elemento-barra-lateral-derecha img {
+  /* Imágenes circulares más modernas para perfiles/artistas */
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: 50%;
+  /* Círculo completo */
+  object-fit: cover;
+  /* Nuevo: Borde delgado y sutil */
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  transition: border 0.3s ease;
 }
 
+.elemento-barra-lateral-derecha:hover img {
+  border: 2px solid var(--color-letra);
+  /* Borde que se resalta al hacer hover */
+}
+
+body.claro .elemento-barra-lateral-derecha:hover img {
+  border: 2px solid var(--fondo-blanco-color);
+}
+
+
 body.claro .elemento-barra-lateral-derecha span {
-    color: var(--fondo-blanco-color);
+  color: var(--fondo-blanco-color);
+  transition: color 0.5s ease-in-out;
 }
 
 
 /*
 ================================================================
-   NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL)
+   NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL - SIN MODIFICAR)
 ================================================================
 */
 .filtros-moviles {
-    display: none; /* Oculto por defecto en escritorio */
-    padding: 10px 20px;
-    gap: 10px;
-    flex-wrap: wrap;
+  display: none;
+  /* Oculto por defecto en escritorio */
+  padding: 10px 20px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .acordeon-contenedor {
-    width: 100%;
+  width: 100%;
 }
 
 .acordeon-trigger {
-    background-color: #282828;
-    color: white;
-    cursor: pointer;
-    padding: 12px 18px;
-    width: 100%;
-    border: none;
-    text-align: left;
-    outline: none;
-    font-size: 16px;
-    border-radius: 25px; /* Botones redondeados */
-    transition: background-color 0.5s EA, border-radius 0.3s;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    
+  background-color: #282828;
+  color: white;
+  cursor: pointer;
+  padding: 12px 18px;
+  width: 100%;
+  border: none;
+  text-align: left;
+  outline: none;
+  font-size: 16px;
+  border-radius: 25px;
+  /* Botones redondeados */
+  transition: background-color 0.5s EA, border-radius 0.3s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
 }
 
 body.claro .acordeon-trigger {
@@ -343,90 +480,92 @@ body.claro .acordeon-trigger {
 
 .acordeon-trigger.active,
 .acordeon-trigger:hover {
-    background-color: #333;
-    transition: all 0.3s ease-in-out;
+  background-color: #333;
+  transition: all 0.3s ease-in-out;
 }
 
 body.claro .acordeon-trigger.active,
 body.claro .acordeon-trigger:hover {
-    background-color: #CCCCCCCC;
-    transition: all 0.3s ease-in-out;
+  background-color: #CCCCCCCC;
+  transition: all 0.3s ease-in-out;
 }
 
 .acordeon-trigger.active {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    transition: all 0.3s ease-in-out;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  transition: all 0.3s ease-in-out;
 }
 
 .acordeon-trigger .bi-chevron-down {
-    transition: transform 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
 .acordeon-trigger.active .bi-chevron-down {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 
 .acordeon-panel {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease-out;
-    background-color: #282828;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  background-color: #282828;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
 }
 
-body.claro .acordeon-contenido{
+body.claro .acordeon-contenido {
   background-color: #CCCCCCBB;
 }
 
 .acordeon-contenido {
-    padding: 15px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 15px;
-    transition: all 0.5s ease-in-out;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  transition: all 0.5s ease-in-out;
 }
 
 
 /*
 ================================================================
-   DISEÑO RESPONSIVE (MEDIA QUERIES)
+   DISEÑO RESPONSIVE (MEDIA QUERIES - SIN MODIFICAR LA LÓGICA)
 ================================================================
 */
 @media (max-width: 992px) {
-    /* 1. Ocultamos las barras laterales originales */
-    
-    .barra-lateral-derecha {
-        display: none;
-    }
+  /* 1. Ocultamos las barras laterales originales */
 
-    .barra-lateral-izquierda {
-        display: none;
-    }
-    
-    /* 2. Mostramos los nuevos filtros desplegables */
-    .filtros-moviles {
-        display: flex;
-    }
+  .barra-lateral-derecha {
+    display: none;
+  }
 
-    /* 3. Ajustamos el layout principal */
-    .contenedor-principal-fondo {
-        flex-direction: column;
-        margin: 10px;
-        padding: 10px;
-        gap: 10px;
-    }
+  .barra-lateral-izquierda {
+    display: none;
+  }
 
-    .contenido-principal {
-        width: 100%;
-        order: 2; /* Lo mandamos debajo de los filtros */
-    }
+  /* 2. Mostramos los nuevos filtros desplegables */
+  .filtros-moviles {
+    display: flex;
+  }
 
-    .foto-event {
-      width: 100%;
-      height: 100%;
-      aspect-ratio: 1 / 1;
-      /* object-fit: cover; ya está aplicado arriba */
-    }
+  /* 3. Ajustamos el layout principal */
+  .contenedor-principal-fondo {
+  margin: 50px 20px;
+  display: flex;
+  padding: 0px 20px 25px 20px;
+  gap: 20px;
+  border-radius: 15px;
+}
+
+  .contenido-principal {
+    width: 100%;
+    order: 2;
+
+  }
+
+  .foto-event {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    /* object-fit: cover; ya está aplicado arriba */
+  }
 }

@@ -23,7 +23,11 @@ import CambiarContrasena from './pages/CambiarContrasena';
 import AutenticacionDosFactores from './pages/AutenticacionDosFactores';
 import DispositivosConectados from './pages/DispositivosConectados';
 import PoliticaPrivacidad from './pages/PoliticaPrivacidad';
-import Calendario from './pages/Calendario';
+import VistaAdminBoliche from './pages/VistaAdminBoliche';
+import VistaAdministrador from './pages/VistaAdministrador';
+import MiCalendario from './pages/MiCalendario';
+import Favoritos from './pages/Favoritos';
+
 const useThemeManager = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('isDarkMode');
@@ -88,13 +92,17 @@ function App() {
           <Route path='/autenticacion-dos-factores' element={<AutenticacionDosFactores/>} />
           <Route path='/dispositivos-conectados' element={<DispositivosConectados/>} />
           <Route path='/politica-privacidad' element={<PoliticaPrivacidad/>} />
-          <Route path='/calendario' element={<Calendario/>} />
-
+          <Route path='/vista-admin-boliche' element={<VistaAdminBoliche/>} />
+          <Route path='/vista-administrador' element={<VistaAdministrador />} />
+          <Route path="/calendario" element={<MiCalendario />} />
+          <Route path="/favoritos" element={<Favoritos />} />
+          
         </Route>
 
         <Route element={<AuthLayout />}>
            <Route path="/login" element={<IniciarSesion/>} />
            <Route path="/registro" element={<Registrarse/>} />
+           
         </Route>
       </Routes>
     </Router>
