@@ -177,7 +177,7 @@ body.claro {
 
 .profileShareButton:hover {
   background-color: var(--color-border);
-  transform: scale(1.05);
+
 }
 
 /* Avatar del Perfil */

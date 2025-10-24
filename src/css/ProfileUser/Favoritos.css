@@ -1,18 +1,7 @@
 /* ================================================== */
 /* 0. VARIABLES (If not globally defined)          */
 /* ================================================== */
-:root {
-    /* Assuming these exist in variables-globales.css */
-    /* --color-fondo: #121212; */
-    /* --color-contenedor: #171717; */
-    /* --color-borde: #444; */
-    /* --color-primario: #00c851; */
-    /* --texto-principal: #ffffff; */
-    /* --texto-secundario: #a0a0a0; */
-    /* --fondo-blanco: #f5f5f5; */
-    /* --fondo-blanco-contenedor: #cccccc; */
-    /* --fondo-blanco-color: #333; */
-}
+
 
 /* ================================================== */
 /* 1. LAYOUT PRINCIPAL                             */
