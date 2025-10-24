@@ -201,7 +201,7 @@ function Header({ isDarkMode, toggleTheme }) {
                             <ul>
                                 <li><Link to="/perfil" onClick={closeAllMenus}><i className="bi bi-person"></i> Perfil</Link></li>
                                 <li><Link to="/calendario" onClick={closeAllMenus}><i className="bi bi-calendar-event"></i> Calendario</Link></li>
-                                <li><Link to="/favoritos" onClick={closeAllMenus}><i className="bi bi-heart"></i> Favoritos</Link></li>
+                                <li><Link to="/favoritos" onClick={closeAllMenus}><i className="bi bi-heart"></i> Mis Likes</Link></li>
                                 <li><Link to="/configuracion" onClick={closeAllMenus}><i className="bi bi-gear"></i> Configuración</Link></li>
                                 <li><Link to="/login" onClick={closeAllMenus}><i className="bi bi-box-arrow-right"></i> Cerrar sesión</Link></li>
                             </ul>
