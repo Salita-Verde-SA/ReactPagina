@@ -29,6 +29,7 @@ function Footer({ isDarkMode }) {
         </div>
         <div>
           <h4>Legales</h4>
+          <Link to="/vista-administrador">Admins</Link>
           <Link to="/vista-admin-boliche">Publicá tu Evento</Link>
           <a href="#">Política de Cambio y Devoluciones</a>
           <a href="#">Términos de Servicio</a>

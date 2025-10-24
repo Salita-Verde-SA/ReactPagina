@@ -6,6 +6,7 @@ import '../css/Cart/carrito.css';
 // import './css/Header/header.css';
 // import './css/Footer/footer.css';
 
+// --- DATOS INICIALES RESTAURADOS ---
 // Datos iniciales de los eventos (reemplaza el HTML estático)
 const eventosIniciales = [
   {
@@ -13,10 +14,10 @@ const eventosIniciales = [
     nombre: 'SANTIAGO MOTORIZADO',
     fecha: 'VIERNES 22 DE AGOSTO',
     horario: 'HORARIO: 22:05 hs',
-    img: 'img/img-eventos/Fondo degrade Inicio de sesion Morado. 16.png',
+    img: 'img/img-eventos/Fondo degrade Inicio de sesion Morado. 16.png', // Asegúrate que esta ruta sea correcta
     tipos: [
-      { id: 'e1-vip', nombre: 'VIP', precio: 32000, cantidad: 0 },
-      { id: 'e1-gen', nombre: 'General', precio: 22000, cantidad: 0 },
+      { id: 'e1-vip', nombre: 'VIP', precio: 32000, cantidad: 0 }, // cantidad inicial 0
+      { id: 'e1-gen', nombre: 'General', precio: 22000, cantidad: 0 }, // cantidad inicial 0
     ],
   },
   {
@@ -24,13 +25,14 @@ const eventosIniciales = [
     nombre: 'TEATRO SELECTRO',
     fecha: 'Viernes 22 de Agosto',
     horario: 'Horario: 22:05 hs',
-    img: 'img/img-eventos/image 24.png',
+    img: 'img/img-eventos/image 24.png', // Asegúrate que esta ruta sea correcta
     tipos: [
-      { id: 'e2-vip', nombre: 'VIP', precio: 15000, cantidad: 0 },
-      { id: 'e2-gen', nombre: 'General', precio: 10000, cantidad: 0 },
+      { id: 'e2-vip', nombre: 'VIP', precio: 15000, cantidad: 0 }, // cantidad inicial 0
+      { id: 'e2-gen', nombre: 'General', precio: 10000, cantidad: 0 }, // cantidad inicial 0
     ],
   },
 ];
+// --- FIN DATOS INICIALES RESTAURADOS ---
 
 // --- Componente Principal del Carrito ---
 function Carrito() {
@@ -40,6 +42,7 @@ function Carrito() {
   const [seccionActiva, setSeccionActiva] = useState('orden'); // 'orden', 'pago', 'envio', 'confirmacion'
 
   // Estado para los eventos y cantidades (reemplaza cantidad-ticket.js)
+  // Utiliza los datos restaurados como estado inicial
   const [eventos, setEventos] = useState(eventosIniciales);
 
   // Estado para el formulario de pago
@@ -114,6 +117,8 @@ function Carrito() {
         entradas: entradasParaStorage,
         total,
       },
+      // Habilitar botón siguiente si hay algo en el carrito
+      canProceed: cantidadTotal > 0
     };
   }, [eventos]); // Se recalcula solo si 'eventos' cambia
 
@@ -186,6 +191,11 @@ function Carrito() {
     });
   };
 
+  // **NUEVO:** Manejador para el botón "Siguiente"
+  const goToNextSection = (nextSectionId) => {
+    setSeccionActiva(nextSectionId);
+  };
+
   // --- RENDERIZADO ---
   const secciones = [
     { id: 'orden', texto: 'Orden' },
@@ -196,7 +206,6 @@ function Carrito() {
 
   return (
     <>
-    
       <div className="contenedor-principal">
         <div className="contenedor-botones">
           <div className="nav-buttons">
@@ -204,6 +213,12 @@ function Carrito() {
               <button
                 key={sec.id}
                 className={`button ${seccionActiva === sec.id ? 'activo' : ''}`}
+                // **MODIFICADO:** Deshabilitar botones futuros si no se puede proceder
+                disabled={
+                    (sec.id === 'pago' && !resumenCompra.canProceed) ||
+                    (sec.id === 'envio' && !resumenCompra.canProceed) || // Asumiendo que se requiere pago antes de envío
+                    (sec.id === 'confirmacion' && !resumenCompra.canProceed) // Asumiendo que se requiere envío antes de confirmación
+                }
                 onClick={() => setSeccionActiva(sec.id)}
               >
                 <span className="contenido-button">{sec.texto}</span>
@@ -218,6 +233,16 @@ function Carrito() {
             <div className="contenedor-carrito">
               <h2 className="titulo-carrito">Carrito</h2>
 
+              {/* Mensaje si el carrito está vacío */}
+              {/* **MODIFICADO:** Mostrar mensaje solo si NO HAY NINGÚN EVENTO (incluso con cantidad 0) */}
+              {eventos.length === 0 && (
+                <div className="carrito-vacio-mensaje">
+                  <i className="bi bi-cart-x"></i> {/* Ícono de carrito vacío */}
+                  Tu carrito está vacío.
+                </div>
+              )}
+
+              {/* Lista de eventos (siempre se renderiza si hay eventos iniciales) */}
               {eventos.map((evento) => (
                 <div className="box-event" key={evento.id}>
                   <div className="tarjeta-evento">
@@ -257,35 +282,59 @@ function Carrito() {
                 </div>
               ))}
 
-              <div className="resumen-factura" id="resumenFactura">
-                <h3>Resumen de compra</h3>
-                <div id="detalleFacturaEventos">
-                  {resumenCompra.detalleEventos.map((evento) => (
-                    <div className="evento-factura" key={evento.nombre}>
-                      <p className="nombre-evento">
-                        <strong>{evento.nombre}</strong>
-                      </p>
-                      {evento.entradas.map((e) => (
-                        <React.Fragment key={e.tipo}>
-                          <p className="tipo-entrada">Tipo: {e.tipo}</p>
-                          <p className="cantidad-entrada">Cantidad: {e.cantidad}</p>
-                          <p className="subtotal-entrada">
-                            Subtotal: {e.subtotal.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+               {/* Mensaje si hay eventos pero ninguno seleccionado */}
+               {eventos.length > 0 && resumenCompra.cantidadTotal === 0 && (
+                 <div className="carrito-vacio-mensaje" style={{ paddingTop: '20px', fontSize: '1em', color: '#aaa' }}>
+                    Selecciona la cantidad de entradas que deseas comprar.
+                 </div>
+               )}
+
+
+              {/* Resumen y Botón Siguiente (solo si hay items seleccionados) */}
+              {resumenCompra.cantidadTotal > 0 && (
+                <>
+                  <div className="resumen-factura" id="resumenFactura">
+                    <h3>Resumen de compra</h3>
+                    <div id="detalleFacturaEventos">
+                      {resumenCompra.detalleEventos.map((evento) => (
+                        <div className="evento-factura" key={evento.nombre}>
+                          <p className="nombre-evento">
+                            <strong>{evento.nombre}</strong>
                           </p>
-                        </React.Fragment>
+                          {evento.entradas.map((e) => (
+                            <React.Fragment key={e.tipo}>
+                              <p className="tipo-entrada">Tipo: {e.tipo}</p>
+                              <p className="cantidad-entrada">Cantidad: {e.cantidad}</p>
+                              <p className="subtotal-entrada">
+                                Subtotal: {e.subtotal.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                              </p>
+                            </React.Fragment>
+                          ))}
+                        </div>
                       ))}
                     </div>
-                  ))}
-                </div>
-                <p>
-                  <strong>Cantidad total:</strong> <span id="cantidadTotal">{resumenCompra.cantidadTotal}</span>
-                </p>
-                <p>
-                  <strong>Total a pagar:</strong> <span id="totalFactura">
-                    {resumenCompra.total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
-                  </span>
-                </p>
-              </div>
+                    <p>
+                      <strong>Cantidad total:</strong> <span id="cantidadTotal">{resumenCompra.cantidadTotal}</span>
+                    </p>
+                    <p>
+                      <strong>Total a pagar:</strong> <span id="totalFactura">
+                        {resumenCompra.total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                      </span>
+                    </p>
+                  </div>
+
+                  {/* Botón Siguiente */}
+                  <div className="contenedor-boton-siguiente">
+                    <button
+                      className="boton-siguiente pagar" // Reutiliza estilo de pagar
+                      onClick={() => goToNextSection('pago')}
+                      disabled={!resumenCompra.canProceed} // Deshabilitado si el carrito está vacío
+                    >
+                      Siguiente <i className="bi bi-arrow-right"></i> {/* Ícono opcional */}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>
@@ -297,10 +346,10 @@ function Carrito() {
             <div className="formulario-tarjeta">
               <label htmlFor="nombre">Nombre en la tarjeta</label>
               <input type="text" id="nombre" placeholder="Ej: Uriel Rojas" value={paymentData.nombre} onChange={handlePaymentChange} />
-              
+
               <label htmlFor="numero">Número de tarjeta</label>
               <input type="text" id="numero" placeholder="XXXX XXXX XXXX XXXX" value={paymentData.numero} onChange={handlePaymentChange} />
-              
+
               <div className="tarjeta-detalles">
                 <div>
                   <label htmlFor="vencimiento">Vencimiento</label>
@@ -313,7 +362,10 @@ function Carrito() {
               </div>
             </div>
             {/* ... otros métodos de pago ... */}
-            <button className="pagar">Confirmar y Pagar</button>
+            {/* Botón va a la sección 'envio' */}
+            <button className="pagar" onClick={() => goToNextSection('envio')}>
+                Siguiente <i className="bi bi-arrow-right"></i>
+            </button>
           </div>
         </section>
 
@@ -321,7 +373,7 @@ function Carrito() {
         <section id="envio" className={`seccion ${seccionActiva !== 'envio' ? 'oculto' : ''}`}>
           <div className="contenedor-envio">
             <h2 className="titulo-envio">Datos de Envío de Entradas</h2>
-            <form id="form-envio">
+            <form id="form-envio" onSubmit={(e) => { e.preventDefault(); goToNextSection('confirmacion'); }}> {/* Navega al confirmar */}
               <div className="campo">
                 <label htmlFor="correo-principal">Tu correo electrónico:</label>
                 <input
@@ -346,7 +398,8 @@ function Carrito() {
                         className={`boton-regalo ${isRegalo ? 'activo' : ''}`}
                         onClick={() => toggleRegalo(entrada.id)}
                       >
-                        <i className={`fa-solid ${isRegalo ? 'fa-xmark' : 'fa-gift'}`}></i>
+                         {/* Usando Bootstrap Icons */}
+                        <i className={`bi ${isRegalo ? 'bi-x-lg' : 'bi-gift-fill'}`}></i>
                       </button>
                       <div className={`campos-extra ${!isRegalo ? 'oculto' : ''}`}>
                         <label>Correo destinatario:</label>
@@ -370,7 +423,10 @@ function Carrito() {
                   );
                 })}
               </div>
-              <button type="submit" className="button-enviar">Continuar</button>
+               {/* Botón es de tipo submit */}
+              <button type="submit" className="button-enviar">
+                Continuar a Confirmación <i className="bi bi-arrow-right"></i>
+              </button>
             </form>
           </div>
         </section>
@@ -394,23 +450,37 @@ function Carrito() {
                   </div>
                 ))
               ) : (
-                <p>No hay datos disponibles para mostrar.</p>
+                // Mensaje si no hay nada en el resumen (aunque no debería pasar si llegó hasta aquí)
+                 <p>No hay entradas seleccionadas para confirmar.</p>
               )}
-              <div className="pago-total">
-                <p>
-                  <strong>Total a pagar:</strong> {resumenCompra.total
-                    .toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
-                </p>
-              </div>
+              {/* Mostrar total solo si hay entradas */}
+              {resumenCompra.resumenStorage.entradas.length > 0 && (
+                  <div className="pago-total">
+                    <p>
+                      <strong>Total a pagar:</strong> {resumenCompra.total
+                        .toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
+                    </p>
+                  </div>
+              )}
             </div>
-            <button id="boton-confirmar" className="pagar">Confirmar compra</button>
+            {/* Acción al confirmar */}
+            <button
+                id="boton-confirmar"
+                className="pagar"
+                onClick={() => alert('Compra confirmada (simulación)')}
+                // Deshabilitar si no hay nada que confirmar
+                disabled={resumenCompra.resumenStorage.entradas.length === 0}
+             >
+                Confirmar compra <i className="bi bi-check-lg"></i>
+            </button>
           </div>
         </section>
       </div>
 
-      <footer id="footer"></footer>
+      {/* <footer id="footer"></footer> */} {/* Asumiendo que el Footer está en App.jsx */}
     </>
   );
 }
 
 export default Carrito;
+

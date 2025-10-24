@@ -1,0 +1,330 @@
+/* ================================================== */
+/* 1. LAYOUT (Estructura de 2 columnas)      */
+/* ================================================== */
+
+.vista-calendario-container {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 30px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto; /* <-- ¡Este es el cambio! Centra el contenedor */
+}
+
+/* === CAMBIO AQUÍ === */
+/* El Grid (izquierda) tiene ahora el margen izquierdo */
+.columna-calendario-grid {
+    flex: 1; 
+    min-width: 300px; 
+    max-width: 400px;
+
+}
+
+/* La Lista (derecha) ya no necesita margen especial */
+.columna-eventos-lista {
+    flex: 2; 
+    min-width: 400px;
+}
+
+
+/* Responsive para móviles */
+@media (max-width: 768px) {
+    .vista-calendario-container {
+        flex-direction: column;
+        padding: 10px;
+        margin-left: 0; /* Centrado en móvil */
+        margin-right: 0;
+    }
+    .columna-eventos-lista {
+        min-width: 100%;
+        /* order: 2;  <-- Eliminado */
+    }
+    .columna-calendario-grid {
+        min-width: 100%;
+        max-width: 100%;
+        margin-left: 0; /* Sin margen en móvil */
+        /* order: 1;  <-- Eliminado */
+    }
+}
+
+
+/* ================================================== */
+/* 2. LISTA DE EVENTOS (Columna Derecha)   */
+/* ================================================== */
+
+.calendario-lista-container {
+    width: 100%;
+    background-color: transparent;
+    color: #ccc;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+        Arial, sans-serif;
+}
+
+/* --- Header (Título del Mes) --- */
+.calendario-lista-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px;
+    margin-bottom: 20px;
+    height: 50px; 
+}
+
+.calendario-lista-header h2 {
+    font-size: 24px;
+    color: #eee;
+    margin: 0;
+}
+body.claro .calendario-lista-header h2 {
+    color: #222;
+}
+
+/* --- Cuerpo de la Lista --- */
+.calendario-lista-body {
+    display: flex;
+    flex-direction: column;
+    gap: 25px; 
+    max-height: 80vh; 
+    overflow-y: auto; 
+    padding-right: 10px; 
+}
+
+/* --- Item del Día (Contenedor) --- */
+.dia-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.dia-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-left: 10px;
+    border-left: 3px solid #555;
+}
+.dia-fecha {
+    font-size: 16px;
+    font-weight: 600;
+    color: #eee;
+    text-transform: capitalize;
+}
+.tag-hoy {
+    font-size: 10px;
+    font-weight: bold;
+    background-color: #00c853; 
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 12px;
+}
+body.claro .dia-header { border-left-color: #ccc; }
+body.claro .dia-fecha { color: #222; }
+body.claro .tag-hoy { background-color: #00a040; color: #fff; }
+.dia-item.hoy .dia-header { border-left-color: #00c853; }
+body.claro .dia-item.hoy .dia-header { border-left-color: #00a040; }
+
+/* --- Tarjeta de Evento --- */
+.eventos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+}
+.evento-card {
+    display: flex;
+    align-items: center;
+    background-color: #2a2a2a; 
+    border-radius: 12px; 
+    padding: 15px;
+    transition: all 0.3s ease;
+    border: 1px solid #444;
+}
+.evento-card:hover {
+    transform: translateY(-2px); 
+    border-color: #00c853;
+    box-shadow: 0 4px 15px rgba(0, 200, 83, 0.1);
+}
+body.claro .evento-card { background-color: #fff; border: 1px solid #ddd; }
+body.claro .evento-card:hover { border-color: #00a040; box-shadow: 0 4px 15px rgba(0, 160, 64, 0.1); }
+
+.evento-hora {
+    font-size: 15px;
+    font-weight: 600;
+    color: #00c853; 
+    width: 60px;
+}
+body.claro .evento-hora { color: #00a040; }
+
+.evento-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 0 15px;
+    border-left: 1px solid #444;
+}
+body.claro .evento-info { border-left-color: #eee; }
+
+.evento-titulo {
+    font-size: 16px;
+    font-weight: 600;
+    color: #eee;
+    margin-bottom: 3px;
+}
+.evento-lugar { font-size: 13px; color: #aaa; }
+body.claro .evento-titulo { color: #222; }
+body.claro .evento-lugar { color: #777; }
+
+.evento-accion .btn-comprar {
+    background-color: #00c853;
+    color: #000;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.evento-accion .btn-comprar:hover { background-color: #00e65f; transform: scale(1.05); }
+body.claro .evento-accion .btn-comprar { background-color: #00a040; color: #fff; }
+body.claro .evento-accion .btn-comprar:hover { background-color: #00c853; }
+
+/* --- Mensaje de Mes Vacío --- */
+.evento-vacio-mes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 12px;
+    padding: 30px;
+    color: #888;
+    font-size: 14px;
+    text-align: center;
+}
+body.claro .evento-vacio-mes {
+    background-color: #f9f9f9;
+    border-color: #ddd;
+    color: #999;
+}
+
+
+/* ================================================== */
+/* 3. MINI-CALENDARIO (Columna Izquierda)      */
+/* ================================================== */
+
+.grid-calendario-container {
+    width: 100%;
+    padding: 20px;
+    background-color: #222; 
+    border: 1px solid #555;
+    border-radius: 16px; 
+    color: #aaa; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+body.claro .grid-calendario-container {
+    background-color: #f9f9f9;
+    border-color: #ccc;
+    color: #777;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Header del Grid --- */
+.grid-calendario-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    height: 50px; 
+}
+.grid-calendario-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #00c853; 
+    text-transform: capitalize;
+}
+body.claro .grid-calendario-title { color: #00a040; }
+
+.nav-btn {
+    background: transparent; border: none; color: #aaa;
+    font-size: 20px; font-weight: bold; cursor: pointer;
+    padding: 5px 10px; border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+/* .nav-btn:hover { background-color: #555; color: #00c853; } */
+
+body.claro .nav-btn { color: #777; }
+
+/* body.claro .nav-btn:hover { background-color: #eee; color: #00a040; } */
+
+/* --- Días de la Semana (L, M, M...) --- */
+.grid-calendario-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    color: #ccc;
+}
+body.claro .grid-calendario-weekdays { color: #555; }
+
+/* --- Grilla de días --- */
+.grid-calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px; 
+}
+.grid-calendario-day {
+    position: relative; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%; /* Hover redondo */
+    font-size: 13px;
+    transition: all 0.3s ease;
+
+}
+
+.grid-calendario-day.inactive { color: #555; }
+body.claro .grid-calendario-day.inactive { color: #ccc; }
+
+.grid-calendario-day.active { cursor: default; }
+.grid-calendario-day.active:hover { 
+    background-color: #444; 
+}
+body.claro .grid-calendario-day.active:hover { 
+    background-color: #e0e0e0; 
+}
+
+.grid-calendario-day.today {
+    background-color: #00c853;
+    color: white;
+    font-weight: bold;
+    
+}
+body.claro .grid-calendario-day.today { background-color: #00a040; }
+
+/* --- Estilo del PUNTITO --- */
+.grid-calendario-day.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px; 
+    height: 5px; 
+    border-radius: 50%;
+    background-color: #fff; 
+}
+body.claro .grid-calendario-day.has-event::after {
+    background-color: #555;
+}
+.grid-calendario-day.today.has-event::after {
+    background-color: #222; 
+}
+body.claro .grid-calendario-day.today.has-event::after {
+    background-color: #fff; 
+}

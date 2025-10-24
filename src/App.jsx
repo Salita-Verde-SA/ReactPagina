@@ -24,6 +24,8 @@ import AutenticacionDosFactores from './pages/AutenticacionDosFactores';
 import DispositivosConectados from './pages/DispositivosConectados';
 import PoliticaPrivacidad from './pages/PoliticaPrivacidad';
 import VistaAdminBoliche from './pages/VistaAdminBoliche';
+import VistaAdministrador from './pages/VistaAdministrador';
+import MiCalendario from './pages/MiCalendario';
 
 const useThemeManager = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -90,11 +92,15 @@ function App() {
           <Route path='/dispositivos-conectados' element={<DispositivosConectados/>} />
           <Route path='/politica-privacidad' element={<PoliticaPrivacidad/>} />
           <Route path='/vista-admin-boliche' element={<VistaAdminBoliche/>} />
+          <Route path='/vista-administrador' element={<VistaAdministrador />} />
+          <Route path="/calendario" element={<MiCalendario />} />
+          
         </Route>
 
         <Route element={<AuthLayout />}>
            <Route path="/login" element={<IniciarSesion/>} />
            <Route path="/registro" element={<Registrarse/>} />
+           
         </Route>
       </Routes>
     </Router>
