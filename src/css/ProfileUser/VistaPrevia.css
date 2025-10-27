@@ -50,7 +50,6 @@ body {
   gap: 2.5rem;
   padding: var(--spacing-base);
   margin: var(--spacing-base) auto;
-  width: 100%;
   max-width: 1200px;
 }
 

@@ -82,7 +82,7 @@ header {
   /* Centra verticalmente los elementos */
   justify-content: space-between;
   /* Espacia: uno a la izquierda y otro a la derecha */
-  padding: 10px 35px 10px 45px;
+  padding: 10px 20px 10px 45px;
   /* Espaciado interno */
   gap: 15px;
   width: 100%;
@@ -92,6 +92,7 @@ header {
   backdrop-filter: blur(15px);
   border-bottom: 1px solid #3338;
   transition: all 0.5s ease-in-out;
+
 }
 
 header.claro {
@@ -939,11 +940,15 @@ body.claro .ver-todas:hover {
 
 @media (max-width: 800px) {
 
-  /*     ADVERTENCIA: El icono de campana (.campana) está oculto 
-    en anchos < 800px en tu CSS actual.
-    Estos estilos funcionarán si decides mostrar la campana 
-    en el menú móvil o en el encabezado móvil.
-  */
+  header {
+    padding-left: 6px;  /* Reduce el espacio izquierdo */
+    padding-right: 0px; /* Reduce el espacio derecho */
+  }
+  
+  .menu-desplegable {
+  right: 10px;
+  }
+
   .panel-notificaciones {
     position: fixed;
     /* Se fija a la pantalla, no al header */
@@ -964,6 +969,7 @@ body.claro .ver-todas:hover {
     /* El scroll ahora está en el contenedor de la lista */
 
   }
+  
 
   /* Modo claro en móvil */
   body.claro .panel-notificaciones {

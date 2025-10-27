@@ -201,6 +201,10 @@ body.claro .contenido-principal h2,
 body.claro .contenido-principal h6,
 body.claro .contenido-principal p {
   transition: all 0.5s ease-in-out;
+
+}
+body.claro .banner h2{
+  color: #ffffff;
 }
 
 
@@ -532,7 +536,10 @@ body.claro .acordeon-panel {
 ================================================================
 */
 @media (max-width: 992px) {
-
+  .banner {
+    height: 170px;
+    margin-top: 5px;
+  }
   /* 1. Ocultamos las barras laterales originales */
   .barra-lateral-derecha,
   .barra-lateral-izquierda {
@@ -558,8 +565,8 @@ body.claro .acordeon-panel {
     width: 100%;
     order: 2;
     background-color: transparent;
-    padding: 5px;
-    gap: 25px;
+    padding: 6px;
+    gap: 0px;
     /* Más espacio vertical entre secciones */
     border-radius: 0;
     box-shadow: none;
@@ -608,6 +615,7 @@ body.claro .acordeon-panel {
     /* Padding similar a otros carruseles */
     scrollbar-width: none;
     /* Oculta scrollbar Firefox */
+
   }
 
   .eventos-destacados::-webkit-scrollbar {
