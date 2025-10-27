@@ -92,7 +92,7 @@ body.claro {
 
 /*
 ================================================================
-  ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
+  ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
 ================================================================
 */
 .barra-lateral-izquierda {
@@ -233,7 +233,8 @@ body.claro .contenido-principal p {
   padding: 20px;
   color: var(--color-letra);
   transition: transform 0.5s ease, box-shadow 0.3s ease;
-  text-decoration: none; /* Añadido para links */
+  text-decoration: none;
+  /* Añadido para links */
 }
 
 .banner:hover {
@@ -256,7 +257,8 @@ body.claro .contenido-principal p {
 
 body.claro .banner h2,
 body.claro .banner p {
-  color: var(--color-letra); /* Mantenemos blanco para contraste en banner */
+  color: var(--color-letra);
+  /* Mantenemos blanco para contraste en banner */
 }
 
 body.claro h2,
@@ -303,13 +305,16 @@ body.claro h6 {
   /* Borde suave */
   padding: 10px;
   /* Padding interno */
-  text-decoration: none; /* Añadido para <Link> */
-  color: var(--color-letra); /* Añadido para <Link> */
+  text-decoration: none;
+  /* Añadido para <Link> */
+  color: var(--color-letra);
+  /* Añadido para <Link> */
 }
 
 body.claro .tarjeta-recomendado {
   background-color: rgba(0, 0, 0, 0.05);
-  color: var(--fondo-blanco-color); /* Añadido para <Link> */
+  color: var(--fondo-blanco-color);
+  /* Añadido para <Link> */
 }
 
 .tarjeta-recomendado:hover {
@@ -337,7 +342,7 @@ body.claro .tarjeta-recomendado {
   padding: 10px 0 0 0;
   font-size: 14px;
   /* Asegura que el texto crezca si es necesario */
-  flex-grow: 1; 
+  flex-grow: 1;
 }
 
 body.claro .tarjeta-recomendado .informacion {
@@ -349,15 +354,17 @@ body.claro .tarjeta-recomendado .informacion {
   margin-top: 10px;
   font-size: 14px;
 }
+
 .Contador-de-likes .bi-heart-fill {
-  color: #ff4d4d; /* Color rojo para el corazón */
+  color: #ff4d4d;
+  /* Color rojo para el corazón */
   margin-right: 5px;
 }
 
 
 /*
 ================================================================
-  ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA (SIN MODIFICAR)
+  ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA (SIN MODIFICAR)
 ================================================================
 */
 .barra-lateral-derecha {
@@ -451,7 +458,7 @@ body.claro .elemento-barra-lateral-derecha span {
 
 /*
 ================================================================
-  NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL - SIN MODIFICAR)
+  NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL - SIN MODIFICAR)
 ================================================================
 */
 .filtros-moviles {
@@ -541,16 +548,13 @@ body.claro .acordeon-contenido {
 
 /*
 ================================================================
-  DISEÑO RESPONSIVE (MEDIA QUERIES - SIN MODIFICAR LA LÓGICA)
+  DISEÑO RESPONSIVE (MEDIA QUERIES - MODIFICADO)
 ================================================================
 */
 @media (max-width: 992px) {
+
   /* 1. Ocultamos las barras laterales originales */
-
-  .barra-lateral-derecha {
-    display: none;
-  }
-
+  .barra-lateral-derecha,
   .barra-lateral-izquierda {
     display: none;
   }
@@ -558,23 +562,153 @@ body.claro .acordeon-contenido {
   /* 2. Mostramos los nuevos filtros desplegables */
   .filtros-moviles {
     display: flex;
+    /* Hacemos que ocupe el ancho y tenga padding */
+    padding: 10px 10px 0 10px;
   }
 
   /* 3. Ajustamos el layout principal */
   .contenedor-principal-fondo {
-    margin: 50px 20px;
+    /* Se expande a los costados y quita margen superior */
+    margin: 0;
     display: flex;
-    padding: 0px 20px 25px 20px;
-    gap: 20px;
-    border-radius: 15px;
+    /* Reducimos padding y gap para móviles */
+    padding: 0 5px 25px 5px;
+    gap: 10px;
+    border-radius: 0;
+    /* Sin bordes en móvil */
   }
 
   .contenido-principal {
     width: 100%;
     order: 2;
-
+    background-color: transparent;
+    /* Fondo transparente */
+    padding: 5px;
+    /* Padding mínimo */
+    gap: 15px;
+    /* Espacio entre secciones */
   }
 
+  /* 4. Estilos para Eventos Destacados (Grilla 3-col) */
+  .eventos-destacados {
+    grid-template-columns: repeat(3, 1fr);
+    /* 3 columnas */
+    gap: 10px;
+    /* Espacio reducido */
+  }
+
+  .eventos-destacados .tarjeta-recomendado {
+    padding: 5px;
+    /* Padding de tarjeta reducido */
+    border-radius: 8px;
+  }
+
+  .eventos-destacados .tarjeta-recomendado .foto-event {
+    margin-bottom: 5px;
+    /* Menos espacio bajo la foto */
+  }
+
+  .eventos-destacados .tarjeta-recomendado .informacion {
+    padding: 5px 0 0 0;
+    font-size: 12px;
+    /* Fuente más pequeña */
+    min-height: 2.5em;
+    /* Espacio para 2 líneas de texto */
+  }
+
+  /* Ocultamos amigos/likes en la grilla pequeña para limpiar */
+  .eventos-destacados .tarjeta-recomendado .Amigos-que-asistiran,
+  .eventos-destacados .tarjeta-recomendado .Contador-de-likes {
+    display: none;
+  }
+
+  /* 5. Estilos para Recomendados/Amigos/Likeados (Carrusel) */
+  .eventos-recomendados {
+    /* A. Convertir en contenedor de carrusel */
+    display: flex;
+    /* Sobrescribe el 'grid' */
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 15px;
+    /* Padding para que las tarjetas no peguen al borde */
+    padding: 10px 5px;
+
+    /* B. Snap scrolling */
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    /* iOS smooth scroll */
+
+    /* C. Ocultar scrollbar */
+    scrollbar-width: none;
+    /* Firefox */
+  }
+
+  .eventos-recomendados::-webkit-scrollbar {
+    display: none;
+    /* Chrome, Safari */
+  }
+
+  /* 6. Estilos para las tarjetas DENTRO del carrusel */
+  .eventos-recomendados .tarjeta-recomendado {
+    /* A. Tarjeta horizontal */
+    flex-direction: row;
+    /* Sobrescribe 'column' */
+    width: 300px;
+    /* Ancho fijo de tarjeta horizontal */
+    flex-shrink: 0;
+    /* Evita que se encoja */
+    padding: 10px;
+
+    /* B. Snap align */
+    scroll-snap-align: start;
+  }
+
+  /* 7. Imagen dentro de la tarjeta horizontal */
+  .eventos-recomendados .tarjeta-recomendado .foto-event {
+    width: 100px;
+    height: 100px;
+    aspect-ratio: 1 / 1;
+    /* Mantiene cuadrada */
+    margin-bottom: 0;
+    /* Quita margen inferior */
+    margin-right: 10px;
+    /* Añade espacio a la derecha */
+  }
+
+  /* 8. Info dentro de la tarjeta horizontal */
+  .eventos-recomendados .tarjeta-recomendado .informacion {
+    padding: 0;
+    font-size: 14px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Centra info y amigos/likes */
+  }
+
+  /* 9. Amigos/Likes dentro del carrusel (más pequeños) */
+  .eventos-recomendados .tarjeta-recomendado .Amigos-que-asistiran,
+  .eventos-recomendados .tarjeta-recomendado .Contador-de-likes {
+    margin-top: 8px;
+    /* Hacemos que se muestren, sobrescribiendo el display:none de .eventos-destacados */
+    display: flex;
+  }
+
+  .eventos-recomendados .tarjeta-recomendado .Amigos-que-asistiran img,
+  .eventos-recomendados .tarjeta-recomendado .circulo-amigos-adicionales {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    border-width: 2px;
+    margin-left: -8px;
+  }
+
+  .eventos-recomendados .tarjeta-recomendado .circulo-amigos-adicionales {
+    font-size: 10px;
+  }
+
+  /* Este estilo ya estaba, pero lo muevo aquí para agrupar */
   .foto-event {
     width: 100%;
     height: 100%;
@@ -586,7 +720,7 @@ body.claro .acordeon-contenido {
 
 /*
 ================================================================
-  !!! NUEVOS ESTILOS AÑADIDOS !!!
+  !!! NUEVOS ESTILOS AÑADIDOS !!!
 ================================================================
 */
 
@@ -607,7 +741,8 @@ body.claro .titulo-barra-lateral {
 .contenedor-buscador {
   position: relative;
   width: 100%;
-  margin-bottom: 10px; /* Espacio extra */
+  margin-bottom: 10px;
+  /* Espacio extra */
 }
 
 .contenedor-buscador .bi-search {
@@ -621,11 +756,14 @@ body.claro .titulo-barra-lateral {
 
 .buscador-principal {
   width: 100%;
-  padding: 12px 15px 12px 45px; /* Padding izquierdo para el icono */
+  padding: 12px 15px 12px 45px;
+  /* Padding izquierdo para el icono */
   font-size: 1rem;
-  border-radius: 25px; /* Redondeado */
+  border-radius: 25px;
+  /* Redondeado */
   border: 1px solid var(--color-contenedor);
-  background-color: var(--color-fondo); /* Fondo que combine */
+  background-color: var(--color-fondo);
+  /* Fondo que combine */
   color: var(--color-letra);
   transition: all 0.3s ease;
 }
@@ -651,5 +789,6 @@ body.claro .buscador-principal:focus {
   color: var(--color-letra-secundario);
   text-align: center;
   padding: 20px;
-  grid-column: 1 / -1; /* Ocupa todo el ancho de la grilla */
+  grid-column: 1 / -1;
+  /* Ocupa todo el ancho de la grilla */
 }
