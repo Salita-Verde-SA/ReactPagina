@@ -79,19 +79,20 @@ body.claro {
 #root {
   padding: -12px;
 }
+
 /* --------- CONTENEDOR PRINCIPAL CON FONDOS --------- */
 .contenedor-principal-fondo {
-    display: flex;
-    padding: 0px 20px 25px 20px;
-    gap: 20px;
-    border-radius: 15px;
-    margin: 20px;
-    flex: 1;
+  display: flex;
+  padding: 0px 20px 25px 20px;
+  gap: 20px;
+  border-radius: 15px;
+  margin: 20px;
+  flex: 1;
 }
 
 /*
 ================================================================
-    ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
+  ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
 ================================================================
 */
 .barra-lateral-izquierda {
@@ -222,29 +223,29 @@ body.claro .contenido-principal p {
   border-radius: 15px;
   overflow: hidden;
   height: 180px;
-  background: radial-gradient(circle at bottom right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5)), url(../img/img-eventos/fiesta.jpg);
+  /* Asegúrate de tener la imagen correcta aquí */
+  background: radial-gradient(circle at bottom right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5)), url(/img/img-eventos/fiesta.jpg);
   background-size: cover;
+  background-position: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 20px;
   color: var(--color-letra);
-  transition: transform 0.5s ease;
+  transition: transform 0.5s ease, box-shadow 0.3s ease;
+  text-decoration: none; /* Añadido para links */
 }
 
 .banner:hover {
   transform: perspective(1000px) rotateX(3deg) translateY(-1px) scale(1.01);
-
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-
-  transition: box-shadow 0.2s ease-in-out;
+  transition: box-shadow 0.2s ease-in-out, transform 0.3s ease;
 }
 
 .banner h2 {
   font-size: 24px;
   margin-bottom: 5px;
   transition: all 0.5s ease-in-out;
-
 }
 
 .banner p {
@@ -253,8 +254,9 @@ body.claro .contenido-principal p {
   transition: all 0.5s ease-in-out;
 }
 
-body.claro .banner h2 {
-  color: var(--color-letra);
+body.claro .banner h2,
+body.claro .banner p {
+  color: var(--color-letra); /* Mantenemos blanco para contraste en banner */
 }
 
 body.claro h2,
@@ -263,7 +265,7 @@ body.claro h6 {
   transition: all 0.5s ease-in-out;
 }
 
-/* --------- EVENTOS Y TARJETAS (SIN MODIFICAR) --------- */
+/* --------- EVENTOS Y TARJETAS (MODIFICADO) --------- */
 .eventos-destacados,
 .eventos-recomendados {
   display: grid;
@@ -301,10 +303,13 @@ body.claro h6 {
   /* Borde suave */
   padding: 10px;
   /* Padding interno */
+  text-decoration: none; /* Añadido para <Link> */
+  color: var(--color-letra); /* Añadido para <Link> */
 }
 
 body.claro .tarjeta-recomendado {
   background-color: rgba(0, 0, 0, 0.05);
+  color: var(--fondo-blanco-color); /* Añadido para <Link> */
 }
 
 .tarjeta-recomendado:hover {
@@ -331,6 +336,8 @@ body.claro .tarjeta-recomendado {
 .tarjeta-recomendado .informacion {
   padding: 10px 0 0 0;
   font-size: 14px;
+  /* Asegura que el texto crezca si es necesario */
+  flex-grow: 1; 
 }
 
 body.claro .tarjeta-recomendado .informacion {
@@ -340,11 +347,17 @@ body.claro .tarjeta-recomendado .informacion {
 /* LIKES */
 .Contador-de-likes {
   margin-top: 10px;
+  font-size: 14px;
 }
+.Contador-de-likes .bi-heart-fill {
+  color: #ff4d4d; /* Color rojo para el corazón */
+  margin-right: 5px;
+}
+
 
 /*
 ================================================================
-    ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA (SIN MODIFICAR)
+  ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA (SIN MODIFICAR)
 ================================================================
 */
 .barra-lateral-derecha {
@@ -438,7 +451,7 @@ body.claro .elemento-barra-lateral-derecha span {
 
 /*
 ================================================================
-   NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL - SIN MODIFICAR)
+  NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL - SIN MODIFICAR)
 ================================================================
 */
 .filtros-moviles {
@@ -528,7 +541,7 @@ body.claro .acordeon-contenido {
 
 /*
 ================================================================
-   DISEÑO RESPONSIVE (MEDIA QUERIES - SIN MODIFICAR LA LÓGICA)
+  DISEÑO RESPONSIVE (MEDIA QUERIES - SIN MODIFICAR LA LÓGICA)
 ================================================================
 */
 @media (max-width: 992px) {
@@ -549,12 +562,12 @@ body.claro .acordeon-contenido {
 
   /* 3. Ajustamos el layout principal */
   .contenedor-principal-fondo {
-  margin: 50px 20px;
-  display: flex;
-  padding: 0px 20px 25px 20px;
-  gap: 20px;
-  border-radius: 15px;
-}
+    margin: 50px 20px;
+    display: flex;
+    padding: 0px 20px 25px 20px;
+    gap: 20px;
+    border-radius: 15px;
+  }
 
   .contenido-principal {
     width: 100%;
@@ -568,4 +581,75 @@ body.claro .acordeon-contenido {
     aspect-ratio: 1 / 1;
     /* object-fit: cover; ya está aplicado arriba */
   }
+}
+
+
+/*
+================================================================
+  !!! NUEVOS ESTILOS AÑADIDOS !!!
+================================================================
+*/
+
+/* Título para las barras laterales de escritorio */
+.titulo-barra-lateral {
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 10px 12px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+body.claro .titulo-barra-lateral {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos para el nuevo buscador */
+.contenedor-buscador {
+  position: relative;
+  width: 100%;
+  margin-bottom: 10px; /* Espacio extra */
+}
+
+.contenedor-buscador .bi-search {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  color: var(--color-letra-secundario);
+  font-size: 1.1rem;
+}
+
+.buscador-principal {
+  width: 100%;
+  padding: 12px 15px 12px 45px; /* Padding izquierdo para el icono */
+  font-size: 1rem;
+  border-radius: 25px; /* Redondeado */
+  border: 1px solid var(--color-contenedor);
+  background-color: var(--color-fondo); /* Fondo que combine */
+  color: var(--color-letra);
+  transition: all 0.3s ease;
+}
+
+.buscador-principal:focus {
+  outline: none;
+  border-color: var(--color-letra-secundario);
+  background-color: var(--color-contenedor);
+}
+
+body.claro .buscador-principal {
+  background-color: var(--fondo-blanco);
+  border-color: #ddd;
+}
+
+body.claro .buscador-principal:focus {
+  background-color: #fff;
+  border-color: #aaa;
+}
+
+/* Estilo para mensaje de "Sin resultados" */
+.sin-resultados {
+  color: var(--color-letra-secundario);
+  text-align: center;
+  padding: 20px;
+  grid-column: 1 / -1; /* Ocupa todo el ancho de la grilla */
 }

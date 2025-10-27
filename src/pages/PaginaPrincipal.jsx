@@ -1,7 +1,8 @@
-// src/pages/IniciarPrincipal.jsx
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import '../css/Iniciar2-0.css'; // Asegúrate que la ruta del CSS sea correcta
+// Asegúrate que la ruta del CSS sea correcta.
+// He añadido nuevos estilos al final de este archivo.
+import '../css/Iniciar2-0.css'; // <-- TEMPORALMENTE COMENTADO PARA CORREGIR EL BUILD
 
 /**
  * Componente para renderizar la lista de amigos (basado en iniciar2-0.js)
@@ -26,8 +27,36 @@ const AmigosAsistiran = ({ amigos = [] }) => {
   );
 };
 
-// --- Datos estáticos para limpiar el JSX ---
-// (Moviendo los enlaces de las barras laterales aquí para hacer el código más legible)
+// --- Componente Nuevo: Tarjeta de Evento ---
+/**
+ * Componente reutilizable para mostrar una tarjeta de evento.
+ * Acepta un objeto 'evento' con: id, imagen, titulo, fecha, amigos (opc), likes (opc)
+ */
+const EventoCard = ({ evento }) => {
+  return (
+    // Usamos Link para que toda la tarjeta sea clickeable
+    <Link to={`/vista-previa/${evento.id}`} className="tarjeta-recomendado">
+      <img src={evento.imagen} className="foto-event" alt={evento.titulo} />
+      <div className="informacion">
+        <p>{evento.titulo}<br />{evento.fecha}</p>
+      </div>
+
+      {/* Renderizado condicional de amigos o likes */}
+      {evento.amigos && evento.amigos.length > 0 && (
+        <AmigosAsistiran amigos={evento.amigos} />
+      )}
+
+      {evento.likes !== undefined && (
+        <div className="Contador-de-likes">
+          <h5><i className="bi bi-heart-fill"></i> {evento.likes}</h5>
+        </div>
+      )}
+    </Link>
+  );
+};
+
+
+// --- Datos Estáticos (Expandidos) ---
 
 const generosMusicales = [
   { img: '/img/img-eventos/fiesta.jpg', alt: 'Techno', label: 'Techno' },
@@ -35,21 +64,102 @@ const generosMusicales = [
   { img: '/img/img-eventos/image 18.png', alt: 'Folklore', label: 'Folklore' },
   { img: '/img/img-eventos/image 24.png', alt: 'Trap', label: 'Trap' },
   { img: '/img/img-eventos/image 24.png', alt: 'Reggaeton', label: 'Reggaeton' },
+  { img: '/img/img-eventos/image 24.png', alt: 'Rock', label: 'Rock' },
+  { img: '/img/img-eventos/image 1.png', alt: 'Pop', label: 'Pop' },
+  { img: '/img/img-eventos/fiesta.jpg', alt: 'Electrónica', label: 'Electrónica' },
+  { img: '/img/img-eventos/image 18.png', alt: 'Indie', label: 'Indie' },
+  { img: '/img/img-eventos/image 24.png', alt: 'Jazz', label: 'Jazz' },
   { img: '/img/img-eventos/image 24.png', alt: 'Melódico', label: 'Melódico' },
   { img: '/img/img-eventos/image 24.png', alt: 'Rap x Freestyle', label: 'Rap x Freestyle' },
 ];
 
-const tiposDeEvento = [
+// Renombrado a 'lugaresData' y expandido
+const lugaresData = [
   { img: '/img/img-eventos/image 24.png', alt: 'Bares', label: 'Bares' },
   { img: '/img/img-eventos/image 26.png', alt: 'Boliche', label: 'Boliches' },
   { img: '/img/img-eventos/image 27.png', alt: 'Peñas', label: 'Peñas' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Festivales', label: 'Festivales De Electrónica' },
+  { img: '/img/img-eventos/image 24.png', alt: 'Festivales', label: 'Festivales' },
   { img: '/img/img-eventos/image 24.png', alt: 'Stand Ups', label: 'Stand Ups' },
   { img: '/img/img-eventos/image 26.png', alt: 'Conciertos', label: 'Conciertos' },
   { img: '/img/img-eventos/image 24.png', alt: 'Obras de Teatro', label: 'Obras de Teatro' },
   { img: '/img/img-eventos/image 1.png', alt: 'Degustaciones', label: 'Degustaciones' },
   { img: '/img/img-eventos/image 15.png', alt: 'Restaurantes', label: 'Restaurantes' },
+  { img: '/img/img-eventos/image 27.png', alt: 'Centros Culturales', label: 'Centros Culturales' },
+  { img: '/img/img-eventos/image 26.png', alt: 'Ferias', label: 'Ferias' },
+  { img: '/img/img-eventos/image 24.png', alt: 'Cine al Aire Libre', label: 'Cine al Aire Libre' },
 ];
+
+// --- Datos de Eventos (Refactorizados para el buscador) ---
+
+const eventosDestacadosData = [
+  { id: 1, imagen: '/img/img-eventos/image 24.png', titulo: 'Nanutria', fecha: '14/09' },
+  { id: 2, imagen: '/img/img-eventos/image 26.png', titulo: 'Freud', fecha: '14/09' },
+  { id: 3, imagen: '/img/img-eventos/image 27.png', titulo: 'Talk', fecha: '14/09' },
+  { id: 4, imagen: '/img/img-eventos/image 27.png', titulo: 'Charla Motivacional', fecha: '15/09' },
+  { id: 5, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+];
+
+const recomendadosData = [
+  { id: 6, imagen: '/img/img-eventos/fiesta.jpg', titulo: 'Peña Cordoba', fecha: '14/09' },
+  { id: 7, imagen: '/img/img-eventos/image 1.png', titulo: 'Festival Cachengue', fecha: '14/09' },
+  { id: 8, imagen: '/img/img-eventos/image 15.png', titulo: 'Degustación Vinos', fecha: '14/09' },
+  { id: 9, imagen: '/img/img-eventos/image 15.png', titulo: 'Noche de Sushi', fecha: '14/09' },
+  { id: 10, imagen: '/img/img-eventos/image 15.png', titulo: 'Asado Amigos', fecha: '14/09' },
+];
+
+const amigosData = [
+  {
+    id: 11,
+    imagen: '/img/img-eventos/image 13.png',
+    titulo: 'Peña Salta',
+    fecha: '14/09',
+    amigos: [
+      { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
+      { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+      { src: '/img/Perfiles/𝑰𝑵𝑬𝑫AYBL__°officialЩП_.sos🫟', alt: 'Amigo 5' },
+      { src: '/img/Perfiles/fy.jpg', alt: 'Amigo 4' }
+    ]
+  },
+  {
+    id: 12,
+    imagen: '/img/img-eventos/image 15.png',
+    titulo: 'Bad Bunny',
+    fecha: '16/09',
+    amigos: [
+      { src: '/img/Perfiles/botella.jpg', alt: 'Amigo 3' },
+      { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' },
+      { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
+      { src: '/img/Perfiles/cheezzy🧌 on TikTok.jpg', alt: 'Amigo 4' },
+      { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+      { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+      { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+      { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' }
+    ]
+  },
+  {
+    id: 13,
+    imagen: '/img/img-eventos/image 13.png',
+    titulo: 'Fiesta Bresh',
+    fecha: '14/09',
+    amigos: [
+      { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
+      { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
+      { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
+      { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
+    ]
+  },
+  { id: 14, imagen: '/img/img-eventos/image 13.png', titulo: 'After Office', fecha: '14/09', amigos: [] },
+  { id: 15, imagen: '/img/img-eventos/image 13.png', titulo: 'Cine Club', fecha: '14/09', amigos: [{ src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }] },
+];
+
+const likeadosData = [
+  { id: 16, imagen: '/img/img-eventos/image 24.png', titulo: 'Concierto Rock', fecha: '14/09', likes: 256 },
+  { id: 17, imagen: '/img/img-eventos/image 24.png', titulo: 'Stand Up de Comedia', fecha: '14/09', likes: 223 },
+  { id: 18, imagen: '/img/img-eventos/image 24.png', titulo: 'Noche de Trap', fecha: '14/09', likes: 189 },
+  { id: 19, imagen: '/img/img-eventos/image 24.png', titulo: 'Festival Jazz', fecha: '14/09', likes: 150 },
+  { id: 20, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+];
+
 
 // --- Componente Principal de la Página ---
 
@@ -72,6 +182,7 @@ function IniciarPrincipal() {
   };
   // --- Fin Lógica Acordeón ---
 
+  // --- Lógica de Búsqueda ELIMINADA ---
 
   return (
     // Usamos un Fragment (<>) porque este componente será renderizado dentro de un Layout
@@ -83,7 +194,7 @@ function IniciarPrincipal() {
             className={`acordeon-trigger ${openAccordion === 'generos' ? 'active' : ''}`}
             onClick={() => toggleAccordion('generos')}
           >
-            Géneros Musicales
+            Generos Musicales
             <i className="bi bi-chevron-down"></i>
           </button>
           <div
@@ -102,13 +213,13 @@ function IniciarPrincipal() {
           </div>
         </div>
 
-        {/* Acordeón de Tipos de Evento */}
+        {/* Acordeón de Tipos de Evento (Ahora Lugares) */}
         <div className="acordeon-contenedor">
           <button
             className={`acordeon-trigger ${openAccordion === 'tipos' ? 'active' : ''}`}
             onClick={() => toggleAccordion('tipos')}
           >
-            Tipos de Evento
+            Lugares
             <i className="bi bi-chevron-down"></i>
           </button>
           <div
@@ -117,7 +228,8 @@ function IniciarPrincipal() {
             style={getPanelStyle('tipos', tiposPanelRef)}
           >
             <div className="acordeon-contenido">
-              {tiposDeEvento.map((item, index) => (
+              {/* Usamos lugaresData y la clase correcta */}
+              {lugaresData.map((item, index) => (
                 <Link to="#" key={index} className="elemento-barra-lateral-derecha">
                   <img src={item.img} alt={item.alt} />
                   <span>{item.label}</span>
@@ -131,6 +243,8 @@ function IniciarPrincipal() {
       <div className="contenedor-principal-fondo">
         {/* --- Barra Lateral Izquierda (Desktop) --- */}
         <div className="barra-lateral-izquierda">
+          {/* Título agregado */}
+          <h4 className="titulo-barra-lateral">Generos</h4>
           {generosMusicales.map((item, index) => (
             <Link to="#" key={index} className="elemento-barra-lateral">
               <img src={item.img} alt={item.alt} />
@@ -142,85 +256,31 @@ function IniciarPrincipal() {
         {/* --- Contenido Principal --- */}
         <div className="contenido-principal">
 
+          <Link to="/vista-previa" className="banner">
+            <h2>Guaymallén</h2>
+            <p>
+              Viernes 22, Agosto
+            </p>
+          </Link>
 
-            <Link to="/vista-previa" className="banner">
-              
-              <h2>Guaymallén</h2>
-                <p>
-                  Viernes 22, Agosto
-                </p>
-              </Link>
-   
+          {/* --- Buscador ELIMINADO --- */}
+
 
           <div className="eventos-destacados">
-            <div className="tarjeta-recomendado">
-
-              <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
-              <div className="informacion">
-                <p>Nanutria<br />14/09</p>
-              </div>
-            </div>
-            <div className="tarjeta-recomendado">
-              <img src="/img/img-eventos/image 26.png" className="foto-event" alt="" />
-              <div className="informacion">
-                <p>Freud<br />14/09</p>
-              </div>
-            </div>
-            <div className="tarjeta-recomendado">
-              <img src="/img/img-eventos/image 27.png" className="foto-event" alt="" />
-              <div className="informacion">
-                <p>Talk<br />14/09</p>
-              </div>
-            </div>
-            <div className="tarjeta-recomendado">
-              <img src="/img/img-eventos/image 27.png" className="foto-event" alt="" />
-              <div className="informacion">
-                <p>Talk<br />14/09</p>
-              </div>
-            </div>
-            <div className="tarjeta-recomendado">
-              <img src="/img/img-eventos/image 27.png" className="foto-event" alt="" />
-              <div className="informacion">
-                <p>Talk<br />14/09</p>
-              </div>
-            </div>
+            {/* Renderizado con componente y filtro */}
+            {eventosDestacadosData.map(evento => (
+              <EventoCard key={evento.id} evento={evento} />
+            ))}
           </div>
 
           <div className="secciones">
             <h6>Tus eventos favoritos juntos para que puedas disfrutarlos</h6>
             <h2>Recomendados</h2>
             <div className="eventos-recomendados">
-              {/* (Omití algunas tarjetas por brevedad, pero la estructura es la misma) */}
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/fiesta.jpg" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 1.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 15.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 15.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 15.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-              </div>
+              {/* Renderizado con componente y filtro */}
+              {recomendadosData.map(evento => (
+                <EventoCard key={evento.id} evento={evento} />
+              ))}
             </div>
           </div>
 
@@ -228,75 +288,10 @@ function IniciarPrincipal() {
             <h6>Ir con amigos lo hace mas inolvidable</h6>
             <h2>Algunos de tus amigos iran...</h2>
             <div className="eventos-recomendados">
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                {/* Lógica de Amigos (de iniciar2-0.js) convertida a React */}
-                <AmigosAsistiran amigos={[
-                  { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/𝑰𝑵𝑬𝑫AYBL__°officialЩП_.sos🫟', alt: 'Amigo 5' },
-                  { src: '/img/Perfiles/fy.jpg', alt: 'Amigo 4' }
-                ]} />
-              </div>
-
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 15.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Bad Bunny<br />16/09</p>
-                </div>
-                <AmigosAsistiran amigos={[
-                  { src: '/img/Perfiles/botella.jpg', alt: 'Amigo 3' },
-                  { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' },
-                  { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
-                  { src: '/img/Perfiles/cheezzy🧌 on TikTok.jpg', alt: 'Amigo 4' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' }
-                ]} />
-              </div>
-
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <AmigosAsistiran amigos={[
-                  { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
-                  { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
-                ]} />
-              </div>
-
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <AmigosAsistiran amigos={[
-                  { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
-                  { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
-                ]} />
-              </div>
-
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 13.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <AmigosAsistiran amigos={[
-                  { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },
-                  { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },
-                  { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },
-                  { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }
-                ]} />
-              </div>
+              {/* Renderizado con componente y filtro */}
+              {amigosData.map(evento => (
+                <EventoCard key={evento.id} evento={evento} />
+              ))}
             </div>
           </div>
 
@@ -304,59 +299,20 @@ function IniciarPrincipal() {
             <h6>Los eventos que mas les gustan a todos...</h6>
             <h2>Los mas likeados</h2>
             <div className="eventos-recomendados">
-              {/* (Omití tarjetas por brevedad) */}
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <div className="Contador-de-likes">
-                  <h5><i className="bi bi-heart"></i> 256</h5>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <div className="Contador-de-likes">
-                  <h5><i className="bi bi-heart"></i> 223</h5>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <div className="Contador-de-likes">
-                  <h5><i className="bi bi-heart"></i> 189</h5>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <div className="Contador-de-likes">
-                  <h5><i className="bi bi-heart"></i> 189</h5>
-                </div>
-              </div>
-              <div className="tarjeta-recomendado">
-                <img src="/img/img-eventos/image 24.png" className="foto-event" alt="" />
-                <div className="informacion">
-                  <p>Peña Cordoba<br />14/09</p>
-                </div>
-                <div className="Contador-de-likes">
-                  <h5><i className="bi bi-heart"></i> 189</h5>
-                </div>
-              </div>
+              {/* Renderizado con componente y filtro */}
+              {likeadosData.map(evento => (
+                <EventoCard key={evento.id} evento={evento} />
+              ))}
             </div>
           </div>
         </div>
 
         {/* --- Barra Lateral Derecha (Desktop) --- */}
         <div className="barra-lateral-derecha">
-          {tiposDeEvento.map((item, index) => (
+          {/* Título agregado */}
+          <h4 className="titulo-barra-lateral">Lugares</h4>
+          {/* Usando lugaresData */}
+          {lugaresData.map((item, index) => (
             <Link to="#" key={index} className="elemento-barra-lateral-derecha">
               <img src={item.img} alt={item.alt} />
               <span>{item.label}</span>
@@ -369,3 +325,5 @@ function IniciarPrincipal() {
 }
 
 export default IniciarPrincipal;
+
+
