@@ -1,0 +1,306 @@
+/* --- Variables de la Estética (Ajustadas para un look más moderno) --- */
+:root {
+  --color-fondo-app: #0d0d0d;
+  --color-fondo-seccion: #1a1a1a;
+  --color-card-fondo: #222222;
+  --color-borde-card: #333333;
+  --color-sombra-card: rgba(0, 0, 0, 0.3);
+  --color-texto-primario: #f0f0f0;
+  --color-texto-secundario: #a0a0a0;
+  --color-acento-hover: #2a2a2a;
+  --color-transicion-rapida: 0.2s ease-out;
+
+  --color-acento-verde: #2ecc71;
+  --color-acento-azul: #3498db;
+  --color-acento-rojo: #e74c3c;
+  --color-acento-violeta: #9b59b6;
+}
+
+/* --- Estilos Base de la Página (más envolvente) --- */
+body {
+  background-color: var(--color-fondo-app);
+}
+
+.notificaciones-pagina {
+  background-color: var(--color-fondo-seccion);
+  color: var(--color-texto-primario);
+  padding: 30px 20px;
+  max-width: 650px;
+  margin: 20px auto;
+  min-height: calc(100vh - 40px);
+  font-family: 'Inter', sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px var(--color-sombra-card);
+}
+
+.titulo-notificaciones {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--color-texto-primario);
+  margin-bottom: 30px;
+  text-align: center;
+  letter-spacing: -0.5px;
+}
+
+/* --- ¡AQUÍ ESTÁ EL NUEVO ESTILO! --- */
+/* Estilo para los cartelitos (Hoy, Ayer, etc.) */
+.notificacion-grupo-titulo {
+  font-size: 13px; /* Pequeño */
+  font-weight: 700; /* Negrita */
+  color: var(--color-texto-secundario); /* Color sutil */
+  text-transform: uppercase; /* MAYÚSCULAS */
+  letter-spacing: 0.8px; /* Espaciado */
+  padding-left: 10px; /* Alineado con el contenido de las tarjetas */
+  
+  /* Esto crea espacio ANTES de un nuevo grupo, pero no en el primero */
+  margin-top: 25px;
+}
+
+/* El primer título no necesita espacio extra arriba */
+.notificacion-grupo-titulo:first-of-type {
+  margin-top: 0;
+}
+/* ---------------------------------- */
+
+
+.notificaciones-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* Esto ahora aplica espacio entre tarjetas Y entre tarjeta y título */
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Estilos de CADA Notificación (¡Aquí el toque moderno y original!) --- */
+.notificacion-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  background-color: var(--color-card-fondo);
+  border-radius: 15px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--color-transicion-rapida), box-shadow var(--color-transicion-rapida);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-borde-card);
+}
+
+/* Efecto Hover: Más interactivo */
+.notificacion-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  background-color: var(--color-acento-hover);
+}
+
+/* Pseudo-elemento para un brillo sutil en el hover (originalidad) */
+.notificacion-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 60%
+  );
+  transition: transform 0.5s ease-out;
+  transform: translateX(-100%);
+  z-index: 1;
+}
+
+.notificacion-item:hover::before {
+  transform: translateX(100%);
+}
+
+/* Contenido siempre por encima del brillo */
+.notificacion-imagen,
+.notificacion-icono,
+.notificacion-contenido {
+  position: relative;
+  z-index: 2; 
+}
+
+
+/* Imagen de Perfil (para tipo 'follow') */
+.notificacion-imagen {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--color-borde-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Contenedor de Ícono (para otros tipos) */
+.notificacion-icono {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 24px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Contenido de Texto */
+.notificacion-contenido {
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.notificacion-contenido p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-texto-primario);
+  line-height: 1.4;
+  white-space: normal;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden; /* Necesario para -webkit-line-clamp */
+}
+
+.notificacion-tiempo {
+  font-size: 14px;
+  color: var(--color-texto-secundario);
+  margin-top: 6px;
+  display: block;
+  font-weight: 400;
+}
+
+
+/* --- Colores por Tipo (¡Ahora con los acentos más vibrantes y fondos sutiles!) --- */
+
+.notificacion-item--confirmacion .notificacion-icono {
+  background-color: rgba(46, 204, 113, 0.15);
+  color: var(--color-acento-verde);
+  box-shadow: 0 0 15px rgba(46, 204, 113, 0.4);
+}
+
+.notificacion-item--cerca .notificacion-icono {
+  background-color: rgba(231, 76, 60, 0.15);
+  color: var(--color-acento-rojo);
+  box-shadow: 0 0 15px rgba(231, 76, 60, 0.4);
+}
+
+.notificacion-item--evento .notificacion-icono {
+  background-color: rgba(155, 89, 182, 0.15);
+  color: var(--color-acento-violeta);
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+}
+
+.notificacion-item--follow .notificacion-icono {
+  background-color: rgba(52, 152, 219, 0.15);
+  color: var(--color-acento-azul);
+  box-shadow: 0 0 15px rgba(52, 152, 219, 0.4);
+}
+
+/* Responsividad básica para pantallas más pequeñas */
+@media (max-width: 768px) {
+  .notificaciones-pagina {
+    margin: 0;
+    border-radius: 0;
+    min-height: 100vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .notificacion-item {
+    gap: 12px;
+    padding: 14px 15px;
+  }
+
+  .notificacion-imagen,
+  .notificacion-icono {
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+  }
+
+  .notificacion-contenido p {
+    font-size: 15px;
+  }
+
+  .notificacion-tiempo {
+    font-size: 12px;
+  }
+}
+/* --- Variables de la Estética (Modo Claro) --- */
+/* Estas variables se aplicarán cuando el <body> tenga la clase 'claro' */
+body.claro {
+  --color-fondo-app: #f0f2f5; /* Un gris muy claro, casi blanco */
+  --color-fondo-seccion: #ffffff; /* Blanco puro para la sección principal */
+  --color-card-fondo: #ffffff; /* Fondo de las tarjetas también blanco */
+  --color-borde-card: #e0e0e0; /* Un borde gris muy claro */
+  --color-sombra-card: rgba(0, 0, 0, 0.1); /* Sombra más sutil */
+  --color-texto-primario: #333333; /* Texto oscuro para contraste */
+  --color-texto-secundario: #666666; /* Gris medio para texto secundario */
+  --color-acento-hover: #f8f8f8; /* Fondo de hover muy claro */
+}
+
+/* --- Ajustes específicos para el modo claro --- */
+
+/* Título de la página en modo claro */
+body.claro .titulo-notificaciones {
+  color: var(--color-texto-primario);
+}
+
+/* Títulos de grupo (Hoy, Ayer) en modo claro */
+body.claro .notificacion-grupo-titulo {
+  color: var(--color-texto-secundario);
+}
+
+/* Ajustes al brillo del hover en modo claro */
+/* Ajustes al brillo del hover en modo claro */
+body.claro .notificacion-item::before {
+  background: linear-gradient(
+    135deg,
+    transparent 40%,
+    rgba(122, 122, 122, 0.234) 50%, /* Un gris más notorio pero sutil */
+    transparent 60%
+  );
+}
+/* Bordes de íconos y imágenes en modo claro */
+body.claro .notificacion-imagen {
+  border: 2px solid var(--color-borde-card);
+}
+
+body.claro .notificacion-icono {
+  background-color: #f5f5f5;
+  border: 1px solid var(--color-borde-card);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Colores de acento para los íconos en modo claro */
+body.claro .notificacion-item--confirmacion .notificacion-icono {
+  color: var(--color-acento-verde);
+  box-shadow: 0 0 15px rgba(46, 204, 113, 0.2); /* Sombra más suave */
+}
+body.claro .notificacion-item--cerca .notificacion-icono {
+  color: var(--color-acento-rojo);
+  box-shadow: 0 0 15px rgba(231, 76, 60, 0.2);
+}
+body.claro .notificacion-item--evento .notificacion-icono {
+  color: var(--color-acento-violeta);
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.2);
+}
+body.claro .notificacion-item--follow .notificacion-icono {
+  color: var(--color-acento-azul);
+  box-shadow: 0 0 15px rgba(52, 152, 219, 0.2);
+}
+
+/* Borde de la imagen de perfil en 'follow' */
+body.claro .notificacion-item--follow .notificacion-imagen {
+   border-color: var(--color-borde-card); /* Usamos el borde estándar */
+}
