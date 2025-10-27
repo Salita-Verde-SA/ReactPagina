@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import '../css/ProfileUser/Perfil.css'; 
+// 1. IMPORTAR EL NUEVO MODAL Y SU CSS (RUTA CORREGIDA)
+import ProfilePicModal from '../components/ProfilePicModal.jsx'; // <-- RUTA CORREGIDA AQUÍ
+import '../css/ProfileUser/ProfilePicModal.css';
 
+import '../css/ProfileUser/Perfil.css';
+
+// --- DATOS (LOS MISMOS QUE TENÍAS) ---
 const favoritePlaces = [
   { img: '/img/Lugares/Wabi.jpg', alt: 'Wabi', label: 'Wabi', link: '#' },
   { img: '/img/Lugares/Wabi.jpg', alt: 'Bodega Santa Ana', label: 'Bodega Santa Ana', link: '#' },
@@ -25,20 +30,38 @@ const recentActivity = [
   { id: 5, img: '/img/Lugares/Wabi.jpg', title: 'Tarde de Teatro', type: 'Check-in' },
 ];
 
-function UserProfile() {
+// 2. DATOS PARA LAS FOTOS PREDEFINIDAS DEL MODAL
+const predefinedPics = [
+  { id: 'p1', url: '/img/Avatars/Avatar 1.jpg', alt: 'Avatar 1' },
+  { id: 'p2', url: '/img/Avatars/Avatar 2.jpg', alt: 'Avatar 2' },
+  { id: 'p3', url: '/img/Avatars/Avatar 3.jpg', alt: 'Avatar 3' },
+  { id: 'p4', url: '/img/Avatars/Avatar 4.jpg', alt: 'Avatar 4' },
+  { id: 'p5', url: '/img/Avatars/Avatar 5.jpg', alt: 'Avatar 5' },
+  { id: 'p6', url: '/img/Avatars/Avatar 6.jpg', alt: 'Avatar 6' },
+  { id: 'p7', url: '/img/Avatars/Avatar 7.jpg', alt: 'Avatar 7' },
+  { id: 'p8', url: '/img/Avatars/Avatar 8.jpg', alt: 'Avatar 8' },
+  { id: 'p9', url: '/img/Avatars/Avatar 9.jpg', alt: 'Avatar 9' },
+];
+
+// 3. CAMBIADO DE UserProfile a Perfil
+function Perfil() {
   const [displayName, setDisplayName] = useState('VEGETTA777');
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
-  
+
   const [stats, setStats] = useState({
     followers: '2,450',
     following: 312,
     checkIns: 88
   });
 
+  // 4. NUEVOS ESTADOS PARA EL MODAL Y LA FOTO DE PERFIL
+  const [profilePic, setProfilePic] = useState('/img/Perfiles/descarga (1).jpg');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const toggleEditName = () => {
     if (!isEditingName) {
-      setEditedName(displayName); 
+      setEditedName(displayName);
     }
     setIsEditingName(!isEditingName);
   };
@@ -60,7 +83,7 @@ function UserProfile() {
   const handleShareProfile = () => {
     const profileURL = window.location.href;
     const profileTitle = document.title;
-    
+
     if (navigator.share) {
       navigator.share({
         title: profileTitle,
@@ -73,9 +96,18 @@ function UserProfile() {
     }
   };
 
+  // 5. NUEVOS MANEJADORES PARA EL MODAL
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
+  const handleSelectPic = (newPicUrl) => {
+    setProfilePic(newPicUrl);
+  };
+
+
   return (
     <div className="profileLayout">
-      
+
       {/* --- BARRA LATERAL (IZQUIERDA) --- */}
       <nav className="profileSidebar">
         <h5 className="sidebarTitle">
@@ -93,16 +125,22 @@ function UserProfile() {
 
       {/* --- CONTENIDO PRINCIPAL (DERECHA) --- */}
       <main className="profileContent">
-        
+
         {/* --- ENCABEZADO DEL PERFIL --- */}
         <div className="profileHeader">
           <button className="profileShareButton" onClick={handleShareProfile}>
             <i className="bi bi-share-fill"></i> Compartir
           </button>
 
-          <div className="profileHeader__content"> {/* Nuevo contenedor para alinear */}
-            <div className="profileAvatar">
-              <img src="/img/Perfiles/descarga (1).jpg" alt="Foto de perfil" className="profileAvatar__image" />
+          <div className="profileHeader__content">
+
+            {/* 6. AVATAR ACTUALIZADO CON onClick y src DINÁMICO */}
+            <div className="profileAvatar" onClick={handleOpenModal}>
+              <img
+                src={profilePic} // Usar el estado profilePic
+                alt="Foto de perfil"
+                className="profileAvatar__image"
+              />
               <div className="profileAvatar__overlay">
                 <i className="bi bi-pencil-square profileAvatar__icon"></i>
               </div>
@@ -129,14 +167,14 @@ function UserProfile() {
               ) : (
                 <div className="profileInfo__nameDisplay">
                   <h1 className="nameDisplay__name">{displayName}</h1>
-                  <i 
-                    className="bi bi-pencil nameDisplay__editIcon" 
+                  <i
+                    className="bi bi-pencil nameDisplay__editIcon"
                     onClick={toggleEditName}
                     title="Editar nombre"
                   ></i>
                 </div>
               )}
-              
+
               <div className="profileStats">
                 <span className="profileStats__item">
                   <strong>{stats.followers}</strong> Seguidores
@@ -190,8 +228,17 @@ function UserProfile() {
         </section>
 
       </main>
+
+      {/* 7. RENDERIZAR EL MODAL */}
+      <ProfilePicModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSelect={handleSelectPic}
+        predefinedPics={predefinedPics}
+      />
     </div>
   );
 }
 
-export default UserProfile;
+// 8. CAMBIADO DE UserProfile a Perfil
+export default Perfil;
