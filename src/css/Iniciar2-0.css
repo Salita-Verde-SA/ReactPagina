@@ -1,3 +1,5 @@
+/* ... (Estilos globales, barras laterales, banner, tarjeta-recomendado, etc. - Sin cambios) ... */
+
 /* Contenedor de amigos que asisten */
 .Amigos-que-asistiran {
   display: flex;
@@ -78,6 +80,7 @@ body.claro {
 
 #root {
   padding: -12px;
+  /* Considera si este padding negativo es intencional */
 }
 
 /* --------- CONTENEDOR PRINCIPAL CON FONDOS --------- */
@@ -91,28 +94,26 @@ body.claro {
 }
 
 /*
-================================================================
-  ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
-================================================================
-*/
+  ================================================================
+    ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
+  ================================================================
+  */
 .barra-lateral-izquierda {
   width: 20%;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  /* Reducido para un look más compacto */
   background-color: var(--color-contenedor);
   border-radius: 12px;
-  /* Ligeramente más redondeado */
   padding: 10px;
-  /* Reducido para dar más espacio a los elementos */
   position: sticky;
   top: 70px;
+  /* Ajusta según la altura de tu header */
   align-self: flex-start;
-  max-height: calc(100vh - 80px);
+  max-height: calc(100vh - 90px);
+  /* Ajusta según header + espacio */
   transition: background-color 0.5s ease-in-out, box-shadow 0.3s ease;
   overflow-y: auto;
-  /* Nuevo: Sombra sutil para darle profundidad */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
@@ -125,13 +126,11 @@ body.claro {
 
 .barra-lateral-izquierda::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.2);
-  /* Thumb claro en modo oscuro */
   border-radius: 3px;
 }
 
 body.claro .barra-lateral-izquierda::-webkit-scrollbar-thumb {
   background-color: rgba(0, 0, 0, 0.2);
-  /* Thumb oscuro en modo claro */
 }
 
 
@@ -142,42 +141,31 @@ body.claro .barra-lateral-izquierda::-webkit-scrollbar-thumb {
   text-decoration: none;
   gap: 15px;
   padding: 10px 12px;
-  /* Más padding para el área de click/hover */
   border-radius: 8px;
-  /* Nuevo: Transiciones específicas para el hover */
   transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
 }
 
-/* Nuevo: Efecto hover elegante (Desplazamiento horizontal) */
 .elemento-barra-lateral:hover {
   background-color: rgba(255, 255, 255, 0.08);
-  /* Fondo sutil al hacer hover (Oscuro) */
   transform: translateX(3px);
-  /* Deslizamiento sutil hacia la derecha */
 }
 
 body.claro .elemento-barra-lateral:hover {
   background-color: rgba(0, 0, 0, 0.05);
-  /* Fondo sutil al hacer hover (Claro) */
 }
 
 
 .elemento-barra-lateral img {
-  /* Imágenes circulares más modernas para perfiles/categorías */
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  /* Círculo completo */
   object-fit: cover;
-  /* Nuevo: Borde delgado y sutil */
   border: 2px solid rgba(255, 255, 255, 0.1);
   transition: border 0.3s ease;
-  /* Eliminamos la sombra que estaba antes: box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); */
 }
 
 .elemento-barra-lateral:hover img {
   border: 2px solid var(--color-letra);
-  /* Borde que se resalta al hacer hover */
 }
 
 body.claro .elemento-barra-lateral:hover img {
@@ -190,7 +178,7 @@ body.claro .elemento-barra-lateral span {
   transition: all 0.5s ease-in-out;
 }
 
-/* --------- CONTENIDO PRINCIPAL (SIN MODIFICAR) --------- */
+/* --------- CONTENIDO PRINCIPAL --------- */
 .contenido-principal {
   flex: 1;
   display: flex;
@@ -217,24 +205,24 @@ body.claro .contenido-principal p {
 
 
 
-/* --------- BANNER (SIN MODIFICAR) --------- */
+/* --------- BANNER --------- */
 .banner {
   position: relative;
   border-radius: 15px;
   overflow: hidden;
   height: 180px;
-  /* Asegúrate de tener la imagen correcta aquí */
   background: radial-gradient(circle at bottom right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5)), url(/img/img-eventos/fiesta.jpg);
+  /* Asegúrate que la ruta sea correcta */
   background-size: cover;
   background-position: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 20px;
-  color: var(--color-letra);
+  color: white;
+  /* Forzar blanco para contraste */
   transition: transform 0.5s ease, box-shadow 0.3s ease;
   text-decoration: none;
-  /* Añadido para links */
 }
 
 .banner:hover {
@@ -246,20 +234,19 @@ body.claro .contenido-principal p {
 .banner h2 {
   font-size: 24px;
   margin-bottom: 5px;
+  color: white;
+  /* Forzar blanco */
   transition: all 0.5s ease-in-out;
 }
 
 .banner p {
   font-size: 14px;
   opacity: 0.9;
+  color: white;
+  /* Forzar blanco */
   transition: all 0.5s ease-in-out;
 }
 
-body.claro .banner h2,
-body.claro .banner p {
-  color: var(--color-letra);
-  /* Mantenemos blanco para contraste en banner */
-}
 
 body.claro h2,
 body.claro h6 {
@@ -267,17 +254,19 @@ body.claro h6 {
   transition: all 0.5s ease-in-out;
 }
 
-/* --------- EVENTOS Y TARJETAS (MODIFICADO) --------- */
+/* --------- EVENTOS Y TARJETAS --------- */
+/* Clases base para las grillas en desktop */
 .eventos-destacados,
 .eventos-recomendados,
-.eventos-likeados-grid {
-  /* Añadida la nueva clase */
+.eventos-likeados-grid
+
+/* Estilo base para likeados */
+  {
   display: grid;
-  /* Cambia 180px a un valor menor, por ejemplo 160px */
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 15px;
-  /* Puedes reducir el espacio si quieres que estén más juntas */
 }
+
 
 .secciones {
   margin-top: 10px;
@@ -291,32 +280,26 @@ body.claro h6 {
 .secciones h6 {
   color: var(--color-letra-secundario);
   font-weight: normal;
+  margin-bottom: -10px;
+  /* Ajusta para acercar al título */
 }
 
 .tarjeta-recomendado {
-  /* width: 70%; */
-  /* <--- LÍNEA ELIMINADA */
   overflow: hidden;
   position: relative;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   background-color: rgba(0, 0, 0, 0.1);
-  /* Fondo sutil */
   border-radius: 10px;
-  /* Borde suave */
   padding: 10px;
-  /* Padding interno */
   text-decoration: none;
-  /* Añadido para <Link> */
   color: var(--color-letra);
-  /* Añadido para <Link> */
 }
 
 body.claro .tarjeta-recomendado {
   background-color: rgba(0, 0, 0, 0.05);
   color: var(--fondo-blanco-color);
-  /* Añadido para <Link> */
 }
 
 .tarjeta-recomendado:hover {
@@ -325,25 +308,18 @@ body.claro .tarjeta-recomendado {
 }
 
 .foto-event {
-  /* Renombrado de Foto-event a foto-event si así está en tu JSX/HTML */
   width: 100%;
-
-  /* height: 100%; */
-  /* Quitado, aspect-ratio lo maneja */
   aspect-ratio: 1 / 1;
-  /* Para mantener la imagen cuadrada */
   border-radius: 8px;
-  /* Borde interno suave */
   object-fit: cover;
   display: block;
   margin-bottom: 10px;
-  /* Espacio antes de la info */
 }
 
 .tarjeta-recomendado .informacion {
-  padding: 10px 0 0 0;
+  padding: 0;
+  /* Quitado padding superior */
   font-size: 14px;
-  /* Asegura que el texto crezca si es necesario */
   flex-grow: 1;
 }
 
@@ -357,34 +333,45 @@ body.claro .tarjeta-recomendado .informacion {
   font-size: 14px;
 }
 
+.Contador-de-likes h5 {
+  /* Usar h5 para consistencia si lo tienes en JSX */
+  display: flex;
+  align-items: center;
+  font-weight: normal;
+  /* Opcional: si no quieres negrita */
+  font-size: 14px;
+  /* Asegurar tamaño */
+}
+
 .Contador-de-likes .bi-heart-fill {
   color: #ff4d4d;
-  /* Color rojo para el corazón */
   margin-right: 5px;
+  font-size: 1em;
+  /* Ajustar tamaño del icono si es necesario */
 }
 
 
 /*
-================================================================
-  ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA (SIN MODIFICAR)
-================================================================
-*/
+  ================================================================
+    ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA
+  ================================================================
+  */
 .barra-lateral-derecha {
   width: 20%;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  /* Reducido para un look más compacto */
   background-color: var(--color-contenedor);
   border-radius: 12px;
   padding: 10px;
   position: sticky;
   top: 70px;
+  /* Ajusta según la altura de tu header */
   align-self: flex-start;
-  max-height: calc(100vh - 80px);
+  max-height: calc(100vh - 90px);
+  /* Ajusta según header + espacio */
   transition: background-color 0.5s ease-in-out, box-shadow 0.3s ease;
   overflow-y: auto;
-  /* Nuevo: Sombra sutil para darle profundidad */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
@@ -395,13 +382,11 @@ body.claro .tarjeta-recomendado .informacion {
 
 .barra-lateral-derecha::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.2);
-  /* Thumb claro en modo oscuro */
   border-radius: 3px;
 }
 
 body.claro .barra-lateral-derecha::-webkit-scrollbar-thumb {
   background-color: rgba(0, 0, 0, 0.2);
-  /* Thumb oscuro en modo claro */
 }
 
 
@@ -416,35 +401,27 @@ body.claro .barra-lateral-derecha::-webkit-scrollbar-thumb {
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-/* Efecto hover elegante para elementos de la derecha */
 .elemento-barra-lateral-derecha:hover {
   background-color: rgba(255, 255, 255, 0.08);
-  /* Fondo sutil al hacer hover (Oscuro) */
   transform: translateX(3px);
-  /* Deslizamiento sutil hacia la derecha */
 }
 
 body.claro .elemento-barra-lateral-derecha:hover {
   background-color: rgba(0, 0, 0, 0.05);
-  /* Fondo sutil al hacer hover (Claro) */
 }
 
 
 .elemento-barra-lateral-derecha img {
-  /* Imágenes circulares más modernas para perfiles/artistas */
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  /* Círculo completo */
   object-fit: cover;
-  /* Nuevo: Borde delgado y sutil */
   border: 2px solid rgba(255, 255, 255, 0.1);
   transition: border 0.3s ease;
 }
 
 .elemento-barra-lateral-derecha:hover img {
   border: 2px solid var(--color-letra);
-  /* Borde que se resalta al hacer hover */
 }
 
 body.claro .elemento-barra-lateral-derecha:hover img {
@@ -459,10 +436,10 @@ body.claro .elemento-barra-lateral-derecha span {
 
 
 /*
-================================================================
-  NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL - SIN MODIFICAR)
-================================================================
-*/
+  ================================================================
+    NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL)
+  ================================================================
+  */
 .filtros-moviles {
   display: none;
   /* Oculto por defecto en escritorio */
@@ -486,12 +463,11 @@ body.claro .elemento-barra-lateral-derecha span {
   outline: none;
   font-size: 16px;
   border-radius: 25px;
-  /* Botones redondeados */
-  transition: background-color 0.5s EA, border-radius 0.3s;
+  transition: background-color 0.3s ease, border-radius 0.3s ease;
+  /* Corregido 'EA' */
   display: flex;
   justify-content: space-between;
   align-items: center;
-
 }
 
 body.claro .acordeon-trigger {
@@ -508,7 +484,8 @@ body.claro .acordeon-trigger {
 
 body.claro .acordeon-trigger.active,
 body.claro .acordeon-trigger:hover {
-  background-color: #CCCCCCCC;
+  background-color: #bbb;
+  /* Un poco más oscuro en hover/active claro */
   transition: all 0.3s ease-in-out;
 }
 
@@ -535,8 +512,9 @@ body.claro .acordeon-trigger:hover {
   border-bottom-right-radius: 10px;
 }
 
-body.claro .acordeon-contenido {
-  background-color: #CCCCCCBB;
+body.claro .acordeon-panel {
+  /* Estilo para panel claro */
+  background-color: #eee;
 }
 
 .acordeon-contenido {
@@ -564,35 +542,27 @@ body.claro .acordeon-contenido {
   /* 2. Mostramos los nuevos filtros desplegables */
   .filtros-moviles {
     display: flex;
-    /* Hacemos que ocupe el ancho y tenga padding */
     padding: 10px 10px 0 10px;
   }
 
   /* 3. Ajustamos el layout principal */
   .contenedor-principal-fondo {
-    /* Se expande a los costados y quita margen superior */
     margin: 0;
     display: flex;
-    /* Reducimos padding y gap para móviles */
     padding: 0 5px 25px 5px;
     gap: 10px;
     border-radius: 0;
-    /* Sin bordes en móvil */
   }
 
   .contenido-principal {
     width: 100%;
     order: 2;
     background-color: transparent;
-    /* Fondo transparente */
     padding: 5px;
-    /* Padding mínimo */
-    gap: 15px;
-    /* Espacio entre secciones */
+    gap: 25px;
+    /* Más espacio vertical entre secciones */
     border-radius: 0;
-    /* Sin bordes en móvil */
     box-shadow: none;
-    /* Sin sombra en móvil */
   }
 
   /* Modo claro para contenido principal en móvil */
@@ -600,191 +570,274 @@ body.claro .acordeon-contenido {
     background-color: transparent;
   }
 
-  /* 4. Estilos para Eventos Destacados (Grilla 3-col) */
-  .eventos-destacados {
-    display: grid;
-    /* Aseguramos que sea grid */
-    grid-template-columns: repeat(3, 1fr);
-    /* 3 columnas */
-    gap: 10px;
-    /* Espacio reducido */
+  /* Ajuste títulos secciones en móvil */
+  .secciones h2 {
+    font-size: 20px;
+    /* Más chico */
+    margin-bottom: 10px;
   }
 
+  .secciones h6 {
+    font-size: 13px;
+    /* Más chico */
+    margin-bottom: -5px;
+    /* Más cerca del título */
+  }
+
+
+  /*
+  ================================================
+         ¡ESTILOS PARA EVENTOS DESTACADOS! (3x2 Carrusel)
+  ================================================
+  */
+  .eventos-destacados {
+    /* 1. Contenedor del Carrusel */
+    display: grid;
+    grid-auto-flow: column;
+    /* Flujo horizontal */
+    grid-template-rows: repeat(2, auto);
+    /* Crea 2 filas */
+    grid-auto-columns: calc(33.33% - 7px);
+    /* Ancho para 3 columnas visibles */
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 10px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 5px;
+    /* Padding similar a otros carruseles */
+    scrollbar-width: none;
+    /* Oculta scrollbar Firefox */
+  }
+
+  .eventos-destacados::-webkit-scrollbar {
+    display: none;
+    /* Oculta scrollbar Webkit */
+  }
+
+  /* 2. Tarjetas (verticales, pequeñas) */
   .eventos-destacados .tarjeta-recomendado {
     flex-direction: column;
-    /* Aseguramos que sea vertical */
+    /* Asegura verticalidad */
     padding: 5px;
-    /* Padding de tarjeta reducido */
     border-radius: 8px;
+    width: 100%;
+    /* Ocupa el ancho de la columna del grid */
+    scroll-snap-align: start;
+    /* Alinea al inicio del scroll */
+    background-color: rgba(0, 0, 0, 0.2);
+    /* Fondo más visible */
   }
 
+  body.claro .eventos-destacados .tarjeta-recomendado {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+
+  /* 3. Foto de la tarjeta */
   .eventos-destacados .tarjeta-recomendado .foto-event {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1/1;
     margin-bottom: 5px;
-    /* Menos espacio bajo la foto */
+    border-radius: 6px;
   }
 
+  /* 4. Info de la tarjeta */
   .eventos-destacados .tarjeta-recomendado .informacion {
     padding: 5px 0 0 0;
-    font-size: 12px;
-    /* Fuente más pequeña */
-    min-height: 2.5em;
-    /* Espacio para 2 líneas de texto */
+    font-size: 11px;
+    /* Aún más pequeña */
+    min-height: auto;
+    /* Altura automática */
+    line-height: 1.3;
   }
 
-  /* Ocultamos amigos/likes en la grilla pequeña para limpiar */
+  .eventos-destacados .tarjeta-recomendado .informacion p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    /* Limita a 2 líneas */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 5. Amigos/Likes (Ocultos) */
   .eventos-destacados .tarjeta-recomendado .Amigos-que-asistiran,
   .eventos-destacados .tarjeta-recomendado .Contador-de-likes {
     display: none;
   }
 
-  /* 5. Estilos para Recomendados/Amigos (Carrusel) */
+
+  /* --- Estilos para Recomendados/Amigos (Carrusel Horizontal Simple) --- */
+  /* (Estos se mantienen igual) */
   .eventos-recomendados {
-    /* A. Convertir en contenedor de carrusel */
     display: flex;
-    /* Sobrescribe el 'grid' */
     overflow-x: auto;
     overflow-y: hidden;
     gap: 15px;
-    /* Padding para que las tarjetas no peguen al borde */
     padding: 10px 5px;
-
-    /* B. Snap scrolling */
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    /* iOS smooth scroll */
-
-    /* C. Ocultar scrollbar */
     scrollbar-width: none;
-    /* Firefox */
   }
 
   .eventos-recomendados::-webkit-scrollbar {
     display: none;
-    /* Chrome, Safari */
   }
 
-  /* 6. Estilos para las tarjetas DENTRO del carrusel */
   .eventos-recomendados .tarjeta-recomendado {
-    /* A. Tarjeta horizontal */
     flex-direction: row;
-    /* Sobrescribe 'column' */
-    width: 300px;
-    /* Ancho fijo de tarjeta horizontal */
+    width: 85%;
+    max-width: 320px;
     flex-shrink: 0;
-    /* Evita que se encoja */
     padding: 10px;
-
-    /* B. Snap align */
     scroll-snap-align: start;
+    background-color: rgba(0, 0, 0, 0.2);
   }
 
-  /* 7. Imagen dentro de la tarjeta horizontal */
+  body.claro .eventos-recomendados .tarjeta-recomendado {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+
   .eventos-recomendados .tarjeta-recomendado .foto-event {
-    width: 100px;
-    height: 100px;
+    width: 80px;
+    height: 80px;
     aspect-ratio: 1 / 1;
-    /* Mantiene cuadrada */
     margin-bottom: 0;
-    /* Quita margen inferior */
     margin-right: 10px;
-    /* Añade espacio a la derecha */
+    border-radius: 6px;
   }
 
-  /* 8. Info dentro de la tarjeta horizontal */
   .eventos-recomendados .tarjeta-recomendado .informacion {
     padding: 0;
-    font-size: 14px;
+    font-size: 13px;
     flex-grow: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    /* Centra info y amigos/likes */
+    justify-content: space-between;
   }
 
-  /* 9. Amigos/Likes dentro del carrusel (más pequeños) */
   .eventos-recomendados .tarjeta-recomendado .Amigos-que-asistiran,
   .eventos-recomendados .tarjeta-recomendado .Contador-de-likes {
-    margin-top: 8px;
-    /* Hacemos que se muestren, sobrescribiendo el display:none de .eventos-destacados */
+    margin-top: 5px;
     display: flex;
+    align-items: center;
+  }
+
+  .eventos-recomendados .tarjeta-recomendado .Contador-de-likes h5,
+  .eventos-recomendados .tarjeta-recomendado .Contador-de-likes i {
+    font-size: 13px;
   }
 
   .eventos-recomendados .tarjeta-recomendado .Amigos-que-asistiran img,
   .eventos-recomendados .tarjeta-recomendado .circulo-amigos-adicionales {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    min-height: 28px;
-    border-width: 2px;
-    margin-left: -8px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    border-width: 1.5px;
+    margin-left: -6px;
   }
 
   .eventos-recomendados .tarjeta-recomendado .circulo-amigos-adicionales {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   /*
   ================================================
-        ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"!
+         ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"! (3x3 Carrusel)
   ================================================
   */
   .eventos-likeados-grid {
+    /* 1. Contenedor del Carrusel (copiado de destacados) */
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    /* Grilla de 2 columnas */
+    grid-auto-flow: column;
+    /* Flujo horizontal */
+    grid-template-rows: repeat(3, auto);
+    /* !CAMBIO! Crea 3 filas */
+    grid-auto-columns: calc(33.33% - 7px);
+    /* Ancho para 3 columnas visibles */
+    overflow-x: auto;
+    overflow-y: hidden;
     gap: 10px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 5px;
+    /* Padding similar */
+    scrollbar-width: none;
+    /* Oculta scrollbar Firefox */
   }
 
-  /* Estilo de tarjeta vertical (similar a destacados) */
+  .eventos-likeados-grid::-webkit-scrollbar {
+    display: none;
+    /* Oculta scrollbar Webkit */
+  }
+
+  /* 2. Tarjetas (verticales, pequeñas) - (copiado de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado {
     flex-direction: column;
-    /* Asegura tarjeta vertical */
     padding: 5px;
     border-radius: 8px;
     width: 100%;
-    /* Ocupa el espacio de la columna */
+    scroll-snap-align: start;
+    background-color: rgba(0, 0, 0, 0.2);
   }
 
+  body.claro .eventos-likeados-grid .tarjeta-recomendado {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+
+  /* 3. Foto de la tarjeta (copiado de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado .foto-event {
     width: 100%;
     height: auto;
-    /* Altura automática basada en aspect-ratio */
     aspect-ratio: 1/1;
     margin-bottom: 5px;
+    border-radius: 6px;
   }
 
+  /* 4. Info de la tarjeta (copiado de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado .informacion {
     padding: 5px 0 0 0;
-    font-size: 12px;
-    min-height: 2.5em;
+    font-size: 11px;
+    /* Pequeña */
+    min-height: auto;
+    line-height: 1.3;
   }
 
-  /* Mostramos los likes */
+  .eventos-likeados-grid .tarjeta-recomendado .informacion p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 5. Likes (Visibles) - (A diferencia de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado .Contador-de-likes {
     display: block;
-    /* Asegura que sea visible */
+    /* Aseguramos que sea visible */
     margin-top: 5px;
-    font-size: 12px;
   }
 
-  /* Ocultamos amigos (por si acaso) */
+  .eventos-likeados-grid .tarjeta-recomendado .Contador-de-likes h5,
+  .eventos-likeados-grid .tarjeta-recomendado .Contador-de-likes i {
+    font-size: 11px;
+    /* Pequeño */
+  }
+
+  /* 6. Amigos (Ocultos) - (copiado de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado .Amigos-que-asistiran {
     display: none;
   }
 
-  /* Este estilo ya estaba, pero lo muevo aquí para agrupar */
-  .foto-event {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 1 / 1;
-    /* object-fit: cover; ya está aplicado arriba */
-  }
+  /* --- Fin Media Query --- */
 }
 
 
 /*
 ================================================================
-  !!! NUEVOS ESTILOS AÑADIDOS !!!
+  !!! NUEVOS ESTILOS AÑADIDOS !!! (Títulos, Buscador)
 ================================================================
 */
 
@@ -801,12 +854,11 @@ body.claro .titulo-barra-lateral {
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-/* Estilos para el nuevo buscador */
+/* Estilos para el nuevo buscador (eliminado del JSX, pero se deja por si vuelve) */
 .contenedor-buscador {
   position: relative;
   width: 100%;
   margin-bottom: 10px;
-  /* Espacio extra */
 }
 
 .contenedor-buscador .bi-search {
@@ -821,13 +873,10 @@ body.claro .titulo-barra-lateral {
 .buscador-principal {
   width: 100%;
   padding: 12px 15px 12px 45px;
-  /* Padding izquierdo para el icono */
   font-size: 1rem;
   border-radius: 25px;
-  /* Redondeado */
   border: 1px solid var(--color-contenedor);
   background-color: var(--color-fondo);
-  /* Fondo que combine */
   color: var(--color-letra);
   transition: all 0.3s ease;
 }
@@ -854,5 +903,5 @@ body.claro .buscador-principal:focus {
   text-align: center;
   padding: 20px;
   grid-column: 1 / -1;
-  /* Ocupa todo el ancho de la grilla */
+  /* Ocupa todo el ancho si está en una grilla */
 }

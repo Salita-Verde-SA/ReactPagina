@@ -97,6 +97,13 @@ const eventosDestacadosData = [
   { id: 3, imagen: '/img/img-eventos/image 27.png', titulo: 'Talk', fecha: '14/09' },
   { id: 4, imagen: '/img/img-eventos/image 27.png', titulo: 'Charla Motivacional', fecha: '15/09' },
   { id: 5, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 6, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 7, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 8, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 9, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 10, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 11, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
+  { id: 12, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate', fecha: '16/09' },
 ];
 
 const recomendadosData = [
@@ -158,6 +165,19 @@ const likeadosData = [
   { id: 18, imagen: '/img/img-eventos/image 24.png', titulo: 'Noche de Trap', fecha: '14/09', likes: 189 },
   { id: 19, imagen: '/img/img-eventos/image 24.png', titulo: 'Festival Jazz', fecha: '14/09', likes: 150 },
   { id: 20, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 21, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 22, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 23, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 24, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 25, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 26, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 27, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 28, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 29, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 30, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 31, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 32, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
+  { id: 33, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro', fecha: '14/09', likes: 120 },
 ];
 
 
