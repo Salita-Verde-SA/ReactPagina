@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css';
+import { ModalContext } from '../App'; // Importa el contexto
 
 function EditarFormasPago() {
+  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
+
   // Ejemplo de tarjetas guardadas (vendría de una API)
   const tarjetas = [
     { id: 1, tipo: 'Visa', ultimosDigitos: '1234', exp: '12/26' },
@@ -11,7 +14,14 @@ function EditarFormasPago() {
 
   const eliminarTarjeta = (id) => {
     // Lógica para eliminar tarjeta
-    alert(`Eliminando tarjeta con ID: ${id} (simulación)`);
+    console.log(`Eliminando tarjeta con ID: ${id} (simulación)`);
+    // Reemplaza alert con showModal
+    showModal(
+      'Tarjeta Eliminada',
+      `La tarjeta terminada en ${tarjetas.find(t=>t.id === id)?.ultimosDigitos ?? '****'} ha sido eliminada.`,
+      'info'
+    );
+    // Aquí actualizarías el estado local o volverías a fetchear las tarjetas
   };
 
   return (
@@ -40,6 +50,7 @@ function EditarFormasPago() {
           )}
         </div>
 
+        {/* Idealmente, este link debería ir a una ruta donde se muestre un formulario para agregar tarjeta */}
         <Link to="/agregar-tarjeta" className="button primary">
            <i className="bi bi-plus-circle"></i> Añadir Nueva Tarjeta
         </Link>

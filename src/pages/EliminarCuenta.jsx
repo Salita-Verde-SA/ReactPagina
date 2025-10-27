@@ -1,18 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react'; // Importa useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css';
+import { ModalContext } from '../App'; // Importa el contexto
 
 function EliminarCuenta() {
   const [confirmacion, setConfirmacion] = useState('');
+  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
 
   const handleEliminar = () => {
     if (confirmacion.toLowerCase() === 'eliminar') {
-      // Lógica MUY CUIDADOSA para eliminar la cuenta
       console.warn('Iniciando proceso de eliminación de cuenta...');
-      alert('Cuenta eliminada (simulación)');
-      // Aquí redirigirías al usuario, por ejemplo, a la página de inicio de sesión
+      // Reemplaza alert con showModal
+      showModal('Cuenta Eliminada', 'Tu cuenta ha sido eliminada permanentemente (simulación). Serás redirigido.', 'success');
+      // Aquí redirigirías al usuario después de un tiempo o al cerrar el modal
+      // Ejemplo: setTimeout(() => navigate('/login'), 3000);
     } else {
-      alert('Escribe "eliminar" para confirmar.');
+      // Reemplaza alert con showModal
+      showModal('Confirmación Requerida', 'Por favor, escribe "eliminar" en el campo para confirmar la eliminación de tu cuenta.', 'warning');
     }
   };
 

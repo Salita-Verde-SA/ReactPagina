@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useContext } from 'react'; // Import useContext
+import { ModalContext } from '../App'; // Importa el contexto
 
 // En una app real, importarías tus CSS aquí
 // import './css/variables-globales.css';
@@ -36,6 +37,9 @@ const eventosIniciales = [
 
 // --- Componente Principal del Carrito ---
 function Carrito() {
+  // Obtiene showModal del contexto
+  const { showModal } = useContext(ModalContext);
+
   // --- ESTADOS ---
 
   // Estado para la sección activa (reemplaza botones-carrito.js)
@@ -193,7 +197,50 @@ function Carrito() {
 
   // **NUEVO:** Manejador para el botón "Siguiente"
   const goToNextSection = (nextSectionId) => {
+    // Validaciones opcionales antes de pasar de sección
+    if (seccionActiva === 'pago') {
+      // Validar datos de tarjeta
+      if (!paymentData.nombre || !paymentData.numero || !paymentData.vencimiento || !paymentData.cvv) {
+        showModal('Datos Incompletos', 'Por favor, completa todos los datos de la tarjeta.', 'warning');
+        return;
+      }
+      // Podrías añadir validaciones más complejas aquí (formato de número, fecha, CVV)
+    }
+    if (seccionActiva === 'envio') {
+         // Validar correo principal
+        if (!envioData.correoPrincipal) {
+            showModal('Correo Requerido', 'Por favor, ingresa tu correo electrónico para recibir las entradas.', 'warning');
+            return;
+        }
+        // Validar correos de regalo si existen
+        for (const ticketId in envioData.regalos) {
+            if (!envioData.regalos[ticketId].correo) {
+                showModal('Correo de Regalo Requerido', `Por favor, ingresa el correo para la entrada ${ticketId.split('-').slice(0,2).join(' ')}.`, 'warning');
+                return;
+            }
+        }
+    }
     setSeccionActiva(nextSectionId);
+  };
+
+  // Manejador para confirmar la compra
+  const handleConfirmPurchase = () => {
+    console.log('Compra confirmada (simulación)', {
+        paymentData,
+        envioData,
+        resumen: resumenCompra.resumenStorage
+    });
+    // Reemplaza alert con showModal
+    showModal(
+        '¡Compra Exitosa!',
+        'Tu compra ha sido procesada correctamente. Recibirás las entradas en tu correo electrónico.',
+        'success'
+    );
+    // Aquí podrías redirigir al usuario, limpiar el carrito, etc.
+    // Ejemplo: setTimeout(() => navigate('/mis-entradas'), 3000);
+    // Limpiar carrito (simulación):
+    // setEventos(eventosIniciales.map(e => ({...e, tipos: e.tipos.map(t => ({...t, cantidad: 0}))})));
+    // setSeccionActiva('orden'); // Volver a la primera sección
   };
 
   // --- RENDERIZADO ---
@@ -345,19 +392,22 @@ function Carrito() {
             <h2 className="titulo-pago">Métodos de Pago</h2>
             <div className="formulario-tarjeta">
               <label htmlFor="nombre">Nombre en la tarjeta</label>
-              <input type="text" id="nombre" placeholder="Ej: Uriel Rojas" value={paymentData.nombre} onChange={handlePaymentChange} />
+              <input type="text" id="nombre" placeholder="Ej: Uriel Rojas" value={paymentData.nombre} onChange={handlePaymentChange} required/>
 
               <label htmlFor="numero">Número de tarjeta</label>
-              <input type="text" id="numero" placeholder="XXXX XXXX XXXX XXXX" value={paymentData.numero} onChange={handlePaymentChange} />
+              {/* Podrías añadir validación de formato aquí */}
+              <input type="text" id="numero" placeholder="XXXX XXXX XXXX XXXX" value={paymentData.numero} onChange={handlePaymentChange} required/>
 
               <div className="tarjeta-detalles">
                 <div>
                   <label htmlFor="vencimiento">Vencimiento</label>
-                  <input type="text" id="vencimiento" placeholder="MM/AA" value={paymentData.vencimiento} onChange={handlePaymentChange} />
+                  {/* Podrías añadir validación de formato MM/AA aquí */}
+                  <input type="text" id="vencimiento" placeholder="MM/AA" value={paymentData.vencimiento} onChange={handlePaymentChange} required/>
                 </div>
                 <div>
                   <label htmlFor="cvv">CVV</label>
-                  <input type="text" id="cvv" placeholder="123" value={paymentData.cvv} onChange={handlePaymentChange} />
+                  {/* Podrías añadir validación de formato (3-4 dígitos) aquí */}
+                  <input type="text" id="cvv" placeholder="123" value={paymentData.cvv} onChange={handlePaymentChange} required/>
                 </div>
               </div>
             </div>
@@ -373,7 +423,8 @@ function Carrito() {
         <section id="envio" className={`seccion ${seccionActiva !== 'envio' ? 'oculto' : ''}`}>
           <div className="contenedor-envio">
             <h2 className="titulo-envio">Datos de Envío de Entradas</h2>
-            <form id="form-envio" onSubmit={(e) => { e.preventDefault(); goToNextSection('confirmacion'); }}> {/* Navega al confirmar */}
+            {/* El form ahora llama a goToNextSection en lugar de submit directo */}
+            <form id="form-envio" onSubmit={(e) => { e.preventDefault(); goToNextSection('confirmacion'); }}>
               <div className="campo">
                 <label htmlFor="correo-principal">Tu correo electrónico:</label>
                 <input
@@ -406,16 +457,16 @@ function Carrito() {
                         <input
                           type="email"
                           name={`correo-${entrada.id}`}
-                          value={isRegalo ? envioData.regalos[entrada.id].correo : ''}
+                          value={isRegalo ? (envioData.regalos[entrada.id]?.correo ?? '') : ''} // Safely access correo
                           onChange={handleEnvioChange}
-                          required={isRegalo}
+                          required={isRegalo} // Solo requerido si es regalo
                         />
                         <label>Mensaje personalizado:</label>
                         <textarea
                           name={`mensaje-${entrada.id}`}
                           rows="2"
                           placeholder="¡Disfrutá el evento!"
-                          value={isRegalo ? envioData.regalos[entrada.id].mensaje : ''}
+                          value={isRegalo ? (envioData.regalos[entrada.id]?.mensaje ?? '') : ''} // Safely access mensaje
                           onChange={handleEnvioChange}
                         ></textarea>
                       </div>
@@ -430,6 +481,7 @@ function Carrito() {
             </form>
           </div>
         </section>
+
 
         {/* --- SECCIÓN 4: CONFIRMACIÓN --- */}
         <section id="confirmacion" className={`seccion ${seccionActiva !== 'confirmacion' ? 'oculto' : ''}`}>
@@ -467,7 +519,8 @@ function Carrito() {
             <button
                 id="boton-confirmar"
                 className="pagar"
-                onClick={() => alert('Compra confirmada (simulación)')}
+                // Llama a la nueva función handleConfirmPurchase
+                onClick={handleConfirmPurchase}
                 // Deshabilitar si no hay nada que confirmar
                 disabled={resumenCompra.resumenStorage.entradas.length === 0}
              >
@@ -483,4 +536,3 @@ function Carrito() {
 }
 
 export default Carrito;
-

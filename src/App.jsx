@@ -1,19 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, createContext } from 'react'; // Import createContext
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+
+// Importa el nuevo hook y el componente Modal
+import { useModal } from './hooks/useModal';
+import Modal from './components/Modal';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
 
 import './css/Header/header.css';
 import './css/Footer/footer.css';
+import './css/components/Modal.css'; // Importa el CSS del Modal globalmente
 
+// Importa tus páginas...
 import PaginaPrincipal from './pages/PaginaPrincipal';
 import IniciarSesion from './pages/IniciarSesion';
 import Registrarse from './pages/Registrarse';
 import Carrito from './pages/Carrito';
-import Perfil from './pages/Perfil';    
+import Perfil from './pages/Perfil';
 import Configuraciones from './pages/Configuraciones';
-import EditarPerfil from './pages/EditarPerfil';  
+import EditarPerfil from './pages/EditarPerfil';
 import NotificacionesConfig from './pages/NotificacionesConfig';
 import IdiomaRegion from './pages/IdiomaRegion';
 import EliminarCuenta from './pages/EliminarCuenta';
@@ -29,11 +35,16 @@ import MiCalendario from './pages/MiCalendario';
 import Favoritos from './pages/Favoritos';
 import VistaPrevia from './pages/VistaPrevia';
 import Notificaciones from './pages/Notificaciones';
+import RegistrarBoliche from './pages/RegistraBoliche'; // Añadido RegistrarBoliche
+
+
+// Crea un contexto para el modal
+export const ModalContext = createContext(null);
 
 const useThemeManager = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('isDarkMode');
-    return savedTheme ? JSON.parse(savedTheme) : true; // Oscuro por defecto
+    return savedTheme ? JSON.parse(savedTheme) : true;
   });
 
   useEffect(() => {
@@ -44,41 +55,63 @@ const useThemeManager = () => {
       body.classList.add("claro");
     }
     localStorage.setItem('isDarkMode', JSON.stringify(isDarkMode));
-  }, [isDarkMode]); 
+  }, [isDarkMode]);
 
   const toggleTheme = () => setIsDarkMode(prevMode => !prevMode);
 
   return { isDarkMode, toggleTheme };
 };
 
+// Layout principal que incluye el modal
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
+  const { modalState, showModal, hideModal } = useModal(); // Usa el hook del modal
+
   return (
-    <>
+    // Provee el contexto del modal a los componentes hijos
+    <ModalContext.Provider value={{ showModal, hideModal }}>
       <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
-      <Outlet />
+      <Outlet /> {/* Las páginas se renderizan aquí */}
       <Footer isDarkMode={isDarkMode} />
-    </>
+      {/* Renderiza el componente Modal globalmente */}
+      <Modal
+        isOpen={modalState.isOpen}
+        onClose={hideModal}
+        title={modalState.title}
+        message={modalState.message}
+        type={modalState.type}
+      />
+    </ModalContext.Provider>
   );
 };
 
+// Layout para autenticación (sin Header principal, pero con Footer y Modal)
 const AuthLayout = () => {
-
   const { isDarkMode } = useThemeManager();
+  const { modalState, showModal, hideModal } = useModal(); // Usa el hook del modal
+
   return (
-    <>
-      <Outlet />
+    // Provee el contexto del modal
+    <ModalContext.Provider value={{ showModal, hideModal }}>
+      <Outlet /> {/* IniciarSesion, Registrarse, RegistrarBoliche se renderizan aquí */}
       <Footer isDarkMode={isDarkMode} />
-    </>
+       {/* Renderiza el componente Modal globalmente */}
+      <Modal
+        isOpen={modalState.isOpen}
+        onClose={hideModal}
+        title={modalState.title}
+        message={modalState.message}
+        type={modalState.type}
+      />
+    </ModalContext.Provider>
   );
 };
-
 
 function App() {
   return (
     <Router>
       <Routes>
-
+        {/* Rutas con el layout principal (Header + Footer + Modal) */}
         <Route element={<AppLayout />}>
           <Route path="/" element={<PaginaPrincipal />} />
           <Route path="/carrito" element={<Carrito />} />
@@ -99,18 +132,19 @@ function App() {
           <Route path="/calendario" element={<MiCalendario />} />
           <Route path="/favoritos" element={<Favoritos />} />
           <Route path="/vista-previa" element={<VistaPrevia />} />
+          {/* Añade :id si la vista previa depende de un ID */}
+          {/* <Route path="/vista-previa/:id" element={<VistaPrevia />} /> */}
           <Route path="/notificaciones" element={<Notificaciones />} />
-          
         </Route>
 
+        {/* Rutas con el layout de autenticación (Footer + Modal) */}
         <Route element={<AuthLayout />}>
            <Route path="/login" element={<IniciarSesion/>} />
            <Route path="/registro" element={<Registrarse/>} />
-           
+           <Route path="/registro-boliche" element={<RegistrarBoliche />} /> {/* Añadida ruta */}
         </Route>
       </Routes>
     </Router>
-
   );
 }
 
