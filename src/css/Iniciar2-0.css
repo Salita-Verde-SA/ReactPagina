@@ -269,7 +269,9 @@ body.claro h6 {
 
 /* --------- EVENTOS Y TARJETAS (MODIFICADO) --------- */
 .eventos-destacados,
-.eventos-recomendados {
+.eventos-recomendados,
+.eventos-likeados-grid {
+  /* Añadida la nueva clase */
   display: grid;
   /* Cambia 180px a un valor menor, por ejemplo 160px */
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -587,10 +589,21 @@ body.claro .acordeon-contenido {
     /* Padding mínimo */
     gap: 15px;
     /* Espacio entre secciones */
+    border-radius: 0;
+    /* Sin bordes en móvil */
+    box-shadow: none;
+    /* Sin sombra en móvil */
+  }
+
+  /* Modo claro para contenido principal en móvil */
+  body.claro .contenido-principal {
+    background-color: transparent;
   }
 
   /* 4. Estilos para Eventos Destacados (Grilla 3-col) */
   .eventos-destacados {
+    display: grid;
+    /* Aseguramos que sea grid */
     grid-template-columns: repeat(3, 1fr);
     /* 3 columnas */
     gap: 10px;
@@ -598,6 +611,8 @@ body.claro .acordeon-contenido {
   }
 
   .eventos-destacados .tarjeta-recomendado {
+    flex-direction: column;
+    /* Aseguramos que sea vertical */
     padding: 5px;
     /* Padding de tarjeta reducido */
     border-radius: 8px;
@@ -622,7 +637,7 @@ body.claro .acordeon-contenido {
     display: none;
   }
 
-  /* 5. Estilos para Recomendados/Amigos/Likeados (Carrusel) */
+  /* 5. Estilos para Recomendados/Amigos (Carrusel) */
   .eventos-recomendados {
     /* A. Convertir en contenedor de carrusel */
     display: flex;
@@ -706,6 +721,55 @@ body.claro .acordeon-contenido {
 
   .eventos-recomendados .tarjeta-recomendado .circulo-amigos-adicionales {
     font-size: 10px;
+  }
+
+  /*
+  ================================================
+        ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"!
+  ================================================
+  */
+  .eventos-likeados-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    /* Grilla de 2 columnas */
+    gap: 10px;
+  }
+
+  /* Estilo de tarjeta vertical (similar a destacados) */
+  .eventos-likeados-grid .tarjeta-recomendado {
+    flex-direction: column;
+    /* Asegura tarjeta vertical */
+    padding: 5px;
+    border-radius: 8px;
+    width: 100%;
+    /* Ocupa el espacio de la columna */
+  }
+
+  .eventos-likeados-grid .tarjeta-recomendado .foto-event {
+    width: 100%;
+    height: auto;
+    /* Altura automática basada en aspect-ratio */
+    aspect-ratio: 1/1;
+    margin-bottom: 5px;
+  }
+
+  .eventos-likeados-grid .tarjeta-recomendado .informacion {
+    padding: 5px 0 0 0;
+    font-size: 12px;
+    min-height: 2.5em;
+  }
+
+  /* Mostramos los likes */
+  .eventos-likeados-grid .tarjeta-recomendado .Contador-de-likes {
+    display: block;
+    /* Asegura que sea visible */
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  /* Ocultamos amigos (por si acaso) */
+  .eventos-likeados-grid .tarjeta-recomendado .Amigos-que-asistiran {
+    display: none;
   }
 
   /* Este estilo ya estaba, pero lo muevo aquí para agrupar */
