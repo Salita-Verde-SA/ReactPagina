@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom'; // Quitamos BrowserRouter, recuerda
-import '../css/ProfileUser/notificaciones.css';
+import '../css/ProfileUser/Notificaciones.css';
 
 // --- ¡NUEVOS DATOS AGRUPADOS! ---
 // Así es como probablemente vendrían de una API real.
