@@ -41,6 +41,9 @@ const predefinedPics = [
   { id: 'p7', url: '/img/Avatars/Avatar 7.jpg', alt: 'Avatar 7' },
   { id: 'p8', url: '/img/Avatars/Avatar 8.jpg', alt: 'Avatar 8' },
   { id: 'p9', url: '/img/Avatars/Avatar 9.jpg', alt: 'Avatar 9' },
+  { id: 'p10', url: '/img/Avatars/Avatar 10.jpg', alt: 'Avatar 10' },
+  { id: 'p11', url: '/img/Avatars/Avatar 11.jpg', alt: 'Avatar 11' },
+  { id: 'p12', url: '/img/Avatars/Avatar 12.jpg', alt: 'Avatar 12' },
 ];
 
 // 3. CAMBIADO DE UserProfile a Perfil
