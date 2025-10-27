@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../css/variables-globales.css'; // Importa variables si este componente las usa directamente
 
 // 1. ACEPTA PROPS (Corregido)
@@ -20,6 +20,7 @@ function Header({ isDarkMode, toggleTheme }) {
     const mobileMenuRef = useRef(null);
     const mobileMenuButtonRef = useRef(null);
     const location = useLocation(); 
+    const navigate = useNavigate(); // <-- nuevo: para redirigir en móvil
 
     // --- LÓGICA DE MENÚS (CLIC FUERA) ---
     // (Toda tu lógica de menús permanece exactamente igual)
@@ -59,9 +60,19 @@ function Header({ isDarkMode, toggleTheme }) {
 
     const toggleNotificationPanel = (event) => {
         event.stopPropagation();
+        // Si estamos en móvil (coincide con tu @media max-width:800px), redirigimos a la ruta de notificaciones
+        if (typeof window !== 'undefined' && window.innerWidth <= 800) {
+            // Cerrar menús y navegar a la pestaña de notificaciones
+            setIsUserMenuVisible(false);
+            setIsMobileMenuVisible(false);
+            setIsNotificationPanelVisible(false);
+            navigate('/notificaciones');
+            return;
+        }
+        // En escritorio: comportamiento actual (abrir/cerrar panel)
         setIsNotificationPanelVisible(prev => !prev);
-        setIsUserMenuVisible(false); 
-        setIsMobileMenuVisible(false); 
+        setIsUserMenuVisible(false);
+        setIsMobileMenuVisible(false);
     };
 
      const toggleMobileMenu = (event = null) => {
