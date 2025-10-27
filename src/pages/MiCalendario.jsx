@@ -119,12 +119,12 @@ function MiCalendario() {
                     <div className="grid-calendario-header">
                         <button onClick={prevMonth} className="nav-btn">
                             {/* Corrected: className instead of class */}
-                            <i className="bi bi-arrow-left-square"></i>
+                            <i class="bi bi-caret-left-fill"></i>
                         </button>
                         <h2 className="grid-calendario-title">{monthYearTitle}</h2>
                         <button onClick={nextMonth} className="nav-btn">
                              {/* Corrected: className instead of class */}
-                            <i className="bi bi-arrow-right-square"></i>
+                            <i class="bi bi-caret-right-fill"></i>
                         </button>
                     </div>
                     <div className="grid-calendario-weekdays">

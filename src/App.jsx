@@ -28,6 +28,7 @@ import VistaAdministrador from './pages/VistaAdministrador';
 import MiCalendario from './pages/MiCalendario';
 import Favoritos from './pages/Favoritos';
 import VistaPrevia from './pages/VistaPrevia';
+import Notificaciones from './pages/Notificaciones';
 
 const useThemeManager = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -98,6 +99,7 @@ function App() {
           <Route path="/calendario" element={<MiCalendario />} />
           <Route path="/favoritos" element={<Favoritos />} />
           <Route path="/vista-previa" element={<VistaPrevia />} />
+          <Route path="/notificaciones" element={<Notificaciones />} />
           
         </Route>
 

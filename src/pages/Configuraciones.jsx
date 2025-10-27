@@ -24,15 +24,18 @@ function Configuraciones() {
               <span>Editar información personal</span>
               <i className="bi bi-chevron-right"></i>
             </Link>
-            <Link to="/notificaciones-config" className="elemento-barra-lateral settings-link">
+
+            {/* <Link to="/notificaciones-config" className="elemento-barra-lateral settings-link">
               <span>Preferencias de notificación</span>
               <i className="bi bi-chevron-right"></i>
-            </Link>
-            <Link to="/idioma-region" className="elemento-barra-lateral settings-link">
+            </Link> */}
+
+            {/* <Link to="/idioma-region" className="elemento-barra-lateral settings-link">
               <span>Idioma y región</span>
               <i className="bi bi-chevron-right"></i>
-            </Link>
-             <Link to="/eliminar-cuenta" className="elemento-barra-lateral settings-link danger-link">
+            </Link> */}
+
+            <Link to="/eliminar-cuenta" className="elemento-barra-lateral settings-link danger-link">
               <span>Eliminar cuenta</span>
               <i className="bi bi-chevron-right"></i>
             </Link>
@@ -40,17 +43,18 @@ function Configuraciones() {
           </section>
 
           {/* Sección Pagos */}
+
           <section className="settings-section barra-opciones-pago">
-            <h3>Tarjetas y formas de pago</h3>
-            <Link to="/editar-formas-pago" className="elemento-barra-lateral settings-link">
+            {/* <h3>Tarjetas y formas de pago</h3> */}
+            <h3>Pagos</h3>
+            {/* <Link to="/editar-formas-pago" className="elemento-barra-lateral settings-link">
               <span>Administrar formas de pago</span>
               <i className="bi bi-chevron-right"></i>
-            </Link>
+            </Link> */}
             <Link to="/historial-compras" className="elemento-barra-lateral settings-link">
               <span>Historial de compras</span>
               <i className="bi bi-chevron-right"></i>
             </Link>
-            {/* Puedes añadir más enlaces aquí si es necesario */}
           </section>
 
           {/* Sección Seguridad y Privacidad */}
@@ -60,14 +64,14 @@ function Configuraciones() {
               <span>Cambiar contraseña</span>
               <i className="bi bi-chevron-right"></i>
             </Link>
-            <Link to="/autenticacion-dos-factores" className="elemento-barra-lateral settings-link">
+            {/* <Link to="/autenticacion-dos-factores" className="elemento-barra-lateral settings-link">
               <span>Autenticación de dos factores</span>
               <i className="bi bi-chevron-right"></i>
-            </Link>
-             <Link to="/dispositivos-conectados" className="elemento-barra-lateral settings-link">
+            </Link> */}
+            {/* <Link to="/dispositivos-conectados" className="elemento-barra-lateral settings-link">
               <span>Dispositivos conectados</span>
               <i className="bi bi-chevron-right"></i>
-            </Link>
+            </Link> */}
             <Link to="/politica-privacidad" className="elemento-barra-lateral settings-link">
               <span>Política de privacidad</span>
               <i className="bi bi-chevron-right"></i>
