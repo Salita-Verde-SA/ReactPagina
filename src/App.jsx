@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
@@ -51,11 +52,30 @@ const useThemeManager = () => {
   return { isDarkMode, toggleTheme };
 };
 
+// Componente para rutas protegidas
+const ProtectedRoute = ({ children }) => {
+  const { autenticado, cargando } = useAuth();
+
+  if (cargando) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      Cargando...
+    </div>;
+  }
+
+  if (!autenticado) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
+
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
+  const { usuario } = useAuth();
+  
   return (
     <>
-      <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
+      <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} usuario={usuario} />
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
     </>
@@ -63,8 +83,14 @@ const AppLayout = () => {
 };
 
 const AuthLayout = () => {
-
   const { isDarkMode } = useThemeManager();
+  const { autenticado } = useAuth();
+
+  // Si ya está autenticado, redirigir a inicio
+  if (autenticado) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <>
       <Outlet />
@@ -73,44 +99,41 @@ const AuthLayout = () => {
   );
 };
 
-
 function App() {
   return (
-    <Router>
-      <Routes>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<PaginaPrincipal />} />
+            <Route path="/carrito" element={<ProtectedRoute><Carrito /></ProtectedRoute>} />
+            <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
+            <Route path='/configuracion' element={<ProtectedRoute><Configuraciones /></ProtectedRoute>} />
+            <Route path='/editar-perfil' element={<ProtectedRoute><EditarPerfil/>} />
+            <Route path='/notificaciones-config' element={<ProtectedRoute><NotificacionesConfig/>} />
+            <Route path='/idioma-region' element={<ProtectedRoute><IdiomaRegion/>} />
+            <Route path='/eliminar-cuenta' element={<ProtectedRoute><EliminarCuenta/>} />
+            <Route path='/editar-formas-pago' element={<ProtectedRoute><EditarFormasPago/>} />
+            <Route path='/historial-compras' element={<ProtectedRoute><HistorialCompras/>} />
+            <Route path='/cambiar-contrasena' element={<ProtectedRoute><CambiarContrasena/>} />
+            <Route path='/autenticacion-dos-factores' element={<ProtectedRoute><AutenticacionDosFactores/>} />
+            <Route path='/dispositivos-conectados' element={<ProtectedRoute><DispositivosConectados/>} />
+            <Route path='/politica-privacidad' element={<ProtectedRoute><PoliticaPrivacidad/>} />
+            <Route path='/vista-admin-boliche' element={<ProtectedRoute><VistaAdminBoliche/>} />
+            <Route path='/vista-administrador' element={<ProtectedRoute><VistaAdministrador />} />
+            <Route path="/calendario" element={<ProtectedRoute><MiCalendario />} />
+            <Route path="/favoritos" element={<ProtectedRoute><Favoritos />} />
+            <Route path="/vista-previa" element={<ProtectedRoute><VistaPrevia />} />
+            <Route path="/notificaciones" element={<ProtectedRoute><Notificaciones />} />
+          </Route>
 
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<PaginaPrincipal />} />
-          <Route path="/carrito" element={<Carrito />} />
-          <Route path="/perfil" element={<Perfil />} />
-          <Route path='/configuracion' element={<Configuraciones />} />
-          <Route path='/editar-perfil' element={<EditarPerfil/>} />
-          <Route path='/notificaciones-config' element={<NotificacionesConfig/>} />
-          <Route path='/idioma-region' element={<IdiomaRegion/>} />
-          <Route path='/eliminar-cuenta' element={<EliminarCuenta/>} />
-          <Route path='/editar-formas-pago' element={<EditarFormasPago/>} />
-          <Route path='/historial-compras' element={<HistorialCompras/>} />
-          <Route path='/cambiar-contrasena' element={<CambiarContrasena/>} />
-          <Route path='/autenticacion-dos-factores' element={<AutenticacionDosFactores/>} />
-          <Route path='/dispositivos-conectados' element={<DispositivosConectados/>} />
-          <Route path='/politica-privacidad' element={<PoliticaPrivacidad/>} />
-          <Route path='/vista-admin-boliche' element={<VistaAdminBoliche/>} />
-          <Route path='/vista-administrador' element={<VistaAdministrador />} />
-          <Route path="/calendario" element={<MiCalendario />} />
-          <Route path="/favoritos" element={<Favoritos />} />
-          <Route path="/vista-previa" element={<VistaPrevia />} />
-          <Route path="/notificaciones" element={<Notificaciones />} />
-          
-        </Route>
-
-        <Route element={<AuthLayout />}>
-           <Route path="/login" element={<IniciarSesion/>} />
-           <Route path="/registro" element={<Registrarse/>} />
-           
-        </Route>
-      </Routes>
-    </Router>
-
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<IniciarSesion/>} />
+            <Route path="/registro" element={<Registrarse/>} />
+          </Route>
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
 

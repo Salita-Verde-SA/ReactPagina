@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import '../css/Login-and-Register/Registrarse.css'; // Asegúrate que la ruta sea correcta
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import '../css/Login-and-Register/Registrarse.css';
 
 function Registrarse() {
     const [currentStep, setCurrentStep] = useState(1); // Estado para el paso actual
@@ -10,15 +11,19 @@ function Registrarse() {
         fechaNacimiento: '', // Nuevo campo
         email: '',
         celular: '',
-        // dni: '', // DNI no estaba en tu descripción de pasos, lo quité. Puedes añadirlo si quieres.
+        dni: '', // DNI añadido de acuerdo a la nueva descripción
         password: '',
         confirmPassword: '',
         username: '',
         profilePic: null // Para la foto de perfil
     });
     const [profilePicPreview, setProfilePicPreview] = useState(null); // Para previsualizar la foto
-
+    const [error, setError] = useState(''); // Estado para mensajes de error
+    const [cargando, setCargando] = useState(false); // Estado para controlar el loading
     const totalSteps = 4; // Número total de pasos
+
+    const { register } = useAuth();
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value, type, files } = e.target;
@@ -58,16 +63,37 @@ function Registrarse() {
         }
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
+        setError('');
+        
         // Validar que las contraseñas coincidan antes de enviar
         if (formData.password !== formData.confirmPassword) {
-            alert("Las contraseñas no coinciden.");
+            setError("Las contraseñas no coinciden.");
             return; // Detiene el envío si no coinciden
         }
-        console.log('Registrando cuenta con:', formData);
-        // Aquí iría la lógica para enviar los datos (ej. a una API)
-        // Probablemente querrás navegar a otra página después del registro exitoso
+
+        setCargando(true);
+
+        const datosRegistro = {
+            dni: formData.dni || '00000000',
+            nombre: formData.nombre,
+            apellido: formData.apellido,
+            email: formData.email,
+            username: formData.username,
+            password: formData.password,
+            localidad: 'CAPITAL'
+        };
+
+        const resultado = await register(datosRegistro);
+        
+        if (resultado.exito) {
+            navigate('/');
+        } else {
+            setError(resultado.mensaje);
+        }
+        
+        setCargando(false);
     };
 
     // --- Validación simple para habilitar el botón "Siguiente" ---
@@ -104,8 +130,7 @@ function Registrarse() {
                         <h2>Informacion de contacto</h2>
                         <input className="input input-email" type="email" placeholder="Correo electrónico" name="email" value={formData.email} onChange={handleChange} />
                         <input className="input numero-de-celular" type="tel" placeholder="Número de celular" name="celular" value={formData.celular} onChange={handleChange} />
-                         {/* Si quieres añadir DNI: */}
-                         {/* <input className="input dni" type="number" placeholder="DNI" name="dni" value={formData.dni} onChange={handleChange} /> */}
+                        <input className="input dni" type="number" placeholder="DNI" name="dni" value={formData.dni} onChange={handleChange} />
                     </>
                 );
             case 3:
@@ -114,10 +139,10 @@ function Registrarse() {
                         <h2>Agrega una contraseña</h2>
                         <input className="input input-contraseña" type="password" placeholder="Contraseña" name="password" value={formData.password} onChange={handleChange} />
                         <input className="input input-contraseña-confirm" type="password" placeholder="Confirma tu Contraseña" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
-                         {/* Opcional: Mostrar error si no coinciden */}
-                         {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                        {/* Opcional: Mostrar error si no coinciden */}
+                        {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
                             <p className="error-mensaje">Las contraseñas no coinciden</p>
-                         )}
+                        )}
                     </>
                 );
             case 4:
@@ -180,6 +205,8 @@ function Registrarse() {
 
 
                     <form className="formulario formulario-multistep" onSubmit={handleSubmit}>
+                        {error && <div style={{ color: 'red', marginBottom: '10px', textAlign: 'center' }}>{error}</div>}
+                        
                         {/* Contenido del paso actual */}
                         <div className="step-content">
                             {renderStepContent()}
@@ -194,8 +221,8 @@ function Registrarse() {
                                 </button>
                             ) : (
                                 // Último paso: Botón de Crear Cuenta (Submit)
-                                <button type="submit" className="btn-submit" disabled={!isStepValid()}>
-                                    Crear cuenta
+                                <button type="submit" className="btn-submit" disabled={!isStepValid() || cargando}>
+                                    {cargando ? 'Creando cuenta...' : 'Crear cuenta'}
                                 </button>
                             )}
                             {currentStep > 1 && (

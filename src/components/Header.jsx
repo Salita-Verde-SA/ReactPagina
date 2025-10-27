@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import '../css/variables-globales.css'; // Importa variables si este componente las usa directamente
 
 // 1. ACEPTA PROPS (Corregido)
 function Header({ isDarkMode, toggleTheme }) {
-    
+    const { usuario, autenticado, logout } = useAuth();
+    const navigate = useNavigate();
+
     // --- ESTADO LOCAL (Solo para los menús) ---
     // (Se eliminó el estado 'isDarkMode' de aquí)
     const [isUserMenuVisible, setIsUserMenuVisible] = useState(false);
@@ -20,7 +23,6 @@ function Header({ isDarkMode, toggleTheme }) {
     const mobileMenuRef = useRef(null);
     const mobileMenuButtonRef = useRef(null);
     const location = useLocation(); 
-    const navigate = useNavigate(); // <-- nuevo: para redirigir en móvil
 
     // --- LÓGICA DE MENÚS (CLIC FUERA) ---
     // (Toda tu lógica de menús permanece exactamente igual)
@@ -116,6 +118,11 @@ function Header({ isDarkMode, toggleTheme }) {
         if (isMobileMenuVisible) {
              toggleMobileMenu(); 
         }
+    };
+
+    const handleLogout = async () => {
+        await logout();
+        navigate('/login');
     };
 
     return (
