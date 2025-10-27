@@ -1,0 +1,135 @@
+/* ================================================================
+  ESTILOS CORRESPONDIENTES A EventoCard.jsx
+================================================================
+*/
+
+/* Contenedor principal de la tarjeta */
+.tarjeta-recomendado {
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background-color: rgba(0, 0, 0, 0.1);
+  /* Fondo sutil */
+  border-radius: 10px;
+  /* Borde suave */
+  padding: 10px;
+  /* Padding interno */
+  text-decoration: none;
+  /* Añadido para <Link> */
+  color: var(--color-letra);
+  /* Añadido para <Link> */
+}
+
+body.claro .tarjeta-recomendado {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--fondo-blanco-color);
+  /* Añadido para <Link> */
+}
+
+.tarjeta-recomendado:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Imagen del evento */
+.foto-event {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  /* Para mantener la imagen cuadrada */
+  border-radius: 8px;
+  /* Borde interno suave */
+  object-fit: cover;
+  display: block;
+  margin-bottom: 10px;
+  /* Espacio antes de la info */
+}
+
+/* Bloque de información (título, fecha) */
+.tarjeta-recomendado .informacion {
+  padding: 10px 0 0 0;
+  font-size: 14px;
+  /* Asegura que el texto crezca si es necesario */
+  flex-grow: 1;
+}
+
+body.claro .tarjeta-recomendado .informacion {
+  color: var(--fondo-blanco-color);
+}
+
+/* --- ESTILOS PARA LIKES --- */
+.Contador-de-likes {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.Contador-de-likes .bi-heart-fill {
+  color: #ff4d4d;
+  /* Color rojo para el corazón */
+  margin-right: 5px;
+}
+
+
+/* ================================================================
+  ESTILOS CORRESPONDIENTES A AmigosAsistiran (Sub-componente)
+================================================================
+*/
+
+/* Contenedor de amigos que asisten */
+.Amigos-que-asistiran {
+  display: flex;
+  gap: 0;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Imágenes de amigos */
+.Amigos-que-asistiran img {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-left: -10px;
+  border: 3px solid var(--color-borde-amigos, #171717);
+  z-index: 1;
+  transition: all 0.5s ease-in-out;
+}
+
+body.claro .Amigos-que-asistiran img {
+  border: 3px solid var(--borde-amigos-claro, #cccccccc);
+}
+
+.Amigos-que-asistiran img:first-child {
+  margin-left: 0;
+}
+
+/* Círculo de amigos adicionales */
+.circulo-amigos-adicionales {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px solid var(--color-borde-amigos, #171717);
+  background-color: #333;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  margin-left: -10px;
+  z-index: 1;
+  transition: all 0.5s ease-in-out;
+}
+
+body.claro .circulo-amigos-adicionales {
+  border: 3px solid var(--borde-amigos-claro, #cccccc);
+}
