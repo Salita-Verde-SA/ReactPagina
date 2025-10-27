@@ -87,6 +87,7 @@ const lugaresData = [
   { img: '/img/img-eventos/image 27.png', alt: 'Centros Culturales', label: 'Centros Culturales' },
   { img: '/img/img-eventos/image 26.png', alt: 'Ferias', label: 'Ferias' },
   { img: '/img/img-eventos/image 24.png', alt: 'Cine al Aire Libre', label: 'Cine al Aire Libre' },
+  { img: '/img/img-eventos/image 24.png', alt: 'Museos', label: 'Museos' },
 ];
 
 // --- Datos de Eventos (Refactorizados para el buscador) ---

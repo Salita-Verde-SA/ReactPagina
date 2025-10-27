@@ -18,6 +18,11 @@
 }
 
 body.claro .settings-container {
+  /* Para que las tarjetas internas (blancas) destaquen, 
+   el fondo del contenedor principal claro puede ser un gris muy suave 
+   en lugar de blanco puro, si lo deseas. 
+   Ej: background-color: #f7f9fc; 
+  */
   background-color: var(--fondo-blanco-contenedor);
 }
 
@@ -46,47 +51,66 @@ body.claro .settings-container h2 {
 
 /* --- ESTILOS PARA LA PÁGINA PRINCIPAL (SettingsUser.jsx) --- */
 
-/* Títulos de sección: "Cuenta", "Pagos", "Seguridad" */
+/* --- CAMBIO: Títulos de sección modernos --- */
 .barra-opciones-cuenta h3,
 .barra-opciones-pago h3,
 .barra-opciones-seguridadyprivacidad h3 {
-  font-size: 18px;
-  margin-bottom: 10px;
-  color: #aaa;
-  font-weight: bold;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #444;
+  font-size: 20px;
+  /* Ligeramente más grande */
+  margin-bottom: 15px;
+  color: var(--color-letra);
+  /* Color principal */
+  font-weight: 600;
+  /* Semibold */
+  padding-bottom: 0;
+  border-bottom: none;
+  /* Quitamos el borde inferior */
 }
 
 body.claro .barra-opciones-cuenta h3,
 body.claro .barra-opciones-pago h3,
 body.claro .barra-opciones-seguridadyprivacidad h3 {
-  color: #555;
-  border-bottom-color: #ddd;
+  color: var(--fondo-blanco-color);
+  border-bottom-color: transparent;
+  /* Aseguramos que no hay borde */
 }
 
-/* Contenedores de sección en la página principal */
-/* --- CAMBIO 1: SEPARACIÓN ENTRE SECCIONES --- */
+/* --- CAMBIO 1: SEPARACIÓN DE CONTENEDORES (Tarjetas) --- */
+/* Convertimos cada sección en una "tarjeta" */
 .barra-opciones-cuenta,
 .barra-opciones-pago,
 .barra-opciones-seguridadyprivacidad {
-  margin: 10px 0;
-  /* Añadido margen vertical */
-  padding-bottom: 10px;
-  /* Reducido padding inferior si es necesario */
-  /* border-bottom: 1px solid #333; */
-  /* Quitamos el borde inferior si el margen es suficiente */
+  background-color: rgba(255, 255, 255, 0.03);
+  /* Fondo sutil para la tarjeta */
+  border: 1px solid #333;
+  border-radius: 12px;
+  /* Bordes redondeados para la tarjeta */
+  padding: 20px 25px;
+  /* Relleno interno */
+  margin: 0 0 25px 0;
+  /* Separación fuerte entre tarjetas (solo inferior) */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  /* Sombra moderna */
+  transition: all 0.3s ease;
 }
 
-/* Asegurarse que el último no tenga margen inferior extra si no hay borde */
+/* Asegurarse que el último no tenga margen inferior extra */
 .barra-opciones-cuenta:last-child,
 .barra-opciones-pago:last-child,
 .barra-opciones-seguridadyprivacidad:last-child {
   margin-bottom: 0;
-  padding-bottom: 0;
 }
 
-
+body.claro .barra-opciones-cuenta,
+body.claro .barra-opciones-pago,
+body.claro .barra-opciones-seguridadyprivacidad {
+  background-color: var(--fondo-blanco, #fff);
+  /* Fondo blanco en modo claro */
+  border-color: #e0e0e0;
+  /* Borde muy sutil */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  /* Sombra más sutil */
+}
 
 /* --- FIN CAMBIO 1 --- */
 
@@ -98,27 +122,58 @@ body.claro .barra-opciones-seguridadyprivacidad h3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 15px;
+  padding: 15px;
+  /* Más padding */
   border-radius: 8px;
   color: var(--color-letra);
-  transition: background-color 0.2s ease;
-  
-  
+  transition: all 0.2s ease;
+  /* Transición para todo (hover) */
+  background-color: rgba(0, 0, 0, 0.1);
+  /* Fondo base sutil */
+  border: 1px solid #444;
+  /* Borde base */
+  margin-bottom: 8px;
+  /* Separación entre enlaces */
+  font-weight: 500;
 }
 
-/* --- CAMBIO 2: HOVER COMO BOTONES --- */
+/* El último enlace de cada sección no necesita margen inferior */
+.barra-opciones-cuenta .elemento-barra-lateral:last-child,
+.barra-opciones-pago .elemento-barra-lateral:last-child,
+.barra-opciones-seguridadyprivacidad .elemento-barra-lateral:last-child {
+  margin-bottom: 0;
+}
+
+
+/* --- CAMBIO 2: HOVER MODERNO CON "LIFT" --- */
 .barra-opciones-cuenta .elemento-barra-lateral:hover,
 .barra-opciones-pago .elemento-barra-lateral:hover,
 .barra-opciones-seguridadyprivacidad .elemento-barra-lateral:hover {
-  background-color: #444;
-  /* Hover sutil oscuro (ajusta si es necesario) */
+  background-color: #404040;
+  /* Un poco más oscuro */
+  border-color: #555;
+  transform: translateY(-2px);
+  /* Efecto "lift" */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+body.claro .barra-opciones-cuenta .elemento-barra-lateral,
+body.claro .barra-opciones-pago .elemento-barra-lateral,
+body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral {
+  color: var(--fondo-blanco-color);
+  background-color: #f9f9f9;
+  /* Fondo base claro (casi blanco) */
+  border-color: #eee;
 }
 
 body.claro .barra-opciones-cuenta .elemento-barra-lateral:hover,
 body.claro .barra-opciones-pago .elemento-barra-lateral:hover,
 body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral:hover {
-  background-color: #ddd;
-  /* Hover sutil claro (ajusta si es necesario) */
+  background-color: #f0f0f0;
+  /* Hover claro */
+  border-color: #ddd;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 /* --- FIN CAMBIO 2 --- */
@@ -134,22 +189,15 @@ body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral:hover {
 .barra-opciones-cuenta .elemento-barra-lateral i,
 .barra-opciones-pago .elemento-barra-lateral i,
 .barra-opciones-seguridadyprivacidad .elemento-barra-lateral i {
-  color: #777;
+  color: #888;
+  /* Icono un poco más visible */
   font-size: 1rem;
-}
-
-body.claro .barra-opciones-cuenta .elemento-barra-lateral,
-body.claro .barra-opciones-pago .elemento-barra-lateral,
-body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral {
-  color: var(--fondo-blanco-color);
-  background-color: var(--fondo-blanco);
-  /* Color base claro */
 }
 
 body.claro .barra-opciones-cuenta .elemento-barra-lateral i,
 body.claro .barra-opciones-pago .elemento-barra-lateral i,
 body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral i {
-  color: #888;
+  color: #777;
 }
 
 /* Enlace peligroso (Eliminar cuenta) */
@@ -157,31 +205,41 @@ body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral i {
 .barra-opciones-pago .elemento-barra-lateral.danger-link,
 .barra-opciones-seguridadyprivacidad .elemento-barra-lateral.danger-link {
   color: #ff5252;
+  background-color: rgba(255, 82, 82, 0.05);
+  border-color: #5e2a2a;
 }
 
 .barra-opciones-cuenta .elemento-barra-lateral.danger-link:hover,
 .barra-opciones-pago .elemento-barra-lateral.danger-link:hover,
 .barra-opciones-seguridadyprivacidad .elemento-barra-lateral.danger-link:hover {
-  background-color: rgba(255, 82, 82, 0.1);
-  
-  /* Mantenemos hover especial para peligro */
+  background-color: rgba(255, 82, 82, 0.15);
+  border-color: #ff5252;
+  color: #ff8a80;
+  transform: translateY(-2px);
+  /* Mantenemos efecto lift */
+  box-shadow: 0 2px 4px rgba(255, 82, 82, 0.1);
 }
 
 body.claro .barra-opciones-cuenta .elemento-barra-lateral.danger-link,
 body.claro .barra-opciones-pago .elemento-barra-lateral.danger-link,
 body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral.danger-link {
   color: #d32f2f;
+  background-color: #ffebee;
+  border-color: #e57373;
 }
 
 body.claro .barra-opciones-cuenta .elemento-barra-lateral.danger-link:hover,
 body.claro .barra-opciones-pago .elemento-barra-lateral.danger-link:hover,
 body.claro .barra-opciones-seguridadyprivacidad .elemento-barra-lateral.danger-link:hover {
-  background-color: rgba(211, 47, 47, 0.1);
-  /* Mantenemos hover especial para peligro */
+  background-color: #ffcdd2;
+  border-color: #d32f2f;
+  color: #b71c1c;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(211, 47, 47, 0.1);
 }
 
 /* --- ESTILOS PARA SUB-PÁGINAS DE CONFIGURACIÓN --- */
-/* (El resto de los estilos para .back-link, .settings-form, .button, etc. se mantienen igual que en la respuesta anterior) */
+/* (El resto de los estilos se mantienen igual) */
 
 /* Enlace para volver */
 .back-link {
@@ -789,6 +847,14 @@ body.claro .external-link:hover {
     margin: 10px;
   }
 
+  /* Ajuste para tarjetas en móvil */
+  .barra-opciones-cuenta,
+  .barra-opciones-pago,
+  .barra-opciones-seguridadyprivacidad {
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+
   .settings-container h1 {
     font-size: 24px;
     margin-bottom: 20px;
@@ -848,6 +914,12 @@ body.claro .external-link:hover {
     margin: 5px;
   }
 
+  .barra-opciones-cuenta,
+  .barra-opciones-pago,
+  .barra-opciones-seguridadyprivacidad {
+    padding: 15px;
+  }
+
   .settings-container h1 {
     font-size: 20px;
   }
@@ -856,9 +928,13 @@ body.claro .external-link:hover {
     font-size: 18px;
   }
 
-  .settings-container h3 {
-    font-size: 16px;
-    
+  /* Ajuste para títulos de tarjeta en móvil */
+  .barra-opciones-cuenta h3,
+  .barra-opciones-pago h3,
+  .barra-opciones-seguridadyprivacidad h3 {
+    font-size: 18px;
+    /* Reducido de 20px */
+    margin-bottom: 12px;
   }
 
   .form-group input,
@@ -889,7 +965,9 @@ body.claro .external-link:hover {
   .barra-opciones-cuenta .elemento-barra-lateral,
   .barra-opciones-pago .elemento-barra-lateral,
   .barra-opciones-seguridadyprivacidad .elemento-barra-lateral {
-    padding: 10px;
+    padding: 12px 10px;
+    /* Menos padding */
+    margin-bottom: 6px;
   }
 
   .barra-opciones-cuenta .elemento-barra-lateral span,
