@@ -103,18 +103,17 @@ function Registrarse() {
     const resultado = await register(datosRegistro);
 
     if (resultado.exito) {
-      navigate("/");
+      showModal(
+        "¡Registro Exitoso!",
+        "Tu cuenta ha sido creada. Ahora puedes iniciar sesión.",
+        "success",
+        () => navigate("/") // Callback que se ejecuta al cerrar el modal
+      );
     } else {
-      setError(resultado.mensaje);
+      showModal("Error", "Error de registro\n" + resultado.mensaje, "error");
     }
 
     setCargando(false);
-
-    showModal(
-      "¡Registro Exitoso!",
-      "Tu cuenta ha sido creada. Ahora puedes iniciar sesión.",
-      "success",
-    );
   };
 
   // --- Validación simple para habilitar el botón "Siguiente" ---

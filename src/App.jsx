@@ -51,10 +51,20 @@ import Localidades from './pages/Localidades';
 export const ModalContext = createContext(null);
 
 const useThemeManager = () => {
+  const { usuario, autenticado, actualizarTema } = useAuth();
+  
   const [isDarkMode, setIsDarkMode] = useState(() => {
+    // Si no hay usuario, usar localStorage
     const savedTheme = localStorage.getItem("isDarkMode");
     return savedTheme ? JSON.parse(savedTheme) : true;
   });
+
+  // Sincronizar con el tema del usuario cuando se autentique
+  useEffect(() => {
+    if (autenticado && usuario?.settings?.temaOscuro !== undefined) {
+      setIsDarkMode(usuario.settings.temaOscuro);
+    }
+  }, [autenticado, usuario]);
 
   useEffect(() => {
     const body = document.body;
@@ -63,10 +73,29 @@ const useThemeManager = () => {
     } else {
       body.classList.add("claro");
     }
-    localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
-  }, [isDarkMode]);
+    
+    // Solo guardar en localStorage si NO hay usuario autenticado
+    if (!autenticado) {
+      localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
+    }
+  }, [isDarkMode, autenticado]);
 
-  const toggleTheme = () => setIsDarkMode((prevMode) => !prevMode);
+  const toggleTheme = async () => {
+    const nuevoTema = !isDarkMode;
+    
+    if (autenticado && actualizarTema) {
+      // Usuario autenticado: guardar en BD
+      const exito = await actualizarTema(nuevoTema);
+      if (exito) {
+        setIsDarkMode(nuevoTema);
+      } else {
+        console.error('Error al guardar el tema en la base de datos');
+      }
+    } else {
+      // Usuario no autenticado: solo localStorage
+      setIsDarkMode(nuevoTema);
+    }
+  };
 
   return { isDarkMode, toggleTheme };
 };

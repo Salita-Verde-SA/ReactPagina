@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 
 const AuthContext = createContext(null);
+const API_URL = 'http://localhost:8090/api';
 
 export const AuthProvider = ({ children }) => {
   const [usuario, setUsuario] = useState(null);
@@ -14,7 +15,7 @@ export const AuthProvider = ({ children }) => {
 
   const validarSesion = async () => {
     try {
-      const response = await fetch('http://localhost:8090/api/auth/validate', {
+      const response = await fetch(`${API_URL}/auth/validate`, {
         credentials: 'include' // Importante para enviar cookies
       });
       
@@ -42,7 +43,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const response = await fetch('http://localhost:8090/api/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -68,7 +69,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (datosUsuario) => {
     try {
-      const response = await fetch('http://localhost:8090/api/auth/register', {
+      const response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -94,7 +95,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await fetch('http://localhost:8090/api/auth/logout', {
+      await fetch(`${API_URL}/auth/logout`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -106,6 +107,31 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const actualizarTema = async (temaOscuro) => {
+    if (!usuario || !autenticado) return;
+    
+    try {
+      const response = await fetch(`${API_URL}/usuarios/${usuario.id}/settings`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ temaOscuro })
+      });
+      
+      if (response.ok) {
+        const usuarioActualizado = await response.json();
+        setUsuario(usuarioActualizado);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error al actualizar tema:', error);
+      return false;
+    }
+  };
+
   return (
     <AuthContext.Provider value={{
       usuario,
@@ -114,7 +140,8 @@ export const AuthProvider = ({ children }) => {
       login,
       register,
       logout,
-      validarSesion
+      validarSesion,
+      actualizarTema
     }}>
       {children}
     </AuthContext.Provider>
