@@ -48,6 +48,7 @@ import RegistrarBoliche from "./pages/RegistrarBoliche";
 import Localidades from './pages/Localidades';import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
+import UserProfile from "./pages/UserProfile";
 
 
 // Crea un contexto para el modal
@@ -214,6 +215,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <EditarPerfil />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/user/:userId"
+                element={
+                  <ProtectedRoute>
+                    <UserProfile />
                   </ProtectedRoute>
                 }
               />
