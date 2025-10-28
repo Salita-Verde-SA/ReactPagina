@@ -45,18 +45,20 @@ import Favoritos from "./pages/Favoritos";
 import VistaPrevia from "./pages/VistaPrevia";
 import Notificaciones from "./pages/Notificaciones";
 import RegistrarBoliche from "./pages/RegistrarBoliche";
-import Localidades from './pages/Localidades';import CrearEventoBoliche from './pages/CrearEventoBoliche';
+import Localidades from './pages/Localidades';
+import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
-import UserProfile from "./pages/UserProfile";
+import UserProfile from "./pages/UserProfile"; // Perfil de otros usuarios
 
 
 // Crea un contexto para el modal
 export const ModalContext = createContext(null);
 
+// --- useThemeManager (sin cambios) ---
 const useThemeManager = () => {
   const { usuario, autenticado, actualizarTema } = useAuth();
-  
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     // Si no hay usuario, usar localStorage
     const savedTheme = localStorage.getItem("isDarkMode");
@@ -77,7 +79,7 @@ const useThemeManager = () => {
     } else {
       body.classList.add("claro");
     }
-    
+
     // Solo guardar en localStorage si NO hay usuario autenticado
     if (!autenticado) {
       localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
@@ -86,7 +88,7 @@ const useThemeManager = () => {
 
   const toggleTheme = async () => {
     const nuevoTema = !isDarkMode;
-    
+
     if (autenticado && actualizarTema) {
       // Usuario autenticado: guardar en BD
       const exito = await actualizarTema(nuevoTema);
@@ -104,7 +106,7 @@ const useThemeManager = () => {
   return { isDarkMode, toggleTheme };
 };
 
-// Componente para rutas protegidas
+// --- ProtectedRoute (sin cambios) ---
 const ProtectedRoute = ({ children }) => {
   const { autenticado, cargando } = useAuth();
 
@@ -127,6 +129,7 @@ const ProtectedRoute = ({ children }) => {
   return autenticado ? children : <Navigate to="/login" replace />;
 };
 
+// --- AppLayout (sin cambios) ---
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
   const { usuario } = useAuth();
@@ -152,7 +155,7 @@ const AppLayout = () => {
   );
 };
 
-// Layout para autenticación (sin Header principal, pero con Footer y Modal)
+// --- AuthLayout (sin cambios) ---
 const AuthLayout = () => {
   const { isDarkMode } = useThemeManager();
   const { autenticado } = useAuth();
@@ -178,200 +181,68 @@ const AuthLayout = () => {
   );
 };
 
+
 function App() {
   return (
     <AuthProvider>
       <LocalidadProvider>
         <Router>
           <Routes>
+            {/* Rutas con Layout Principal */}
             <Route element={<AppLayout />}>
               <Route path="/" element={<PaginaPrincipal />} />
+              <Route path="/localidades" element={<Localidades />} />
+
+              {/* Rutas Protegidas */}
+              <Route path="/carrito" element={<ProtectedRoute><Carrito /></ProtectedRoute>} />
+              <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} /> {/* Tu perfil */}
+
+              {/* --- RUTA CORREGIDA: Esta es la ruta correcta para ver perfiles de OTROS usuarios --- */}
               <Route
-                path="/carrito"
-                element={
-                  <ProtectedRoute>
-                    <Carrito />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/perfil"
-                element={
-                  <ProtectedRoute>
-                    <Perfil />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/configuracion"
-                element={
-                  <ProtectedRoute>
-                    <Configuraciones />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/editar-perfil"
-                element={
-                  <ProtectedRoute>
-                    <EditarPerfil />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/user/:userId"
+                path="/perfil/:userId" // Usa /perfil/:userId
                 element={
                   <ProtectedRoute>
                     <UserProfile />
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/politica-privacidad-contenido"
-                element={
-                  <ProtectedRoute>
-                    <PoliticaPrivacidadContenido />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/notificaciones-config"
-                element={
-                  <ProtectedRoute>
-                    <NotificacionesConfig />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/idioma-region"
-                element={
-                  <ProtectedRoute>
-                    <IdiomaRegion />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/eliminar-cuenta"
-                element={
-                  <ProtectedRoute>
-                    <EliminarCuenta />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/editar-formas-pago"
-                element={
-                  <ProtectedRoute>
-                    <EditarFormasPago />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/historial-compras"
-                element={
-                  <ProtectedRoute>
-                    <HistorialCompras />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/cambiar-contrasena"
-                element={
-                  <ProtectedRoute>
-                    <CambiarContrasena />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/autenticacion-dos-factores"
-                element={
-                  <ProtectedRoute>
-                    <AutenticacionDosFactores />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dispositivos-conectados"
-                element={
-                  <ProtectedRoute>
-                    <DispositivosConectados />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/politica-privacidad"
-                element={
-                  <ProtectedRoute>
-                    <PoliticaPrivacidad />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/vista-admin-boliche"
-                element={
-                  <ProtectedRoute>
-                    <VistaAdminBoliche />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/vista-administrador"
-                element={
-                  <ProtectedRoute>
-                    <VistaAdministrador />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/calendario"
-                element={
-                  <ProtectedRoute>
-                    <MiCalendario />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/favoritos"
-                element={
-                  <ProtectedRoute>
-                    <Favoritos />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/vista-previa"
-                element={
-                  <ProtectedRoute>
-                    <VistaPrevia />
-                  </ProtectedRoute>
-                }
-              />
+              {/* --- FIN CORRECCIÓN --- */}
 
-              <Route 
-                path="/amigos" 
-                element={
-                  <ProtectedRoute>
-                    <AmigosBusquedaySolicitudes /> 
-                  </ProtectedRoute>
-                } 
-              />
-              
-              <Route
-                path="/notificaciones"
-                element={
-                  <ProtectedRoute>
-                    <Notificaciones />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/localidades" element={<Localidades />} />
+              <Route path="/configuracion" element={<ProtectedRoute><Configuraciones /></ProtectedRoute>} />
+              <Route path="/editar-perfil" element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />
+              {/* --- RUTA ELIMINADA: Se eliminó la ruta /user/:userId --- */}
+              {/* <Route path="/user/:userId" element={ <ProtectedRoute><UserProfile /></ProtectedRoute> } /> */}
+              {/* --- FIN ELIMINACIÓN --- */}
+              <Route path="/politica-privacidad-contenido" element={<ProtectedRoute><PoliticaPrivacidadContenido /></ProtectedRoute>} />
+              <Route path="/notificaciones-config" element={<ProtectedRoute><NotificacionesConfig /></ProtectedRoute>} />
+              <Route path="/idioma-region" element={<ProtectedRoute><IdiomaRegion /></ProtectedRoute>} />
+              <Route path="/eliminar-cuenta" element={<ProtectedRoute><EliminarCuenta /></ProtectedRoute>} />
+              <Route path="/editar-formas-pago" element={<ProtectedRoute><EditarFormasPago /></ProtectedRoute>} />
+              <Route path="/historial-compras" element={<ProtectedRoute><HistorialCompras /></ProtectedRoute>} />
+              <Route path="/cambiar-contrasena" element={<ProtectedRoute><CambiarContrasena /></ProtectedRoute>} />
+              <Route path="/autenticacion-dos-factores" element={<ProtectedRoute><AutenticacionDosFactores /></ProtectedRoute>} />
+              <Route path="/dispositivos-conectados" element={<ProtectedRoute><DispositivosConectados /></ProtectedRoute>} />
+              <Route path="/politica-privacidad" element={<ProtectedRoute><PoliticaPrivacidad /></ProtectedRoute>} />
+              <Route path="/vista-admin-boliche" element={<ProtectedRoute><VistaAdminBoliche /></ProtectedRoute>} />
+              <Route path="/vista-administrador" element={<ProtectedRoute><VistaAdministrador /></ProtectedRoute>} />
+              <Route path="/calendario" element={<ProtectedRoute><MiCalendario /></ProtectedRoute>} />
+              <Route path="/favoritos" element={<ProtectedRoute><Favoritos /></ProtectedRoute>} />
+              <Route path="/vista-previa" element={<ProtectedRoute><VistaPrevia /></ProtectedRoute>} />
+              <Route path="/vista-previa/:eventoId" element={<ProtectedRoute><VistaPrevia /></ProtectedRoute>} />
+              <Route path="/amigos" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
+              <Route path="/notificaciones" element={<ProtectedRoute><Notificaciones /></ProtectedRoute>} />
+              <Route path="/crear-evento-boliche" element={<ProtectedRoute><CrearEventoBoliche /></ProtectedRoute>} />
+              <Route path="/editar-evento/:eventoId" element={<ProtectedRoute><CrearEventoBoliche /></ProtectedRoute>} />
+
             </Route>
 
+            {/* Rutas de Autenticación */}
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<IniciarSesion />} />
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
-              <Route path="/amigos" element={<AmigosBusquedaySolicitudes />} />
+              {/* La ruta /amigos no debería estar aquí si requiere login */}
+              {/* <Route path="/amigos" element={<AmigosBusquedaySolicitudes />} /> */}
             </Route>
           </Routes>
         </Router>
