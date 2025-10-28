@@ -1,10 +1,10 @@
-import { useState, useEffect, createContext } from "react"; // Import createContext
+import { useState, useEffect, createContext } from "react";
 import {
-	BrowserRouter as Router,
-	Routes,
-	Route,
-	Outlet,
-	Navigate,
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Outlet,
+  Navigate,
 } from "react-router-dom";
 
 // Importa el nuevo hook y el componente Modal
@@ -12,12 +12,14 @@ import { useModal } from "./hooks/useModal";
 import Modal from "./components/Modal";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { LocalidadProvider } from './context/LocalidadContext';
+
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
 import "./css/Header/header.css";
 import "./css/Footer/footer.css";
-import "./css/components/Modal.css"; // Importa el CSS del Modal globalmente
+import "./css/components/Modal.css";
 
 // Importa tus páginas...
 import PaginaPrincipal from "./pages/PaginaPrincipal";
@@ -42,6 +44,8 @@ import MiCalendario from "./pages/MiCalendario";
 import Favoritos from "./pages/Favoritos";
 import VistaPrevia from "./pages/VistaPrevia";
 import Notificaciones from "./pages/Notificaciones";
+import RegistrarBoliche from "./pages/RegistrarBoliche";
+import Localidades from './pages/Localidades';
 
 // Crea un contexto para el modal
 export const ModalContext = createContext(null);
@@ -86,30 +90,24 @@ const ProtectedRoute = ({ children }) => {
     );
   }
 
-  if (!autenticado) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
+  // Si no está autenticado, redirige al login
+  return autenticado ? children : <Navigate to="/login" replace />;
 };
 
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
   const { usuario } = useAuth();
-
-  const { modalState, showModal, hideModal } = useModal(); // Usa el hook del modal
+  const { modalState, showModal, hideModal } = useModal();
 
   return (
-    // Provee el contexto del modal a los componentes hijos
     <ModalContext.Provider value={{ showModal, hideModal }}>
       <Header
         isDarkMode={isDarkMode}
         toggleTheme={toggleTheme}
         usuario={usuario}
       />
-      <Outlet /> {/* Las páginas se renderizan aquí */}
+      <Outlet />
       <Footer isDarkMode={isDarkMode} />
-      {/* Renderiza el componente Modal globalmente */}
       <Modal
         isOpen={modalState.isOpen}
         onClose={hideModal}
@@ -125,21 +123,17 @@ const AppLayout = () => {
 const AuthLayout = () => {
   const { isDarkMode } = useThemeManager();
   const { autenticado } = useAuth();
+  const { modalState, showModal, hideModal } = useModal();
 
   // Si ya está autenticado, redirigir a inicio
   if (autenticado) {
     return <Navigate to="/" replace />;
   }
 
-  const { modalState, showModal, hideModal } = useModal(); // Usa el hook del modal
-
   return (
-    // Provee el contexto del modal
     <ModalContext.Provider value={{ showModal, hideModal }}>
-      <Outlet />{" "}
-      {/* IniciarSesion, Registrarse, RegistrarBoliche se renderizan aquí */}
+      <Outlet />
       <Footer isDarkMode={isDarkMode} />
-      {/* Renderiza el componente Modal globalmente */}
       <Modal
         isOpen={modalState.isOpen}
         onClose={hideModal}
@@ -154,175 +148,174 @@ const AuthLayout = () => {
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<PaginaPrincipal />} />
-            <Route
-              path="/carrito"
-              element={
-                <ProtectedRoute>
-                  <Carrito />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/perfil"
-              element={
-                <ProtectedRoute>
-                  <Perfil />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/configuracion"
-              element={
-                <ProtectedRoute>
-                  <Configuraciones />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/editar-perfil"
-              element={
-                <ProtectedRoute>
-                  <EditarPerfil />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/notificaciones-config"
-              element={
-                <ProtectedRoute>
-                  <NotificacionesConfig />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/idioma-region"
-              element={
-                <ProtectedRoute>
-                  <IdiomaRegion />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/eliminar-cuenta"
-              element={
-                <ProtectedRoute>
-                  <EliminarCuenta />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/editar-formas-pago"
-              element={
-                <ProtectedRoute>
-                  <EditarFormasPago />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/historial-compras"
-              element={
-                <ProtectedRoute>
-                  <HistorialCompras />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/cambiar-contrasena"
-              element={
-                <ProtectedRoute>
-                  <CambiarContrasena />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/autenticacion-dos-factores"
-              element={
-                <ProtectedRoute>
-                  <AutenticacionDosFactores />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dispositivos-conectados"
-              element={
-                <ProtectedRoute>
-                  <DispositivosConectados />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/politica-privacidad"
-              element={
-                <ProtectedRoute>
-                  <PoliticaPrivacidad />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/vista-admin-boliche"
-              element={
-                <ProtectedRoute>
-                  <VistaAdminBoliche />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/vista-administrador"
-              element={
-                <ProtectedRoute>
-                  <VistaAdministrador />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/calendario"
-              element={
-                <ProtectedRoute>
-                  <MiCalendario />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/favoritos"
-              element={
-                <ProtectedRoute>
-                  <Favoritos />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/vista-previa"
-              element={
-                <ProtectedRoute>
-                  <VistaPrevia />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/notificaciones"
-              element={
-                <ProtectedRoute>
-                  <Notificaciones />
-                </ProtectedRoute>
-              }
-            />
-          </Route>
+      <LocalidadProvider>
+        <Router>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<PaginaPrincipal />} />
+              <Route
+                path="/carrito"
+                element={
+                  <ProtectedRoute>
+                    <Carrito />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/perfil"
+                element={
+                  <ProtectedRoute>
+                    <Perfil />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/configuracion"
+                element={
+                  <ProtectedRoute>
+                    <Configuraciones />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/editar-perfil"
+                element={
+                  <ProtectedRoute>
+                    <EditarPerfil />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notificaciones-config"
+                element={
+                  <ProtectedRoute>
+                    <NotificacionesConfig />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/idioma-region"
+                element={
+                  <ProtectedRoute>
+                    <IdiomaRegion />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/eliminar-cuenta"
+                element={
+                  <ProtectedRoute>
+                    <EliminarCuenta />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/editar-formas-pago"
+                element={
+                  <ProtectedRoute>
+                    <EditarFormasPago />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/historial-compras"
+                element={
+                  <ProtectedRoute>
+                    <HistorialCompras />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cambiar-contrasena"
+                element={
+                  <ProtectedRoute>
+                    <CambiarContrasena />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/autenticacion-dos-factores"
+                element={
+                  <ProtectedRoute>
+                    <AutenticacionDosFactores />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/dispositivos-conectados"
+                element={
+                  <ProtectedRoute>
+                    <DispositivosConectados />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/politica-privacidad"
+                element={
+                  <ProtectedRoute>
+                    <PoliticaPrivacidad />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/vista-admin-boliche"
+                element={
+                  <ProtectedRoute>
+                    <VistaAdminBoliche />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/vista-administrador"
+                element={
+                  <ProtectedRoute>
+                    <VistaAdministrador />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/calendario"
+                element={
+                  <ProtectedRoute>
+                    <MiCalendario />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/favoritos"
+                element={
+                  <ProtectedRoute>
+                    <Favoritos />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/vista-previa"
+                element={
+                  <ProtectedRoute>
+                    <VistaPrevia />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notificaciones"
+                element={
+                  <ProtectedRoute>
+                    <Notificaciones />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/localidades" element={<Localidades />} />
+            </Route>
 
-          <Route element={<AuthLayout />}>
-            <Route path="/login" element={<IniciarSesion />} />
-            <Route path="/registro" element={<Registrarse />} />
-            <Route
-              path="/registro-boliche"
-              element={<RegistrarBoliche />}
-            />{" "}
-            {/* Añadida ruta */}
-          </Route>
-        </Routes>
-      </Router>
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<IniciarSesion />} />
+              <Route path="/registro" element={<Registrarse />} />
+              <Route path="/registro-boliche" element={<RegistrarBoliche />} />
+            </Route>
+          </Routes>
+        </Router>
+      </LocalidadProvider>
     </AuthProvider>
   );
 }

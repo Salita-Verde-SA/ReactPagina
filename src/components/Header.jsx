@@ -1,21 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import '../css/variables-globales.css'; // Importa variables si este componente las usa directamente
+import { useLocalidad } from '../context/LocalidadContext';
+import '../css/variables-globales.css';
 
-// 1. ACEPTA PROPS (Corregido)
 function Header({ isDarkMode, toggleTheme }) {
     const { usuario, autenticado, logout } = useAuth();
+    const { localidadSeleccionada, localidades, cambiarLocalidad } = useLocalidad();
     const navigate = useNavigate();
 
-    // --- ESTADO LOCAL (Solo para los menús) ---
-    // (Se eliminó el estado 'isDarkMode' de aquí)
     const [isUserMenuVisible, setIsUserMenuVisible] = useState(false);
     const [isNotificationPanelVisible, setIsNotificationPanelVisible] = useState(false);
     const [isMobileMenuVisible, setIsMobileMenuVisible] = useState(false);
 
-    // --- REFS ---
-    // (Tu lógica de Refs está intacta)
     const userMenuRef = useRef(null);
     const notificationPanelRef = useRef(null);
     const userButtonRef = useRef(null);
@@ -25,7 +22,6 @@ function Header({ isDarkMode, toggleTheme }) {
     const location = useLocation(); 
 
     // --- LÓGICA DE MENÚS (CLIC FUERA) ---
-    // (Toda tu lógica de menús permanece exactamente igual)
     useEffect(() => {
         const handleClickOutside = (event) => {
             // Cierra menú de usuario
@@ -52,7 +48,6 @@ function Header({ isDarkMode, toggleTheme }) {
     }, [isUserMenuVisible, isNotificationPanelVisible, isMobileMenuVisible]);
 
     // --- MANEJADORES DE CLIC ---
-    // (Tus manejadores de menú están intactos)
     const toggleUserMenu = (event) => {
         event.stopPropagation();
         setIsUserMenuVisible(prev => !prev);
@@ -89,8 +84,7 @@ function Header({ isDarkMode, toggleTheme }) {
     };
 
     // --- LÓGICA DE MENÚ MÓVIL (ESCAPE/RESIZE) ---
-    // (Tu lógica de menú móvil está intacta)
-     useEffect(() => {
+    useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isMobileMenuVisible) {
                 toggleMobileMenu(); 
@@ -124,24 +118,30 @@ function Header({ isDarkMode, toggleTheme }) {
         await logout();
         navigate('/login');
     };
+    
+    const handleLocalidadChange = (e) => {
+        cambiarLocalidad(e.target.value);
+    };
 
     return (
         // El header usa 'isDarkMode' (de las props)
         <header className={isDarkMode ? '' : 'claro'}>
             <div className="header-izquierda">
-                
-                {/* 2. CORREGIDO: Clase dinámica para localidad */}
-                <select className={`barra-navegacion-izquierda ${isDarkMode ? '' : 'claro'}`}>
-                    <option>Localidad</option>
-                    <option>Guaymallén</option>
-                    <option>Mendoza</option>
-                    <option>Maipú</option>
-                    <option>Godoy Cruz</option>
+                {/* Selector de localidad actualizado */}
+                <select 
+                    className={`barra-navegacion-izquierda ${isDarkMode ? '' : 'claro'}`}
+                    value={localidadSeleccionada}
+                    onChange={handleLocalidadChange}
+                >
+                    {localidades.map(localidad => (
+                        <option key={localidad.id} value={localidad.id}>
+                            {localidad.nombre}
+                        </option>
+                    ))}
                 </select>
                 <div className="tema-claro-oscuro-header">
                     <i className={`bx bx-moon ${isDarkMode ? "mecer" : "oscuro"}`}></i>
                     <label className="interruptor" id="toggle">
-                        {/* 3. CORREGIDO: Usa props del tema */}
                         <input type="checkbox" checked={!isDarkMode} onChange={toggleTheme} />
                         <span className="deslizador"></span>
                     </label>
@@ -151,9 +151,6 @@ function Header({ isDarkMode, toggleTheme }) {
             <div className="header-derecha">
                 <div className="barra-navegacion-derecha">
                     <Link to="/carrito"><i className="boton-icono bi-cart3 carrito"></i></Link>
-                    
-                    {/* --- INICIO DE LA CORRECCIÓN 4 (RESTAURADO) --- */}
-                    {/* Este es el bloque que había borrado por error */}
                     <div className="notificaciones-wrapper">
                         <i
                           ref={bellIconRef}
@@ -161,13 +158,11 @@ function Header({ isDarkMode, toggleTheme }) {
                           id="bell-icon"
                           onClick={toggleNotificationPanel}
                         ></i>
-                        {/* Panel de Notificaciones */}
                         <div
                           ref={notificationPanelRef}
                           className="panel-notificaciones"
                           style={{ display: isNotificationPanelVisible ? 'block' : 'none' }}
                         >
-                            {/* --- INICIO CAMBIO: DIV PARA SCROLL --- */}
                             <div className="panel-notificaciones-lista">
                                 <div className="notificacion unread">
                                     <p>¡Nuevo evento cerca de ti! No te pierdas a Bad Bunny.</p>
@@ -182,59 +177,67 @@ function Header({ isDarkMode, toggleTheme }) {
                                     <span>Hace 1 día</span>
                                 </div>
                             </div>
-                            {/* --- FIN CAMBIO: DIV PARA SCROLL --- */}
-
-                            {/* Usa Link para navegación interna */}
-              
                             <Link to="/notificaciones" className="ver-todas" onClick={closeAllMenus}>
                                Ver todas las notificaciones
                             </Link>
                         </div>
                     </div>
-                    {/* --- FIN DE LA CORRECCIÓN 4 (RESTAURADO) --- */}
-                
                 </div>
                 <Link to="/">
                     <img className="logo-inicio-header" src="/img/paletaenverde.png" alt="Logo paleta" />
                 </Link>
                 <div className="barra-navegacion-centro">
                     <i className="lupa bi bi-search"></i>
-                    
-                    {/* 5. CORREGIDO: Clase dinámica para búsqueda */}
                     <input className={`barra-busqueda ${isDarkMode ? '' : 'claro'}`} type="text" placeholder="Buscar" />
-                
                 </div>
                 {/* Botón Hamburguesa */}
                 <button ref={mobileMenuButtonRef} className="menu-hamburguesa" onClick={toggleMobileMenu}>
                     <i className="bi bi-list"></i>
-                 </button>
-
+                </button>
                 {/* Contenedor Usuario/Login/Registro */}
                 <div className="inicio-cuenta-header">
-                    <div className="sombra-perfil">
-                        <button
-                          ref={userButtonRef}
-                          id="usuario"
-                          className="boton-cuenta-usuario"
-                          onClick={toggleUserMenu}
-                         >
-                            <img className="foto-perfil" src="/img/profile.jpeg" alt="User Profile" />
-                        </button>
-                        {/* Menú Desplegable Usuario */}
-                        <div
-                           ref={userMenuRef}
-                           className="menu-desplegable"
-                           style={{ display: isUserMenuVisible ? 'block' : 'none' }}
-                          >
-                            <ul>
-                                <li><Link to="/perfil" onClick={closeAllMenus}><i className="bi bi-person"></i> Perfil</Link></li>
-                                <li><Link to="/calendario" onClick={closeAllMenus}><i className="bi bi-calendar-event"></i> Calendario</Link></li>
-                                <li><Link to="/favoritos" onClick={closeAllMenus}><i className="bi bi-heart"></i> Mis Likes</Link></li>
-                                <li><Link to="/configuracion" onClick={closeAllMenus}><i className="bi bi-gear"></i> Configuración</Link></li>
-                                <li><Link to="/login" onClick={closeAllMenus}><i className="bi bi-box-arrow-right"></i> Cerrar sesión</Link></li>
-                            </ul>
+                    {autenticado && usuario ? (
+                        <div className="sombra-perfil">
+                            <button
+                              ref={userButtonRef}
+                              id="usuario"
+                              className="boton-cuenta-usuario"
+                              onClick={toggleUserMenu}
+                            >
+                                <img 
+                                    className="foto-perfil"
+                                    src={usuario.fotoPerfil || "/img/profile.jpeg"} 
+                                    alt="User Profile" 
+                                />
+                            </button>
+                            <div
+                               ref={userMenuRef}
+                               className="menu-desplegable"
+                               style={{ display: isUserMenuVisible ? 'block' : 'none' }}
+                            >
+                                <ul>
+                                    <li><Link to="/perfil" onClick={closeAllMenus}><i className="bi bi-person"></i> Perfil</Link></li>
+                                    <li><Link to="/calendario" onClick={closeAllMenus}><i className="bi bi-calendar-event"></i> Calendario</Link></li>
+                                    <li><Link to="/favoritos" onClick={closeAllMenus}><i className="bi bi-heart"></i> Mis Likes</Link></li>
+                                    <li><Link to="/configuracion" onClick={closeAllMenus}><i className="bi bi-gear"></i> Configuración</Link></li>
+                                    <li>
+                                        <a href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }}>
+                                            <i className="bi bi-box-arrow-right"></i> Cerrar sesión
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
+                    ) : (
+                        <>
+                            <Link to="/login">
+                                <button className="login-btn white-btn">Iniciar sesión</button>
+                            </Link>
+                            <Link to="/registro">
+                                <button className="register-btn dark-btn">Registrarse</button>
+                            </Link>
+                        </>
+                    )}
                 </div>
             </div>
 
@@ -245,20 +248,16 @@ function Header({ isDarkMode, toggleTheme }) {
                style={{ display: isMobileMenuVisible ? 'flex' : 'none' }}
                onClick={(e) => { if (e.target === e.currentTarget) toggleMobileMenu();}}
              >
-                 {/* Contenido real del menú */}
-                 <div className="menu-hamburguesa-contenido">
-                     <button className="cerrar-menu" onClick={toggleMobileMenu}>
-                         <i className="bi bi-x-lg"></i>
-                     </button>
-                     <div className="busqueda-movil-contenedor">
-                         <input type="text" className="busqueda-movil" placeholder="Buscar..." />
-                     </div>
-                     <Link to="/" className="menu-item" onClick={closeAllMenus}>Inicio</Link>
-                     <Link to="/localidades" className="menu-item" onClick={closeAllMenus}>Localidad</Link>
-                     <div className="botones-movil-contenedor">
-                         <Link to="/login" onClick={closeAllMenus}><button className="boton-movil">Iniciar sesión</button></Link>
-                         <Link to="/registro" onClick={closeAllMenus}><button className="boton-movil">Registrarse</button></Link>
-                     </div>
+                <div className="menu-hamburguesa-contenido">
+                    <button className="cerrar-menu" onClick={toggleMobileMenu}>
+                        <i className="bi bi-x-lg"></i>
+                    </button>
+                    <Link to="/" className="menu-item" onClick={closeAllMenus}>Inicio</Link>
+                    <Link to="/localidades" className="menu-item" onClick={closeAllMenus}>Localidad</Link>
+                    <div className="botones-movil-contenedor">
+                        <Link to="/login" onClick={closeAllMenus}><button className="boton-movil">Iniciar sesión</button></Link>
+                        <Link to="/registro" onClick={closeAllMenus}><button className="boton-movil">Registrarse</button></Link>
+                    </div>
                 </div>
              </div>
         </header>

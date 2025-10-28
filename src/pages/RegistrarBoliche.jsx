@@ -1,6 +1,6 @@
-import React, { useState, useContext } from 'react'; // Import useContext
+import { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
-import '../css/Login-and-Register/RegistrarseBoliche.css'; // Usamos el mismo CSS que pediste
+import '../css/Login-and-Register/RegistrarBoliche.css'; // Usamos el mismo CSS que pediste
 import { ModalContext } from '../App'; // Importa el contexto
 
 function RegistrarBoliche() {

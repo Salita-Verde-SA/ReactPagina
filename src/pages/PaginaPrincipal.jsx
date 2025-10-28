@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useLocalidad } from '../context/LocalidadContext';
 // Asegúrate que la ruta del CSS sea correcta.
 import '../css/Iniciar2-0.css'; // <-- Asegúrate que esta ruta sea correcta
 
@@ -184,6 +185,7 @@ const likeadosData = [
 // --- Componente Principal de la Página ---
 
 function IniciarPrincipal() {
+  const { localidadActual } = useLocalidad();
 
   // --- Lógica del Acordeón (de iniciar2-0.js) ---
   const [openAccordion, setOpenAccordion] = useState(null); // 'generos' o 'tipos'
@@ -276,11 +278,10 @@ function IniciarPrincipal() {
         {/* --- Contenido Principal --- */}
         <div className="contenido-principal">
 
+          {/* Banner actualizado con localidad */}
           <Link to="/vista-previa" className="banner">
-            <h2>Guaymallén</h2>
-            <p>
-              Viernes 22, Agosto
-            </p>
+            <h2>{localidadActual.nombre}</h2>
+            <p>Viernes 22, Agosto</p>
           </Link>
 
           {/* --- Buscador ELIMINADO --- */}
