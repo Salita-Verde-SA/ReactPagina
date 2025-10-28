@@ -1,0 +1,223 @@
+/* --- ESTILOS DEL MODAL DE FOTO DE PERFIL --- */
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modalContent {
+  background-color: var(--color-surface);
+  color: var(--color-primary-text);
+  border-radius: var(--border-radius-lg);
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modalCloseButton {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: var(--color-secondary-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.modalCloseButton:hover {
+  color: var(--color-primary-text);
+  transform: rotate(90deg);
+}
+
+.modalTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.modalBody {
+  display: flex;
+  padding: 0;
+  flex-grow: 1;
+  min-height: 0;
+  /* Para que el overflow funcione en flex */
+}
+
+.modalSection {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* --- SECCIÓN DE SUBIR FOTO (IZQUIERDA) --- */
+.modalUploadSection {
+  flex: 1;
+  border-right: 1px solid var(--color-border);
+  justify-content: center;
+  /* Centra el contenido */
+}
+
+.uploadIcon {
+  font-size: 4rem;
+  color: var(--color-accent);
+  margin-bottom: 15px;
+}
+
+.modalUploadSection h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.modalUploadSection p {
+  font-size: 0.9rem;
+  color: var(--color-secondary-text);
+  margin-bottom: 20px;
+}
+
+.uploadButton {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 50px;
+  background-color: var(--color-accent);
+  color: var(--color-background, #121212);
+  /* Color de fondo como texto */
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.uploadButton:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+/* --- SECCIÓN PREDEFINIDA (DERECHA) --- */
+.modalPredefinedSection {
+  flex: 1.5;
+  /* Más ancha */
+  overflow-y: auto;
+  /* Permite scroll si hay muchas fotos */
+  max-height: 50vh;
+  /* Altura máxima para la galería */
+}
+
+.modalPredefinedSection h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.predefinedGrid {
+  display: grid;
+  /* --- CAMBIO AQUÍ: Ajustado minmax para que quepan círculos --- */
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 20px;
+  /* Un poco más de espacio */
+  width: 100%;
+  justify-content: center;
+  /* Centrar items si no llenan la fila */
+}
+
+.predefinedPic {
+  /* --- CAMBIOS AQUÍ --- */
+  width: 80px;
+  /* Ancho fijo */
+  height: 80px;
+  /* Alto fijo (igual al ancho) */
+  border-radius: 50%;
+  /* <<-- ESTO LAS HACE REDONDAS */
+  object-fit: cover;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 3px solid transparent;
+  /* Borde un poco más grueso */
+  margin: 0 auto;
+  /* Centrar horizontalmente dentro de la celda del grid */
+}
+
+.predefinedPic:hover {
+  transform: scale(1.1);
+  /* Hacerlas un poco más grandes al pasar el ratón */
+  border-color: var(--color-accent);
+}
+
+/* --- RESPONSIVE PARA MÓVIL --- */
+@media (max-width: 768px) {
+  .modalBody {
+    flex-direction: column;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .modalUploadSection {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+    padding: 20px;
+  }
+
+  .modalPredefinedSection {
+    padding: 20px;
+    max-height: none;
+    /* Sin altura máxima en móvil */
+  }
+
+  .predefinedGrid {
+    /* --- CAMBIO AQUÍ: Ajustado minmax para móvil --- */
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 15px;
+    /* Menos espacio en móvil */
+  }
+
+  .predefinedPic {
+    /* --- CAMBIOS AQUÍ: Tamaño más pequeño en móvil --- */
+    width: 70px;
+    height: 70px;
+    /* border-radius: 50%; <-- Ya se hereda de la regla principal, no es necesario repetirlo */
+  }
+}

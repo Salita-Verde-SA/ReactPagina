@@ -1,24 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css';
+import { ModalContext } from '../App'; // Importa el contexto
 
 function AutenticacionDosFactores() {
-  // Estado para saber si 2FA está activo (vendría de la API)
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
 
   const handleToggle2FA = () => {
-    // Aquí iría la lógica compleja para activar/desactivar 2FA
     if (is2FAEnabled) {
-      // Proceso de desactivación (confirmación, etc.)
       console.log('Desactivando 2FA...');
+      // En una app real, aquí iría la llamada API para desactivar y luego se mostraría el modal
       setIs2FAEnabled(false); // Simulación
-      alert('Autenticación de dos factores desactivada (simulación)');
+      // Reemplaza alert con showModal
+      showModal(
+        '2FA Desactivada',
+        'La autenticación de dos factores ha sido desactivada.',
+        'info'
+      );
     } else {
-      // Proceso de activación (mostrar QR, pedir código, guardar secreto, etc.)
       console.log('Activando 2FA...');
-      // En una app real, esto abriría un modal o iría a otra pantalla
+      // En una app real, esto iniciaría el flujo de activación (modal con QR, etc.)
+      // Al completar el flujo, se mostraría el modal de éxito
       setIs2FAEnabled(true); // Simulación
-       alert('Autenticación de dos factores activada (simulación)');
+      // Reemplaza alert con showModal
+      showModal(
+        '2FA Activada',
+        'La autenticación de dos factores se ha activado correctamente. Escanea el código QR con tu app de autenticación.',
+        'success'
+      );
     }
   };
 

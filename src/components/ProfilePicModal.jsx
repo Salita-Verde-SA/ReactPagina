@@ -1,0 +1,99 @@
+import React, { useRef } from 'react';
+import '../css/ProfileUser/ProfilePicModal.css'; // Asumiendo que el CSS está en la misma carpeta
+
+// predefinedPics SOLO se recibe como prop, no se declara aquí
+function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
+  const fileInputRef = useRef(null);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  // Maneja el clic en el botón "Subir Foto"
+  const handleUploadClick = () => {
+    fileInputRef.current.click();
+  };
+
+  // Maneja la selección de un archivo
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        // reader.result contiene la imagen como un Data URL (base64)
+        onSelect(reader.result);
+        onClose(); // Cierra el modal después de seleccionar
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Maneja la selección de una imagen predefinida
+  const handlePredefinedSelect = (picUrl) => {
+    onSelect(picUrl);
+    onClose(); // Cierra el modal después de seleccionar
+  };
+
+  // --- SE ELIMINÓ LA DECLARACIÓN DUPLICADA DE predefinedPics DE AQUÍ ---
+  // const predefinedPics = [ ... ]; // <-- ESTO FUE ELIMINADO
+
+  return (
+    // El fondo oscuro semitransparente
+    <div className="modalOverlay" onClick={onClose}>
+
+      {/* El contenido del modal */}
+      <div className="modalContent" onClick={(e) => e.stopPropagation()}>
+
+        <button className="modalCloseButton" onClick={onClose}>
+          <i className="bi bi-x-lg"></i>
+        </button>
+
+        <h2 className="modalTitle">Elige tu foto de perfil</h2>
+
+        <div className="modalBody">
+
+          {/* --- LADO IZQUIERDO: SUBIR FOTO --- */}
+          <div className="modalSection modalUploadSection">
+            <i className="bi bi-upload uploadIcon"></i>
+            <h3>Sube una foto</h3>
+            <p>Elige un archivo .jpg o .png de tu dispositivo.</p>
+
+            {/* Botón falso que activa el input real */}
+            <button className="uploadButton" onClick={handleUploadClick}>
+              Seleccionar archivo
+            </button>
+
+            {/* Input de archivo real, oculto */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="image/png, image/jpeg"
+              style={{ display: 'none' }}
+            />
+          </div>
+
+          {/* --- LADO DERECHO: SELECCIONAR PREDEFINIDA --- */}
+          <div className="modalSection modalPredefinedSection">
+            <h3>O elige una de la galería</h3>
+
+            <div className="predefinedGrid">
+              {/* Aquí se usa el predefinedPics que vino por props */}
+              {predefinedPics.map((pic) => (
+                <img
+                  key={pic.id}
+                  src={pic.url}
+                  alt={pic.alt}
+                  className="predefinedPic"
+                  onClick={() => handlePredefinedSelect(pic.url)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ProfilePicModal;

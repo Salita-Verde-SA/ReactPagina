@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useLocalidad } from '../context/LocalidadContext';
 // Asegúrate que la ruta del CSS sea correcta.
 import '../css/Iniciar2-0.css'; // <-- Asegúrate que esta ruta sea correcta
 
@@ -58,35 +59,35 @@ const EventoCard = ({ evento }) => {
 // --- Datos Estáticos (Expandidos) ---
 
 const generosMusicales = [
-  { img: '/img/img-eventos/fiesta.jpg', alt: 'Techno', label: 'Techno' },
-  { img: '/img/img-eventos/image 1.png', alt: 'Cachengue', label: 'Cachengue' },
-  { img: '/img/img-eventos/image 18.png', alt: 'Folklore', label: 'Folklore' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Trap', label: 'Trap' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Reggaeton', label: 'Reggaeton' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Rock', label: 'Rock' },
-  { img: '/img/img-eventos/image 1.png', alt: 'Pop', label: 'Pop' },
-  { img: '/img/img-eventos/fiesta.jpg', alt: 'Electrónica', label: 'Electrónica' },
-  { img: '/img/img-eventos/image 18.png', alt: 'Indie', label: 'Indie' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Jazz', label: 'Jazz' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Melódico', label: 'Melódico' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Rap x Freestyle', label: 'Rap x Freestyle' },
+  { img: '/img/Generos/TECHNO.jpg', alt: 'Techno', label: 'Techno' },
+  { img: '/img/Generos/CACHENGUE.jpg', alt: 'Cachengue', label: 'Cachengue' },
+  { img: '/img/Generos/TRAP.jpg', alt: 'Trap', label: 'Trap' },
+  { img: '/img/Generos/REGUETTON.jpg', alt: 'Reggaeton', label: 'Reggaeton' },
+  { img: '/img/Generos/ROCK.jpg', alt: 'Rock', label: 'Rock' },
+  { img: '/img/Generos/POP.jpg', alt: 'Pop', label: 'Pop' },
+  { img: '/img/Generos/ELECTRONICA.jpg', alt: 'Electrónica', label: 'Electrónica' },
+  { img: '/img/Generos/INDIE.jpg', alt: 'Indie', label: 'Indie' },
+  { img: '/img/Generos/JAZZ.jpg', alt: 'Jazz', label: 'Jazz' },
+  { img: '/img/Generos/MELODICO.jpg', alt: 'Melódico', label: 'Melódico' },
+  { img: '/img/Generos/RAP.jpg', alt: 'Rap x Freestyle', label: 'Rap x Freestyle' },
+  { img: '/img/Generos/FOLKLORE.jpg', alt: 'Folklore', label: 'Folklore' },
 ];
 
 // Renombrado a 'lugaresData' y expandido
 const lugaresData = [
-  { img: '/img/img-eventos/image 24.png', alt: 'Bares', label: 'Bares' },
-  { img: '/img/img-eventos/image 26.png', alt: 'Boliche', label: 'Boliches' },
-  { img: '/img/img-eventos/image 27.png', alt: 'Peñas', label: 'Peñas' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Festivales', label: 'Festivales' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Stand Ups', label: 'Stand Ups' },
-  { img: '/img/img-eventos/image 26.png', alt: 'Conciertos', label: 'Conciertos' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Obras de Teatro', label: 'Obras de Teatro' },
-  { img: '/img/img-eventos/image 1.png', alt: 'Degustaciones', label: 'Degustaciones' },
-  { img: '/img/img-eventos/image 15.png', alt: 'Restaurantes', label: 'Restaurantes' },
-  { img: '/img/img-eventos/image 27.png', alt: 'Centros Culturales', label: 'Centros Culturales' },
-  { img: '/img/img-eventos/image 26.png', alt: 'Ferias', label: 'Ferias' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Cine al Aire Libre', label: 'Cine al Aire Libre' },
-  { img: '/img/img-eventos/image 24.png', alt: 'Museos', label: 'Museos' },
+  { img: '/img/LugaresCont/BAR.jpg', alt: 'Bares', label: 'Bares' },
+  { img: '/img/LugaresCont/BOLICHE.jpg', alt: 'Boliche', label: 'Boliches' },
+  { img: '/img/LugaresCont/FESTIVAL.jpg', alt: 'Festivales', label: 'Festivales' },
+  { img: '/img/LugaresCont/STANDUP.jpg', alt: 'Stand Ups', label: 'Stand Ups' },
+  { img: '/img/LugaresCont/CONCIERTO.jpg', alt: 'Conciertos', label: 'Conciertos' },
+  { img: '/img/LugaresCont/OBRADETEATRO.jpg', alt: 'Obras de Teatro', label: 'Obras de Teatro' },
+  { img: '/img/LugaresCont/DEGUSTACIONES.jpg', alt: 'Degustaciones', label: 'Degustaciones' },
+  { img: '/img/LugaresCont/RESTAURANT.jpg', alt: 'Restaurantes', label: 'Restaurantes' },
+  { img: '/img/LugaresCont/CENTROCULT.jpg', alt: 'Centros Culturales', label: 'Centros Culturales' },
+  { img: '/img/LugaresCont/FERIAS.jpg', alt: 'Ferias', label: 'Ferias' },
+  { img: '/img/LugaresCont/CINEALAIRE.jpg', alt: 'Cine al Aire Libre', label: 'Cine al Aire Libre' },
+  { img: '/img/LugaresCont/MUSEO.jpg', alt: 'Museos', label: 'Museos' },
+  { img: '/img/LugaresCont/PENAS.jpg', alt: 'Peñas', label: 'Peñas' },
 ];
 
 // --- Datos de Eventos (Refactorizados para el buscador) ---
@@ -184,6 +185,7 @@ const likeadosData = [
 // --- Componente Principal de la Página ---
 
 function IniciarPrincipal() {
+  const { localidadActual } = useLocalidad();
 
   // --- Lógica del Acordeón (de iniciar2-0.js) ---
   const [openAccordion, setOpenAccordion] = useState(null); // 'generos' o 'tipos'
@@ -276,11 +278,10 @@ function IniciarPrincipal() {
         {/* --- Contenido Principal --- */}
         <div className="contenido-principal">
 
+          {/* Banner actualizado con localidad */}
           <Link to="/vista-previa" className="banner">
-            <h2>Guaymallén</h2>
-            <p>
-              Viernes 22, Agosto
-            </p>
+            <h2>{localidadActual.nombre}</h2>
+            <p>Viernes 22, Agosto</p>
           </Link>
 
           {/* --- Buscador ELIMINADO --- */}

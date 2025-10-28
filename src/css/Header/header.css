@@ -1042,3 +1042,20 @@ header.claro .white-btn {
   color: #333;
   transition: all 0.5s ease-in-out;
 }
+
+/* Mostrar botones de login/registro en el header cuando no hay sesión */
+header .login-btn,
+header .register-btn {
+  display: block; /* Cambiado de 'none' */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 5px 10px;
+  font-size: 15px;
+  border: 0px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  text-align: center;
+  min-width: 50px;
+}

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
-import '../css/Login-and-Register/RegistrarseBoliche.css'; // Usamos el mismo CSS que pediste
+import '../css/Login-and-Register/RegistrarBoliche.css'; // Usamos el mismo CSS que pediste
+import { ModalContext } from '../App'; // Importa el contexto
 
 function RegistrarBoliche() {
+    const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({
         // Paso 1: Datos del Responsable
@@ -86,10 +88,11 @@ function RegistrarBoliche() {
     const handleSubmit = (event) => {
         event.preventDefault();
         if (formData.password !== formData.confirmPassword) {
-            alert("Las contraseñas no coinciden.");
+            // Reemplaza alert con showModal
+            showModal("Contraseñas no Coinciden", "Las contraseñas ingresadas no coinciden. Por favor, verifica.", "error");
             return;
         }
-        
+
         // Aquí crearías un FormData para enviar los archivos
         const dataParaApi = new FormData();
         Object.keys(formData).forEach(key => {
@@ -98,9 +101,16 @@ function RegistrarBoliche() {
 
         console.log('Registrando boliche con:', formData);
         // console.log('Datos para API:', dataParaApi); // Descomenta para ver el FormData
-        
+
         // Aquí iría la lógica para enviar dataParaApi a tu backend
-        alert("¡Registro de boliche enviado para verificación!");
+        // Reemplaza alert con showModal
+        showModal(
+            "Registro Enviado",
+            "¡Tu solicitud de registro ha sido enviada! Recibirás una notificación cuando sea verificada.",
+            "success"
+        );
+         // Aquí podrías redirigir al usuario o limpiar el formulario
+         // Ejemplo: setTimeout(() => navigate('/login'), 3000);
     };
 
     // Validación para cada paso
@@ -178,11 +188,11 @@ function RegistrarBoliche() {
                         <input className="input" type="text" placeholder="Nombre de usuario (para iniciar sesión)" name="username" value={formData.username} onChange={handleChange} />
                         <input className="input" type="password" placeholder="Contraseña" name="password" value={formData.password} onChange={handleChange} />
                         <input className="input" type="password" placeholder="Confirma tu Contraseña" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
-                        {/* Mensaje de error si no coinciden */}
-                        {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                        {/* Mensaje de error si no coinciden (ya no se muestra aquí, se usa modal) */}
+                        {/* {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
                             <p className="error-mensaje">Las contraseñas no coinciden</p>
-                        )}
-                        
+                        )} */}
+
                         {/* Reutilizamos la lógica de la foto de perfil para el logo */}
                         <label htmlFor="logoInput" className="profile-pic-label">
                             {logoPreview ? (
@@ -222,9 +232,9 @@ function RegistrarBoliche() {
 
                 <div className="inicio inicio-multistep registro-boliche-container">
                     <img className="logo-inicio" src="/img/paletaenverde.png" alt="Logo paleta" />
-                    
+
                     {/* Título dinámico para el formulario */}
-                    <h1>Registrar Boliche</h1> 
+                    <h1>Registrar Boliche</h1>
 
                     {/* Barra de Progreso (idéntica a la tuya) */}
                     <div className="progress-bar">
@@ -244,7 +254,7 @@ function RegistrarBoliche() {
 
                         {/* Botones de Navegación (lógica idéntica) */}
                         <div className="navigation-buttons">
-                            
+
                             {currentStep < totalSteps ? (
                                 <button type="button" onClick={nextStep} className="btn-next" disabled={!isStepValid()}>
                                     Siguiente
