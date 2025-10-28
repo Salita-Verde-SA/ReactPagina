@@ -46,6 +46,7 @@ import VistaPrevia from "./pages/VistaPrevia";
 import Notificaciones from "./pages/Notificaciones";
 import RegistrarBoliche from "./pages/RegistrarBoliche";
 import Localidades from './pages/Localidades';import CrearEventoBoliche from './pages/CrearEventoBoliche';
+import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 
 
 // Crea un contexto para el modal
@@ -212,6 +213,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <EditarPerfil />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/politica-privacidad-contenido"
+                element={
+                  <ProtectedRoute>
+                    <PoliticaPrivacidadContenido />
                   </ProtectedRoute>
                 }
               />

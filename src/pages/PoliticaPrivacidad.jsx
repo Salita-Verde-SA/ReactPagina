@@ -1,10 +1,10 @@
 import React from 'react';
+// Importa Link de react-router-dom
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css';
 
 function PoliticaPrivacidad() {
-  // URL de tu política de privacidad
-  const politicaUrl = "/ruta/a/tu/politica-de-privacidad.html"; // O una URL externa completa
+  // Ya no necesitamos la URL externa
 
   return (
     <div className="contenedor-principal-fondo settings-page">
@@ -17,20 +17,25 @@ function PoliticaPrivacidad() {
 
         <p>Consulta nuestra política de privacidad para entender cómo manejamos tus datos.</p>
 
-        {/* Enlace externo (target="_blank" abre en nueva pestaña) */}
-        <a
+        {/* CAMBIO: Usamos Link para la navegación interna */}
+        <Link
+          to="/politica-privacidad-contenido" // Ruta al nuevo componente
+          className="button secondary" // Reutilizamos estilo de botón si quieres
+          style={{ marginTop: '15px' }} // Añade un poco de espacio
+        >
+           Leer la Política de Privacidad <i className="bi bi-file-text"></i> {/* Icono opcional */}
+        </Link>
+
+        {/* El enlace externo se elimina */}
+        {/* <a
           href={politicaUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="external-link"
         >
           Leer la Política de Privacidad <i className="bi bi-box-arrow-up-right"></i>
-        </a>
+        </a> */}
 
-        {/* Alternativa si es una ruta interna */}
-        {/* <Link to="/politica-privacidad-contenido" className="button secondary">
-           Leer la Política de Privacidad
-        </Link> */}
       </div>
     </div>
   );
