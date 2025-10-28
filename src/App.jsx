@@ -45,7 +45,8 @@ import Favoritos from "./pages/Favoritos";
 import VistaPrevia from "./pages/VistaPrevia";
 import Notificaciones from "./pages/Notificaciones";
 import RegistrarBoliche from "./pages/RegistrarBoliche";
-import Localidades from './pages/Localidades';
+import Localidades from './pages/Localidades';import CrearEventoBoliche from './pages/CrearEventoBoliche';
+
 
 // Crea un contexto para el modal
 export const ModalContext = createContext(null);
