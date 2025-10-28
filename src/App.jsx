@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -109,22 +109,22 @@ function App() {
             <Route path="/carrito" element={<ProtectedRoute><Carrito /></ProtectedRoute>} />
             <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
             <Route path='/configuracion' element={<ProtectedRoute><Configuraciones /></ProtectedRoute>} />
-            <Route path='/editar-perfil' element={<ProtectedRoute><EditarPerfil/>} />
-            <Route path='/notificaciones-config' element={<ProtectedRoute><NotificacionesConfig/>} />
-            <Route path='/idioma-region' element={<ProtectedRoute><IdiomaRegion/>} />
-            <Route path='/eliminar-cuenta' element={<ProtectedRoute><EliminarCuenta/>} />
-            <Route path='/editar-formas-pago' element={<ProtectedRoute><EditarFormasPago/>} />
-            <Route path='/historial-compras' element={<ProtectedRoute><HistorialCompras/>} />
-            <Route path='/cambiar-contrasena' element={<ProtectedRoute><CambiarContrasena/>} />
-            <Route path='/autenticacion-dos-factores' element={<ProtectedRoute><AutenticacionDosFactores/>} />
-            <Route path='/dispositivos-conectados' element={<ProtectedRoute><DispositivosConectados/>} />
-            <Route path='/politica-privacidad' element={<ProtectedRoute><PoliticaPrivacidad/>} />
-            <Route path='/vista-admin-boliche' element={<ProtectedRoute><VistaAdminBoliche/>} />
-            <Route path='/vista-administrador' element={<ProtectedRoute><VistaAdministrador />} />
-            <Route path="/calendario" element={<ProtectedRoute><MiCalendario />} />
-            <Route path="/favoritos" element={<ProtectedRoute><Favoritos />} />
-            <Route path="/vista-previa" element={<ProtectedRoute><VistaPrevia />} />
-            <Route path="/notificaciones" element={<ProtectedRoute><Notificaciones />} />
+            <Route path='/editar-perfil' element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />
+            <Route path='/notificaciones-config' element={<ProtectedRoute><NotificacionesConfig /></ProtectedRoute>} />
+            <Route path='/idioma-region' element={<ProtectedRoute><IdiomaRegion /></ProtectedRoute>} />
+            <Route path='/eliminar-cuenta' element={<ProtectedRoute><EliminarCuenta /></ProtectedRoute>} />
+            <Route path='/editar-formas-pago' element={<ProtectedRoute><EditarFormasPago /></ProtectedRoute>} />
+            <Route path='/historial-compras' element={<ProtectedRoute><HistorialCompras /></ProtectedRoute>} />
+            <Route path='/cambiar-contrasena' element={<ProtectedRoute><CambiarContrasena /></ProtectedRoute>} />
+            <Route path='/autenticacion-dos-factores' element={<ProtectedRoute><AutenticacionDosFactores /></ProtectedRoute>} />
+            <Route path='/dispositivos-conectados' element={<ProtectedRoute><DispositivosConectados /></ProtectedRoute>} />
+            <Route path='/politica-privacidad' element={<ProtectedRoute><PoliticaPrivacidad /></ProtectedRoute>} />
+            <Route path='/vista-admin-boliche' element={<ProtectedRoute><VistaAdminBoliche /></ProtectedRoute>} />
+            <Route path='/vista-administrador' element={<ProtectedRoute><VistaAdministrador /></ProtectedRoute>} />
+            <Route path="/calendario" element={<ProtectedRoute><MiCalendario /></ProtectedRoute>} />
+            <Route path="/favoritos" element={<ProtectedRoute><Favoritos /></ProtectedRoute>} />
+            <Route path="/vista-previa" element={<ProtectedRoute><VistaPrevia /></ProtectedRoute>} />
+            <Route path="/notificaciones" element={<ProtectedRoute><Notificaciones /></ProtectedRoute>} />
           </Route>
 
           <Route element={<AuthLayout />}>
