@@ -36,6 +36,7 @@ import Favoritos from './pages/Favoritos';
 import VistaPrevia from './pages/VistaPrevia';
 import Notificaciones from './pages/Notificaciones';
 import RegistrarBoliche from './pages/RegistraBoliche'; // Añadido RegistrarBoliche
+import CrearEventoBoliche from './pages/CrearEventoBoliche';
 
 
 // Crea un contexto para el modal
@@ -132,6 +133,7 @@ function App() {
           <Route path="/calendario" element={<MiCalendario />} />
           <Route path="/favoritos" element={<Favoritos />} />
           <Route path="/vista-previa" element={<VistaPrevia />} />
+          <Route path='/crear-evento-boliche' element={<CrearEventoBoliche />} />
           {/* Añade :id si la vista previa depende de un ID */}
           {/* <Route path="/vista-previa/:id" element={<VistaPrevia />} /> */}
           <Route path="/notificaciones" element={<Notificaciones />} />
