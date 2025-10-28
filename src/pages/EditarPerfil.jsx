@@ -1,18 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css'; // Reutilizamos el CSS
+import { ModalContext } from '../App'; // Importa el contexto
 
 function EditarPerfil() {
-  // Estados para los campos del formulario (ejemplo)
   const [nombre, setNombre] = useState('Usuario Actual');
   const [email, setEmail] = useState('usuario@ejemplo.com');
   const [telefono, setTelefono] = useState('');
+  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Aquí iría la lógica para guardar los cambios
+    // Aquí iría la lógica para guardar los cambios en la API
     console.log('Guardando perfil:', { nombre, email, telefono });
-    alert('Información guardada');
+    // Reemplaza alert con showModal
+    showModal(
+      'Perfil Actualizado',
+      'Tu información personal ha sido guardada correctamente.',
+      'success'
+    );
+    // Podrías redirigir al usuario o simplemente mostrar el mensaje
   };
 
   return (

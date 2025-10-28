@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
+import { ModalContext } from '../App'; // Importa el contexto
 
 // 1. IMPORTAR EL NUEVO MODAL Y SU CSS (RUTA CORREGIDA)
 import ProfilePicModal from '../components/ProfilePicModal.jsx'; // <-- RUTA CORREGIDA AQUÍ
@@ -48,6 +49,7 @@ const predefinedPics = [
 
 // 3. CAMBIADO DE UserProfile a Perfil
 function Perfil() {
+  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
   const [displayName, setDisplayName] = useState('VEGETTA777');
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
@@ -72,15 +74,18 @@ function Perfil() {
   const handleSaveName = () => {
     const newName = editedName.trim();
     if (newName === "") {
-      alert("El nombre de usuario no puede estar vacío.");
+      // Reemplaza alert con showModal
+      showModal("Nombre Vacío", "El nombre de usuario no puede estar vacío.", "warning");
       return;
     }
     if (newName.length > 11) {
-      alert("El nombre no puede tener más de 11 caracteres.");
+      // Reemplaza alert con showModal
+      showModal("Nombre Largo", "El nombre no puede tener más de 11 caracteres.", "warning");
       return;
     }
     setDisplayName(newName);
     setIsEditingName(false);
+    showModal("Nombre Actualizado", `Tu nombre de usuario ahora es ${newName}.`, "success"); // Opcional: Modal de éxito
   };
 
   const handleShareProfile = () => {
@@ -94,8 +99,15 @@ function Perfil() {
       }).catch((error) => console.error('Error al compartir:', error));
     } else {
       navigator.clipboard.writeText(profileURL)
-        .then(() => alert('¡Enlace del perfil copiado al portapapeles!'))
-        .catch(err => console.error('Error al copiar:', err));
+        .then(() => {
+            // Reemplaza alert con showModal
+            showModal('Enlace Copiado', '¡Enlace del perfil copiado al portapapeles!', 'info');
+        })
+        .catch(err => {
+            console.error('Error al copiar:', err);
+            // Opcional: Mostrar error con modal si falla la copia
+            showModal('Error al Copiar', 'No se pudo copiar el enlace al portapapeles.', 'error');
+        });
     }
   };
 
@@ -105,6 +117,8 @@ function Perfil() {
 
   const handleSelectPic = (newPicUrl) => {
     setProfilePic(newPicUrl);
+    // Opcional: Mostrar modal de éxito al cambiar la foto
+    // showModal('Foto Actualizada', 'Tu foto de perfil ha sido cambiada.', 'success');
   };
 
 

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react'; // Import useContext
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../css/Login-and-Register/Registrarse.css';
+import { ModalContext } from '../App'; // Importa el contexto
 
 function Registrarse() {
+    const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
     const [currentStep, setCurrentStep] = useState(1); // Estado para el paso actual
     const [formData, setFormData] = useState({
         nombre: '',
@@ -52,6 +54,11 @@ function Registrarse() {
     };
 
     const nextStep = () => {
+        // Validación de contraseñas al pasar del paso 3 al 4
+        if (currentStep === 3 && formData.password !== formData.confirmPassword) {
+            showModal("Contraseñas no Coinciden", "Las contraseñas ingresadas no coinciden.", "error");
+            return; // No avanzar si no coinciden
+        }
         if (currentStep < totalSteps) {
             setCurrentStep(prevStep => prevStep + 1);
         }
@@ -67,10 +74,10 @@ function Registrarse() {
         event.preventDefault();
         setError('');
         
-        // Validar que las contraseñas coincidan antes de enviar
+        // Doble verificación por si acaso, aunque nextStep ya valida
         if (formData.password !== formData.confirmPassword) {
-            setError("Las contraseñas no coinciden.");
-            return; // Detiene el envío si no coinciden
+            showModal("Contraseñas no Coinciden", "Las contraseñas ingresadas no coinciden.", "error");
+            return;
         }
 
         setCargando(true);
@@ -102,9 +109,12 @@ function Registrarse() {
             case 1:
                 return formData.nombre.trim() !== '' && formData.apellido.trim() !== '' && formData.fechaNacimiento.trim() !== '';
             case 2:
-                return formData.email.trim() !== '' && formData.celular.trim() !== ''; // Añadir validación de formato si quieres
+                // Añadir validación de formato de email si quieres
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(formData.email.trim()) && formData.celular.trim() !== '';
             case 3:
-                return formData.password.trim() !== '' && formData.confirmPassword.trim() !== '';
+                // Validar longitud y que ambos campos estén llenos (la coincidencia se valida en nextStep/handleSubmit)
+                return formData.password.trim().length >= 8 && formData.confirmPassword.trim() !== '';
             case 4:
                 return formData.username.trim() !== ''; // La foto de perfil podría ser opcional
             default:
@@ -121,7 +131,7 @@ function Registrarse() {
                         <h2>Ingresa tus datos personales</h2>
                         <input className="input nombre" type="text" placeholder="Nombre" name="nombre" value={formData.nombre} onChange={handleChange} />
                         <input className="input apellido" type="text" placeholder="Apellido" name="apellido" value={formData.apellido} onChange={handleChange} />
-                        <input className="input fecha-nacimiento" type="date" placeholder="Fecha de Nacimiento" name="fechaNacimiento" value={formData.fechaNacimiento} onChange={handleChange} />
+                        <input className="input fecha-nacimiento" type="date" placeholder="Fecha de Nacimiento" name="fechaNacimiento" value={formData.fechaNacimiento} onChange={handleChange} max={new Date().toISOString().split("T")[0]}/> {/* Evita fechas futuras */}
                     </>
                 );
             case 2:
@@ -137,7 +147,7 @@ function Registrarse() {
                 return (
                     <>
                         <h2>Agrega una contraseña</h2>
-                        <input className="input input-contraseña" type="password" placeholder="Contraseña" name="password" value={formData.password} onChange={handleChange} />
+                        <input className="input input-contraseña" type="password" placeholder="Contraseña (mín. 8 caracteres)" name="password" value={formData.password} onChange={handleChange} />
                         <input className="input input-contraseña-confirm" type="password" placeholder="Confirma tu Contraseña" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
                         {/* Opcional: Mostrar error si no coinciden */}
                         {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
@@ -189,7 +199,7 @@ function Registrarse() {
                     <img className="logo-inicio" src="/img/paletaenverde.png" alt="Logo paleta" />
 
                     {/* Cambiamos el <h1> por uno dinámico o lo quitamos */}
-                    {/* <h1>Registrarse</h1> */}
+                    <h1>Registrarse</h1>
 
                     {/* Barra de Progreso */}
                     <div className="progress-bar">
@@ -214,7 +224,7 @@ function Registrarse() {
 
                         {/* Botones de Navegación */}
                         <div className="navigation-buttons">
-                            
+
                             {currentStep < totalSteps ? (
                                 <button type="button" onClick={nextStep} className="btn-next" disabled={!isStepValid()}>
                                     Siguiente
