@@ -1,23 +1,31 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import '../css/Login-and-Register/IniciarSesion.css';
 
-// Ya no necesitamos useContext ni ThemeContext porque quitamos el interruptor visual
-// import { useContext } from 'react';
-// import { ThemeContext } from '../App'; // Asumiendo que crearás este contexto
-
 function IniciarSesion() {
-    const [email, setEmail] = useState('');
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [cargando, setCargando] = useState(false);
+    
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
-    // Ya no necesitamos obtener isDarkMode
-    // const themeContext = useContext(ThemeContext);
-    // const isDarkMode = themeContext ? themeContext.isDarkMode : true;
-
-
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        console.log('Iniciando sesión con:', { email, password });
+        setError('');
+        setCargando(true);
+
+        const resultado = await login(username, password);
+        
+        if (resultado.exito) {
+            navigate('/');
+        } else {
+            setError(resultado.mensaje);
+        }
+        
+        setCargando(false);
     };
 
     return (
@@ -51,15 +59,16 @@ function IniciarSesion() {
                     />
                     <form className="formulario" onSubmit={handleSubmit}>
                         <h1>Iniciar sesión</h1>
-                        {/* <img id="logo-rumble-login"
-                            src="/img/RUMBLESINICONO.png"
-                        /> */}
+                        
+                        {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
+                        
                         <input
                             className="input input-email"
-                            type="email"
-                            placeholder="Correo electrónico"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            type="text"
+                            placeholder="Usuario"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
                         />
                         <input
                             className="input input-contraseña"
@@ -67,9 +76,12 @@ function IniciarSesion() {
                             placeholder="Contraseña"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            required
                         />
                         <Link to="/recuperar-cuenta">Olvidé mi contraseña</Link>
-                        <button type="submit">Iniciar sesión</button>
+                        <button type="submit" disabled={cargando}>
+                            {cargando ? 'Iniciando...' : 'Iniciar sesión'}
+                        </button>
                     </form>
                 </div>
             </div>
@@ -77,8 +89,4 @@ function IniciarSesion() {
     );
 }
 
-// Ya no necesitamos exportar ThemeContext si no lo usamos
-// const ThemeContext = React.createContext(null);
-
 export default IniciarSesion;
-// export { ThemeContext };
