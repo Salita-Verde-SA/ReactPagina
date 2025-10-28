@@ -308,7 +308,7 @@ body.claro .tarjeta-recomendado {
 
 .tarjeta-recomendado:hover {
   transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(66, 65, 65, 0.3);
 }
 
 .foto-event {
