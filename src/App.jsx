@@ -47,6 +47,7 @@ import Notificaciones from "./pages/Notificaciones";
 import RegistrarBoliche from "./pages/RegistrarBoliche";
 import Localidades from './pages/Localidades';import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
+import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 
 
 // Crea un contexto para el modal
@@ -336,6 +337,16 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+
+              <Route 
+                path="/amigos" 
+                element={
+                  <ProtectedRoute>
+                    <AmigosBusquedaySolicitudes /> 
+                  </ProtectedRoute>
+                } 
+              />
+              
               <Route
                 path="/notificaciones"
                 element={
@@ -351,6 +362,7 @@ function App() {
               <Route path="/login" element={<IniciarSesion />} />
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
+              <Route path="/amigos" element={<AmigosBusquedaySolicitudes />} />
             </Route>
           </Routes>
         </Router>

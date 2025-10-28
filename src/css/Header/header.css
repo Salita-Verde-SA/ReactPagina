@@ -260,8 +260,9 @@ input:checked+.deslizador:before {
   /* Asegura que la línea no esté desplazada */
 }
 
-.barra-navegacion-centro .barra-busqueda {
-  transition: all 0.5s ease-in-out;
+#amigosxd {
+
+  margin-right: 19px;
 }
 
 
