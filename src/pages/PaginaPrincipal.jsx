@@ -98,14 +98,14 @@ const subtiposPorLugar = {
         { id: 'cervezas', img: '/img/Subtipos/cervezas.jpg', label: 'Cervezas', type: 'subtipo-degustacion' },
         { id: 'quesos', img: '/img/Subtipos/quesos.jpg', label: 'Quesos', type: 'subtipo-degustacion' },
     ],
-     restaurantes: [
+    restaurantes: [
         { id: 'parrilla', img: '/img/Subtipos/parrilla.jpg', label: 'Parrilla', type: 'subtipo-restaurante' },
         { id: 'sushi', img: '/img/Subtipos/sushi.jpg', label: 'Sushi', type: 'subtipo-restaurante' },
         { id: 'italiana', img: '/img/Subtipos/italiana.jpg', label: 'Italiana', type: 'subtipo-restaurante' },
         { id: 'mexicana', img: '/img/Subtipos/mexicana.jpg', label: 'Mexicana', type: 'subtipo-restaurante' },
         { id: 'vegano', img: '/img/Subtipos/vegano.jpg', label: 'Vegano', type: 'subtipo-restaurante' },
     ],
-     penas: [
+    penas: [
         { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', label: 'Folklore', type: 'subtipo-pena' },
         { id: 'tango', img: '/img/Subtipos/tango.jpg', label: 'Tango', type: 'subtipo-pena' },
     ],
@@ -121,11 +121,11 @@ const todosLosEventos = [
     { id: 3, imagen: '/img/img-eventos/image 27.png', titulo: 'Talk', fecha: '14/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
     { id: 4, imagen: '/img/img-eventos/image 27.png', titulo: 'Charla Motivacional', fecha: '15/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
     { id: 5, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate Filosófico', fecha: '16/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
-    { id: 1, imagen: '/img/img-eventos/image 24.png', titulo: 'Nanutria', fecha: '14/09', categoria: 'standups', subtipo: null, seccion: 'destacados' },
-    { id: 2, imagen: '/img/img-eventos/image 26.png', titulo: 'Freud', fecha: '14/09', categoria: 'teatro', subtipo: null, seccion: 'destacados' },
-    { id: 3, imagen: '/img/img-eventos/image 27.png', titulo: 'Talk', fecha: '14/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
-    { id: 4, imagen: '/img/img-eventos/image 27.png', titulo: 'Charla Motivacional', fecha: '15/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
-    { id: 5, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate Filosófico', fecha: '16/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
+    { id: 32, imagen: '/img/img-eventos/image 24.png', titulo: 'Nanutria', fecha: '14/09', categoria: 'standups', subtipo: null, seccion: 'destacados' },
+    { id: 33, imagen: '/img/img-eventos/image 26.png', titulo: 'Freud', fecha: '14/09', categoria: 'teatro', subtipo: null, seccion: 'destacados' },
+    { id: 34, imagen: '/img/img-eventos/image 27.png', titulo: 'Talk', fecha: '14/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
+    { id: 35, imagen: '/img/img-eventos/image 27.png', titulo: 'Charla Motivacional', fecha: '15/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
+    { id: 36, imagen: '/img/img-eventos/image 27.png', titulo: 'Debate Filosófico', fecha: '16/09', categoria: 'centrosculturales', subtipo: null, seccion: 'destacados' },
 
 
     // Recomendados
@@ -139,20 +139,20 @@ const todosLosEventos = [
     // Amigos
     {
         id: 11, imagen: '/img/img-eventos/image 13.png', titulo: 'Peña Salta', fecha: '14/09', categoria: 'penas', subtipo: 'folklore', seccion: 'amigos',
-        amigos: [ /* ... amigos ... */ { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },{ src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },{ src: '/img/Perfiles/𝑰𝑵𝑬𝑫AYBL__°officialЩП_.sos🫟', alt: 'Amigo 5' },{ src: '/img/Perfiles/fy.jpg', alt: 'Amigo 4' } ]
+        amigos: [ /* ... amigos ... */ { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' }, { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' }, { src: '/img/Perfiles/𝑰𝑵𝑬𝑫AYBL__°officialЩП_.sos🫟', alt: 'Amigo 5' }, { src: '/img/Perfiles/fy.jpg', alt: 'Amigo 4' }]
     },
     {
         id: 12, imagen: '/img/img-eventos/image 15.png', titulo: 'Bad Bunny Concierto', fecha: '16/09', categoria: 'conciertos', subtipo: 'reggaeton', seccion: 'amigos',
-        amigos: [ /* ... amigos ... */ { src: '/img/Perfiles/botella.jpg', alt: 'Amigo 3' },{ src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' },{ src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },{ src: '/img/Perfiles/cheezzy🧌 on TikTok.jpg', alt: 'Amigo 4' },{ src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },{ src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },{ src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },{ src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' }]
+        amigos: [ /* ... amigos ... */ { src: '/img/Perfiles/botella.jpg', alt: 'Amigo 3' }, { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' }, { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' }, { src: '/img/Perfiles/cheezzy🧌 on TikTok.jpg', alt: 'Amigo 4' }, { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' }, { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' }, { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' }, { src: '/img/Perfiles/mishivinito.jpg', alt: 'Amigo 4' }]
     },
     {
         id: 13, imagen: '/img/img-eventos/image 13.png', titulo: 'Fiesta Bresh', fecha: '14/09', categoria: 'boliches', subtipo: 'cachengue', seccion: 'amigos',
-        amigos: [ /* ... amigos ... */ { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' },{ src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' },{ src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' },{ src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }]
+        amigos: [ /* ... amigos ... */ { src: '/img/Perfiles/descarga (1).jpg', alt: 'Amigo 1' }, { src: '/img/Perfiles/👊🏼bam.jpg', alt: 'Amigo 2' }, { src: '/img/Perfiles/apocositputo.jpg', alt: 'Amigo 5' }, { src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }]
     },
     { id: 14, imagen: '/img/img-eventos/image 13.png', titulo: 'After Office Bar', fecha: '14/09', categoria: 'bares', subtipo: 'cocteleria', seccion: 'amigos', amigos: [] },
     { id: 15, imagen: '/img/img-eventos/image 13.png', titulo: 'Cine Club Cultural', fecha: '14/09', categoria: 'centrosculturales', subtipo: null, seccion: 'amigos', amigos: [{ src: '/img/Perfiles/si.jpg', alt: 'Amigo 4' }] },
 
-    
+
     // Likeados
     { id: 16, imagen: '/img/img-eventos/image 24.png', titulo: 'Concierto Rock', fecha: '14/09', categoria: 'conciertos', subtipo: 'rock', seccion: 'likeados', likes: 256 },
     { id: 17, imagen: '/img/img-eventos/image 24.png', titulo: 'Stand Up de Comedia', fecha: '14/09', categoria: 'standups', subtipo: null, seccion: 'likeados', likes: 223 },
@@ -162,14 +162,14 @@ const todosLosEventos = [
     { id: 21, imagen: '/img/Generos/TECHNO.jpg', titulo: 'Techno Fest', fecha: '15/09', categoria: 'festivales', subtipo: 'techno', seccion: 'likeados', likes: 310 },
     { id: 22, imagen: '/img/LugaresCont/BAR.jpg', titulo: 'Bar After Dark', fecha: '16/09', categoria: 'bares', subtipo: 'cocteleria', seccion: 'likeados', likes: 180 },
     { id: 23, imagen: '/img/Generos/REGUETTON.jpg', titulo: 'Reggaeton Old School', fecha: '17/09', categoria: 'boliches', subtipo: 'reggaeton', seccion: 'likeados', likes: 290 },
-    { id: 16, imagen: '/img/img-eventos/image 24.png', titulo: 'Concierto Rock', fecha: '14/09', categoria: 'conciertos', subtipo: 'rock', seccion: 'likeados', likes: 256 },
-    { id: 17, imagen: '/img/img-eventos/image 24.png', titulo: 'Stand Up de Comedia', fecha: '14/09', categoria: 'standups', subtipo: null, seccion: 'likeados', likes: 223 },
-    { id: 18, imagen: '/img/img-eventos/image 24.png', titulo: 'Noche de Trap Boliche', fecha: '14/09', categoria: 'boliches', subtipo: 'trap', seccion: 'likeados', likes: 189 },
-    { id: 19, imagen: '/img/img-eventos/image 24.png', titulo: 'Festival Jazz', fecha: '14/09', categoria: 'festivales', subtipo: 'jazz', seccion: 'likeados', likes: 150 },
-    { id: 20, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro Clásica', fecha: '14/09', categoria: 'teatro', subtipo: null, seccion: 'likeados', likes: 120 },
-    { id: 21, imagen: '/img/Generos/TECHNO.jpg', titulo: 'Techno Fest', fecha: '15/09', categoria: 'festivales', subtipo: 'techno', seccion: 'likeados', likes: 310 },
-    { id: 22, imagen: '/img/LugaresCont/BAR.jpg', titulo: 'Bar After Dark', fecha: '16/09', categoria: 'bares', subtipo: 'cocteleria', seccion: 'likeados', likes: 180 },
-    { id: 23, imagen: '/img/Generos/REGUETTON.jpg', titulo: 'Reggaeton Old School', fecha: '17/09', categoria: 'boliches', subtipo: 'reggaeton', seccion: 'likeados', likes: 290 },
+    { id: 24, imagen: '/img/img-eventos/image 24.png', titulo: 'Concierto Rock', fecha: '14/09', categoria: 'conciertos', subtipo: 'rock', seccion: 'likeados', likes: 256 },
+    { id: 25, imagen: '/img/img-eventos/image 24.png', titulo: 'Stand Up de Comedia', fecha: '14/09', categoria: 'standups', subtipo: null, seccion: 'likeados', likes: 223 },
+    { id: 26, imagen: '/img/img-eventos/image 24.png', titulo: 'Noche de Trap Boliche', fecha: '14/09', categoria: 'boliches', subtipo: 'trap', seccion: 'likeados', likes: 189 },
+    { id: 27, imagen: '/img/img-eventos/image 24.png', titulo: 'Festival Jazz', fecha: '14/09', categoria: 'festivales', subtipo: 'jazz', seccion: 'likeados', likes: 150 },
+    { id: 28, imagen: '/img/img-eventos/image 24.png', titulo: 'Obra de Teatro Clásica', fecha: '14/09', categoria: 'teatro', subtipo: null, seccion: 'likeados', likes: 120 },
+    { id: 29, imagen: '/img/Generos/TECHNO.jpg', titulo: 'Techno Fest', fecha: '15/09', categoria: 'festivales', subtipo: 'techno', seccion: 'likeados', likes: 310 },
+    { id: 30, imagen: '/img/LugaresCont/BAR.jpg', titulo: 'Bar After Dark', fecha: '16/09', categoria: 'bares', subtipo: 'cocteleria', seccion: 'likeados', likes: 180 },
+    { id: 31, imagen: '/img/Generos/REGUETTON.jpg', titulo: 'Reggaeton Old School', fecha: '17/09', categoria: 'boliches', subtipo: 'reggaeton', seccion: 'likeados', likes: 290 },
 
     // Agrega más eventos con 'categoria' y 'subtipo' (si aplica)
 ];
@@ -211,10 +211,10 @@ function IniciarPrincipal() {
     };
 
     const handleSubtipoSelect = (subtipoId) => {
-         // Si se hace clic en el mismo subtipo, se deselecciona (vuelve a 'todos')
+        // Si se hace clic en el mismo subtipo, se deselecciona (vuelve a 'todos')
         const newSubtipoId = selectedSubtipo === subtipoId ? 'todos' : subtipoId;
         setSelectedSubtipo(newSubtipoId);
-         // Cerrar acordeones si están abiertos
+        // Cerrar acordeones si están abiertos
         setOpenAccordion(null);
     };
 
@@ -253,13 +253,13 @@ function IniciarPrincipal() {
                     <div ref={tiposPanelRef} className="acordeon-panel" style={getPanelStyle('lugares', tiposPanelRef)}>
                         <div className="acordeon-contenido">
                             {/* Botón para deseleccionar */}
-                             <button
-                                 onClick={() => handleLugarSelect('todos', 'Géneros')} // Pasa 'todos' y el título por defecto
-                                 className={`elemento-barra-lateral-derecha ${selectedLugar === 'todos' ? 'filtro-activo' : ''}`} // Clase para indicar activo
-                                 style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer' }} // Estilo base botón
-                             >
-                                 <span style={{ fontWeight: selectedLugar === 'todos' ? 'bold' : 'normal' }}>— Mostrar Todos —</span>
-                             </button>
+                            <button
+                                onClick={() => handleLugarSelect('todos', 'Géneros')} // Pasa 'todos' y el título por defecto
+                                className={`elemento-barra-lateral-derecha ${selectedLugar === 'todos' ? 'filtro-activo' : ''}`} // Clase para indicar activo
+                                style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer' }} // Estilo base botón
+                            >
+                                <span id="mostrarTodos" style={{ fontWeight: selectedLugar === 'todos' ? 'bold' : 'normal' }}><i class="bi bi-grip-vertical"></i> Mostrar Todos </span>
+                            </button>
                             {lugaresData.map((item) => (
                                 // Usamos button en lugar de Link para manejar el clic
                                 <button
@@ -282,19 +282,19 @@ function IniciarPrincipal() {
                         className={`acordeon-trigger ${openAccordion === 'subtipos' ? 'active' : ''}`}
                         onClick={() => toggleAccordion('subtipos')}
                     >
-                         {selectedSubtipo === 'todos' ? leftSidebarTitle : leftSidebarData.find(s => s.id === selectedSubtipo)?.label}
+                        {selectedSubtipo === 'todos' ? leftSidebarTitle : leftSidebarData.find(s => s.id === selectedSubtipo)?.label}
                         <i className="bi bi-chevron-down"></i>
                     </button>
                     <div ref={generosPanelRef} className="acordeon-panel" style={getPanelStyle('subtipos', generosPanelRef)}>
                         <div className="acordeon-contenido">
-                             {/* Botón para deseleccionar */}
-                             <button
-                                 onClick={() => handleSubtipoSelect('todos')}
-                                 className={`elemento-barra-lateral ${selectedSubtipo === 'todos' ? 'filtro-activo' : ''}`}
-                                 style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer' }}
-                             >
-                                 <span style={{ fontWeight: selectedSubtipo === 'todos' ? 'bold' : 'normal' }}>— Mostrar Todos —</span>
-                             </button>
+                            {/* Botón para deseleccionar */}
+                            <button
+                                onClick={() => handleSubtipoSelect('todos')}
+                                className={`elemento-barra-lateral ${selectedSubtipo === 'todos' ? 'filtro-activo' : ''}`}
+                                style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer' }}
+                            >
+                                <span id="mostrarTodos" style={{ fontWeight: selectedSubtipo === 'todos' ? 'bold' : 'normal' }}><i class="bi bi-grip-vertical"></i> Mostrar Todos </span>
+                            </button>
                             {leftSidebarData.map((item) => (
                                 // Usamos button en lugar de Link
                                 <button
@@ -316,16 +316,15 @@ function IniciarPrincipal() {
                 {/* --- Barra Lateral Izquierda (Desktop - ACTUALIZADA) --- */}
                 <div className="barra-lateral-izquierda">
                     <h4 className="titulo-barra-lateral">{leftSidebarTitle}</h4>
-                     {/* Botón para deseleccionar */}
-                     <button
-                         onClick={() => handleSubtipoSelect('todos')}
-                         className={`elemento-barra-lateral ${selectedSubtipo === 'todos' ? 'filtro-activo' : ''}`}
-                         style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                     >
-                         {/* Placeholder para imagen o icono si quieres */}
-                         <div style={{width: '40px', height: '40px', marginRight: '15px'}}></div>
-                         <span style={{ fontWeight: selectedSubtipo === 'todos' ? 'bold' : 'normal', color: 'var(--color-letra)' }}>— Mostrar Todos —</span>
-                     </button>
+                    {/* Botón para deseleccionar */}
+                    <button
+                        onClick={() => handleSubtipoSelect('todos')}
+                        className={`elemento-barra-lateral ${selectedSubtipo === 'todos' ? 'filtro-activo' : ''}`}
+                        style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                    >
+                        
+                        <span id="mostrarTodos" style={{ fontWeight: selectedSubtipo === 'todos' ? 'bold' : 'normal', color: 'var(--color-letra)' }}><i class="bi bi-grip-vertical"></i> Mostrar Todos </span>
+                    </button>
                     {leftSidebarData.map((item) => (
                         // Usamos button en lugar de Link
                         <button
@@ -395,34 +394,34 @@ function IniciarPrincipal() {
                         </div>
                     )}
 
-                     {/* Mensaje si no hay resultados */}
-                     {eventosFiltrados.length === 0 && (
-                         <div className="sin-resultados" style={{ textAlign: 'center', padding: '40px', color: 'var(--color-letra-secundario)' }}>
-                             <p>😔 No se encontraron eventos para los filtros seleccionados.</p>
-                             <button
+                    {/* Mensaje si no hay resultados */}
+                    {eventosFiltrados.length === 0 && (
+                        <div className="sin-resultados" style={{ textAlign: 'center', padding: '40px', color: 'var(--color-letra-secundario)' }}>
+                            <p> :c No se encontraron eventos para los filtros seleccionados.</p>
+                            <button
                                 onClick={() => { setSelectedLugar('todos'); handleLugarSelect('todos', 'Géneros'); }}
                                 style={{ background: 'var(--color-primario)', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '20px', marginTop: '15px', cursor: 'pointer' }}
-                              >
+                            >
                                 Limpiar filtros
-                              </button>
-                         </div>
-                     )}
+                            </button>
+                        </div>
+                    )}
 
                 </div>
 
                 {/* --- Barra Lateral Derecha (Desktop - ACTUALIZADA) --- */}
                 <div className="barra-lateral-derecha">
                     <h4 className="titulo-barra-lateral">Lugares</h4>
-                     {/* Botón para deseleccionar */}
-                     <button
-                         onClick={() => handleLugarSelect('todos', 'Géneros')} // Pasa 'todos' y el título por defecto
-                         className={`elemento-barra-lateral-derecha ${selectedLugar === 'todos' ? 'filtro-activo' : ''}`}
-                         style={{ background: 'none', border: 'none', width: '100%', padding: '8px 10px', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                     >
-                         {/* Placeholder para imagen */}
-                         <div style={{width: '40px', height: '40px', marginRight: '15px'}}></div>
-                         <span style={{ fontWeight: selectedLugar === 'todos' ? 'bold' : 'normal', color: 'var(--color-letra)' }}>— Mostrar Todos —</span>
-                     </button>
+                    {/* Botón para deseleccionar */}
+                    <button
+                        onClick={() => handleLugarSelect('todos', 'Géneros')} // Pasa 'todos' y el título por defecto
+                        className={`elemento-barra-lateral-derecha ${selectedLugar === 'todos' ? 'filtro-activo' : ''}`}
+                        style={{ background: 'none', border: 'none', width: '100%', padding: '8px 10px', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                    >
+                        {/* Placeholder para imagen */}
+                        
+                        <span id="mostrarTodos" style={{ fontWeight: selectedLugar === 'todos' ? 'bold' : 'normal', color: 'var(--color-letra)' }}><i class="bi bi-grip-vertical"></i> Mostrar Todos </span>
+                    </button>
                     {lugaresData.map((item) => (
                         // Usamos button en lugar de Link
                         <button

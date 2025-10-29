@@ -94,10 +94,10 @@ body.claro {
 }
 
 /*
-  ================================================================
-    ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
-  ================================================================
-  */
+  ================================================================
+    ESTILOS MODERNIZADOS: BARRA LATERAL IZQUIERDA (MODIFICADA)
+  ================================================================
+  */
 .barra-lateral-izquierda {
   width: 20%;
   display: flex;
@@ -140,9 +140,10 @@ body.claro .barra-lateral-izquierda::-webkit-scrollbar-thumb {
   color: var(--color-letra);
   text-decoration: none;
   gap: 15px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 0px !important;
+  border-radius: 100px;
   transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+
 }
 
 .elemento-barra-lateral:hover {
@@ -174,7 +175,7 @@ body.claro .elemento-barra-lateral:hover img {
 
 
 body.claro .elemento-barra-lateral span {
-  color: var(--fondo-blanco-color);
+  color: var(--fondo-blanco-color) !important;
   transition: all 0.5s ease-in-out;
 }
 
@@ -203,7 +204,8 @@ body.claro .contenido-principal p {
   transition: all 0.5s ease-in-out;
 
 }
-body.claro .banner h2{
+
+body.claro .banner h2 {
   color: #ffffff;
 }
 
@@ -356,10 +358,10 @@ body.claro .tarjeta-recomendado .informacion {
 
 
 /*
-  ================================================================
-    ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA
-  ================================================================
-  */
+  ================================================================
+    ESTILOS MODERNIZADOS: BARRA LATERAL DERECHA
+  ================================================================
+  */
 .barra-lateral-derecha {
   width: 20%;
   display: flex;
@@ -400,8 +402,8 @@ body.claro .barra-lateral-derecha::-webkit-scrollbar-thumb {
   color: var(--color-letra);
   text-decoration: none;
   gap: 15px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 0px !important;
+  border-radius: 100px;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
@@ -440,10 +442,10 @@ body.claro .elemento-barra-lateral-derecha span {
 
 
 /*
-  ================================================================
-    NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL)
-  ================================================================
-  */
+  ================================================================
+    NUEVOS ESTILOS PARA FILTROS DESPLEGABLES (ACORDEÓN MÓVIL)
+  ================================================================
+  */
 .filtros-moviles {
   display: none;
   /* Oculto por defecto en escritorio */
@@ -532,7 +534,7 @@ body.claro .acordeon-panel {
 
 /*
 ================================================================
-  DISEÑO RESPONSIVE (MEDIA QUERIES - MODIFICADO)
+  DISEÑO RESPONSIVE (MEDIA QUERIES - MODIFICADO)
 ================================================================
 */
 @media (max-width: 992px) {
@@ -540,6 +542,7 @@ body.claro .acordeon-panel {
     height: 170px;
     margin-top: 5px;
   }
+
   /* 1. Ocultamos las barras laterales originales */
   .barra-lateral-derecha,
   .barra-lateral-izquierda {
@@ -593,10 +596,10 @@ body.claro .acordeon-panel {
 
 
   /*
-  ================================================
-         ¡ESTILOS PARA EVENTOS DESTACADOS! (3x2 Carrusel)
-  ================================================
-  */
+  ================================================
+        ¡ESTILOS PARA EVENTOS DESTACADOS! (3x2 Carrusel)
+  ================================================
+  */
   .eventos-destacados {
     /* 1. Contenedor del Carrusel */
     display: grid;
@@ -752,10 +755,10 @@ body.claro .acordeon-panel {
   }
 
   /*
-  ================================================
-         ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"! (3x3 Carrusel)
-  ================================================
-  */
+  ================================================
+        ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"! (3x3 Carrusel)
+  ================================================
+  */
   .eventos-likeados-grid {
     /* 1. Contenedor del Carrusel (copiado de destacados) */
     display: grid;
@@ -845,7 +848,7 @@ body.claro .acordeon-panel {
 
 /*
 ================================================================
-  !!! NUEVOS ESTILOS AÑADIDOS !!! (Títulos, Buscador)
+  !!! NUEVOS ESTILOS AÑADIDOS !!! (Títulos, Buscador)
 ================================================================
 */
 
@@ -914,51 +917,109 @@ body.claro .buscador-principal:focus {
   /* Ocupa todo el ancho si está en una grilla */
 }
 
-/* Añadir al final de src/css/Iniciar2-0.css */
-.elemento-barra-lateral.filtro-activo,
-.elemento-barra-lateral-derecha.filtro-activo {
-  background-color: rgba(0, 200, 81, 0.15) !important; /* Fondo verde sutil */
-  /* border-left: 3px solid var(--color-primario); */ /* Opcional: Borde izquierdo verde */
+
+/* --- ESTILOS CORREGIDOS PARA BOTÓN "MOSTRAR TODOS" --- */
+
+/* Estilo base para el botón (izquierdo y derecho) que contiene "Mostrar Todos" */
+.elemento-barra-lateral #mostrarTodos,
+.elemento-barra-lateral-derecha #mostrarTodos {
+  /* Centrado del texto */
+  display: block;
+  /* Asegura que ocupe el ancho disponible */
+  width: 100%;
+  /* Asegura que ocupe el ancho disponible */
+  text-align: center !important;
+  /* Centra el texto horizontalmente */
+  padding: 10px 20px;
+  /* Compensa el espacio del placeholder/imagen para centrar REAL */
+
+  /* Colores base (modo oscuro) */
+  color: var(--color-letra);
+  /* Color por defecto */
+  font-weight: normal;
+  /* Peso normal por defecto */
+  transition: color 0.2s ease, font-weight 0.2s ease;
+  /* Transición suave */
 }
 
-.elemento-barra-lateral.filtro-activo span,
-.elemento-barra-lateral-derecha.filtro-activo span {
-  font-weight: bold; /* Texto en negrita */
-  color: var(--color-primario); /* Texto en verde */
+
+/* Estilos cuando el botón "Mostrar Todos" está ACTIVO (.filtro-activo en el botón padre) */
+.elemento-barra-lateral.filtro-activo,
+.elemento-barra-lateral-derecha.filtro-activo {
+  background-color: rgba(96, 173, 127, 0.15) !important;
+  /* Fondo verde sutil */
+  border-radius: 100px;
+  border: 1px solid #7fb97d !important;
+  /* El padding ya está en el estilo base del botón, no es necesario aquí */
+}
+
+.elemento-barra-lateral.filtro-activo #mostrarTodos,
+.elemento-barra-lateral-derecha.filtro-activo #mostrarTodos {
+  color: #28b962 !important;
+  /* Texto en verde */
+  font-weight: bold !important;
+  /* Texto en negrita */
+}
+
+
+/* --- MODO CLARO --- */
+
+body.claro .elemento-barra-lateral #mostrarTodos,
+body.claro .elemento-barra-lateral-derecha #mostrarTodos {
+  color: var(--fondo-blanco-color, #171717) !important;
+  /* Color base modo claro */
 }
 
 body.claro .elemento-barra-lateral.filtro-activo,
 body.claro .elemento-barra-lateral-derecha.filtro-activo {
-    background-color: rgba(0, 160, 64, 0.1) !important;
+  background-color: rgba(0, 160, 64, 0.1) !important;
+  /* Fondo verde sutil claro */
+  border-color: #36b468 !important;
+  /* Borde verde claro */
 }
 
-body.claro .elemento-barra-lateral.filtro-activo span,
-body.claro .elemento-barra-lateral-derecha.filtro-activo span {
-  color: #00702d; /* Verde oscuro en modo claro */
+body.claro .elemento-barra-lateral.filtro-activo #mostrarTodos,
+body.claro .elemento-barra-lateral-derecha.filtro-activo #mostrarTodos {
+  color: #36b468 !important;
+  /* Verde oscuro en modo claro */
+  font-weight: bold !important;
 }
+
+/* --- ESTILOS GENERALES PARA BOTONES DE FILTRO (Manteniendo los existentes) --- */
 
 /* Estilo para botón de limpiar filtro (opcional) */
 .elemento-barra-lateral span,
 .elemento-barra-lateral-derecha span {
-    transition: color 0.2s ease, font-weight 0.2s ease; /* Transición suave */
+  transition: color 0.2s ease, font-weight 0.2s ease;
+  /* Transición suave */
+  border-radius: 100px;
 }
 
 /* Ajuste hover para botones de filtro */
 button.elemento-barra-lateral:hover,
 button.elemento-barra-lateral-derecha:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 100px;
 }
+
 body.claro button.elemento-barra-lateral:hover,
 body.claro button.elemento-barra-lateral-derecha:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 100px;
+  /* Asegurar borde redondeado en hover claro */
 }
 
 /* Quitar hover específico si ya está activo */
 button.elemento-barra-lateral.filtro-activo:hover,
 button.elemento-barra-lateral-derecha.filtro-activo:hover {
-    background-color: rgba(0, 200, 81, 0.15) !important;
+  background-color: rgba(96, 173, 127, 0.15) !important;
+  /* Mantiene el fondo activo oscuro */
 }
+
 body.claro button.elemento-barra-lateral.filtro-activo:hover,
 body.claro button.elemento-barra-lateral-derecha.filtro-activo:hover {
-    background-color: rgba(0, 160, 64, 0.1) !important;
+  background-color: rgba(0, 160, 64, 0.1) !important;
+  /* Mantiene el fondo activo claro */
 }
+
+/* --- FIN ESTILOS CORREGIDOS --- */
