@@ -15,7 +15,7 @@ function Footer({ isDarkMode }) {
       <div className="colum">
         <div>
           <h4>Contacto</h4>
-          <a href="mailto:GroovrSupport@gmail.com">GroovrSupport@gmail.com</a>
+          <a href="mailto:RumbleSupport@gmail.com">RumbleSupport@gmail.com</a>
           <a href="mailto:Atencion@gmail.com">Atencion@gmail.com</a>
           <a href="tel:2616686500">2616686500</a>
           <a href="#">Ubicación</a>
