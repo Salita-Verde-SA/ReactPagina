@@ -1,0 +1,163 @@
+/* --- ESTILOS PARA LA PÁGINA DE POLÍTICA DE PRIVACIDAD --- */
+
+/* Hereda estilos base de settingsUser.css si están aplicados globalmente */
+/* Si no, copia aquí los estilos necesarios de .contenedor-principal-fondo, etc. */
+
+.politica-page {
+  /* Puedes añadir estilos específicos si el layout difiere de otras settings */
+  padding-top: 30px;
+  padding-bottom: 30px;
+}
+
+.politica-container {
+  /* Estilos del contenedor principal, similares a .settings-container */
+  background-color: var(--color-contenedor);
+  border-radius: var(--borde-contenedor, 15px);
+  padding: 30px 40px; /* Más padding horizontal */
+  max-width: 900px; /* Un poco más ancho para el texto */
+  width: 100%;
+  transition: background-color 0.5s ease-in-out;
+  margin: 0 auto;
+  color: var(--color-letra); /* Color base del texto */
+}
+
+body.claro .politica-container {
+  background-color: var(--fondo-blanco-contenedor);
+  color: var(--fondo-blanco-color);
+}
+
+/* Título Principal */
+.politica-container h1 {
+  font-size: 2rem; /* Más grande */
+  font-weight: 700;
+  margin-bottom: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--color-borde);
+  color: var(--color-letra);
+}
+
+body.claro .politica-container h1 {
+  border-bottom-color: #ccc;
+  color: var(--fondo-blanco-color);
+}
+
+/* Fecha de actualización */
+.fecha-actualizacion {
+  font-size: 0.9rem;
+  color: var(--texto-secundario, #aaa);
+  margin-bottom: 30px;
+  font-style: italic;
+}
+
+body.claro .fecha-actualizacion {
+  color: #666;
+}
+
+/* Secciones de la política */
+.politica-section {
+  margin-bottom: 30px;
+}
+
+.politica-section h2 {
+  font-size: 1.5rem; /* Títulos de sección */
+  font-weight: 600;
+  color: var(--color-letra);
+  margin-bottom: 15px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--color-borde); /* Separador sutil */
+}
+
+body.claro .politica-section h2 {
+  color: var(--fondo-blanco-color);
+  border-bottom-color: #ddd;
+}
+
+.politica-section p,
+.politica-section li {
+  font-size: 1rem;
+  line-height: 1.7; /* Mayor interlineado para legibilidad */
+  color: var(--texto-secundario, #ccc); /* Texto ligeramente más claro que el título */
+  margin-bottom: 15px; /* Espacio entre párrafos/items */
+}
+
+body.claro .politica-section p,
+body.claro .politica-section li {
+  color: var(--fondo-blanco-color, #555); /* Ajustar color en modo claro */
+}
+
+.politica-section ul {
+  list-style: disc; /* Estilo de lista */
+  padding-left: 25px; /* Indentación */
+  margin-top: -10px; /* Ajuste para acercar al párrafo anterior */
+}
+
+.politica-section li::marker {
+  color: var(--color-primario, #00c851); /* Color del punto de la lista */
+}
+
+body.claro .politica-section li::marker {
+  color: #00a040;
+}
+
+.politica-section strong {
+  color: var(--color-letra); /* Resaltar texto en negrita */
+  font-weight: 600;
+}
+
+body.claro .politica-section strong {
+  color: var(--fondo-blanco-color);
+}
+
+/* Enlace de volver (igual que en settingsUser.css) */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto-secundario, #aaa);
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 25px; /* Espacio antes del título */
+}
+
+.back-link:hover {
+  color: var(--color-letra);
+}
+
+body.claro .back-link {
+  color: #555;
+}
+
+body.claro .back-link:hover {
+  color: var(--fondo-blanco-color);
+}
+
+.back-link i {
+  font-size: 16px;
+}
+
+/* Enlace de volver inferior */
+.bottom-link {
+  margin-top: 30px; /* Espacio después del último contenido */
+  margin-bottom: 0; /* Sin margen inferior extra */
+}
+
+
+/* --- RESPONSIVIDAD --- */
+@media (max-width: 768px) {
+  .politica-container {
+    padding: 20px; /* Menos padding en móvil */
+  }
+
+  .politica-container h1 {
+    font-size: 1.5rem; /* Título más pequeño */
+  }
+
+  .politica-section h2 {
+    font-size: 1.25rem; /* Títulos de sección más pequeños */
+  }
+
+  .politica-section p,
+  .politica-section li {
+    font-size: 0.95rem; /* Texto ligeramente más pequeño */
+  }
+}
