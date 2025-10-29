@@ -188,7 +188,7 @@ function App() {
       <LocalidadProvider>
         <Router>
           <Routes>
-            {/* Rutas con Layout Principal */}
+
             <Route element={<AppLayout />}>
 
               <Route path="/" element={<PaginaPrincipal />} />
@@ -199,7 +199,7 @@ function App() {
               <Route path="/perfil" element={<Perfil />} /> {/* Tu perfil */}
 
               <Route
-                path="/perfil/:userId" // Usa /perfil/:userId
+                path="/perfil/:userId" 
                 element={<UserProfile />}
               />
 
