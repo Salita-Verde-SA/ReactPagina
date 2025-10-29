@@ -12,6 +12,7 @@ function Header({ isDarkMode, toggleTheme }) {
     const [isUserMenuVisible, setIsUserMenuVisible] = useState(false);
     const [isNotificationPanelVisible, setIsNotificationPanelVisible] = useState(false);
     const [isMobileMenuVisible, setIsMobileMenuVisible] = useState(false);
+    const [fotoPerfil, setFotoPerfil] = useState('/img/profile.jpeg');
 
     const userMenuRef = useRef(null);
     const notificationPanelRef = useRef(null);
@@ -21,18 +22,14 @@ function Header({ isDarkMode, toggleTheme }) {
     const mobileMenuButtonRef = useRef(null);
     const location = useLocation();
 
-    // --- LÓGICA DE MENÚS (CLIC FUERA) ---
     useEffect(() => {
         const handleClickOutside = (event) => {
-            // Cierra menú de usuario
             if (isUserMenuVisible && userMenuRef.current && !userMenuRef.current.contains(event.target) && userButtonRef.current && !userButtonRef.current.contains(event.target)) {
                 setIsUserMenuVisible(false);
             }
-            // Cierra panel de notificaciones
             if (isNotificationPanelVisible && notificationPanelRef.current && !notificationPanelRef.current.contains(event.target) && bellIconRef.current && !bellIconRef.current.contains(event.target)) {
                 setIsNotificationPanelVisible(false);
             }
-            // Cierra menú móvil
             if (isMobileMenuVisible && mobileMenuRef.current && !mobileMenuRef.current.contains(event.target) && mobileMenuButtonRef.current && !mobileMenuButtonRef.current.contains(event.target)) {
                  const menuContainer = mobileMenuRef.current.closest('.menu-hamburguesa-contenedor');
                  if (menuContainer && !menuContainer.contains(event.target)){
@@ -47,7 +44,6 @@ function Header({ isDarkMode, toggleTheme }) {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isUserMenuVisible, isNotificationPanelVisible, isMobileMenuVisible]);
 
-    // --- MANEJADORES DE CLIC ---
     const toggleUserMenu = (event) => {
         event.stopPropagation();
         setIsUserMenuVisible(prev => !prev);
@@ -80,7 +76,6 @@ function Header({ isDarkMode, toggleTheme }) {
         }
     };
 
-    // --- LÓGICA DE MENÚ MÓVIL (ESCAPE/RESIZE) ---
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isMobileMenuVisible) {
@@ -102,7 +97,6 @@ function Header({ isDarkMode, toggleTheme }) {
         };
      }, [isMobileMenuVisible]);
 
-    // Cierra todos los menús
     const closeAllMenus = () => {
         setIsUserMenuVisible(false);
         setIsNotificationPanelVisible(false);
@@ -119,6 +113,26 @@ function Header({ isDarkMode, toggleTheme }) {
     const handleLocalidadChange = (e) => {
         cambiarLocalidad(e.target.value);
     };
+
+    useEffect(() => {
+        if (usuario && usuario.id) {
+            if (usuario.fotoPerfil) {
+                const timestamp = Date.now();
+                const fotoUrl = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`;
+                
+                const img = new Image();
+                img.onload = () => {
+                    setFotoPerfil(fotoUrl);
+                };
+                img.onerror = () => {
+                    setFotoPerfil('/img/profile.jpeg');
+                };
+                img.src = fotoUrl;
+            } else {
+                setFotoPerfil('/img/profile.jpeg');
+            }
+        }
+    }, [usuario]);
 
     return (
         <header className={isDarkMode ? '' : 'claro'}>
@@ -145,12 +159,9 @@ function Header({ isDarkMode, toggleTheme }) {
             </div>
             <div className="header-derecha">
                 <div className="barra-navegacion-derecha">
-                    {/* --- NUEVO: Icono de Amigos --- */}
                     <Link to="/amigos" onClick={closeAllMenus} title="Amigos">
-                        <i className="boton-icono bi bi-people" id="amigosxd" ></i> {/* Icono de amigos */}
+                        <i className="boton-icono bi bi-people" id="amigosxd" ></i>
                     </Link>
-                    {/* --- FIN NUEVO --- */}
-
                     <Link to="/carrito" onClick={closeAllMenus} title="Carrito"><i className="boton-icono bi-cart3 carrito"></i></Link>
                     <div className="notificaciones-wrapper">
                         <i
@@ -193,11 +204,9 @@ function Header({ isDarkMode, toggleTheme }) {
                     <i className="lupa bi bi-search"></i>
                     <input className={`barra-busqueda ${isDarkMode ? '' : 'claro'}`} type="text" placeholder="Buscar" />
                 </div>
-                {/* Botón Hamburguesa */}
                 <button ref={mobileMenuButtonRef} className="menu-hamburguesa" onClick={toggleMobileMenu}>
                     <i className="bi bi-list"></i>
                 </button>
-                {/* Contenedor Usuario/Login/Registro */}
                 <div className="inicio-cuenta-header">
                     {autenticado && usuario ? (
                         <div className="sombra-perfil">
@@ -209,7 +218,7 @@ function Header({ isDarkMode, toggleTheme }) {
                             >
                                 <img
                                     className="foto-perfil"
-                                    src={usuario.fotoPerfil || "/img/profile.jpeg"}
+                                    src={fotoPerfil}
                                     alt="User Profile"
                                 />
                             </button>
@@ -244,7 +253,6 @@ function Header({ isDarkMode, toggleTheme }) {
                 </div>
             </div>
 
-             {/* Contenido del Menú Hamburguesa */}
              <div
                ref={mobileMenuRef}
                className="menu-hamburguesa-contenedor"
@@ -255,16 +263,11 @@ function Header({ isDarkMode, toggleTheme }) {
                     <button className="cerrar-menu" onClick={toggleMobileMenu}>
                         <i className="bi bi-x-lg"></i>
                     </button>
-                    {/* Links menú móvil */}
                     <Link to="/" className="menu-item" onClick={closeAllMenus}>Inicio</Link>
                     <Link to="/localidades" className="menu-item" onClick={closeAllMenus}>Localidad</Link>
-                     {/* --- NUEVO: Link Amigos Móvil --- */}
                     <Link to="/amigos" className="menu-item" onClick={closeAllMenus}>Amigos</Link>
-                     {/* --- FIN NUEVO --- */}
                     <Link to="/carrito" className="menu-item" onClick={closeAllMenus}>Carrito</Link>
-                    {/* Separador visual opcional */}
                     <hr style={{ borderColor: 'rgba(255,255,255,0.1)', margin: '15px 0' }}/>
-                    {/* Opciones de usuario/login en móvil */}
                      {autenticado && usuario ? (
                          <>
                              <Link to="/perfil" className="menu-item" onClick={closeAllMenus}>Mi Perfil</Link>

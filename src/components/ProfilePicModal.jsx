@@ -1,133 +1,176 @@
-import React, { useRef } from 'react';
-import '../css/ProfileUser/ProfilePicModal.css'; // Asumiendo que el CSS está en la misma carpeta
-import { useAuth } from '../context/AuthContext'; // Asegúrate de que la ruta sea correcta
+import React, { useState, useRef, useCallback } from 'react';
+import Cropper from 'react-easy-crop';
+import { getCroppedImg, convertToJpg } from '../utils/imageUtils';
+import '../css/ProfileUser/ProfilePicModal.css';
 
-// predefinedPics SOLO se recibe como prop, no se declara aquí
 function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
   const fileInputRef = useRef(null);
-  const { usuario } = useAuth(); // Obtiene el usuario del contexto
+
+  const [imageSrc, setImageSrc] = useState(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+  const [isCropping, setIsCropping] = useState(false);
+
+  const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
 
   if (!isOpen) {
     return null;
   }
 
-  // Maneja el clic en el botón "Subir Foto"
   const handleUploadClick = () => {
     fileInputRef.current.click();
   };
 
-  // Maneja la selección de un archivo
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const file = event.target.files[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        // reader.result contiene la imagen como un Data URL (base64)
-        onSelect(reader.result);
-        onClose(); // Cierra el modal después de seleccionar
-      };
-      reader.readAsDataURL(file);
+      try {
+        const jpgFile = await convertToJpg(file);
+        
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImageSrc(reader.result);
+          setIsCropping(true);
+        };
+        reader.readAsDataURL(jpgFile);
+      } catch (error) {
+        console.error('Error al procesar la imagen:', error);
+        alert('Error al procesar la imagen. Por favor, intenta con otra.');
+      }
     }
   };
 
-  // Maneja la selección de una imagen predefinida
-  const handlePredefinedSelect = (picUrl) => {
-    onSelect(picUrl);
-    onClose(); // Cierra el modal después de seleccionar
-  };
-
-  // Maneja la subida de archivos personalizados
-  const handleFileUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append('archivo', file);
-
+  const handleCropConfirm = async () => {
     try {
-      const response = await fetch(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil`, {
-        method: 'POST',
-        body: formData,
-        credentials: 'include'
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al subir la imagen');
-      }
-
-      onSelect(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${Date.now()}`);
+      const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+      const croppedFile = new File([croppedBlob], 'profile.jpg', { type: 'image/jpeg' });
+      
+      setIsCropping(false);
+      setImageSrc(null);
+      onSelect(croppedFile);
       onClose();
     } catch (error) {
-      console.error('Error al subir imagen:', error);
+      console.error('Error al recortar la imagen:', error);
+      alert('Error al recortar la imagen. Por favor, intenta de nuevo.');
+    }
+  };
+
+  const handleCropCancel = () => {
+    setIsCropping(false);
+    setImageSrc(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+  };
+
+  const handlePredefinedSelect = async (picUrl) => {
+    try {
+      const response = await fetch(picUrl);
+      const blob = await response.blob();
+      const file = new File([blob], 'avatar.jpg', { type: blob.type });
+      
+      const jpgFile = await convertToJpg(file);
+      
+      onSelect(jpgFile);
+      onClose();
+    } catch (error) {
+      console.error('Error al procesar avatar:', error);
+      alert('Error al seleccionar el avatar. Por favor, intenta de nuevo.');
     }
   };
 
   return (
-    // El fondo oscuro semitransparente
     <div className="modalOverlay" onClick={onClose}>
-
-      {/* El contenido del modal */}
       <div className="modalContent" onClick={(e) => e.stopPropagation()}>
-
         <button className="modalCloseButton" onClick={onClose}>
           <i className="bi bi-x-lg"></i>
         </button>
 
-        <h2 className="modalTitle">Elige tu foto de perfil</h2>
+        {isCropping ? (
+          <div className="cropperContainer">
+            <h2 className="modalTitle">Recorta tu foto de perfil</h2>
+            
+            <div className="cropperWrapper">
+              <Cropper
+                image={imageSrc}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                cropShape="round"
+                showGrid={false}
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+              />
+            </div>
 
-        <div className="modalBody">
-
-          {/* --- LADO IZQUIERDO: SUBIR FOTO --- */}
-          <div className="modalSection modalUploadSection">
-            <i className="bi bi-upload uploadIcon"></i>
-            <h3>Sube una foto</h3>
-            <p>Elige un archivo .jpg o .png de tu dispositivo.</p>
-
-            {/* Botón falso que activa el input real */}
-            <button className="uploadButton" onClick={handleUploadClick}>
-              Seleccionar archivo
-            </button>
-
-            {/* Input de archivo real, oculto */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept="image/png, image/jpeg"
-              style={{ display: 'none' }}
-            />
-
-            {/* Input para subir archivos personalizados */}
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleFileUpload}
-              style={{ display: 'none' }}
-              id="upload-custom-pic"
-            />
-            <label htmlFor="upload-custom-pic" className="upload-button">
-              Subir Imagen Personalizada
-            </label>
-          </div>
-
-          {/* --- LADO DERECHO: SELECCIONAR PREDEFINIDA --- */}
-          <div className="modalSection modalPredefinedSection">
-            <h3>O elige una de la galería</h3>
-
-            <div className="predefinedGrid">
-              {/* Aquí se usa el predefinedPics que vino por props */}
-              {predefinedPics.map((pic) => (
-                <img
-                  key={pic.id}
-                  src={pic.url}
-                  alt={pic.alt}
-                  className="predefinedPic"
-                  onClick={() => handlePredefinedSelect(pic.url)}
+            <div className="cropperControls">
+              <label>
+                Zoom:
+                <input
+                  type="range"
+                  min={1}
+                  max={3}
+                  step={0.1}
+                  value={zoom}
+                  onChange={(e) => setZoom(parseFloat(e.target.value))}
+                  className="zoomSlider"
                 />
-              ))}
+              </label>
+            </div>
+
+            <div className="cropperActions">
+              <button onClick={handleCropConfirm} className="uploadButton">
+                Confirmar
+              </button>
+              <button onClick={handleCropCancel} className="cancelButton">
+                Cancelar
+              </button>
             </div>
           </div>
-        </div>
+        ) : (
+          <>
+            <h2 className="modalTitle">Elige tu foto de perfil</h2>
+
+            <div className="modalBody">
+              <div className="modalSection modalUploadSection">
+                <i className="bi bi-upload uploadIcon"></i>
+                <h3>Sube una foto</h3>
+                <p>Elige un archivo .jpg o .png de tu dispositivo.</p>
+
+                <button className="uploadButton" onClick={handleUploadClick}>
+                  Seleccionar archivo
+                </button>
+
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  style={{ display: 'none' }}
+                />
+              </div>
+
+              <div className="modalSection modalPredefinedSection">
+                <h3>O elige una de la galería</h3>
+
+                <div className="predefinedGrid">
+                  {predefinedPics.map((pic) => (
+                    <img
+                      key={pic.id}
+                      src={pic.url}
+                      alt={pic.alt}
+                      className="predefinedPic"
+                      onClick={() => handlePredefinedSelect(pic.url)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
