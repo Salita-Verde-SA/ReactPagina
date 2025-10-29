@@ -1,9 +1,27 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
-const AuthContext = createContext(null);
-const API_URL = 'http://localhost:8090/api';
+const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
+// Detectar si estamos en desarrollo o producción
+const getApiUrl = () => {
+  // Si estás accediendo desde otro dispositivo, usa la IP de tu máquina
+  // En desarrollo, puedes usar una variable de entorno
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  
+  // Si no hay variable de entorno, intentar detectar
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:8090/api';
+  }
+  
+  // Para acceso desde red local, usar la IP del servidor
+  return `http://${window.location.hostname}:8090/api`;
+};
+
+const API_URL = getApiUrl();
+
+export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [autenticado, setAutenticado] = useState(false);
