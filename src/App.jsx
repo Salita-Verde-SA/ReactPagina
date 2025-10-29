@@ -190,60 +190,50 @@ function App() {
           <Routes>
             {/* Rutas con Layout Principal */}
             <Route element={<AppLayout />}>
+
               <Route path="/" element={<PaginaPrincipal />} />
               <Route path="/localidades" element={<Localidades />} />
 
-              {/* Rutas Protegidas */}
-              <Route path="/carrito" element={<ProtectedRoute><Carrito /></ProtectedRoute>} />
-              <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} /> {/* Tu perfil */}
+              {/* Rutas (sin ProtectedRoute) */}
+              <Route path="/carrito" element={<Carrito />} />
+              <Route path="/perfil" element={<Perfil />} /> {/* Tu perfil */}
 
-              {/* --- RUTA CORREGIDA: Esta es la ruta correcta para ver perfiles de OTROS usuarios --- */}
               <Route
                 path="/perfil/:userId" // Usa /perfil/:userId
-                element={
-                  <ProtectedRoute>
-                    <UserProfile />
-                  </ProtectedRoute>
-                }
+                element={<UserProfile />}
               />
-              {/* --- FIN CORRECCIÓN --- */}
 
-              <Route path="/configuracion" element={<ProtectedRoute><Configuraciones /></ProtectedRoute>} />
-              <Route path="/editar-perfil" element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />
-              {/* --- RUTA ELIMINADA: Se eliminó la ruta /user/:userId --- */}
-              {/* <Route path="/user/:userId" element={ <ProtectedRoute><UserProfile /></ProtectedRoute> } /> */}
-              {/* --- FIN ELIMINACIÓN --- */}
-              <Route path="/politica-privacidad-contenido" element={<ProtectedRoute><PoliticaPrivacidadContenido /></ProtectedRoute>} />
-              <Route path="/notificaciones-config" element={<ProtectedRoute><NotificacionesConfig /></ProtectedRoute>} />
-              <Route path="/idioma-region" element={<ProtectedRoute><IdiomaRegion /></ProtectedRoute>} />
-              <Route path="/eliminar-cuenta" element={<ProtectedRoute><EliminarCuenta /></ProtectedRoute>} />
-              <Route path="/editar-formas-pago" element={<ProtectedRoute><EditarFormasPago /></ProtectedRoute>} />
-              <Route path="/historial-compras" element={<ProtectedRoute><HistorialCompras /></ProtectedRoute>} />
-              <Route path="/cambiar-contrasena" element={<ProtectedRoute><CambiarContrasena /></ProtectedRoute>} />
-              <Route path="/autenticacion-dos-factores" element={<ProtectedRoute><AutenticacionDosFactores /></ProtectedRoute>} />
-              <Route path="/dispositivos-conectados" element={<ProtectedRoute><DispositivosConectados /></ProtectedRoute>} />
-              <Route path="/politica-privacidad" element={<ProtectedRoute><PoliticaPrivacidad /></ProtectedRoute>} />
-              <Route path="/vista-admin-boliche" element={<ProtectedRoute><VistaAdminBoliche /></ProtectedRoute>} />
-              <Route path="/vista-administrador" element={<ProtectedRoute><VistaAdministrador /></ProtectedRoute>} />
-              <Route path="/calendario" element={<ProtectedRoute><MiCalendario /></ProtectedRoute>} />
-              <Route path="/favoritos" element={<ProtectedRoute><Favoritos /></ProtectedRoute>} />
-              <Route path="/vista-previa" element={<ProtectedRoute><VistaPrevia /></ProtectedRoute>} />
-              <Route path="/vista-previa/:eventoId" element={<ProtectedRoute><VistaPrevia /></ProtectedRoute>} />
-              <Route path="/amigos" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
-              <Route path="/notificaciones" element={<ProtectedRoute><Notificaciones /></ProtectedRoute>} />
-              <Route path="/crear-evento-boliche" element={<ProtectedRoute><CrearEventoBoliche /></ProtectedRoute>} />
-              <Route path="/editar-evento/:eventoId" element={<ProtectedRoute><CrearEventoBoliche /></ProtectedRoute>} />
-
+              <Route path="/configuracion" element={<Configuraciones />} />
+              <Route path="/editar-perfil" element={<EditarPerfil />} />
+              <Route path="/politica-privacidad-contenido" element={<PoliticaPrivacidadContenido />} />
+              <Route path="/notificaciones-config" element={<NotificacionesConfig />} />
+              <Route path="/idioma-region" element={<IdiomaRegion />} />
+              <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
+              <Route path="/editar-formas-pago" element={<EditarFormasPago />} />
+              <Route path="/historial-compras" element={<HistorialCompras />} />
+              <Route path="/cambiar-contrasena" element={<CambiarContrasena />} />
+              <Route path="/autenticacion-dos-factores" element={<AutenticacionDosFactores />} />
+              <Route path="/dispositivos-conectados" element={<DispositivosConectados />} />
+              <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
+              <Route path="/vista-admin-boliche" element={<VistaAdminBoliche />} />
+              <Route path="/vista-administrador" element={<VistaAdministrador />} />
+              <Route path="/calendario" element={<MiCalendario />} />
+              <Route path="/favoritos" element={<Favoritos />} />
+              <Route path="/vista-previa" element={<VistaPrevia />} />
+              <Route path="/vista-previa/:eventoId" element={<VistaPrevia />} />
+              <Route path="/amigos" element={<AmigosBusquedaySolicitudes />} />
+              <Route path="/notificaciones" element={<Notificaciones />} />
+              <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
+              <Route path="/editar-evento/:eventoId" element={<CrearEventoBoliche />} />
             </Route>
 
-            {/* Rutas de Autenticación */}
+
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<IniciarSesion />} />
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
-              {/* La ruta /amigos no debería estar aquí si requiere login */}
-              {/* <Route path="/amigos" element={<AmigosBusquedaySolicitudes />} /> */}
             </Route>
+            
           </Routes>
         </Router>
       </LocalidadProvider>

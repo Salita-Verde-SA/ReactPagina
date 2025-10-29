@@ -913,3 +913,52 @@ body.claro .buscador-principal:focus {
   grid-column: 1 / -1;
   /* Ocupa todo el ancho si está en una grilla */
 }
+
+/* Añadir al final de src/css/Iniciar2-0.css */
+.elemento-barra-lateral.filtro-activo,
+.elemento-barra-lateral-derecha.filtro-activo {
+  background-color: rgba(0, 200, 81, 0.15) !important; /* Fondo verde sutil */
+  /* border-left: 3px solid var(--color-primario); */ /* Opcional: Borde izquierdo verde */
+}
+
+.elemento-barra-lateral.filtro-activo span,
+.elemento-barra-lateral-derecha.filtro-activo span {
+  font-weight: bold; /* Texto en negrita */
+  color: var(--color-primario); /* Texto en verde */
+}
+
+body.claro .elemento-barra-lateral.filtro-activo,
+body.claro .elemento-barra-lateral-derecha.filtro-activo {
+    background-color: rgba(0, 160, 64, 0.1) !important;
+}
+
+body.claro .elemento-barra-lateral.filtro-activo span,
+body.claro .elemento-barra-lateral-derecha.filtro-activo span {
+  color: #00702d; /* Verde oscuro en modo claro */
+}
+
+/* Estilo para botón de limpiar filtro (opcional) */
+.elemento-barra-lateral span,
+.elemento-barra-lateral-derecha span {
+    transition: color 0.2s ease, font-weight 0.2s ease; /* Transición suave */
+}
+
+/* Ajuste hover para botones de filtro */
+button.elemento-barra-lateral:hover,
+button.elemento-barra-lateral-derecha:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+body.claro button.elemento-barra-lateral:hover,
+body.claro button.elemento-barra-lateral-derecha:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Quitar hover específico si ya está activo */
+button.elemento-barra-lateral.filtro-activo:hover,
+button.elemento-barra-lateral-derecha.filtro-activo:hover {
+    background-color: rgba(0, 200, 81, 0.15) !important;
+}
+body.claro button.elemento-barra-lateral.filtro-activo:hover,
+body.claro button.elemento-barra-lateral-derecha.filtro-activo:hover {
+    background-color: rgba(0, 160, 64, 0.1) !important;
+}
