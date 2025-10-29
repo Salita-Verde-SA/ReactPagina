@@ -100,23 +100,36 @@ function Registrarse() {
     };
 
     try {
+      // Primero registrar el usuario
       const resultado = await register(datosRegistro);
 
       if (resultado.exito && resultado.usuario) {
+        // IMPORTANTE: Usar el ID del usuario que devuelve el registro
+        const usuarioId = resultado.usuario.id;
+        console.log('Usuario registrado con ID:', usuarioId);
+
         // Si hay foto de perfil, subirla DESPUÉS del registro exitoso
-        if (formData.profilePic) {
+        if (formData.profilePic && usuarioId) {
           try {
             const formDataImagen = new FormData();
             formDataImagen.append('archivo', formData.profilePic);
             
-            const uploadResponse = await fetch(`http://localhost:8090/api/usuarios/${resultado.usuario.id}/foto-perfil`, {
-              method: 'POST',
-              body: formDataImagen,
-              credentials: 'include'
-            });
+            console.log('Subiendo foto de perfil para usuario:', usuarioId);
+            
+            const uploadResponse = await fetch(
+              `http://localhost:8090/api/usuarios/${usuarioId}/foto-perfil`, 
+              {
+                method: 'POST',
+                body: formDataImagen,
+                credentials: 'include'
+              }
+            );
 
             if (!uploadResponse.ok) {
-              console.error('Error al subir foto de perfil');
+              const errorText = await uploadResponse.text();
+              console.error('Error al subir foto de perfil:', errorText);
+            } else {
+              console.log('Foto de perfil subida exitosamente');
             }
           } catch (error) {
             console.error('Error al subir foto de perfil:', error);
@@ -125,9 +138,9 @@ function Registrarse() {
         
         showModal(
           "¡Registro Exitoso!",
-          "Tu cuenta ha sido creada. Ahora puedes iniciar sesión.",
+          "Tu cuenta ha sido creada. Iniciando sesión...",
           "success",
-          () => navigate("/login") // Navegar al login en lugar de "/"
+          () => navigate("/")
         );
       } else {
         showModal("Error", "Error de registro\n" + (resultado.mensaje || "Error desconocido"), "error");

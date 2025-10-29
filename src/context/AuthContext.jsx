@@ -161,6 +161,68 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Nueva función para actualizar username
+  const actualizarUsername = async (nuevoUsername) => {
+    try {
+      if (!usuario) {
+        return { exito: false, mensaje: 'No hay sesión activa' };
+      }
+
+      const response = await fetch(`${API_URL}/usuarios/${usuario.id}/username`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // Importante para enviar y recibir cookies
+        body: JSON.stringify({ username: nuevoUsername })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Actualizar el estado del usuario con el nuevo username
+        setUsuario(prevUsuario => ({
+          ...prevUsuario,
+          username: nuevoUsername
+        }));
+        
+        return { exito: true, mensaje: 'Username actualizado correctamente' };
+      } else {
+        return { exito: false, mensaje: data.mensaje || 'Error al actualizar username' };
+      }
+    } catch (error) {
+      console.error('Error al actualizar username:', error);
+      return { exito: false, mensaje: 'Error de conexión al actualizar username' };
+    }
+  };
+
+  // Nueva función para actualizar foto de perfil
+  const actualizarFotoPerfil = async (archivo) => {
+    if (!usuario || !autenticado) return { exito: false, mensaje: 'No autenticado' };
+    
+    try {
+      const formData = new FormData();
+      formData.append('archivo', archivo);
+      
+      const response = await fetch(`${API_URL}/usuarios/${usuario.id}/foto-perfil`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        const usuarioActualizado = await response.json();
+        setUsuario(usuarioActualizado); // Actualizar el contexto
+        return { exito: true, usuario: usuarioActualizado };
+      } else {
+        return { exito: false, mensaje: 'Error al subir imagen' };
+      }
+    } catch (error) {
+      console.error('Error al actualizar foto:', error);
+      return { exito: false, mensaje: error.message };
+    }
+  };
+
   return (
     <AuthContext.Provider value={{
       usuario,
@@ -170,7 +232,9 @@ export function AuthProvider({ children }) {
       register,
       logout,
       validarSesion,
-      actualizarTema
+      actualizarTema,
+      actualizarUsername,
+      actualizarFotoPerfil
     }}>
       {children}
     </AuthContext.Provider>

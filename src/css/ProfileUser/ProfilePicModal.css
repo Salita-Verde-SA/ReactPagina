@@ -30,13 +30,14 @@
   color: var(--color-primary-text);
   border-radius: var(--border-radius-lg);
   width: 90%;
-  max-width: 800px;
-  max-height: 90vh;
+  max-width: 900px; /* Aumentado de 800px a 900px */
+  max-height: 85vh; /* Reducido de 90vh a 85vh para dar más margen */
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   position: relative;
   display: flex;
   flex-direction: column;
   animation: slideIn 0.3s ease-out;
+  overflow: hidden; /* Evita scroll externo */
 }
 
 @keyframes slideIn {
@@ -82,7 +83,7 @@
   padding: 0;
   flex-grow: 1;
   min-height: 0;
-  /* Para que el overflow funcione en flex */
+  overflow: hidden; /* Evita scroll en el body principal */
 }
 
 .modalSection {
@@ -143,8 +144,8 @@
   /* Más ancha */
   overflow-y: auto;
   /* Permite scroll si hay muchas fotos */
-  max-height: 50vh;
-  /* Altura máxima para la galería */
+  max-height: none; /* Quitamos el límite de altura fijo */
+  padding-right: 10px; /* Espacio para el scrollbar */
 }
 
 .modalPredefinedSection h3 {
@@ -155,8 +156,8 @@
 
 .predefinedGrid {
   display: grid;
-  /* --- CAMBIO AQUÍ: Ajustado minmax para que quepan círculos --- */
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  /* --- CAMBIO AQUÍ: Círculos aún más grandes --- */
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 20px;
   /* Un poco más de espacio */
   width: 100%;
@@ -165,10 +166,10 @@
 }
 
 .predefinedPic {
-  /* --- CAMBIOS AQUÍ --- */
-  width: 80px;
-  /* Ancho fijo */
-  height: 80px;
+  /* --- CAMBIOS AQUÍ: Círculos aún más grandes --- */
+  width: 130px;
+  /* Ancho fijo aumentado a 130px */
+  height: 130px;
   /* Alto fijo (igual al ancho) */
   border-radius: 50%;
   /* <<-- ESTO LAS HACE REDONDAS */
@@ -209,15 +210,139 @@
 
   .predefinedGrid {
     /* --- CAMBIO AQUÍ: Ajustado minmax para móvil --- */
-    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
     gap: 15px;
     /* Menos espacio en móvil */
   }
 
   .predefinedPic {
-    /* --- CAMBIOS AQUÍ: Tamaño más pequeño en móvil --- */
-    width: 70px;
-    height: 70px;
+    /* --- CAMBIOS AQUÍ: Tamaño ajustado para móvil --- */
+    width: 80px;
+    height: 80px;
     /* border-radius: 50%; <-- Ya se hereda de la regla principal, no es necesario repetirlo */
+  }
+
+  .cropperWrapper {
+    height: 300px;
+  }
+  
+  .cropperActions {
+    flex-direction: column;
+    padding-bottom: 0; /* Sin padding extra en móvil */
+  }
+  
+  .cropperActions button {
+    width: 100%;
+  }
+
+  .cropperContainer {
+    max-height: none; /* Sin límite de altura en móvil */
+    padding: 15px;
+  }
+}
+
+/* --- ESTILOS PARA EL RECORTADOR --- */
+.cropperContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  max-height: 85vh; /* Ajustado para coincidir con modalContent */
+  overflow-y: auto; /* Permite scroll si es necesario */
+}
+
+.cropperWrapper {
+  position: relative;
+  width: 100%;
+  height: 280px; /* Reducido de 350px a 280px */
+  background-color: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0; /* Evita que se encoja */
+}
+
+.cropperControls {
+  margin-top: 20px;
+  padding: 0 10px;
+  flex-shrink: 0; /* Evita que se encoja */
+}
+
+.cropperControls label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--color-primary-text);
+  font-size: 0.9rem;
+}
+
+.zoomSlider {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+}
+
+.zoomSlider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+  border: none;
+}
+
+.cropperActions {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+  justify-content: center;
+  flex-shrink: 0; /* Evita que los botones se encogan */
+  padding-bottom: 10px; /* Espacio extra en la parte inferior */
+}
+
+.cancelButton {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 50px;
+  background-color: var(--color-surface-hover);
+  color: var(--color-primary-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancelButton:hover {
+  background-color: var(--color-border);
+}
+
+@media (max-width: 768px) {
+  .cropperWrapper {
+    height: 250px; /* Reducido de 300px a 250px en móvil */
+  }
+  
+  .cropperActions {
+    flex-direction: column;
+  }
+  
+  .cropperActions button {
+    width: 100%;
+  }
+
+  .cropperContainer {
+    max-height: none; /* Sin límite de altura en móvil */
+    padding: 15px;
   }
 }
