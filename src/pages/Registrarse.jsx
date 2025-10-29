@@ -78,7 +78,6 @@ function Registrarse() {
     event.preventDefault();
     setError("");
 
-    // Doble verificación por si acaso, aunque nextStep ya valida
     if (formData.password !== formData.confirmPassword) {
       showModal(
         "Contraseñas no Coinciden",
@@ -100,17 +99,41 @@ function Registrarse() {
       localidad: "CAPITAL",
     };
 
-    const resultado = await register(datosRegistro);
+    try {
+      const resultado = await register(datosRegistro);
 
-    if (resultado.exito) {
-      showModal(
-        "¡Registro Exitoso!",
-        "Tu cuenta ha sido creada. Ahora puedes iniciar sesión.",
-        "success",
-        () => navigate("/") // Callback que se ejecuta al cerrar el modal
-      );
-    } else {
-      showModal("Error", "Error de registro\n" + resultado.mensaje, "error");
+      if (resultado.exito && resultado.usuario) {
+        // Si hay foto de perfil, subirla DESPUÉS del registro exitoso
+        if (formData.profilePic) {
+          try {
+            const formDataImagen = new FormData();
+            formDataImagen.append('archivo', formData.profilePic);
+            
+            const uploadResponse = await fetch(`http://localhost:8090/api/usuarios/${resultado.usuario.id}/foto-perfil`, {
+              method: 'POST',
+              body: formDataImagen,
+              credentials: 'include'
+            });
+
+            if (!uploadResponse.ok) {
+              console.error('Error al subir foto de perfil');
+            }
+          } catch (error) {
+            console.error('Error al subir foto de perfil:', error);
+          }
+        }
+        
+        showModal(
+          "¡Registro Exitoso!",
+          "Tu cuenta ha sido creada. Ahora puedes iniciar sesión.",
+          "success",
+          () => navigate("/login") // Navegar al login en lugar de "/"
+        );
+      } else {
+        showModal("Error", "Error de registro\n" + (resultado.mensaje || "Error desconocido"), "error");
+      }
+    } catch (error) {
+      showModal("Error", "Error de registro\n" + error.message, "error");
     }
 
     setCargando(false);

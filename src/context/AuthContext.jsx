@@ -87,27 +87,38 @@ export function AuthProvider({ children }) {
 
   const register = async (datosUsuario) => {
     try {
-      const response = await fetch(`${API_URL}/auth/register`, {
+      const response = await fetch('http://localhost:8090/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(datosUsuario)
+        body: JSON.stringify(datosUsuario),
       });
 
-      const data = await response.json();
-
-      if (response.ok && data.usuario) {
-        setUsuario(data.usuario);
-        setAutenticado(true);
-        return { exito: true, mensaje: data.mensaje };
-      } else {
-        return { exito: false, mensaje: data.mensaje || 'Error al registrarse' };
+      if (!response.ok) {
+        const errorText = await response.text();
+        return {
+          exito: false,
+          mensaje: errorText || 'Error al registrar usuario'
+        };
       }
+
+      const usuarioCreado = await response.json();
+      
+      // Guardar el usuario en el estado para tener acceso al ID
+      setUsuario(usuarioCreado);
+      
+      return {
+        exito: true,
+        usuario: usuarioCreado // Devolver el usuario completo con el ID
+      };
     } catch (error) {
       console.error('Error en registro:', error);
-      return { exito: false, mensaje: 'Error de conexión' };
+      return {
+        exito: false,
+        mensaje: error.message || 'Error de conexión'
+      };
     }
   };
 
