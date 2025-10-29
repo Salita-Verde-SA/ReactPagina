@@ -1,9 +1,11 @@
 import React, { useRef } from 'react';
 import '../css/ProfileUser/ProfilePicModal.css'; // Asumiendo que el CSS está en la misma carpeta
+import { useAuth } from '../context/AuthContext'; // Asegúrate de que la ruta sea correcta
 
 // predefinedPics SOLO se recibe como prop, no se declara aquí
 function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
   const fileInputRef = useRef(null);
+  const { usuario } = useAuth(); // Obtiene el usuario del contexto
 
   if (!isOpen) {
     return null;
@@ -34,8 +36,31 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
     onClose(); // Cierra el modal después de seleccionar
   };
 
-  // --- SE ELIMINÓ LA DECLARACIÓN DUPLICADA DE predefinedPics DE AQUÍ ---
-  // const predefinedPics = [ ... ]; // <-- ESTO FUE ELIMINADO
+  // Maneja la subida de archivos personalizados
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('archivo', file);
+
+    try {
+      const response = await fetch(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al subir la imagen');
+      }
+
+      onSelect(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${Date.now()}`);
+      onClose();
+    } catch (error) {
+      console.error('Error al subir imagen:', error);
+    }
+  };
 
   return (
     // El fondo oscuro semitransparente
@@ -71,6 +96,18 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
               accept="image/png, image/jpeg"
               style={{ display: 'none' }}
             />
+
+            {/* Input para subir archivos personalizados */}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileUpload}
+              style={{ display: 'none' }}
+              id="upload-custom-pic"
+            />
+            <label htmlFor="upload-custom-pic" className="upload-button">
+              Subir Imagen Personalizada
+            </label>
           </div>
 
           {/* --- LADO DERECHO: SELECCIONAR PREDEFINIDA --- */}

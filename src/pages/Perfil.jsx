@@ -1,6 +1,7 @@
-import React, { useState, useContext } from 'react'; // Import useContext
+import React, { useState, useContext, useEffect } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import { ModalContext } from '../App'; // Importa el contexto
+import { useAuth } from '../context/AuthContext'; // Importar contexto de autenticación
 
 // 1. IMPORTAR EL NUEVO MODAL Y SU CSS (RUTA CORREGIDA)
 import ProfilePicModal from '../components/ProfilePicModal.jsx'; // <-- RUTA CORREGIDA AQUÍ
@@ -49,8 +50,11 @@ const predefinedPics = [
 
 // 3. CAMBIADO DE UserProfile a Perfil
 function Perfil() {
-  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
-  const [displayName, setDisplayName] = useState('VEGETTA777');
+  const { showModal } = useContext(ModalContext);
+  const { usuario } = useAuth(); // Obtener usuario del contexto
+  
+  // Inicializar con el username del usuario o valor por defecto
+  const [displayName, setDisplayName] = useState(usuario?.username || 'Cargando...');
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
 
@@ -61,8 +65,28 @@ function Perfil() {
   });
 
   // 4. NUEVOS ESTADOS PARA EL MODAL Y LA FOTO DE PERFIL
-  const [profilePic, setProfilePic] = useState('/img/Perfiles/descarga (1).jpg');
+  const [profilePic, setProfilePic] = useState(
+    usuario?.fotoPerfil 
+      ? `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil`
+      : '/img/Perfiles/descarga (1).jpg'
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Cargar foto de perfil del usuario
+  useEffect(() => {
+    if (usuario && usuario.id) {
+      // Actualizar el displayName solo si es diferente
+      if (usuario.username && usuario.username !== displayName) {
+        setDisplayName(usuario.username);
+      }
+      
+      // Cargar foto de perfil
+      if (usuario.fotoPerfil) {
+        const newPicUrl = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${Date.now()}`;
+        setProfilePic(newPicUrl);
+      }
+    }
+  }, [usuario]); // Removido displayName de las dependencias para evitar loops
 
   const toggleEditName = () => {
     if (!isEditingName) {
@@ -71,21 +95,38 @@ function Perfil() {
     setIsEditingName(!isEditingName);
   };
 
-  const handleSaveName = () => {
+  const handleSaveName = async () => {
     const newName = editedName.trim();
     if (newName === "") {
-      // Reemplaza alert con showModal
       showModal("Nombre Vacío", "El nombre de usuario no puede estar vacío.", "warning");
       return;
     }
     if (newName.length > 11) {
-      // Reemplaza alert con showModal
       showModal("Nombre Largo", "El nombre no puede tener más de 11 caracteres.", "warning");
       return;
     }
-    setDisplayName(newName);
-    setIsEditingName(false);
-    showModal("Nombre Actualizado", `Tu nombre de usuario ahora es ${newName}.`, "success"); // Opcional: Modal de éxito
+    
+    try {
+      const response = await fetch(`http://localhost:8090/api/usuarios/${usuario.id}/username`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ username: newName })
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error);
+      }
+
+      setDisplayName(newName);
+      setIsEditingName(false);
+      showModal("Nombre Actualizado", `Tu nombre de usuario ahora es ${newName}.`, "success");
+    } catch (error) {
+      showModal("Error", error.message || "No se pudo actualizar el nombre de usuario.", "error");
+    }
   };
 
   const handleShareProfile = () => {
@@ -115,10 +156,31 @@ function Perfil() {
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
 
-  const handleSelectPic = (newPicUrl) => {
-    setProfilePic(newPicUrl);
-    // Opcional: Mostrar modal de éxito al cambiar la foto
-    // showModal('Foto Actualizada', 'Tu foto de perfil ha sido cambiada.', 'success');
+  const handleSelectPic = async (newPicUrl) => {
+    // Si es una URL de foto predefinida, descargarla y subirla
+    try {
+      const response = await fetch(newPicUrl);
+      const blob = await response.blob();
+      const file = new File([blob], "profile.jpg", { type: "image/jpeg" });
+      
+      const formData = new FormData();
+      formData.append('archivo', file);
+      
+      const uploadResponse = await fetch(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Error al subir la imagen');
+      }
+
+      setProfilePic(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${Date.now()}`);
+      showModal('Foto Actualizada', 'Tu foto de perfil ha sido cambiada.', 'success');
+    } catch (error) {
+      showModal('Error', 'No se pudo actualizar la foto de perfil.', 'error');
+    }
   };
 
 
