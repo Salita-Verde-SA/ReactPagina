@@ -148,9 +148,9 @@ function CrearEventoBoliche() {
   };
   // ---
 
-  // Submit del formulario (MODIFICADO)
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  // Submit del formulario
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     
     // --- NUEVA VALIDACIÓN DE LUGAR ---
     if (!formData.idLugarSeleccionado) {
@@ -209,15 +209,66 @@ function CrearEventoBoliche() {
     Object.keys(formData).forEach(key => {
         if (key === 'tiposEntrada') {
             dataParaApi.append(key, JSON.stringify(formData[key]));
-        } else if (key !== 'fotoPreview' && key !== 'comprobanteNombre') { // comprobanteNombre ya no existe
+        } else if (key !== 'fotoPreview' && key !== 'comprobanteNombre') {
              dataParaApi.append(key, formData[key]);
         }
     });
 
-    console.log('Enviando datos del evento (completos):', Object.fromEntries(dataParaApi));
+    console.log('Enviando datos del evento (con verificación):', Object.fromEntries(dataParaApi));
 
-    showModal('Evento Creado', `El evento "${formData.titulo}" ha sido creado.`, 'success');
-    setTimeout(() => navigate('/vista-admin-boliche'), 1500);
+    // CREAR EVENTO PRIMERO
+    try {
+        const response = await fetch('http://localhost:8090/api/publicaciones', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+            body: JSON.stringify({
+                publicadorId: usuario.id, // ID del publicador autenticado
+                titulo: formData.titulo,
+                contenido: formData.descripcion,
+                fechaEvento: formData.fechaEvento,
+                // Extraer hora del datetime-local
+                horaEvento: formData.fechaEvento ? new Date(formData.fechaEvento).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '',
+                etiquetas: [formData.tipoEvento, formData.subtipoEvento].filter(Boolean),
+                entradasTotales: parseInt(formData.entradasTotales) || 0,
+                entradasDisponibles: parseInt(formData.entradasTotales) || 0,
+                visible: formData.visible
+            })
+        });
+
+        if (!response.ok) throw new Error('Error al crear evento');
+        
+        const eventoCreado = await response.json();
+        console.log('Evento creado con ID:', eventoCreado.id);
+
+        // SUBIR IMAGEN DE PORTADA SI EXISTE
+        if (formData.fotoEvento && eventoCreado.id) {
+            const formDataPortada = new FormData();
+            formDataPortada.append('archivo', formData.fotoEvento);
+            
+            const uploadResponse = await fetch(
+                `http://localhost:8090/api/publicaciones/${eventoCreado.id}/portada`,
+                {
+                    method: 'POST',
+                    body: formDataPortada,
+                    credentials: 'include'
+                }
+            );
+
+            if (!uploadResponse.ok) {
+                console.error('Error al subir portada del evento');
+            }
+        }
+
+        showModal('Evento Creado', `El evento "${formData.titulo}" ha sido creado.`, 'success');
+        setTimeout(() => navigate('/vista-admin-boliche'), 1500);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showModal('Error', 'No se pudo crear el evento.', 'error');
+    }
   };
 
   // Renderiza opciones de subtipo (sin cambios)

@@ -18,13 +18,13 @@ const mockSolicitudes = [
 const UserItem = ({ user, type, onAccept, onDecline, onRemove, onAdd }) => {
   return (
     <div className="user-item">
-      {/* --- CAMBIO: Enlace apunta a la ruta dinámica --- */}
-      <Link to={`/perfil/${user.id}`} className="user-avatar">
+      {/* --- CAMBIO: Enlace apunta a la ruta dinámica con username --- */}
+      <Link to={`/perfil/${user.username}`} className="user-avatar">
         <img src={user.avatar || '/img/profile.jpeg'} alt={user.username} />
       </Link>
       <div className="user-info">
-        {/* --- CAMBIO: Enlace apunta a la ruta dinámica --- */}
-        <Link to={`/perfil/${user.id}`}>
+        {/* --- CAMBIO: Enlace apunta a la ruta dinámica con username --- */}
+        <Link to={`/perfil/${user.username}`}>
           <span>{user.username}</span>
         </Link>
       </div>
@@ -88,7 +88,7 @@ function AmigosBusquedaySolicitudes() {
             {/* ... */}
             <button className={`tab-button ${activeTab === 'amigos' ? 'active' : ''}`} onClick={() => setActiveTab('amigos')} > <i className="bi bi-people-fill"></i> Mis Amigos </button>
             <button className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`} onClick={() => setActiveTab('buscar')} > <i className="bi bi-search"></i> Buscar </button>
-            <button className={`tab-button ${activeTab === 'solicitudes' ? 'active' : ''}`} onClick={() => setActiveTab('solicitudes')} > <i className="bi bi-person-plus-fill"></i> Solicitudes ({mockSolicitudes.length}) </button>
+            {/* <button className={`tab-button ${activeTab === 'solicitudes' ? 'active' : ''}`} onClick={() => setActiveTab('solicitudes')} > <i className="bi bi-person-plus-fill"></i> Solicitudes ({mockSolicitudes.length}) </button> */}
          </div>
          <form className="search-bar-container" onSubmit={handleSearch}>
             <i className="bi bi-search search-icon"></i>

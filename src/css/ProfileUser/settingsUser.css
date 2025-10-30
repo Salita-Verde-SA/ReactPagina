@@ -122,7 +122,7 @@ body.claro .barra-opciones-seguridadyprivacidad {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px;
+  padding: 15px !important;
   /* Más padding */
   border-radius: 8px;
   color: var(--color-letra);

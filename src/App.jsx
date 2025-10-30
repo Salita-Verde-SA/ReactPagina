@@ -16,12 +16,12 @@ import { LocalidadProvider } from './context/LocalidadContext';
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import Chatbot from './components/Chatbot'; // <--- Importación del Chatbot
+import Chatbot from './components/Chatbot'; 
 
 import "./css/Header/header.css";
 import "./css/Footer/footer.css";
 import "./css/components/Modal.css";
-import "./css/components/Chatbot.css"; // <--- Importación del CSS del Chatbot
+import "./css/components/Chatbot.css"; 
 
 // Importa tus páginas...
 import PaginaPrincipal from "./pages/PaginaPrincipal";
@@ -51,13 +51,13 @@ import Localidades from './pages/Localidades';
 import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
-import UserProfile from "./pages/UserProfile"; // Perfil de otros usuarios
+import UserProfile from "./pages/UserProfile"; 
 import QuienesSomos from "./pages/QuienesSomos";
 import PoliticadeServicio from "./pages/PoliticadeServicio";
 import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
-// --- NUEVO ---
 import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
+import NotFound from "./pages/NotFound";
 
 
 // Crea un contexto para el modal
@@ -68,12 +68,10 @@ const useThemeManager = () => {
   const { usuario, autenticado, actualizarTema } = useAuth();
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    // Si no hay usuario, usar localStorage
     const savedTheme = localStorage.getItem("isDarkMode");
     return savedTheme ? JSON.parse(savedTheme) : true;
   });
 
-  // Sincronizar con el tema del usuario cuando se autentique
   useEffect(() => {
     if (autenticado && usuario?.settings?.temaOscuro !== undefined) {
       setIsDarkMode(usuario.settings.temaOscuro);
@@ -87,8 +85,6 @@ const useThemeManager = () => {
     } else {
       body.classList.add("claro");
     }
-
-    // Solo guardar en localStorage si NO hay usuario autenticado
     if (!autenticado) {
       localStorage.setItem("isDarkMode", JSON.stringify(isDarkMode));
     }
@@ -96,9 +92,7 @@ const useThemeManager = () => {
 
   const toggleTheme = async () => {
     const nuevoTema = !isDarkMode;
-
     if (autenticado && actualizarTema) {
-      // Usuario autenticado: guardar en BD
       const exito = await actualizarTema(nuevoTema);
       if (exito) {
         setIsDarkMode(nuevoTema);
@@ -106,7 +100,6 @@ const useThemeManager = () => {
         console.error('Error al guardar el tema en la base de datos');
       }
     } else {
-      // Usuario no autenticado: solo localStorage
       setIsDarkMode(nuevoTema);
     }
   };
@@ -120,28 +113,19 @@ const ProtectedRoute = ({ children }) => {
 
   if (cargando) {
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-        }}
-      >
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
         Cargando...
       </div>
     );
   }
-
-  // Si no está autenticado, redirige al login
   return autenticado ? children : <Navigate to="/login" replace />;
 };
 
-// --- AppLayout (ACTUALIZADO) ---
+// --- AppLayout (MODIFICADO) ---
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
   const { usuario } = useAuth();
-  const { modalState, showModal, hideModal } = useModal();
+  const { modalState, showModal, hideModal } = useModal(); // modalState CONTIENE onConfirm
 
   return (
     <ModalContext.Provider value={{ showModal, hideModal }}>
@@ -153,7 +137,7 @@ const AppLayout = () => {
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
       
-      <Chatbot /> {/* <-- AÑADIDO AQUÍ */}
+      <Chatbot /> 
       
       <Modal
         isOpen={modalState.isOpen}
@@ -161,18 +145,18 @@ const AppLayout = () => {
         title={modalState.title}
         message={modalState.message}
         type={modalState.type}
+        onConfirm={modalState.onConfirm} // <-- ¡¡¡ESTA LÍNEA ES LA CORRECCIÓN!!!
       />
     </ModalContext.Provider>
   );
 };
 
-// --- AuthLayout (ACTUALIZADO) ---
+// --- AuthLayout (MODIFICADO) ---
 const AuthLayout = () => {
   const { isDarkMode } = useThemeManager();
   const { autenticado } = useAuth();
-  const { modalState, showModal, hideModal } = useModal();
+  const { modalState, showModal, hideModal } = useModal(); // modalState CONTIENE onConfirm
 
-  // Si ya está autenticado, redirigir a inicio
   if (autenticado) {
     return <Navigate to="/" replace />;
   }
@@ -182,15 +166,13 @@ const AuthLayout = () => {
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
       
-      {/* Opcional: Puedes decidir si mostrar el chatbot en login/registro */}
-      {/* <Chatbot /> */} 
-      
       <Modal
         isOpen={modalState.isOpen}
         onClose={hideModal}
         title={modalState.title}
         message={modalState.message}
         type={modalState.type}
+        onConfirm={modalState.onConfirm} // <-- ¡¡¡ESTA LÍNEA ES LA CORRECCIÓN!!!
       />
     </ModalContext.Provider>
   );
@@ -209,15 +191,9 @@ function App() {
               <Route path="/" element={<PaginaPrincipal />} />
               <Route path="/localidades" element={<Localidades />} />
 
-              {/* Rutas (sin ProtectedRoute) */}
               <Route path="/carrito" element={<Carrito />} />
-              <Route path="/perfil" element={<Perfil />} /> {/* Tu perfil */}
-
-              <Route
-                path="/perfil/:userId" 
-                element={<UserProfile />}
-              />
-
+              <Route path="/perfil" element={<Perfil />} /> 
+              <Route path="/perfil/:username" element={<UserProfile />} />
               <Route path="/configuracion" element={<Configuraciones />} />
               <Route path="/editar-perfil" element={<EditarPerfil />} />
               <Route path="/politica-privacidad-contenido" element={<PoliticaPrivacidadContenido />} />
@@ -243,6 +219,9 @@ function App() {
               <Route path="/notificaciones" element={<Notificaciones />} />
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
               <Route path="/editar-evento/:eventoId" element={<CrearEventoBoliche />} />
+              
+              <Route path="/404" element={<NotFound />} />
+              <Route path="*" element={<NotFound />} />
             
             </Route>
 
@@ -253,7 +232,8 @@ function App() {
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
               <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
-              <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
+              {/* Esta ruta de /crear-evento-boliche en AuthLayout es sospechosa, pero la dejo por si es intencional */}
+              <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} /> 
             </Route>
             
           </Routes>
