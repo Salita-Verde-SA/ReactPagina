@@ -78,7 +78,7 @@ function IniciarSesion() {
                             onChange={(e) => setPassword(e.target.value)}
                             required
                         />
-                        <Link to="/recuperar-cuenta">Olvidé mi contraseña</Link>
+                        <Link to="/recuperar-contrasena">Olvidé mi contraseña</Link>
                         <button type="submit" disabled={cargando}>
                             {cargando ? 'Iniciando...' : 'Iniciar sesión'}
                         </button>
