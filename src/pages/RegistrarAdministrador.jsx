@@ -21,7 +21,9 @@ function RegistrarAdministrador() {
     nombreOrganizacion: "",
     cuit: "",
     rubro: "",
-    constanciaAfipImg: null, // <-- CAMPO DE IMAGEN
+    constanciaAfipImg: null,
+    direccionLugar: "", // --- MODIFICADO: Añadido ---
+    comprobanteLugar: null, // --- MODIFICADO: Añadido ---
     // Paso 3
     email: "",
     celular: "",
@@ -32,9 +34,12 @@ function RegistrarAdministrador() {
     username: "",
   });
   
+  // Previews de Imágenes
   const [dniFrentePreview, setDniFrentePreview] = useState(null);
   const [dniDorsoPreview, setDniDorsoPreview] = useState(null);
-  const [constanciaAfipImgPreview, setConstanciaAfipImgPreview] = useState(null); // <-- PREVIEW PARA IMAGEN
+  const [constanciaAfipImgPreview, setConstanciaAfipImgPreview] = useState(null);
+  // --- MODIFICADO: Añadido nombre de archivo para el comprobante (PDF o Img) ---
+  const [comprobanteLugarNombre, setComprobanteLugarNombre] = useState(null); 
   
   const [cargando, setCargando] = useState(false);
   const totalSteps = 4;
@@ -49,20 +54,33 @@ function RegistrarAdministrador() {
       const file = files[0];
       if (!file) return; 
 
-      // --- VALIDACIÓN DE TIPO IMAGEN ---
+      // --- MODIFICADO: Lógica para manejar el nuevo comprobante (PDF/Img) ---
+      if (name === "comprobanteLugar") {
+        if (!file.type.startsWith("image/") && file.type !== 'application/pdf') {
+             showModal("Archivo Inválido", "Sube una imagen (JPG, PNG) o un PDF.", "error");
+             e.target.value = null; return;
+        }
+        setFormData((prevData) => ({
+          ...prevData,
+          [name]: file,
+        }));
+        setComprobanteLugarNombre(file.name); // Guardamos el nombre
+        return; // Salimos de la función para este archivo
+      }
+      // --- Fin de la modificación ---
+
+      // Lógica existente para DNI y Constancia (solo imágenes)
       if (!file.type.startsWith("image/")) {
         showModal("Archivo Inválido", "Por favor, selecciona un archivo de imagen (JPG, PNG, etc.).", "error");
-        e.target.value = null; // Limpia el input
+        e.target.value = null; 
         return;
       }
-      // --- FIN VALIDACIÓN ---
       
       setFormData((prevData) => ({
         ...prevData,
         [name]: file,
       }));
 
-      // Lógica para mostrar vistas previas
       const reader = new FileReader();
       reader.onloadend = () => {
         switch (name) {
@@ -72,7 +90,7 @@ function RegistrarAdministrador() {
           case "dniDorso":
             setDniDorsoPreview(reader.result);
             break;
-          case "constanciaAfipImg": // <-- NUEVO
+          case "constanciaAfipImg": 
             setConstanciaAfipImgPreview(reader.result);
             break;
           default:
@@ -128,6 +146,7 @@ function RegistrarAdministrador() {
       nombreOrganizacion: formData.nombreOrganizacion,
       cuit: formData.cuit,
       rubro: formData.rubro,
+      direccionLugar: formData.direccionLugar, // --- MODIFICADO: Añadido ---
       sitioWeb: formData.sitioWeb || "",
       email: formData.email,
       celular: formData.celular,
@@ -161,14 +180,24 @@ function RegistrarAdministrador() {
           }).then(res => ({ type: 'DNI Dorso', res }))
         );
         
-        // --- TAREA MODIFICADA: SUBIR IMAGEN DE CONSTANCIA AFIP ---
+        // Tarea Constancia AFIP Img
         const formDataConstancia = new FormData();
         formDataConstancia.append('archivo', formData.constanciaAfipImg);
         uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/constancia-afip-img`, { // Endpoint asumido
+          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/constancia-afip-img`, {
             method: 'POST', body: formDataConstancia, credentials: 'include'
           }).then(res => ({ type: 'Imagen Constancia AFIP', res }))
         );
+
+        // --- MODIFICADO: Tarea Comprobante del Lugar ---
+        const formDataComprobante = new FormData();
+        formDataComprobante.append('archivo', formData.comprobanteLugar);
+        uploadTasks.push(
+          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/comprobante-lugar`, { // Endpoint asumido
+            method: 'POST', body: formDataComprobante, credentials: 'include'
+          }).then(res => ({ type: 'Comprobante Lugar', res }))
+        );
+        // --- Fin de la modificación ---
 
         try {
           const results = await Promise.all(uploadTasks);
@@ -190,7 +219,7 @@ function RegistrarAdministrador() {
             );
           } else {
             showModal(
-              "¡Solicitud Recibida!",
+              "¡Solicitud enviada correctamente!", 
               "Tu cuenta de administrador está pendiente de aprobación. Recibirás un email cuando sea activada.",
               "success",
               () => navigate("/")
@@ -222,12 +251,14 @@ function RegistrarAdministrador() {
           formData.dniFrente !== null &&
           formData.dniDorso !== null
         );
-      case 2:
+      case 2: // --- MODIFICADO: Añadidas validaciones ---
         return (
           formData.nombreOrganizacion.trim() !== "" &&
           formData.cuit.trim() !== "" &&
           formData.rubro.trim() !== "" &&
-          formData.constanciaAfipImg !== null // <-- VALIDACIÓN CAMBIADA
+          formData.constanciaAfipImg !== null &&
+          formData.direccionLugar.trim() !== "" && // Añadido
+          formData.comprobanteLugar !== null // Añadido
         );
       case 3:
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -353,11 +384,10 @@ function RegistrarAdministrador() {
             </div>
           </>
         );
-      case 2:
+      case 2: // --- MODIFICADO: Añadidos campos de verificación de lugar ---
         return (
           <>
-            <h2>Datos de la Organización</h2>
-            {/* ... (inputs de texto sin cambios) ... */}
+            <h2>Datos de la Organización y Lugar</h2>
             <div className="input-wrapper">
               <i className="bi bi-building input-icon"></i>
               <input
@@ -391,31 +421,68 @@ function RegistrarAdministrador() {
                 onChange={handleChange}
               />
             </div>
-
-            {/* --- BLOQUE DE IMAGEN (en lugar de PDF) --- */}
-            <label htmlFor="constanciaAfipImgInput" className="profile-pic-label">
+            
+            <label htmlFor="constanciaAfipImgInput" className="profile-pic-label" style={{ borderRadius: '10px', width: '90%', height: '100px' }}>
               {constanciaAfipImgPreview ? (
                 <img
                   src={constanciaAfipImgPreview}
                   alt="Vista previa Constancia"
-                  className="profile-pic-preview"
+                  className="profile-pic-preview" // Asumimos 'object-fit: contain' para esto
                 />
               ) : (
                 <>
-                  <i className="bi bi-file-earmark-image"></i> {/* <-- ICONO CAMBIADO */}
-                  <span>Subir foto de Constancia AFIP</span> {/* <-- TEXTO CAMBIADO */}
+                  <i className="bi bi-file-earmark-image"></i> 
+                  <span>Subir foto de Constancia AFIP</span>
                 </>
               )}
             </label>
             <input
               id="constanciaAfipImgInput"
               type="file"
-              accept="image/*" // <-- ACEPTAR SOLO IMAGEN
-              name="constanciaAfipImg" // <-- NOMBRE CAMBIADO
+              accept="image/*"
+              name="constanciaAfipImg"
               onChange={handleChange}
               style={{ display: "none" }}
             />
-            {/* --- FIN DEL BLOQUE --- */}
+            
+            {/* --- INICIO DE CAMPOS AÑADIDOS --- */}
+            
+            <h3 className="form-subtitle">Verificación del Establecimiento Principal</h3>
+
+            <div className="input-wrapper">
+              <i className="bi bi-geo-alt input-icon"></i>
+              <input
+                className="input"
+                type="text"
+                placeholder="Dirección Completa del Lugar *"
+                name="direccionLugar"
+                value={formData.direccionLugar}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Nuevo Uploader de Archivo (PDF o Imagen) */}
+            <div className="admin-panel__form-group" style={{width: '90%', margin: '0 auto 15px auto'}}>
+                <label htmlFor="comprobanteInput" className="file-upload-button">
+                    <i className="bi bi-file-earmark-check"></i> 
+                    {comprobanteLugarNombre ? 'Comprobante Cargado' : 'Subir Comprobante de Domicilio *'}
+                </label>
+                <input 
+                  type="file" id="comprobanteInput" name="comprobanteLugar" 
+                  accept=".pdf,.jpg,.jpeg,.png" 
+                  onChange={handleChange} required style={{ display: 'none' }}
+                />
+                
+                {comprobanteLugarNombre && (
+                  <div className="file-name-preview">
+                    <i className="bi bi-file-earmark-text"></i> {comprobanteLugarNombre}
+                  </div>
+                )}
+                 <p className="form-hint">
+                    Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
+                </p>
+            </div>
+            {/* --- FIN DE CAMPOS AÑADIDOS --- */}
           </>
         );
       case 3:

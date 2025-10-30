@@ -345,7 +345,7 @@ body.claro .add-tipo-btn:hover {
 }
 body.claro .admin-panel__form-actions { border-top-color: #eee; }
 
-.admin-panel__btn--secondary { background-color: #555; color: white; }
+.admin-panel__btn--secondary { background-color: #555; color: white;text-decoration: none; }
 .admin-panel__btn--secondary:hover { background-color: #777; }
 body.claro .admin-panel__btn--secondary { background-color: #ccc; color: #333; border: 1px solid #bbb; }
 body.claro .admin-panel__btn--secondary:hover { background-color: #bbb; }
@@ -393,5 +393,5 @@ body.claro .form-hint {
 
     /* Apilar botones de acción */
    .admin-panel__form-actions { flex-direction: column-reverse; align-items: stretch; }
-   .admin-panel__form-actions .admin-panel__btn { width: 100%; }
+   .admin-panel__form-actions .admin-panel__btn { width: 100%; text-decoration: none; }
 }
