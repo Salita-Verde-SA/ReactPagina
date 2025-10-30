@@ -112,6 +112,7 @@ body.claro .custom-modal-body {
   display: flex;
   justify-content: flex-end; /* Botón a la derecha */
   border-top: 1px solid var(--color-border, #333);
+  gap: 10px; /* <-- AÑADIDO: Espacio entre botones */
 }
 body.claro .custom-modal-footer {
     border-top-color: #eee;
@@ -122,6 +123,36 @@ body.claro .custom-modal-footer {
   min-width: 100px;
   text-align: center;
 }
+
+/* --- AÑADIDO: Estilo para el botón de cancelar --- */
+.custom-modal-cancel-button {
+  min-width: 100px;
+  text-align: center;
+  /* (los estilos .button y .secondary se aplican desde settingsUser.css si está importado globalmente) */
+  /* Si no, agregamos estilos base: */
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 8px;
+  background-color: #555;
+  color: white;
+  border: none;
+  transition: background-color 0.3s ease;
+}
+.custom-modal-cancel-button:hover {
+  background-color: #777;
+}
+body.claro .custom-modal-cancel-button {
+  background-color: #ccc;
+  color: #333;
+  border: 1px solid #bbb;
+}
+body.claro .custom-modal-cancel-button:hover {
+  background-color: #bbb;
+}
+/* --- FIN AÑADIDO --- */
+
 
 /* Responsive */
 @media (max-width: 600px) {
@@ -144,5 +175,9 @@ body.claro .custom-modal-footer {
   }
   .custom-modal-footer {
     padding: 10px 20px 15px 20px;
+    flex-direction: column-reverse; /* Apila botones en móvil */
+  }
+  .custom-modal-footer button { /* Ocupan todo el ancho en móvil */
+    width: 100%;
   }
 }

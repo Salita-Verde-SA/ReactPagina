@@ -265,19 +265,18 @@ tbody tr:hover {
   gap: 0.5rem;
 }
 
-/* --- NUEVO: Estilos para filas de tabla clickeables --- */
+/* Estilos para filas de tabla clickeables */
 .admin-panel__table-row--clickable {
     cursor: pointer;
 }
 .admin-panel__table-row--clickable:hover {
-    background-color: rgba(255, 255, 255, 0.07) !important; /* Resaltado más fuerte */
+    background-color: rgba(255, 255, 255, 0.07) !important; 
 }
 .admin-panel__table-row--disabled {
     opacity: 0.7;
     cursor: not-allowed;
-    background-color: transparent !important; /* Sin hover */
+    background-color: transparent !important; 
 }
-/* --- FIN NUEVO --- */
 
 
 /* --- BOTONES (BEM) --- */
@@ -322,6 +321,8 @@ tbody tr:hover {
   border-color: #e76f51;
 }
 
+/* --- ESTILO DE BOTÓN APROBAR ELIMINADO --- */
+
 /* --- FORMULARIO (BEM) --- */
 .admin-panel__form-section h2 {
   color: var(--color-texto-principal);
@@ -337,7 +338,7 @@ tbody tr:hover {
   flex-direction: column;
 }
 .admin-panel__form-group label {
-  color: var(--color-texto-secundario);
+  color: var(--texto-secundario);
   margin-bottom: 8px;
   font-size: 0.875rem;
   font-weight: 500;
@@ -555,6 +556,8 @@ body.claro .admin-panel__table-row--disabled {
     opacity: 0.8;
 }
 /* --- FIN NUEVO --- */
+
+/* --- ESTILO MODO CLARO BOTÓN APROBAR ELIMINADO --- */
 
 /* --- ESTILOS MODO CLARO PARA CARGA DE ARCHIVOS --- */
 body.claro .form-hint {

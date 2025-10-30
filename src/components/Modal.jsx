@@ -1,7 +1,8 @@
 import React from 'react';
 import '../css/components/Modal.css'; // Crearemos este archivo CSS
 
-function Modal({ isOpen, onClose, title, message, type = 'info' }) {
+// --- MODIFICADO: Recibe 'onConfirm' desde modalState ---
+function Modal({ isOpen, onClose, title, message, type = 'info', onConfirm }) {
   if (!isOpen) {
     return null;
   }
@@ -14,11 +15,27 @@ function Modal({ isOpen, onClose, title, message, type = 'info' }) {
         return 'bi bi-x-octagon-fill error';
       case 'warning':
         return 'bi bi-exclamation-triangle-fill warning';
+      // --- MODIFICADO: 'danger' y 'confirm' usan íconos de 'warning' o 'error' ---
+      case 'danger':
+        return 'bi bi-exclamation-triangle-fill error'; // Icono rojo para peligro
+      case 'confirm':
+        return 'bi bi-question-circle-fill info'; // Icono azul para confirmar
       case 'info':
       default:
         return 'bi bi-info-circle-fill info';
     }
   };
+
+  // --- NUEVO: Manejador de confirmación ---
+  const handleConfirm = () => {
+    if (typeof onConfirm === 'function') {
+      onConfirm();
+    }
+    onClose(); // Cierra el modal después de confirmar
+  };
+
+  // --- NUEVO: Tipos que muestran dos botones ---
+  const hasConfirmButtons = type === 'danger' || type === 'confirm';
 
   return (
     <div className="custom-modal-overlay" onClick={onClose}>
@@ -34,9 +51,25 @@ function Modal({ isOpen, onClose, title, message, type = 'info' }) {
           <p>{message}</p>
         </div>
         <div className="custom-modal-footer">
-          <button className="custom-modal-confirm-button button primary" onClick={onClose}>
-            Entendido
-          </button>
+          {/* --- LÓGICA DE BOTONES MODIFICADA --- */}
+          {hasConfirmButtons ? (
+            <>
+              <button className="custom-modal-cancel-button button secondary" onClick={onClose}>
+                Cancelar
+              </button>
+              <button 
+                className={`custom-modal-confirm-button button ${type === 'danger' ? 'danger' : 'primary'}`} 
+                onClick={handleConfirm}
+              >
+                Confirmar
+              </button>
+            </>
+          ) : (
+            <button className="custom-modal-confirm-button button primary" onClick={onClose}>
+              Entendido
+            </button>
+          )}
+          {/* --- FIN LÓGICA MODIFICADA --- */}
         </div>
       </div>
     </div>

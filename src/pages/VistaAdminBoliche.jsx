@@ -25,14 +25,22 @@ function VistaAdminBoliche() {
   const [nuevoComprobanteLugar, setNuevoComprobanteLugar] = useState(null);
   const [nuevoComprobanteLugarNombre, setNuevoComprobanteLugarNombre] = useState(null);
 
-  // Datos simulados para lugares y estadísticas
-  const lugaresAprobados = [
-    { id: 'lugar-1', nombre: nombreBoliche, direccion: direccionBoliche, estado: 'Verificado' }, // El principal
-    { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA', estado: 'Verificado' }
-  ];
-  const lugaresPendientes = [
-    { id: 'lugar-3', nombre: 'Salón XYZ', direccion: 'Calle Falsa 123, Avellaneda', estado: 'Pendiente' }
-  ];
+  // --- MODIFICADO: Datos ahora en useState para ser dinámicos ---
+  const [eventos, setEventos] = useState([
+    { id: 'evt-1', nombre: 'Fiesta Electrónica', lugar: 'Nikki Club', fecha: '18 Oct', vendidos: '350 / 400', ingresos: '$ 1,75M', estado: 'Activo' },
+    { id: 'evt-2', nombre: 'Noche Reggaetón', lugar: 'Estadio Geba', fecha: '25 Oct', vendidos: '280 / 350', ingresos: '$ 1,12M', estado: 'Desactivado' }
+  ]);
+
+  const [lugares, setLugares] = useState([
+    { id: 'lugar-1', nombre: nombreBoliche, direccion: direccionBoliche, estado: 'Verificado', isPrincipal: true },
+    { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA', estado: 'Verificado', isPrincipal: false },
+    { id: 'lugar-3', nombre: 'Salón XYZ', direccion: 'Calle Falsa 123, Avellaneda', estado: 'Pendiente', isPrincipal: false }
+  ]);
+  // --- FIN MODIFICADO ---
+
+  // Arrays derivados (se actualizan solos cuando 'lugares' cambia)
+  const lugaresAprobados = lugares.filter(l => l.estado === 'Verificado');
+  const lugaresPendientes = lugares.filter(l => l.estado === 'Pendiente');
 
 
   // Manejador de navegación
@@ -52,20 +60,22 @@ function VistaAdminBoliche() {
     showModal('Configuración Guardada', 'Los cambios han sido guardados.', 'success');
   };
 
-  // Eliminar Evento (sin cambios)
-  const handleEliminarEvento = (nombreEvento) => {
-      showModal('Confirmar Eliminación', `¿Eliminar "${nombreEvento}"?`, 'warning', () => {
-          console.log(`Eliminando: ${nombreEvento}`);
+  // --- MODIFICADO: Funcionalidad Eliminar Evento ---
+  const handleEliminarEvento = (eventoId, nombreEvento) => {
+      // --- CAMBIO DE TIPO DE MODAL ---
+      showModal('Confirmar Eliminación', `¿Eliminar "${nombreEvento}"?`, 'danger', () => { 
+          setEventos(prevEventos => prevEventos.filter(evento => evento.id !== eventoId));
+          console.log(`Eliminando evento: ${eventoId}`);
           showModal('Evento Eliminado', `"${nombreEvento}" ha sido eliminado.`, 'info');
       });
   };
+  // --- FIN MODIFICADO ---
 
   // Manejador para escanear QR (sin cambios)
   const handleEscanearQR = async () => {
       let qrDataObtenida = null;
       const isMobile = /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
       if (isMobile) {
-          console.log("Simulando apertura de cámara en móvil...");
           qrDataObtenida = prompt("Simulación Cámara Móvil:\n(En una app real se usaría la cámara)\nIngresa los datos del QR:");
       } else {
           qrDataObtenida = prompt("Escaner QR Escritorio:\nIngresa el código QR manualmente:");
@@ -87,10 +97,10 @@ function VistaAdminBoliche() {
   };
   const handleLugarFileChange = (e) => {
       const file = e.target.files[0];
-      if (!file) { /*...*/ return; }
+      if (!file) { return; }
       if (!file.type.startsWith("image/") && file.type !== 'application/pdf') {
           showModal("Archivo Inválido", "Sube una imagen (JPG, PNG) o un PDF.", "error");
-          e.target.value = null; /*...*/ return;
+          e.target.value = null; return;
       }
       setNuevoComprobanteLugar(file);
       setNuevoComprobanteLugarNombre(file.name);
@@ -101,7 +111,17 @@ function VistaAdminBoliche() {
           showModal("Campos Incompletos", "Debes completar la dirección y subir el comprobante.", "warning");
           return;
       }
-      console.log("Enviando nuevo lugar para verificación...");
+      
+      // Simulación de añadir a la lista de pendientes
+      const nuevoLugar = {
+          id: `lugar-${Date.now()}`,
+          nombre: `Nuevo Lugar (${nuevaDireccionLugar.split(',')[0]})`,
+          direccion: nuevaDireccionLugar,
+          estado: 'Pendiente',
+          isPrincipal: false
+      };
+      setLugares(prevLugares => [...prevLugares, nuevoLugar]);
+
       showModal("Solicitud Enviada", "El nuevo lugar ha sido enviado a verificación.", "success");
       setNuevaDireccionLugar('');
       setNuevoComprobanteLugar(null);
@@ -118,6 +138,30 @@ function VistaAdminBoliche() {
       }
   };
 
+  // --- MODIFICADO: Manejadores de acciones para Lugares ---
+  const handleEditarLugar = (lugar) => {
+      showModal('Editar Lugar', `Simulando edición para "${lugar.nombre}".`, 'info');
+      console.log("Editando lugar:", lugar.id);
+  };
+
+  const handleEliminarLugar = (lugarId, nombreLugar) => {
+      const lugar = lugares.find(l => l.id === lugarId);
+      if (lugar && lugar.isPrincipal) { // Evitar borrar el lugar principal
+          showModal('Acción no permitida', 'No puedes eliminar el lugar principal de tu cuenta.', 'error');
+          return;
+      }
+      
+      // --- CAMBIO DE TIPO DE MODAL ---
+      showModal('Confirmar Eliminación', `¿Eliminar/Rechazar el lugar "${nombreLugar}"?`, 'danger', () => {
+          setLugares(prevLugares => prevLugares.filter(l => l.id !== lugarId));
+          console.log(`Eliminando lugar: ${lugarId}`);
+          showModal('Lugar Eliminado', `"${nombreLugar}" ha sido eliminado.`, 'info');
+      });
+  };
+
+  // --- FUNCIÓN 'handleAprobarLugar' ELIMINADA ---
+  // --- FIN MODIFICADO ---
+
   // Componente interno para mostrar estadísticas (sin cambios)
   const EstadisticaContenido = ({ tipo }) => {
       let statsData = { tickets: '0', ingresos: '$ 0', ocupacion: '0%' };
@@ -126,12 +170,14 @@ function VistaAdminBoliche() {
       if (tipo === 'general') {
           statsData = { tickets: '1,250', ingresos: '$ 5,8M', ocupacion: '85%' };
           nombreLugar = "General";
-      } else if (tipo === 'lugar-1') { // Nikki Club
-          statsData = { tickets: '800', ingresos: '$ 3,2M', ocupacion: '90%' };
-          nombreLugar = lugaresAprobados.find(l => l.id === tipo)?.nombre;
-      } else if (tipo === 'lugar-2') { // Estadio Geba
-          statsData = { tickets: '450', ingresos: '$ 2,6M', ocupacion: '80%' };
-          nombreLugar = lugaresAprobados.find(l => l.id === tipo)?.nombre;
+      } else {
+          const lugar = lugaresAprobados.find(l => l.id === tipo);
+          nombreLugar = lugar ? lugar.nombre : 'Desconocido';
+          if (tipo === 'lugar-1') { 
+              statsData = { tickets: '800', ingresos: '$ 3,2M', ocupacion: '90%' };
+          } else if (tipo === 'lugar-2') {
+              statsData = { tickets: '450', ingresos: '$ 2,6M', ocupacion: '80%' };
+          }
       }
 
       return (
@@ -209,7 +255,7 @@ function VistaAdminBoliche() {
         </section>
 
 
-        {/* --- SECCIÓN EVENTOS (MODIFICADA) --- */}
+        {/* Sección Eventos (sin cambios) */}
         <section id="section-events" className={`admin-panel__section ${seccionActiva === 'eventos' ? 'admin-panel__section--active' : ''}`}>
           <div className="admin-panel__header">
               <h1> <i className="fas fa-calendar-alt"></i> Tus Eventos </h1>
@@ -224,38 +270,48 @@ function VistaAdminBoliche() {
                     <th>Fecha</th> 
                     <th>Vendidos</th> 
                     <th>Ingresos</th> 
-                    <th>Estado</th> {/* <-- NUEVA COLUMNA */}
+                    <th>Estado</th>
                     <th>Acciones</th> 
                   </tr> 
                 </thead>
                 <tbody>
-                  <tr> 
-                    <td>Fiesta Electrónica</td> 
-                    <td>{nombreBoliche}</td>
-                    <td>18 Oct</td> 
-                    <td>350 / 400</td> 
-                    <td>$ 1,75M</td> 
-                    {/* --- NUEVO CAMPO DE ESTADO --- */}
-                    <td><span style={{color: 'var(--color-primario)', fontWeight: 'bold'}}>Activo</span></td>
-                    {/* --- FIN NUEVO CAMPO --- */}
-                    <td className="admin-panel__table-actions"> <Link to="/editar-evento/1" className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar"><i className="fas fa-pencil-alt"></i></Link> <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Eliminar" onClick={() => handleEliminarEvento('Fiesta Electrónica')} ><i className="fas fa-trash-alt"></i></button> </td> 
-                  </tr>
-                  <tr> 
-                    <td>Noche Reggaetón</td> 
-                    <td>Estadio Geba</td>
-                    <td>25 Oct</td> 
-                    <td>280 / 350</td> 
-                    <td>$ 1,12M</td> 
-                    {/* --- NUEVO CAMPO DE ESTADO --- */}
-                    <td><span style={{color: '#f4a261', fontWeight: 'bold'}}>Desactivado</span></td>
-                    {/* --- FIN NUEVO CAMPO --- */}
-                    <td className="admin-panel__table-actions"> <Link to="/editar-evento/2" className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar"><i className="fas fa-pencil-alt"></i></Link> <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Eliminar" onClick={() => handleEliminarEvento('Noche Reggaetón')}> <i className="fas fa-trash-alt"></i></button> </td> 
-                  </tr>
+                  {eventos.map(evento => (
+                    <tr key={evento.id}> 
+                      <td>{evento.nombre}</td> 
+                      <td>{evento.lugar}</td>
+                      <td>{evento.fecha}</td> 
+                      <td>{evento.vendidos}</td> 
+                      <td>{evento.ingresos}</td> 
+                      <td>
+                        {evento.estado === 'Activo' ? (
+                          <span style={{color: 'var(--color-primario)', fontWeight: 'bold'}}>Activo</span>
+                        ) : (
+                          <span style={{color: '#f4a261', fontWeight: 'bold'}}>Desactivado</span>
+                        )}
+                      </td>
+                      <td className="admin-panel__table-actions"> 
+                        <Link to={`/editar-evento/${evento.id}`} className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar">
+                          <i className="fas fa-pencil-alt"></i>
+                        </Link> 
+                        <button 
+                          className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" 
+                          title="Eliminar" 
+                          onClick={() => handleEliminarEvento(evento.id, evento.nombre)}
+                        >
+                          <i className="fas fa-trash-alt"></i>
+                        </button> 
+                      </td> 
+                    </tr>
+                  ))}
+                  {eventos.length === 0 && (
+                      <tr>
+                          <td colSpan="7" style={{textAlign: 'center', color: 'var(--texto-secundario)'}}>No tienes eventos activos.</td>
+                      </tr>
+                  )}
                 </tbody>
               </table>
             </div>
         </section>
-        {/* --- FIN SECCIÓN EVENTOS --- */}
 
         {/* Sección Escanear Entradas (sin cambios) */}
         <section id="section-scan" className={`admin-panel__section ${seccionActiva === 'escanear' ? 'admin-panel__section--active' : ''}`}>
@@ -284,19 +340,19 @@ function VistaAdminBoliche() {
             </div>
         </section>
 
-        {/* Sección Gestionar Lugares (sin cambios) */}
+        {/* --- SECCIÓN GESTIONAR LUGARES (MODIFICADA) --- */}
         <section id="section-places" className={`admin-panel__section ${seccionActiva === 'lugares' ? 'admin-panel__section--active' : ''}`}>
             <div className="admin-panel__header">
               <h1> <i className="fas fa-map-marker-alt"></i> Gestionar Lugares </h1>
             </div>
 
+            {/* Formulario para agregar nuevo lugar (sin cambios) */}
             <form className="admin-panel__form" onSubmit={handleLugarFormSubmit}>
               <div className="admin-panel__form-section">
                 <h2> <i className="fas fa-plus-circle"></i> Agregar Nuevo Lugar a Verificar </h2>
                 <p className="form-hint" style={{margin: '-20px 0 20px 0', fontSize: '0.9rem', color: 'var(--texto-secundario)'}}>
                     Agrega un nuevo establecimiento. Será verificado antes de poder crear eventos en él.
                 </p>
-
                 <div className="admin-panel__form-group">
                   <label htmlFor="lugar-direccion">Dirección Completa del Lugar *</label>
                   <input
@@ -309,7 +365,6 @@ function VistaAdminBoliche() {
                     required
                   />
                 </div>
-
                 <div className="admin-panel__form-group">
                     <label htmlFor="lugar-comprobante-input" className="file-upload-button">
                         <i className="fas fa-file-upload"></i> 
@@ -324,7 +379,6 @@ function VistaAdminBoliche() {
                       required 
                       style={{ display: 'none' }}
                     />
-                    
                     {nuevoComprobanteLugarNombre && (
                       <div className="file-name-preview">
                         <i className="fas fa-file-alt"></i> {nuevoComprobanteLugarNombre}
@@ -334,7 +388,6 @@ function VistaAdminBoliche() {
                         Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
                     </p>
                 </div>
-
                 <div className="admin-panel__form-actions" style={{borderTop: 'none', paddingTop: '10px'}}>
                    <button type="submit" className="admin-panel__btn admin-panel__btn--primary">
                       <i className="fas fa-paper-plane"></i> Enviar a Verificación
@@ -343,11 +396,12 @@ function VistaAdminBoliche() {
               </div>
             </form>
             
+            {/* Listado de Lugares (MODIFICADO) */}
             <div className="admin-panel__form-section" style={{marginTop: '2rem'}}>
                  <h2> <i className="fas fa-check-circle"></i> Lugares </h2>
                  <div className="admin-panel__table-wrapper">
                     <table>
-                        <thead> <tr> <th>Nombre</th> <th>Dirección</th> <th>Estado</th> </tr> </thead>
+                        <thead> <tr> <th>Nombre</th> <th>Dirección</th> <th>Estado</th> <th>Acciones</th> </tr> </thead>
                         <tbody>
                             {lugaresAprobados.map(lugar => (
                                 <tr 
@@ -356,23 +410,44 @@ function VistaAdminBoliche() {
                                     className="admin-panel__table-row--clickable"
                                     title="Ver estadísticas de este lugar"
                                 >
-                                    <td>{lugar.nombre} {lugar.id === 'lugar-1' ? '(Principal)' : ''}</td>
+                                    <td>{lugar.nombre} {lugar.isPrincipal ? '(Principal)' : ''}</td>
                                     <td>{lugar.direccion}</td>
                                     <td><span style={{color: 'var(--color-primario)', fontWeight: 'bold'}}>{lugar.estado}</span></td>
+                                    <td className="admin-panel__table-actions">
+                                        <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar" onClick={(e) => { e.stopPropagation(); handleEditarLugar(lugar); }}>
+                                            <i className="fas fa-pencil-alt"></i>
+                                        </button>
+                                        <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Eliminar" onClick={(e) => { e.stopPropagation(); handleEliminarLugar(lugar.id, lugar.nombre); }}>
+                                            <i className="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
                                 </tr>
                             ))}
+                            {/* --- BOTÓN DE APROBAR ELIMINADO --- */}
                             {lugaresPendientes.map(lugar => (
                                 <tr key={lugar.id} className="admin-panel__table-row--disabled"> 
                                     <td>{lugar.nombre}</td> 
                                     <td>{lugar.direccion}</td> 
                                     <td><span style={{color: '#f4a261', fontWeight: 'bold'}}>{lugar.estado}</span></td> 
+                                    <td className="admin-panel__table-actions">
+                                        <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Rechazar" onClick={() => handleEliminarLugar(lugar.id, lugar.nombre)}>
+                                            <i className="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
                                 </tr>
                             ))}
+                             {lugares.length === 0 && (
+                                <tr>
+                                    <td colSpan="4" style={{textAlign: 'center', color: 'var(--texto-secundario)'}}>No tienes lugares registrados.</td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
                  </div>
             </div>
         </section>
+        {/* --- FIN SECCIÓN GESTIONAR LUGARES --- */}
+
 
         {/* Sección Configuración (sin cambios) */}
         <section id="section-config" className={`admin-panel__section ${seccionActiva === 'configuracion' ? 'admin-panel__section--active' : ''}`}>

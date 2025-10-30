@@ -5,15 +5,27 @@ export const useModal = () => {
     isOpen: false,
     title: '',
     message: '',
-    type: 'info', // 'info', 'success', 'warning', 'error'
+    type: 'info',
+    onConfirm: null, // <-- AÑADIDO
   });
 
-  const showModal = useCallback((title, message, type = 'info') => {
-    setModalState({ isOpen: true, title, message, type });
+  // --- MODIFICADO: Añadido 'onConfirmCallback' ---
+  const showModal = useCallback((title, message, type = 'info', onConfirmCallback = null) => {
+    setModalState({ 
+        isOpen: true, 
+        title, 
+        message, 
+        type, 
+        onConfirm: onConfirmCallback // <-- AÑADIDO
+    });
   }, []);
 
   const hideModal = useCallback(() => {
-    setModalState((prev) => ({ ...prev, isOpen: false }));
+    setModalState((prev) => ({ 
+        ...prev, 
+        isOpen: false, 
+        onConfirm: null // <-- AÑADIDO (limpiar al cerrar)
+    }));
   }, []);
 
   return {
