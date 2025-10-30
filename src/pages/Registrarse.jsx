@@ -17,20 +17,15 @@ function Registrarse() {
     fechaNacimiento: "", 
     email: "",
     celular: "",
-    dni: "", // DNI añadido de acuerdo a la nueva descripción
-    localidad: "CAPITAL", // Agregar localidad con valor por defecto
+    dni: "",
+    localidad: "CAPITAL",
     password: "",
     confirmPassword: "",
     username: "",
-    // profilePic: null, // Para la foto de perfil - DESACTIVADO
   });
-  // const [profilePicPreview, setProfilePicPreview] = useState(null); // Para previsualizar la foto - DESACTIVADO
-  const [error, setError] = useState(""); // Estado para mensajes de error
-  const [cargando, setCargando] = useState(false); // Estado para controlar el loading
-  const totalSteps = 4; // Número total de pasos
-
-  // Estados para el modal de foto de perfil - DESACTIVADO
-  // const [isModalOpen, setIsModalOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const totalSteps = 4;
 
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -42,29 +37,6 @@ function Registrarse() {
       [name]: value,
     }));
   };
-
-  // Manejadores para el modal de foto de perfil - DESACTIVADO
-  /*
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
-
-  const handleSelectPic = (selectedFile) => {
-    // selectedFile es un File object (JPG) que viene del modal
-    setFormData((prevData) => ({
-      ...prevData,
-      profilePic: selectedFile,
-    }));
-
-    // Crear previsualización
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setProfilePicPreview(reader.result);
-    };
-    reader.readAsDataURL(selectedFile);
-
-    handleCloseModal();
-  };
-  */
 
   const nextStep = () => {
     // ... (Lógica de nextStep sin cambios)

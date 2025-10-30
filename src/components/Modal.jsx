@@ -26,21 +26,28 @@ function Modal({ isOpen, onClose, title, message, type = 'info', onConfirm }) {
     }
   };
 
-  // --- NUEVO: Manejador de confirmación ---
+  // --- MODIFICADO: Manejador que ejecuta el callback Y cierra el modal ---
+  const handleClose = () => {
+    onClose(); // Cierra el modal primero
+    if (typeof onConfirm === 'function') {
+      onConfirm(); // Ejecuta el callback después de cerrar
+    }
+  };
+
   const handleConfirm = () => {
     if (typeof onConfirm === 'function') {
       onConfirm();
     }
-    onClose(); // Cierra el modal después de confirmar
+    onClose();
   };
 
   // --- NUEVO: Tipos que muestran dos botones ---
   const hasConfirmButtons = type === 'danger' || type === 'confirm';
 
   return (
-    <div className="custom-modal-overlay" onClick={onClose}>
+    <div className="custom-modal-overlay" onClick={handleClose}>
       <div className="custom-modal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="custom-modal-close-button" onClick={onClose}>
+        <button className="custom-modal-close-button" onClick={handleClose}>
           <i className="bi bi-x-lg"></i>
         </button>
         <div className="custom-modal-header">
@@ -65,7 +72,7 @@ function Modal({ isOpen, onClose, title, message, type = 'info', onConfirm }) {
               </button>
             </>
           ) : (
-            <button className="custom-modal-confirm-button button primary" onClick={onClose}>
+            <button className="custom-modal-confirm-button button primary" onClick={handleClose}>
               Entendido
             </button>
           )}
