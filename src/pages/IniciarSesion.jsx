@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react'; 
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../css/Login-and-Register/IniciarSesion.css';
+import { ModalContext } from '../App'; 
 
 function IniciarSesion() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
+    const [showPassword, setShowPassword] = useState(false); 
     const [cargando, setCargando] = useState(false);
     
     const { login } = useAuth();
     const navigate = useNavigate();
+    const { showModal } = useContext(ModalContext); 
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        setError('');
         setCargando(true);
 
         const resultado = await login(username, password);
@@ -22,7 +23,7 @@ function IniciarSesion() {
         if (resultado.exito) {
             navigate('/');
         } else {
-            setError(resultado.mensaje);
+            showModal("Error al Iniciar Sesión", resultado.mensaje || "Usuario o contraseña incorrectos", "error"); 
         }
         
         setCargando(false);
@@ -58,26 +59,42 @@ function IniciarSesion() {
                         alt="Logo paleta"
                     />
                     <form className="formulario" onSubmit={handleSubmit}>
-                        <h1>Iniciar sesión</h1>
                         
-                        {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
+                        {/* --- CAMBIO AQUÍ: H1 REEMPLAZADO --- */}
+                        <div className="form-title">
+                          <h2>Iniciar Sesión</h2>
+                          <p><span>¡Hola de nuevo!</span> Te estábamos esperando.</p>
+                        </div>
+                        {/* --- FIN CAMBIO --- */}
                         
-                        <input
-                            className="input input-email"
-                            type="text"
-                            placeholder="Usuario"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                        />
-                        <input
-                            className="input input-contraseña"
-                            type="password"
-                            placeholder="Contraseña"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
+                        <div className="input-wrapper">
+                            <i className="bi bi-person input-icon"></i>
+                            <input
+                                className="input input-email"
+                                type="text"
+                                placeholder="Usuario"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="input-wrapper">
+                             <i className="bi bi-lock input-icon"></i>
+                            <input
+                                className="input input-contraseña"
+                                type={showPassword ? "text" : "password"} 
+                                placeholder="Contraseña"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                            <i 
+                                className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} password-toggle-icon`}
+                                onClick={() => setShowPassword(!showPassword)} 
+                            ></i>
+                        </div>
+
                         <Link to="/recuperar-contrasena">Olvidé mi contraseña</Link>
                         <button type="submit" disabled={cargando}>
                             {cargando ? 'Iniciando...' : 'Iniciar sesión'}

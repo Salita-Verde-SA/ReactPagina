@@ -140,7 +140,7 @@ body.claro .inicio {
   position: absolute;
   z-index: 10;
   top: 5%;
-  left: 95%;
+  left: 100%;
   transform: translate(-50%, -50%);
 }
 
@@ -157,38 +157,135 @@ body.claro .inicio {
 
 /* Título de inicio */
 .inicio h1 {
+  /* --- CAMBIO AQUÍ --- */
+  display: none; /* Ocultamos el H1 original */
+  /* --- FIN CAMBIO --- */
   margin-bottom: 20px;
   font-size: 33px;
   color: #0c7a2c;
 }
 
-/* (El resto de tus estilos .formulario, .input, a, button, @media se mantienen igual) */
-.formulario .input {
-  width: 90%;
-  padding: 15px;
-  border: none;
-  border-bottom: 2px solid #327d32;
-  margin: 10px auto;
-  font-size: 16px;
-  background: transparent;
-  transition: all 0.3s ease;
-  color: #232323;
+/* --- NUEVOS ESTILOS: Título del Formulario --- */
+.formulario .form-title {
+  width: 90%; /* Coincide con el ancho de .input-wrapper */
+  text-align: left;
+  margin: 0 auto 15px auto; /* Centrado y con margen inferior */
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(0, 100, 0, 0.2);
 }
 
+.formulario .form-title h2 {
+  font-size: 28px;
+  color: #0c7a2c;
+  margin: 0;
+  font-weight: 700;
+}
+
+.formulario .form-title p {
+  font-size: 15px;
+  color: #333;
+  margin: 5px 0 0 0;
+}
+
+.formulario .form-title p span {
+  font-weight: 600;
+  color: #000;
+}
+
+/* Modo claro para el nuevo título */
+body.claro .formulario .form-title h2 {
+  color: #00a040;
+}
+body.claro .formulario .form-title p {
+  color: #555;
+}
+body.claro .formulario .form-title p span {
+  color: #111;
+}
+body.claro .formulario .form-title {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+/* --- FIN NUEVOS ESTILOS --- */
+
+
+/* --- CAMBIOS AQUÍ --- */
+
+/* Contenedor para input + icono */
+.input-wrapper {
+  position: relative;
+  width: 90%;
+  margin: 10px auto; /* <-- Reducido margen vertical */
+}
+
+/* Icono a la izquierda */
+.input-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555; /* Color de icono */
+  z-index: 2;
+  font-size: 1.1rem;
+}
+
+/* Icono de contraseña (ojito) a la derecha */
+.password-toggle-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 1.2rem;
+  transition: color 0.2s ease;
+}
+.password-toggle-icon:hover {
+  color: #0c7a2c;
+}
+
+
+/* Estilo de input modernizado */
+.formulario .input {
+  width: 100%; /* Ocupa el 100% del wrapper */
+  padding: 12px 15px 12px 45px; /* <-- Reducido padding T/B a 12px */
+  border: 1px solid #ffffff88; /* Borde sutil */
+  border-bottom: 2px solid #327d32; /* Mantenemos el borde inferior verde */
+  margin: 0; /* Quitamos margen (ahora está en el wrapper) */
+  font-size: 16px;
+  background: #ffffffaa; /* Fondo blanco semi-transparente */
+  transition: all 0.3s ease;
+  color: #232323;
+  border-radius: 10px; /* Bordes redondeados */
+  box-sizing: border-box; /* Importante para el padding */
+}
+
+/* Ajuste para el input de contraseña (padding derecho para el ojito) */
+.formulario .input.input-contraseña {
+  padding-right: 45px;
+}
 
 
 body.claro .formulario .input {
+  border-color: #00000033;
   border-bottom-color: #aaa;
+  background: #ffffffdd;
 }
 
 .formulario input:focus {
-  border-color: #00c853;
+  border-color: #00c853; /* Borde verde al hacer foco */
+  background: #fff;
   outline: none;
+  box-shadow: 0 0 10px rgba(4, 153, 41, 0.2); /* Sombra sutil */
 }
 
 body.claro .formulario input:focus {
   border-color: #00c853;
+  box-shadow: 0 0 10px rgba(4, 153, 41, 0.2);
 }
+
+/* --- FIN CAMBIOS --- */
+
 
 .formulario a {
   display: block;
@@ -288,12 +385,43 @@ body.claro .formulario button:hover {
   .inicio h1 {
     font-size: 28px;
   }
+  
+  /* --- NUEVO: Título responsivo --- */
+  .formulario .form-title {
+      width: calc(100% - 30px); /* Ajuste ancho wrapper móvil */
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+  }
+  .formulario .form-title h2 {
+      font-size: 24px;
+  }
+  .formulario .form-title p {
+      font-size: 14px;
+  }
+  /* --- FIN NUEVO --- */
 
   .formulario .input {
-    padding: 12px;
+    padding: 10px 12px 10px 40px; /* <-- Reducido padding T/B a 10px */
     font-size: 14px;
-    width: calc(100% - 30px);
+    width: 100%;
   }
+  
+  .input-wrapper {
+      width: calc(100% - 30px); /* Ajuste ancho wrapper móvil */
+  }
+  
+  .input-icon {
+      left: 12px;
+      font-size: 1rem;
+  }
+  .password-toggle-icon {
+      right: 12px;
+      font-size: 1.1rem;
+  }
+  .formulario .input.input-contraseña {
+    padding-right: 40px;
+  }
+
 
   .formulario a {
     font-size: 11px;

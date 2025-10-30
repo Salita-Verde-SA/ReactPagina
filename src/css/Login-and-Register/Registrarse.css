@@ -1,11 +1,52 @@
-/* ... (Tus estilos existentes de .fondo, .inicio, .formulario, etc. van aquí arriba) ... */
+/* ... (Estilos de fondo, header, etc. que Registrarse hereda o tiene) ... */
+
+/* --- NUEVO: Ocultar H1 y Añadir estilos de Título --- */
+.inicio-multistep h1 {
+    display: none;
+}
+
+/* --- CORRECCIÓN AQUÍ: Selector .form-title arreglado --- */
+/* (Ahora apunta a .inicio-multistep .form-title, no dentro de .formulario) */
+.inicio-multistep .form-title {
+  width: 90%; 
+  text-align: left;
+  margin: 0 auto 15px auto; 
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(0, 100, 0, 0.2);
+}
+.inicio-multistep .form-title h2 {
+  font-size: 28px;
+  color: #0c7a2c;
+  margin: 0;
+  font-weight: 700;
+}
+.inicio-multistep .form-title p {
+  font-size: 15px;
+  color: #333;
+  margin: 5px 0 0 0;
+}
+.inicio-multistep .form-title p span {
+  font-weight: 600;
+  color: #000;
+}
+body.claro .inicio-multistep .form-title h2 {
+  color: #00a040;
+}
+body.claro .inicio-multistep .form-title p {
+  color: #555;
+}
+body.claro .inicio-multistep .form-title p span {
+  color: #111;
+}
+body.claro .inicio-multistep .form-title {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+/* --- FIN CORRECCIÓN --- */
+
 
 /* --- NUEVOS ESTILOS PARA EL FORMULARIO MULTI-STEP --- */
-
-/* Ajustes opcionales a la caja principal si es necesario */
 .inicio-multistep {
-  margin-top: 30px; /* Reducir margen superior si el header es más simple */
-  /* Puedes ajustar padding si es necesario */
+  margin-top: 30px;
 }
 
 /* --- Barra de Progreso --- */
@@ -13,9 +54,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px; /* Espacio antes del formulario */
-  position: relative; /* Para la línea de progreso */
-  width: 80%; /* Ancho de la barra */
+  margin-bottom: 30px; 
+  position: relative; 
+  width: 80%; 
   margin-left: auto;
   margin-right: auto;
 }
@@ -28,7 +69,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: #555; /* Color inactivo */
+  background-color: #555; 
   color: #aaa;
   display: flex;
   justify-content: center;
@@ -37,7 +78,7 @@
   font-weight: bold;
   border: 2px solid #555;
   transition: all 0.4s ease;
-  z-index: 2; /* Encima de la línea */
+  z-index: 2; 
 }
 body.claro .progress-step {
   background-color: #ccc;
@@ -46,13 +87,13 @@ body.claro .progress-step {
 }
 
 .progress-step.active {
-  background-color: #00c853; /* Color activo (verde) */
+  background-color: #00c853; 
   border-color: #00c853;
   color: white;
-  transform: scale(1.1); /* Resaltar paso activo */
+  transform: scale(1.1); 
 }
 body.claro .progress-step.active {
-  background-color: #00a040; /* Verde más oscuro en claro */
+  background-color: #00a040; 
   border-color: #00a040;
   color: white;
 }
@@ -62,10 +103,10 @@ body.claro .progress-step.active {
     position: absolute;
     top: 50%;
     left: 0;
-    height: 4px; /* Grosor de la línea */
-    background-color: #00c853; /* Color de la línea activa */
+    height: 4px; 
+    background-color: #00c853; 
     transform: translateY(-50%);
-    z-index: 1; /* Detrás de los círculos */
+    z-index: 1; 
     transition: width 0.4s ease;
 }
 body.claro .progress-line {
@@ -79,7 +120,7 @@ body.claro .progress-line {
     left: 0;
     width: 100%;
     height: 4px;
-    background-color: #555; /* Color base inactivo */
+    background-color: #555; 
     transform: translateY(-50%);
     z-index: 0;
 }
@@ -90,15 +131,87 @@ body.claro .progress-bar::before {
 
 /* --- Contenido del Paso --- */
 .step-content {
-  margin-bottom: 25px; /* Espacio antes de los botones */
-  min-height: 150px; /* Altura mínima para evitar saltos */
+  margin-bottom: 25px; 
+  min-height: 150px; 
   display: flex;
   flex-direction: column;
-  gap: 15px; /* Espacio entre inputs del mismo paso */
 }
+
+/* --- AÑADIDO: Estilos de Input copiados de IniciarSesion.css --- */
+.step-content .input-wrapper {
+  position: relative;
+  width: 90%;
+  margin: 10px auto; /* Margen para los wrappers */
+}
+
+.input-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  z-index: 2;
+  font-size: 1.1rem;
+}
+
+.password-toggle-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 1.2rem;
+  transition: color 0.2s ease;
+}
+.password-toggle-icon:hover {
+  color: #0c7a2c;
+}
+
+/* Estilo de input (el selector .formulario .input también aplica a .formulario-multistep .input) */
+.formulario .input {
+  width: 100%; 
+  padding: 12px 15px 12px 45px; 
+  border: 1px solid #ffffff88; 
+  border-bottom: 2px solid #327d32; 
+  margin: 0; 
+  font-size: 16px;
+  background: #ffffffaa; 
+  transition: all 0.3s ease;
+  color: #232323;
+  border-radius: 10px; 
+  box-sizing: border-box; 
+}
+
+.formulario .input.input-contraseña,
+.formulario .input.input-contraseña-confirm {
+  padding-right: 45px;
+}
+
+body.claro .formulario .input {
+  border-color: #00000033;
+  border-bottom-color: #aaa;
+  background: #ffffffdd;
+}
+
+.formulario input:focus {
+  border-color: #00c853; 
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 10px rgba(4, 153, 41, 0.2); 
+}
+
+body.claro .formulario input:focus {
+  border-color: #00c853;
+  box-shadow: 0 0 10px rgba(4, 153, 41, 0.2);
+}
+/* --- FIN ESTILOS AÑADIDOS --- */
+
+
 .step-content h2 {
     font-size: 20px;
-    color: #0c7a2c; /* Título del paso en verde */
+    color: #0c7a2c; 
     margin-bottom: 10px;
     text-align: left;
 }
@@ -156,7 +269,7 @@ body.claro .btn-submit {
 
 .btn-next:hover,
 .btn-submit:hover {
-  background-color: #00a040; /* Verde más oscuro al pasar el ratón */
+  background-color: #00a040; 
   border-color: #00a040;
   
 }
@@ -189,54 +302,63 @@ body.claro .navigation-buttons button:disabled {
     justify-content: center;
     width: 150px;
     height: 150px;
-    border: 2px dashed #555;
-    border-radius: 50%; /* Círculo */
+    border: 2px solid #ffffff88; 
+    border-radius: 50%; 
     margin: 15px auto;
     cursor: pointer;
     transition: all 0.3s ease;
-    overflow: hidden; /* Para que la imagen no se salga */
-    background-color: rgba(0,0,0,0.1); /* Fondo ligero */
+    overflow: hidden; 
+    background-color: #ffffffaa; 
 }
 body.claro .profile-pic-label {
-    border-color: #ccc;
-    background-color: rgba(0,0,0,0.05);
+    border-color: #00000033;
+    background-color: #ffffffdd;
 }
 
 .profile-pic-label:hover {
     border-color: #00c853;
-    background-color: rgba(0, 200, 83, 0.05);
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(4, 153, 41, 0.2);
 }
 body.claro .profile-pic-label:hover {
-    border-color: #00a040;
-     background-color: rgba(0, 160, 64, 0.05);
+    border-color: #00c853;
 }
 
 .profile-pic-label span {
-    color: #aaa;
+    color: #555;
     font-size: 14px;
     text-align: center;
+    font-weight: 500;
 }
 body.claro .profile-pic-label span {
-    color: #777;
+    color: #555;
 }
+
+/* Icono de camara */
+.profile-pic-label .bi-camera {
+    font-size: 2.5rem;
+    color: #555;
+    margin-bottom: 5px;
+}
+body.claro .profile-pic-label .bi-camera {
+    color: #555;
+}
+
 
 .profile-pic-preview {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Asegura que la imagen cubra el círculo */
+    object-fit: cover; 
 }
-
-/* Ocultar el input[type=file] por defecto */
-/* .profile-pic-input { display: none; } */ /* Ya está inline style */
-
 
 /* --- Mensaje de error (contraseñas no coinciden) --- */
 .error-mensaje {
-    color: #ff5252; /* Rojo para errores */
+    color: #ff5252; 
     font-size: 13px;
     text-align: left;
-    margin-top: -10px; /* Acercarlo al input */
+    margin-top: -10px; 
     margin-bottom: 10px;
+    padding-left: 5%; 
 }
 body.claro .error-mensaje {
     color: #d32f2f;
@@ -260,8 +382,22 @@ body.claro .link-login-alt {
 
 /* --- Ajustes Responsive (Adaptar si es necesario) --- */
 @media (max-width: 480px) {
+    /* --- NUEVO: Título responsivo --- */
+    .inicio-multistep .form-title {
+        width: calc(100% - 30px); 
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+    .inicio-multistep .form-title h2 {
+        font-size: 24px;
+    }
+    .inicio-multistep .form-title p {
+        font-size: 14px;
+    }
+    /* --- FIN NUEVO --- */
+    
     .progress-bar {
-        width: 90%; /* Más ancho en móvil */
+        width: 90%; 
     }
     .progress-step {
         width: 25px;
@@ -277,6 +413,6 @@ body.claro .link-login-alt {
         height: 120px;
     }
     .step-content {
-        min-height: 180px; /* Puede necesitar más altura en móvil */
+        min-height: 1
     }
 }
