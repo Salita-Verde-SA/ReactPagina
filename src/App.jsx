@@ -50,7 +50,9 @@ import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 import UserProfile from "./pages/UserProfile"; // Perfil de otros usuarios
-
+import QuienesSomos from "./pages/QuienesSomos";
+import PoliticadeServicio from "./pages/PoliticadeServicio";
+import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 
 // Crea un contexto para el modal
 export const ModalContext = createContext(null);
@@ -215,6 +217,9 @@ function App() {
               <Route path="/autenticacion-dos-factores" element={<AutenticacionDosFactores />} />
               <Route path="/dispositivos-conectados" element={<DispositivosConectados />} />
               <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
+              <Route path="/politica-de-servicio" element={<PoliticadeServicio />} />
+              <Route path="/politica-de-devolucion" element={<PoliticaDevolucion />} />
+              <Route path="/quienes-somos" element={<QuienesSomos />} />
               <Route path="/vista-admin-boliche" element={<VistaAdminBoliche />} />
               <Route path="/vista-administrador" element={<VistaAdministrador />} />
               <Route path="/calendario" element={<MiCalendario />} />
