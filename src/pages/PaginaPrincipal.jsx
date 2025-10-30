@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react'; // Import React y hooks necesarios
+import React, { useState, useRef, useMemo, useEffect } from 'react'; // Import React y hooks necesarios
 import { Link } from 'react-router-dom';
 import { useLocalidad } from '../context/LocalidadContext';
 import '../css/Iniciar2-0.css'; // Mantenemos el CSS
@@ -217,7 +217,27 @@ function IniciarPrincipal() {
         // Cerrar acordeones si están abiertos
         setOpenAccordion(null);
     };
+    useEffect(() => {
+        // Creamos el elemento script
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jotfor.ms/agent/embedjs/019a35e6298e7fba98a93daa086316a91047/embed.js';
+        script.async = true; // Buena práctica para que no bloquee la carga
+        script.id = 'jotform-agent-script'; // Le damos un ID para encontrarlo
 
+        // Evitamos añadirlo si ya existe (importante)
+        if (!document.getElementById(script.id)) {
+            document.body.appendChild(script); // Lo añadimos al final del <body>
+        }
+
+        // Función de limpieza: se ejecuta cuando el componente se "desmonta"
+        return () => {
+            const existingScript = document.getElementById(script.id);
+            if (existingScript) {
+                // Si existe, lo eliminamos para limpiar
+                document.body.removeChild(existingScript);
+            }
+        };
+    }, []); // El array vacío [] asegura que esto se ejecute SÓLO UNA VEZ
 
     // --- FILTRADO DE EVENTOS (usando useMemo para optimizar) ---
     const eventosFiltrados = useMemo(() => {
@@ -240,6 +260,7 @@ function IniciarPrincipal() {
     return (
         <>
             {/* --- Acordeones Móviles (ACTUALIZADOS) --- */}
+            
             <div className="filtros-moviles">
                 {/* Acordeón Derecha (Lugares) */}
                 <div className="acordeon-contenedor">
