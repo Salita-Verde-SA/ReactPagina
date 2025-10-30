@@ -1,9 +1,9 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ModalContext } from '../App';
+import { ModalContext } from '../App'; // Asegúrate que la ruta a ModalContext sea correcta
 import '../css/AdminDeveloper/CrearEventoBoliche.css';
 
-// ... (Opciones predefinidas - sin cambios)
+// Opciones predefinidas
 const tiposEvento = [
   "Boliche", "Bar", "Festival", "Stand Up", "Concierto",
   "Obra de Teatro", "Degustacion", "Restaurant", "Centro Cultural",
@@ -25,8 +25,8 @@ function CrearEventoBoliche() {
     visible: true,
     entradasTotales: '',
     cobraEntrada: false,
-    tiposEntrada: [{ id: Date.now(), nombre: '', precio: '', cupo: '' }], // Usar Date.now() para ID inicial
-    generaQrUnico: false, // <-- NUEVO ESTADO PARA QR ÚNICO
+    tiposEntrada: [{ id: Date.now(), nombre: '', precio: '', cupo: '' }],
+    generaQrUnico: false,
     verificacionEdad: false,
     edadMinima: '',
     fotoEvento: null,
@@ -36,9 +36,14 @@ function CrearEventoBoliche() {
     colaboradoresTexto: '',
     tipoEvento: '',
     subtipoEvento: '',
+    // --- NUEVOS CAMPOS PARA VALIDACIÓN ---
+    direccionLugar: '',
+    cuitLugar: '',
+    comprobanteLugar: null,
+    comprobanteNombre: '', // Para mostrar el nombre del archivo
   });
 
-  // Efecto para calcular cupo total (sin cambios)
+  // Efecto para calcular cupo total
   useEffect(() => {
     if (formData.cobraEntrada && formData.tiposEntrada.length > 0) {
       const cupoCalculado = formData.tiposEntrada.reduce((total, tipo) => {
@@ -47,8 +52,6 @@ function CrearEventoBoliche() {
       }, 0);
       if (cupoCalculado > 0) {
            setFormData(prev => ({ ...prev, entradasTotales: cupoCalculado.toString() }));
-      } else {
-           // setFormData(prev => ({ ...prev, entradasTotales: '' })); // Opcional: vaciar si no hay cupos
       }
     }
   }, [formData.tiposEntrada, formData.cobraEntrada]);
@@ -64,8 +67,7 @@ function CrearEventoBoliche() {
           ...prev,
           tiposEntrada: [{ id: Date.now(), nombre: '', precio: '', cupo: '' }],
           aceptaMercadoPago: false,
-          generaQrUnico: false // <-- Resetear QR si no se cobra
-          // entradasTotales: ''
+          generaQrUnico: false
         }));
       }
       if (name === 'verificacionEdad' && !checked) setFormData(prev => ({ ...prev, edadMinima: '' }));
@@ -73,12 +75,22 @@ function CrearEventoBoliche() {
 
     } else if (type === 'file') {
       const file = files[0];
-      if (formData.fotoPreview) URL.revokeObjectURL(formData.fotoPreview);
-      setFormData(prev => ({
-        ...prev,
-        fotoEvento: file,
-        fotoPreview: file ? URL.createObjectURL(file) : null
-      }));
+      
+      if (name === 'fotoEvento') { // Lógica para poster del evento
+        if (formData.fotoPreview) URL.revokeObjectURL(formData.fotoPreview);
+        setFormData(prev => ({
+          ...prev,
+          fotoEvento: file,
+          fotoPreview: file ? URL.createObjectURL(file) : null
+        }));
+      } else if (name === 'comprobanteLugar') { // NUEVA LÓGICA para comprobante
+        setFormData(prev => ({
+          ...prev,
+          comprobanteLugar: file,
+          comprobanteNombre: file ? file.name : '' // Guardamos solo el nombre
+        }));
+      }
+
     } else if (type === 'number') {
       const numValue = value === '' ? '' : Math.max(0, parseInt(value, 10) || 0);
       setFormData(prev => ({ ...prev, [name]: numValue }));
@@ -89,7 +101,7 @@ function CrearEventoBoliche() {
     }
   };
 
-  // Handler para cambios en tipos de entrada (sin cambios)
+  // Handler para cambios en tipos de entrada
   const handleTipoEntradaChange = (index, field, value) => {
     const nuevosTipos = [...formData.tiposEntrada];
     let processedValue = value;
@@ -108,7 +120,7 @@ function CrearEventoBoliche() {
     setFormData(prev => ({ ...prev, tiposEntrada: nuevosTipos }));
   };
 
-  // Añadir tipo de entrada (sin cambios)
+  // Añadir tipo de entrada
   const addTipoEntrada = () => {
     setFormData(prev => ({
       ...prev,
@@ -116,7 +128,7 @@ function CrearEventoBoliche() {
     }));
   };
 
-  // Eliminar tipo de entrada (sin cambios)
+  // Eliminar tipo de entrada
   const removeTipoEntrada = (indexToRemove) => {
     if (formData.tiposEntrada.length <= 1) {
         showModal('Acción no permitida', 'Debe haber al menos un tipo de entrada si se cobra.', 'warning'); return;
@@ -127,10 +139,11 @@ function CrearEventoBoliche() {
     }));
   };
 
-  // Submit del formulario (actualizado para incluir generaQrUnico)
+  // Submit del formulario
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Validaciones (sin cambios en lógica, solo se añade generaQrUnico al objeto final)
+    
+    // Validaciones
     if (formData.cobraEntrada) {
         const tiposInvalidos = formData.tiposEntrada.some(tipo => !tipo.nombre.trim() || tipo.precio === '' || parseFloat(tipo.precio) <= 0);
         if (tiposInvalidos) { showModal('Error en Entradas', 'Todas las categorías de entrada deben tener nombre y un precio válido > 0.', 'error'); return; }
@@ -150,24 +163,32 @@ function CrearEventoBoliche() {
     if (formData.tipoEvento === 'Degustacion' && !formData.subtipoEvento) { showModal('Error', 'Selecciona el tipo de degustación.', 'warning'); return; }
     if (formData.tipoEvento === 'Restaurant' && !formData.subtipoEvento) { showModal('Error', 'Selecciona el tipo de restaurant.', 'warning'); return; }
 
+    // --- NUEVAS VALIDACIONES DE VERIFICACIÓN ---
+    if (!formData.direccionLugar.trim() || !formData.cuitLugar.trim()) {
+        showModal('Error en Verificación', 'Debes completar la Dirección y el CUIT del lugar.', 'error'); return;
+    }
+    if (!formData.comprobanteLugar) {
+        showModal('Error en Verificación', 'Debes subir un comprobante de domicilio o habilitación.', 'warning'); return;
+    }
+
     // Preparar datos para API
     const dataParaApi = new FormData();
     Object.keys(formData).forEach(key => {
         if (key === 'tiposEntrada') {
             dataParaApi.append(key, JSON.stringify(formData[key]));
-        } else if (key !== 'fotoPreview') {
+        } else if (key !== 'fotoPreview' && key !== 'comprobanteNombre') { // Excluir previews y nombres auxiliares
              dataParaApi.append(key, formData[key]);
         }
     });
 
-    console.log('Enviando datos del evento:', Object.fromEntries(dataParaApi)); // Log más limpio
+    console.log('Enviando datos del evento (con verificación):', Object.fromEntries(dataParaApi));
 
     showModal('Evento Creado', `El evento "${formData.titulo}" ha sido creado.`, 'success');
     setTimeout(() => navigate('/vista-admin-boliche'), 1500);
   };
 
-  // Renderiza opciones de subtipo (sin cambios)
-  const renderSubtipoOptions = () => { /* ... (código sin cambios) ... */
+  // Renderiza opciones de subtipo
+  const renderSubtipoOptions = () => {
         switch (formData.tipoEvento) {
             case 'Boliche': return ( <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required> <option value="">Selecciona género...</option> {generosMusicalesBoliche.map(gen => <option key={gen} value={gen}>{gen}</option>)} </select> );
             case 'Degustacion': return ( <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required> <option value="">Selecciona tipo...</option> {tiposDegustacion.map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)} </select> );
@@ -189,10 +210,10 @@ function CrearEventoBoliche() {
         <div className="form-grid-layout">
           {/* Columna Izquierda */}
           <div className="form-column">
+            
             {/* Tarjeta: Información Básica */}
             <div className="form-card">
               <h2><i className="fas fa-info-circle"></i> Información Básica</h2>
-              {/* ... (inputs título, descripción, fecha - sin cambios) ... */}
                <div className="admin-panel__form-group">
                 <label htmlFor="titulo">Título del Evento *</label>
                 <input type="text" id="titulo" name="titulo" value={formData.titulo} onChange={handleChange} required />
@@ -210,7 +231,6 @@ function CrearEventoBoliche() {
             {/* Tarjeta: Categoría */}
             <div className="form-card">
               <h2><i className="fas fa-tag"></i> Categoría</h2>
-              {/* ... (select tipoEvento y subtipoEvento - sin cambios) ... */}
               <div className="admin-panel__form-group">
                 <label htmlFor="tipoEvento">Tipo de Evento *</label>
                 <select id="tipoEvento" name="tipoEvento" value={formData.tipoEvento} onChange={handleChange} required>
@@ -231,10 +251,60 @@ function CrearEventoBoliche() {
               )}
             </div>
 
+            {/* --- NUEVA TARJETA: Verificación del Lugar --- */}
+            <div className="form-card">
+              <h2><i className="fas fa-building-check"></i> Verificación del Lugar</h2>
+              <p className="form-hint" style={{ marginTop: '-1rem', marginBottom: '1.5rem' }}>
+                Proporciona datos para validar la existencia y legitimidad del establecimiento.
+              </p>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="direccionLugar">Dirección Completa *</label>
+                <input 
+                  type="text" id="direccionLugar" name="direccionLugar" 
+                  value={formData.direccionLugar} onChange={handleChange} 
+                  placeholder="Ej: Av. Siempreviva 742, Springfield" required 
+                />
+              </div>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="cuitLugar">CUIT del Establecimiento *</label>
+                <input 
+                  type="text" id="cuitLugar" name="cuitLugar" 
+                  value={formData.cuitLugar} onChange={handleChange} 
+                  placeholder="Ej: 30-12345678-9" required 
+                />
+              </div>
+
+              <hr className="card-divider"/>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="comprobanteInput">Comprobante de Domicilio/Habilitación *</label>
+                <label htmlFor="comprobanteInput" className="file-upload-button">
+                    <i className="fas fa-file-invoice"></i> 
+                    {formData.comprobanteNombre ? 'Archivo Cargado' : 'Subir Comprobante'}
+                </label>
+                <input 
+                  type="file" id="comprobanteInput" name="comprobanteLugar" 
+                  accept=".pdf,.jpg,.jpeg,.png" // Aceptar PDF e imágenes
+                  onChange={handleChange} required style={{ display: 'none' }}
+                />
+                
+                {/* Mostramos el nombre del archivo en lugar de una preview de imagen */}
+                {formData.comprobanteNombre && (
+                  <div className="file-name-preview">
+                    <i className="fas fa-file-lines"></i> {formData.comprobanteNombre}
+                  </div>
+                )}
+                 <p className="form-hint">
+                    Sube una boleta de servicio (luz, agua), habilitación municipal o constancia de CUIT (PDF, JPG, PNG).
+                </p>
+              </div>
+            </div>
+
              {/* Tarjeta: Multimedia y Extras */}
             <div className="form-card">
               <h2><i className="fas fa-image"></i> Multimedia y Extras</h2>
-              {/* ... (input fotoEvento, preview, colaborador - sin cambios) ... */}
                <div className="admin-panel__form-group">
                 <label htmlFor="fotoEventoInput">Foto del Evento (Poster) *</label>
                 <label htmlFor="fotoEventoInput" className="file-upload-button">
@@ -288,7 +358,7 @@ function CrearEventoBoliche() {
                       <div key={tipo.id || index} className="tipo-entrada-item">
                         <input type="text" placeholder="Nombre (Ej: VIP)" value={tipo.nombre} onChange={(e) => handleTipoEntradaChange(index, 'nombre', e.target.value)} required />
                         <input type="number" placeholder="Precio (ARS)" value={tipo.precio} onChange={(e) => handleTipoEntradaChange(index, 'precio', e.target.value)} min="0.01" step="0.01" required />
-                        <input type="number" placeholder="Cupo (Opc.)" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" /> {/* Permitir 0 cupo? Mejor min 1 */}
+                        <input type="number" placeholder="Cupo (Opc.)" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" />
                         <button type="button" className="remove-tipo-btn" onClick={() => removeTipoEntrada(index)} disabled={formData.tiposEntrada.length <= 1} title="Eliminar categoría"> <i className="fas fa-trash-alt"></i> </button>
                       </div>
                     ))}
@@ -307,7 +377,7 @@ function CrearEventoBoliche() {
                         <label className="switch"> <input type="checkbox" id="aceptaMercadoPago" name="aceptaMercadoPago" checked={formData.aceptaMercadoPago} onChange={handleChange} /> <span className="slider round"></span> </label>
                         <span>{formData.aceptaMercadoPago ? 'Activado' : 'Desactivado'}</span>
                     </div>
-                    {/* --- NUEVO: Interruptor para QR Único --- */}
+                    {/* Interruptor para QR Único */}
                     <hr className="card-divider"/>
                     <div className="admin-panel__form-group inline-group">
                         <label htmlFor="generaQrUnico">Generar QR único por entrada:</label>
@@ -349,7 +419,6 @@ function CrearEventoBoliche() {
              {/* Tarjeta: Publicación */}
              <div className="form-card">
                  <h2><i className="fas fa-eye"></i> Publicación</h2>
-                 {/* ... (interruptor visible y hint - sin cambios) ... */}
                   <div className="admin-panel__form-group inline-group">
                     <label htmlFor="visible">Visible en la web:</label>
                     <label className="switch"> <input type="checkbox" id="visible" name="visible" checked={formData.visible} onChange={handleChange} /> <span className="slider round"></span> </label>
@@ -364,7 +433,6 @@ function CrearEventoBoliche() {
 
         {/* --- Acciones --- */}
         <div className="admin-panel__form-actions">
-          {/* ... (botones Crear y Cancelar - sin cambios) ... */}
            <button type="submit" className="admin-panel__btn admin-panel__btn--primary"> <i className="fas fa-save"></i> Crear Evento </button>
            <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary"> <i className="fas fa-times"></i> Cancelar </Link>
         </div>

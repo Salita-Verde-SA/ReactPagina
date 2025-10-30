@@ -197,8 +197,28 @@ body.claro .file-upload-button:hover { border-color: #999; color: #111; backgrou
 .image-preview-container { margin-top: 15px; max-width: 250px; border: 1px solid var(--color-borde); padding: 5px; border-radius: 8px; background-color: #000; }
 .image-preview { display: block; max-width: 100%; height: auto; border-radius: 4px; }
 
+/* --- NUEVO: Preview de Nombre de Archivo --- */
+.file-name-preview {
+    margin-top: 15px;
+    padding: 10px 15px;
+    background-color: var(--color-fondo-secundario, #252525);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde, 8px);
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    word-break: break-all; /* Para nombres de archivo largos */
+}
+body.claro .file-name-preview {
+    background-color: #f5f5f5;
+    border-color: #e0e0e0;
+    color: #555;
+}
 
-/* --- NUEVO: Sección Tipos de Entrada --- */
+
+/* --- Sección Tipos de Entrada --- */
 .tipos-entrada-section {
     margin-top: 1.5rem;
     padding-top: 1rem;
@@ -360,7 +380,7 @@ body.claro .form-hint {
         grid-template-columns: 1fr 1fr auto; /* Nombre y Precio/Cupo juntos, botón */
         row-gap: 5px; /* Espacio si se envuelven */
     }
-    .tipo-entrada-item input[placeholder="Cupo (Opcional)"] {
+    .tipo-entrada-item input[placeholder="Cupo (Opc.)"] {
         grid-column: 2 / 3; /* Poner Cupo debajo de Precio */
         grid-row: 2 / 3;
     }

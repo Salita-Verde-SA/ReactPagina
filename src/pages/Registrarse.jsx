@@ -1,37 +1,20 @@
-import { useState, useContext } from "react"; // Import useContext
+import { useState, useContext } from "react"; 
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las localidades
 // import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
 import "../css/Login-and-Register/Registrarse.css";
-// import "../css/ProfileUser/ProfilePicModal.css"; // CSS del modal - DESACTIVADO
-import { ModalContext } from "../App"; // Importa el contexto
-
-// Datos para las fotos predefinidas del modal - DESACTIVADO
-/* 
-const predefinedPics = [
-  { id: 'p1', url: '/img/Avatars/Avatar 1.jpg', alt: 'Avatar 1' },
-  { id: 'p2', url: '/img/Avatars/Avatar 2.jpg', alt: 'Avatar 2' },
-  { id: 'p3', url: '/img/Avatars/Avatar 3.jpg', alt: 'Avatar 3' },
-  { id: 'p4', url: '/img/Avatars/Avatar 4.jpg', alt: 'Avatar 4' },
-  { id: 'p5', url: '/img/Avatars/Avatar 5.jpg', alt: 'Avatar 5' },
-  { id: 'p6', url: '/img/Avatars/Avatar 6.jpg', alt: 'Avatar 6' },
-  { id: 'p7', url: '/img/Avatars/Avatar 7.jpg', alt: 'Avatar 7' },
-  { id: 'p8', url: '/img/Avatars/Avatar 8.jpg', alt: 'Avatar 8' },
-  { id: 'p9', url: '/img/Avatars/Avatar 9.jpg', alt: 'Avatar 9' },
-  { id: 'p10', url: '/img/Avatars/Avatar 10.jpg', alt: 'Avatar 10' },
-  { id: 'p11', url: '/img/Avatars/Avatar 11.jpg', alt: 'Avatar 11' },
-  { id: 'p12', url: '/img/Avatars/Avatar 12.jpg', alt: 'Avatar 12' },
-];
-*/
+import { ModalContext } from "../App"; 
 
 function Registrarse() {
-  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
-  const [currentStep, setCurrentStep] = useState(1); // Estado para el paso actual
+  const { showModal } = useContext(ModalContext); 
+  const [currentStep, setCurrentStep] = useState(1); 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
     nombre: "",
     apellido: "",
-    fechaNacimiento: "", // Nuevo campo
+    fechaNacimiento: "", 
     email: "",
     celular: "",
     dni: "", // DNI añadido de acuerdo a la nueva descripción
@@ -84,14 +67,14 @@ function Registrarse() {
   */
 
   const nextStep = () => {
-    // Validación de contraseñas al pasar del paso 3 al 4
+    // ... (Lógica de nextStep sin cambios)
     if (currentStep === 3 && formData.password !== formData.confirmPassword) {
       showModal(
         "Contraseñas no Coinciden",
         "Las contraseñas ingresadas no coinciden.",
         "error",
       );
-      return; // No avanzar si no coinciden
+      return; 
     }
     if (currentStep < totalSteps) {
       setCurrentStep((prevStep) => prevStep + 1);
@@ -99,14 +82,15 @@ function Registrarse() {
   };
 
   const prevStep = () => {
+    // ... (Lógica de prevStep sin cambios)
     if (currentStep > 1) {
-      setCurrentStep((prevStep) => prevStep - 1);
+      setCurrentStep((prevStep) => prevStep - 1); 
     }
   };
 
   const handleSubmit = async (event) => {
+    // ... (Lógica de handleSubmit sin cambios)
     event.preventDefault();
-    setError("");
 
     if (formData.password !== formData.confirmPassword) {
       showModal(
@@ -130,11 +114,9 @@ function Registrarse() {
     };
 
     try {
-      // Primero registrar el usuario
       const resultado = await register(datosRegistro);
 
       if (resultado.exito && resultado.usuario) {
-        // IMPORTANTE: Usar el ID del usuario que devuelve el registro
         const usuarioId = resultado.usuario.id;
         console.log('Usuario registrado con ID:', usuarioId);
 
@@ -184,8 +166,8 @@ function Registrarse() {
     setCargando(false);
   };
 
-  // --- Validación simple para habilitar el botón "Siguiente" ---
   const isStepValid = () => {
+    // ... (Lógica de isStepValid sin cambios)
     switch (currentStep) {
       case 1:
         return (
@@ -194,7 +176,6 @@ function Registrarse() {
           formData.fechaNacimiento.trim() !== ""
         );
       case 2:
-        // Añadir validación de formato de email si quieres
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return (
           emailRegex.test(formData.email.trim()) &&
@@ -202,13 +183,12 @@ function Registrarse() {
           formData.localidad.trim() !== "" // Validar que se haya seleccionado una localidad
         );
       case 3:
-        // Validar longitud y que ambos campos estén llenos (la coincidencia se valida en nextStep/handleSubmit)
         return (
           formData.password.trim().length >= 8 &&
           formData.confirmPassword.trim() !== ""
         );
       case 4:
-        return formData.username.trim() !== ""; // La foto de perfil podría ser opcional
+        return formData.username.trim() !== ""; 
       default:
         return false;
     }
@@ -216,103 +196,123 @@ function Registrarse() {
 
   // --- Renderizado Condicional de Pasos ---
   const renderStepContent = () => {
+    // ... (Lógica de renderStepContent sin cambios, sigue usando input-wrapper)
     switch (currentStep) {
       case 1:
         return (
           <>
             <h2>Ingresa tus datos personales</h2>
-            <input
-              className="input nombre"
-              type="text"
-              placeholder="Nombre"
-              name="nombre"
-              value={formData.nombre}
-              onChange={handleChange}
-            />
-            <input
-              className="input apellido"
-              type="text"
-              placeholder="Apellido"
-              name="apellido"
-              value={formData.apellido}
-              onChange={handleChange}
-            />
-            <input
-              className="input fecha-nacimiento"
-              type="date"
-              placeholder="Fecha de Nacimiento"
-              name="fechaNacimiento"
-              value={formData.fechaNacimiento}
-              onChange={handleChange}
-              max={new Date().toISOString().split("T")[0]}
-            />{" "}
-            {/* Evita fechas futuras */}
+            <div className="input-wrapper">
+              <i className="bi bi-person input-icon"></i>
+              <input
+                className="input nombre"
+                type="text"
+                placeholder="Nombre"
+                name="nombre"
+                value={formData.nombre}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="input-wrapper">
+              <i className="bi bi-person input-icon"></i>
+              <input
+                className="input apellido"
+                type="text"
+                placeholder="Apellido"
+                name="apellido"
+                value={formData.apellido}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="input-wrapper">
+               <i className="bi bi-calendar-event input-icon"></i>
+              <input
+                className="input fecha-nacimiento"
+                type="text" 
+                onFocus={(e) => (e.target.type = "date")} 
+                onBlur={(e) => {if(!e.target.value) e.target.type = "text";}} 
+                placeholder="Fecha de Nacimiento"
+                name="fechaNacimiento"
+                value={formData.fechaNacimiento}
+                onChange={handleChange}
+                max={new Date().toISOString().split("T")[0]}
+              />
+            </div>
           </>
         );
       case 2:
         return (
           <>
-            <h2>Información de contacto y ubicación</h2>
-            <input
-              className="input input-email"
-              type="email"
-              placeholder="Correo electrónico"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-            />
-            <input
-              className="input numero-de-celular"
-              type="tel"
-              placeholder="Número de celular"
-              name="celular"
-              value={formData.celular}
-              onChange={handleChange}
-            />
-            <input
-              className="input dni"
-              type="number"
-              placeholder="DNI"
-              name="dni"
-              value={formData.dni}
-              onChange={handleChange}
-            />
-            <select
-              className="input localidad-select"
-              name="localidad"
-              value={formData.localidad}
-              onChange={handleChange}
-            >
-              <option value="">Selecciona tu localidad...</option>
-              {LOCALIDADES.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.nombre} ({loc.alias})
-                </option>
-              ))}
-            </select>
+            <h2>Informacion de contacto</h2>
+            <div className="input-wrapper">
+              <i className="bi bi-envelope input-icon"></i>
+              <input
+                className="input input-email"
+                type="email"
+                placeholder="Correo electrónico"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="input-wrapper">
+              <i className="bi bi-phone input-icon"></i>
+              <input
+                className="input numero-de-celular"
+                type="tel"
+                placeholder="Número de celular"
+                name="celular"
+                value={formData.celular}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="input-wrapper">
+              <i className="bi bi-person-vcard input-icon"></i>
+              <input
+                className="input dni"
+                type="number"
+                placeholder="DNI"
+                name="dni"
+                value={formData.dni}
+                onChange={handleChange}
+              />
+            </div>
           </>
         );
       case 3:
         return (
           <>
             <h2>Agrega una contraseña</h2>
-            <input
-              className="input input-contraseña"
-              type="password"
-              placeholder="Contraseña (mín. 8 caracteres)"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-            />
-            <input
-              className="input input-contraseña-confirm"
-              type="password"
-              placeholder="Confirma tu Contraseña"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-            />
-            {/* Opcional: Mostrar error si no coinciden */}
+            <div className="input-wrapper">
+              <i className="bi bi-lock input-icon"></i>
+              <input
+                className="input input-contraseña"
+                type={showPassword ? "text" : "password"}
+                placeholder="Contraseña (mín. 8 caracteres)"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+              />
+              <i 
+                className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} password-toggle-icon`}
+                onClick={() => setShowPassword(!showPassword)}
+              ></i>
+            </div>
+            <div className="input-wrapper">
+              <i className="bi bi-lock input-icon"></i>
+              <input
+                className="input input-contraseña-confirm"
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Confirma tu Contraseña"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+              />
+              <i 
+                className={`bi ${showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'} password-toggle-icon`}
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              ></i>
+            </div>
             {formData.password &&
               formData.confirmPassword &&
               formData.password !== formData.confirmPassword && (
@@ -324,51 +324,40 @@ function Registrarse() {
         return (
           <>
             <h2>Configura tu Perfil</h2>
-            <input
-              className="input nombre-de-usuario"
-              type="text"
-              placeholder="Nombre de usuario"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-            />
-            
-            {/* Sección de foto de perfil - DESACTIVADA */}
-            {/*
-            <div className="profile-pic-section">
-              <button 
-                type="button"
-                className="profile-pic-button"
-                onClick={handleOpenModal}
-              >
-                {profilePicPreview ? (
-                  <img
-                    src={profilePicPreview}
-                    alt="Vista previa"
-                    className="profile-pic-preview-round"
-                  />
-                ) : (
-                  <div className="profile-pic-placeholder">
-                    <i className="bi bi-person-circle"></i>
-                    <span>Seleccionar foto de perfil</span>
-                  </div>
-                )}
-              </button>
-              {profilePicPreview && (
-                <button 
-                  type="button"
-                  className="change-pic-btn"
-                  onClick={handleOpenModal}
-                >
-                  Cambiar foto
-                </button>
-              )}
+            <div className="input-wrapper">
+              <i className="bi bi-at input-icon"></i>
+              <input
+                className="input nombre-de-usuario"
+                type="text"
+                placeholder="Nombre de usuario"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+              />
             </div>
-            */}
-            
-            <p style={{ color: 'var(--color-secondary-text, #aaa)', fontSize: '0.85rem', textAlign: 'center', marginTop: '15px' }}>
-              Podrás cambiar tu foto de perfil después del registro...
-            </p>
+            <label htmlFor="profilePicInput" className="profile-pic-label">
+              {profilePicPreview ? (
+                <img
+                  src={profilePicPreview}
+                  alt="Vista previa"
+                  className="profile-pic-preview"
+                />
+              ) : (
+                <>
+                  <i className="bi bi-camera"></i>
+                  <span>Subir foto de perfil</span>
+                </>
+              )}
+            </label>
+            <input
+              id="profilePicInput"
+              className="input profile-pic-input"
+              type="file"
+              accept="image/*" 
+              name="profilePic"
+              onChange={handleChange}
+              style={{ display: "none" }} 
+            />
           </>
         );
       default:
@@ -379,7 +368,6 @@ function Registrarse() {
   return (
     <>
       <div className="fondo">
-        {/* Mantenemos el header simple de login/registro */}
         <header className="login-header" id="headernone">
           <div className="inicio-cuenta-header">
             <Link to="/">
@@ -406,20 +394,29 @@ function Registrarse() {
         </header>
 
         <div className="inicio inicio-multistep">
-          {/* Cambiamos el <h1> por uno dinámico o lo quitamos */}
-          <h1>Registrarse</h1>
-          {/* Barra de Progreso */}
+          {" "}
+          <img
+            className="logo-inicio"
+            src="/img/paletaenverde.png"
+            alt="Logo paleta"
+          />
+          
+          {/* --- CAMBIO AQUÍ: H1 REEMPLAZADO --- */}
+          <div className="form-title">
+            <h2>Crear Cuenta</h2>
+            <p><span>Comencemos.</span> Solo te tomará unos minutos.</p>
+          </div>
+          {/* --- FIN CAMBIO --- */}
+
           <div className="progress-bar">
-            {/* Creamos spans para cada paso */}
             {[...Array(totalSteps)].map((_, index) => (
               <div
                 key={index}
                 className={`progress-step ${index + 1 <= currentStep ? "active" : ""}`}
               >
-                {index + 1} {/* Número del paso */}
+                {index + 1} 
               </div>
             ))}
-            {/* Línea de progreso */}
             <div
               className="progress-line"
               style={{
@@ -431,22 +428,8 @@ function Registrarse() {
             className="formulario formulario-multistep"
             onSubmit={handleSubmit}
           >
-            {error && (
-              <div
-                style={{
-                  color: "red",
-                  marginBottom: "10px",
-                  textAlign: "center",
-                }}
-              >
-                {error}
-              </div>
-            )}
-
-            {/* Contenido del paso actual */}
             <div className="step-content">{renderStepContent()}</div>
 
-            {/* Botones de Navegación */}
             <div className="navigation-buttons">
               {currentStep < totalSteps ? (
                 <button
@@ -458,7 +441,6 @@ function Registrarse() {
                   Siguiente
                 </button>
               ) : (
-                // Último paso: Botón de Crear Cuenta (Submit)
                 <button
                   type="submit"
                   className="btn-submit"

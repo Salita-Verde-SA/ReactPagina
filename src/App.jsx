@@ -16,10 +16,12 @@ import { LocalidadProvider } from './context/LocalidadContext';
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Chatbot from './components/Chatbot'; // <--- Importación del Chatbot
 
 import "./css/Header/header.css";
 import "./css/Footer/footer.css";
 import "./css/components/Modal.css";
+import "./css/components/Chatbot.css"; // <--- Importación del CSS del Chatbot
 
 // Importa tus páginas...
 import PaginaPrincipal from "./pages/PaginaPrincipal";
@@ -50,6 +52,12 @@ import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 import UserProfile from "./pages/UserProfile"; // Perfil de otros usuarios
+import QuienesSomos from "./pages/QuienesSomos";
+import PoliticadeServicio from "./pages/PoliticadeServicio";
+import PoliticaDevolucion from "./pages/PoliticaDevolucion";
+import RecuperarContrasena from "./pages/RecuperarContrasena";
+// --- NUEVO ---
+import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
 
 
 // Crea un contexto para el modal
@@ -129,7 +137,7 @@ const ProtectedRoute = ({ children }) => {
   return autenticado ? children : <Navigate to="/login" replace />;
 };
 
-// --- AppLayout (sin cambios) ---
+// --- AppLayout (ACTUALIZADO) ---
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
   const { usuario } = useAuth();
@@ -144,6 +152,9 @@ const AppLayout = () => {
       />
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
+      
+      <Chatbot /> {/* <-- AÑADIDO AQUÍ */}
+      
       <Modal
         isOpen={modalState.isOpen}
         onClose={hideModal}
@@ -155,7 +166,7 @@ const AppLayout = () => {
   );
 };
 
-// --- AuthLayout (sin cambios) ---
+// --- AuthLayout (ACTUALIZADO) ---
 const AuthLayout = () => {
   const { isDarkMode } = useThemeManager();
   const { autenticado } = useAuth();
@@ -170,6 +181,10 @@ const AuthLayout = () => {
     <ModalContext.Provider value={{ showModal, hideModal }}>
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
+      
+      {/* Opcional: Puedes decidir si mostrar el chatbot en login/registro */}
+      {/* <Chatbot /> */} 
+      
       <Modal
         isOpen={modalState.isOpen}
         onClose={hideModal}
@@ -215,6 +230,9 @@ function App() {
               <Route path="/autenticacion-dos-factores" element={<AutenticacionDosFactores />} />
               <Route path="/dispositivos-conectados" element={<DispositivosConectados />} />
               <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
+              <Route path="/politica-de-servicio" element={<PoliticadeServicio />} />
+              <Route path="/politica-de-devolucion" element={<PoliticaDevolucion />} />
+              <Route path="/quienes-somos" element={<QuienesSomos />} />
               <Route path="/vista-admin-boliche" element={<VistaAdminBoliche />} />
               <Route path="/vista-administrador" element={<VistaAdministrador />} />
               <Route path="/calendario" element={<MiCalendario />} />
@@ -225,13 +243,16 @@ function App() {
               <Route path="/notificaciones" element={<Notificaciones />} />
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
               <Route path="/editar-evento/:eventoId" element={<CrearEventoBoliche />} />
+            
             </Route>
 
 
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<IniciarSesion />} />
+              <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
+              <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
             </Route>
             
           </Routes>
