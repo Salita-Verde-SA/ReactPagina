@@ -81,7 +81,7 @@ const subtiposPorLugar = {
     bares: [
         { id: 'cerveceria', img: '/img/Subtipos/cerveceria.jpg', label: 'Cervecería', type: 'subtipo-bar' },
         { id: 'vinoteca', img: '/img/Subtipos/vinoteca.jpg', label: 'Vinoteca', type: 'subtipo-bar' },
-        { id: 'tapas', img: '/img/Subtipos/tapas.jpg', label: 'Bar de Tapas', type: 'subtipo-bar' },
+        // { id: 'tapas', img: '/img/Subtipos/tapas.jpg', label: 'Bar de Tapas', type: 'subtipo-bar' },
         { id: 'cocteleria', img: '/img/Subtipos/cocteleria.jpg', label: 'Coctelería', type: 'subtipo-bar' },
     ],
     boliches: [ // Los géneros musicales originales
@@ -108,6 +108,7 @@ const subtiposPorLugar = {
     penas: [
         { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', label: 'Folklore', type: 'subtipo-pena' },
         { id: 'tango', img: '/img/Subtipos/tango.jpg', label: 'Tango', type: 'subtipo-pena' },
+        { id: 'chamame', img: '/img/Subtipos/chamame.jpg', label: 'Chamame', type: 'subtipo-pena' },
     ],
 };
 

@@ -49,6 +49,10 @@ function Carrito() {
   // Utiliza los datos restaurados como estado inicial
   const [eventos, setEventos] = useState(eventosIniciales);
 
+  // --- ¡NUEVO ESTADO! ---
+  // Estado para el método de pago
+  const [metodoPago, setMetodoPago] = useState('tarjeta'); // 'tarjeta' o 'wallet'
+
   // Estado para el formulario de pago
   const [paymentData, setPaymentData] = useState({
     nombre: '',
@@ -195,16 +199,22 @@ function Carrito() {
     });
   };
 
-  // **NUEVO:** Manejador para el botón "Siguiente"
+  // **MODIFICADO:** Manejador para el botón "Siguiente"
   const goToNextSection = (nextSectionId) => {
     // Validaciones opcionales antes de pasar de sección
     if (seccionActiva === 'pago') {
-      // Validar datos de tarjeta
-      if (!paymentData.nombre || !paymentData.numero || !paymentData.vencimiento || !paymentData.cvv) {
-        showModal('Datos Incompletos', 'Por favor, completa todos los datos de la tarjeta.', 'warning');
-        return;
+      // --- MODIFICACIÓN AQUÍ ---
+      if (metodoPago === 'tarjeta') {
+        // Validar datos de tarjeta solo si el método es 'tarjeta'
+        if (!paymentData.nombre || !paymentData.numero || !paymentData.vencimiento || !paymentData.cvv) {
+          showModal('Datos Incompletos', 'Por favor, completa todos los datos de la tarjeta.', 'warning');
+          return;
+        }
+      } else if (metodoPago === 'wallet') {
+        // No hay validación local para la wallet
+        console.log('Procediendo con Billetera Virtual...');
       }
-      // Podrías añadir validaciones más complejas aquí (formato de número, fecha, CVV)
+      // --- FIN MODIFICACIÓN ---
     }
     if (seccionActiva === 'envio') {
          // Validar correo principal
@@ -223,10 +233,11 @@ function Carrito() {
     setSeccionActiva(nextSectionId);
   };
 
-  // Manejador para confirmar la compra
+  // **MODIFICADO:** Manejador para confirmar la compra
   const handleConfirmPurchase = () => {
     console.log('Compra confirmada (simulación)', {
-        paymentData,
+        metodoPago: metodoPago, // Añadido
+        paymentData: metodoPago === 'tarjeta' ? paymentData : 'Billetera Virtual', // Modificado
         envioData,
         resumen: resumenCompra.resumenStorage
     });
@@ -386,38 +397,70 @@ function Carrito() {
           </div>
         </section>
 
-        {/* --- SECCIÓN 2: PAGO --- */}
+        {/* --- SECCIÓN 2: PAGO (MODIFICADA) --- */}
         <section id="pago" className={`seccion ${seccionActiva !== 'pago' ? 'oculto' : ''}`}>
           <div className="contenedor-pago">
             <h2 className="titulo-pago">Métodos de Pago</h2>
-            <div className="formulario-tarjeta">
-              <label htmlFor="nombre">Nombre en la tarjeta</label>
-              <input type="text" id="nombre" placeholder="Ej: Uriel Rojas" value={paymentData.nombre} onChange={handlePaymentChange} required/>
+            
+            {/* --- INICIO DE LA MODIFICACIÓN --- */}
+            
+            {/* Botones de Selección */}
+            <div className="metodo-pago-selector">
+              <button
+                type="button"
+                className={`metodo-pago-btn ${metodoPago === 'tarjeta' ? 'activo' : ''}`}
+                onClick={() => setMetodoPago('tarjeta')}
+              >
+                <i className="bi bi-credit-card-fill"></i> Tarjeta
+              </button>
+              <button
+                type="button"
+                className={`metodo-pago-btn ${metodoPago === 'wallet' ? 'activo' : ''}`}
+                onClick={() => setMetodoPago('wallet')}
+              >
+                <i className="bi bi-wallet-fill"></i> Billetera Virtual
+              </button>
+            </div>
 
-              <label htmlFor="numero">Número de tarjeta</label>
-              {/* Podrías añadir validación de formato aquí */}
-              <input type="text" id="numero" placeholder="XXXX XXXX XXXX XXXX" value={paymentData.numero} onChange={handlePaymentChange} required/>
+            {/* Contenido Condicional */}
+            {metodoPago === 'tarjeta' && (
+              <div className="formulario-tarjeta">
+                <label htmlFor="nombre">Nombre en la tarjeta</label>
+                <input type="text" id="nombre" placeholder="Ej: Uriel Rojas" value={paymentData.nombre} onChange={handlePaymentChange} required/>
 
-              <div className="tarjeta-detalles">
-                <div>
-                  <label htmlFor="vencimiento">Vencimiento</label>
-                  {/* Podrías añadir validación de formato MM/AA aquí */}
-                  <input type="text" id="vencimiento" placeholder="MM/AA" value={paymentData.vencimiento} onChange={handlePaymentChange} required/>
-                </div>
-                <div>
-                  <label htmlFor="cvv">CVV</label>
-                  {/* Podrías añadir validación de formato (3-4 dígitos) aquí */}
-                  <input type="text" id="cvv" placeholder="123" value={paymentData.cvv} onChange={handlePaymentChange} required/>
+                <label htmlFor="numero">Número de tarjeta</label>
+                <input type="text" id="numero" placeholder="XXXX XXXX XXXX XXXX" value={paymentData.numero} onChange={handlePaymentChange} required/>
+
+                <div className="tarjeta-detalles">
+                  <div>
+                    <label htmlFor="vencimiento">Vencimiento</label>
+                    <input type="text" id="vencimiento" placeholder="MM/AA" value={paymentData.vencimiento} onChange={handlePaymentChange} required/>
+                  </div>
+                  <div>
+                    <label htmlFor="cvv">CVV</label>
+                    <input type="text" id="cvv" placeholder="123" value={paymentData.cvv} onChange={handlePaymentChange} required/>
+                  </div>
                 </div>
               </div>
-            </div>
-            {/* ... otros métodos de pago ... */}
+            )}
+
+            {metodoPago === 'wallet' && (
+              <div className="billetera-virtual-info">
+                <p>Serás redirigido a la pasarela de pago de Mercado Pago para completar tu compra de forma segura.</p>
+                {/* Asegúrate de tener esta imagen en tu carpeta public/img */}
+                <img src="/img/mercadopago-logo.png" alt="Mercado Pago" className="wallet-logo" />
+              </div>
+            )}
+            
+            {/* --- FIN DE LA MODIFICACIÓN --- */}
+
             {/* Botón va a la sección 'envio' */}
             <button className="pagar" onClick={() => goToNextSection('envio')}>
                 Siguiente <i className="bi bi-arrow-right"></i>
             </button>
           </div>
         </section>
+
 
         {/* --- SECCIÓN 3: ENVÍO --- */}
         <section id="envio" className={`seccion ${seccionActiva !== 'envio' ? 'oculto' : ''}`}>

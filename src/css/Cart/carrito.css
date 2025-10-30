@@ -22,6 +22,7 @@
   top: 80px; /* Ajusta según la altura de tu header */
   align-self: flex-start;
   transition: background-color 0.5s ease-in-out;
+  box-shadow: 0 0px 15px rgba(0, 0, 0, 0.377);
 }
 body.claro .contenedor-botones {
   background-color: var(--fondo-blanco-contenedor);
@@ -104,6 +105,7 @@ body.claro .button:disabled {
   padding: 25px;
   min-height: 400px; /* Altura mínima para evitar colapsos */
   transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+  box-shadow: 0 0px 15px rgba(0, 0, 0, 0.377);
 }
 body.claro .seccion {
   background-color: var(--fondo-blanco-contenedor);
@@ -460,6 +462,87 @@ body.claro .boton-siguiente:disabled {
 /* --- SECCIÓN 2: PAGO --- */
 .contenedor-pago { padding: 0; background: none; border-radius: 0; } /* Estilos van en .seccion */
 
+/* --- INICIO NUEVOS ESTILOS PAGO --- */
+/* Contenedor para los dos botones de selección */
+.metodo-pago-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+  /* Un fondo sutil para agruparlos, similar a .opciones-tickets */
+  background-color: rgba(0,0,0,0.1);
+  border-radius: 10px;
+  padding: 5px;
+  border: 1px solid #444; /* Borde sutil */
+}
+body.claro .metodo-pago-selector {
+  background-color: rgba(0,0,0,0.05);
+  border-color: #ddd;
+}
+
+/* Botones de selección (Tarjeta / Billetera) */
+.metodo-pago-btn {
+  flex: 1;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  background-color: transparent;
+  color: var(--color-letra);
+  font-size: 0.95em;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+body.claro .metodo-pago-btn {
+  color: var(--fondo-blanco-color);
+}
+
+/* Hover para el botón NO activo */
+.metodo-pago-btn:hover:not(.activo) {
+  background-color: #444; /* Hover sutil */
+}
+body.claro .metodo-pago-btn:hover:not(.activo) {
+  background-color: #ddd;
+}
+
+/* Botón ACTIVO */
+.metodo-pago-btn.activo {
+  background-color: var(--color-primario, #00c853);
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 200, 81, 0.3);
+}
+body.claro .metodo-pago-btn.activo {
+  background-color: #00a040;
+}
+
+/* Contenedor para Billetera Virtual */
+.billetera-virtual-info {
+  padding: 20px;
+  text-align: center;
+  background-color: rgba(0,0,0,0.1); /* Fondo sutil */
+  border: 1px solid #444;
+  border-radius: 8px;
+}
+body.claro .billetera-virtual-info {
+  background-color: rgba(0,0,0,0.05);
+  border-color: #ddd;
+}
+.billetera-virtual-info p {
+  margin: 0 0 15px 0;
+  color: #aaa; /* Color de texto secundario */
+}
+body.claro .billetera-virtual-info p {
+  color: #555;
+}
+.wallet-logo {
+  max-width: 150px;
+  height: auto;
+}
+/* --- FIN NUEVOS ESTILOS PAGO --- */
+
 .formulario-tarjeta label {
   display: block; /* Para que ocupen línea completa */
   font-weight: bold;
@@ -809,5 +892,12 @@ body.claro #resumen-confirmacion hr {
 
   .tarjeta-regalo { flex-direction: column; gap: 10px; } /* Apilar contenido y botón */
   .boton-regalo { align-self: flex-end; /* Botón a la derecha */ }
+  
+  /* --- NUEVO: Botones de pago en móvil --- */
+  .metodo-pago-selector {
+    flex-direction: column;
+  }
+  .metodo-pago-btn {
+    font-size: 1em;
+  }
 }
-
