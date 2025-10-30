@@ -1,9 +1,11 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useContext } from 'react';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg, convertToJpg } from '../utils/imageUtils';
+import { ModalContext } from '../App'; // Importar para usar showModal
 import '../css/ProfileUser/ProfilePicModal.css';
 
 function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
+  const { showModal } = useContext(ModalContext);
   const fileInputRef = useRef(null);
 
   const [imageSrc, setImageSrc] = useState(null);
@@ -38,7 +40,7 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
         reader.readAsDataURL(jpgFile);
       } catch (error) {
         console.error('Error al procesar la imagen:', error);
-        alert('Error al procesar la imagen. Por favor, intenta con otra.');
+        showModal('Error', 'Error al procesar la imagen. Por favor, intenta con otra.', 'error');
       }
     }
   };
@@ -54,7 +56,7 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
       onClose();
     } catch (error) {
       console.error('Error al recortar la imagen:', error);
-      alert('Error al recortar la imagen. Por favor, intenta de nuevo.');
+      showModal('Error', 'Error al recortar la imagen. Por favor, intenta de nuevo.', 'error');
     }
   };
 
@@ -77,7 +79,7 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
       onClose();
     } catch (error) {
       console.error('Error al procesar avatar:', error);
-      alert('Error al seleccionar el avatar. Por favor, intenta de nuevo.');
+      showModal('Error', 'Error al seleccionar el avatar. Por favor, intenta de nuevo.', 'error');
     }
   };
 

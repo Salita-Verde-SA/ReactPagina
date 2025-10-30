@@ -1,8 +1,29 @@
 import { useState, useContext } from "react"; // Import useContext
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las localidades
+// import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
 import "../css/Login-and-Register/Registrarse.css";
+// import "../css/ProfileUser/ProfilePicModal.css"; // CSS del modal - DESACTIVADO
 import { ModalContext } from "../App"; // Importa el contexto
+
+// Datos para las fotos predefinidas del modal - DESACTIVADO
+/* 
+const predefinedPics = [
+  { id: 'p1', url: '/img/Avatars/Avatar 1.jpg', alt: 'Avatar 1' },
+  { id: 'p2', url: '/img/Avatars/Avatar 2.jpg', alt: 'Avatar 2' },
+  { id: 'p3', url: '/img/Avatars/Avatar 3.jpg', alt: 'Avatar 3' },
+  { id: 'p4', url: '/img/Avatars/Avatar 4.jpg', alt: 'Avatar 4' },
+  { id: 'p5', url: '/img/Avatars/Avatar 5.jpg', alt: 'Avatar 5' },
+  { id: 'p6', url: '/img/Avatars/Avatar 6.jpg', alt: 'Avatar 6' },
+  { id: 'p7', url: '/img/Avatars/Avatar 7.jpg', alt: 'Avatar 7' },
+  { id: 'p8', url: '/img/Avatars/Avatar 8.jpg', alt: 'Avatar 8' },
+  { id: 'p9', url: '/img/Avatars/Avatar 9.jpg', alt: 'Avatar 9' },
+  { id: 'p10', url: '/img/Avatars/Avatar 10.jpg', alt: 'Avatar 10' },
+  { id: 'p11', url: '/img/Avatars/Avatar 11.jpg', alt: 'Avatar 11' },
+  { id: 'p12', url: '/img/Avatars/Avatar 12.jpg', alt: 'Avatar 12' },
+];
+*/
 
 function Registrarse() {
   const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
@@ -14,44 +35,53 @@ function Registrarse() {
     email: "",
     celular: "",
     dni: "", // DNI añadido de acuerdo a la nueva descripción
+    localidad: "CAPITAL", // Agregar localidad con valor por defecto
     password: "",
     confirmPassword: "",
     username: "",
-    profilePic: null, // Para la foto de perfil
+    // profilePic: null, // Para la foto de perfil - DESACTIVADO
   });
-  const [profilePicPreview, setProfilePicPreview] = useState(null); // Para previsualizar la foto
+  // const [profilePicPreview, setProfilePicPreview] = useState(null); // Para previsualizar la foto - DESACTIVADO
   const [error, setError] = useState(""); // Estado para mensajes de error
   const [cargando, setCargando] = useState(false); // Estado para controlar el loading
   const totalSteps = 4; // Número total de pasos
+
+  // Estados para el modal de foto de perfil - DESACTIVADO
+  // const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    const { name, value, type, files } = e.target;
-    if (type === "file") {
-      const file = files[0];
-      setFormData((prevData) => ({
-        ...prevData,
-        profilePic: file,
-      }));
-      // Crear previsualización
-      if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setProfilePicPreview(reader.result);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        setProfilePicPreview(null);
-      }
-    } else {
-      setFormData((prevData) => ({
-        ...prevData,
-        [name]: value,
-      }));
-    }
+    const { name, value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
   };
+
+  // Manejadores para el modal de foto de perfil - DESACTIVADO
+  /*
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
+  const handleSelectPic = (selectedFile) => {
+    // selectedFile es un File object (JPG) que viene del modal
+    setFormData((prevData) => ({
+      ...prevData,
+      profilePic: selectedFile,
+    }));
+
+    // Crear previsualización
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setProfilePicPreview(reader.result);
+    };
+    reader.readAsDataURL(selectedFile);
+
+    handleCloseModal();
+  };
+  */
 
   const nextStep = () => {
     // Validación de contraseñas al pasar del paso 3 al 4
@@ -96,7 +126,7 @@ function Registrarse() {
       email: formData.email,
       username: formData.username,
       password: formData.password,
-      localidad: "CAPITAL",
+      localidad: formData.localidad, // Usar la localidad seleccionada
     };
 
     try {
@@ -108,7 +138,8 @@ function Registrarse() {
         const usuarioId = resultado.usuario.id;
         console.log('Usuario registrado con ID:', usuarioId);
 
-        // Si hay foto de perfil, subirla DESPUÉS del registro exitoso
+        // Si hay foto de perfil, subirla DESPUÉS del registro exitoso - DESACTIVADO
+        /*
         if (formData.profilePic && usuarioId) {
           try {
             const formDataImagen = new FormData();
@@ -135,6 +166,7 @@ function Registrarse() {
             console.error('Error al subir foto de perfil:', error);
           }
         }
+        */
         
         showModal(
           "¡Registro Exitoso!",
@@ -166,7 +198,8 @@ function Registrarse() {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return (
           emailRegex.test(formData.email.trim()) &&
-          formData.celular.trim() !== ""
+          formData.celular.trim() !== "" &&
+          formData.localidad.trim() !== "" // Validar que se haya seleccionado una localidad
         );
       case 3:
         // Validar longitud y que ambos campos estén llenos (la coincidencia se valida en nextStep/handleSubmit)
@@ -219,7 +252,7 @@ function Registrarse() {
       case 2:
         return (
           <>
-            <h2>Informacion de contacto</h2>
+            <h2>Información de contacto y ubicación</h2>
             <input
               className="input input-email"
               type="email"
@@ -244,6 +277,19 @@ function Registrarse() {
               value={formData.dni}
               onChange={handleChange}
             />
+            <select
+              className="input localidad-select"
+              name="localidad"
+              value={formData.localidad}
+              onChange={handleChange}
+            >
+              <option value="">Selecciona tu localidad...</option>
+              {LOCALIDADES.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.nombre} ({loc.alias})
+                </option>
+              ))}
+            </select>
           </>
         );
       case 3:
@@ -286,26 +332,43 @@ function Registrarse() {
               value={formData.username}
               onChange={handleChange}
             />
-            <label htmlFor="profilePicInput" className="profile-pic-label">
-              {profilePicPreview ? (
-                <img
-                  src={profilePicPreview}
-                  alt="Vista previa"
-                  className="profile-pic-preview"
-                />
-              ) : (
-                <span>Seleccionar foto de perfil</span>
+            
+            {/* Sección de foto de perfil - DESACTIVADA */}
+            {/*
+            <div className="profile-pic-section">
+              <button 
+                type="button"
+                className="profile-pic-button"
+                onClick={handleOpenModal}
+              >
+                {profilePicPreview ? (
+                  <img
+                    src={profilePicPreview}
+                    alt="Vista previa"
+                    className="profile-pic-preview-round"
+                  />
+                ) : (
+                  <div className="profile-pic-placeholder">
+                    <i className="bi bi-person-circle"></i>
+                    <span>Seleccionar foto de perfil</span>
+                  </div>
+                )}
+              </button>
+              {profilePicPreview && (
+                <button 
+                  type="button"
+                  className="change-pic-btn"
+                  onClick={handleOpenModal}
+                >
+                  Cambiar foto
+                </button>
               )}
-            </label>
-            <input
-              id="profilePicInput"
-              className="input profile-pic-input"
-              type="file"
-              accept="image/*" // Aceptar solo imágenes
-              name="profilePic"
-              onChange={handleChange}
-              style={{ display: "none" }} // Ocultar el input feo
-            />
+            </div>
+            */}
+            
+            <p style={{ color: 'var(--color-secondary-text, #aaa)', fontSize: '0.85rem', textAlign: 'center', marginTop: '15px' }}>
+              Podrás cambiar tu foto de perfil después del registro...
+            </p>
           </>
         );
       default:
@@ -343,13 +406,6 @@ function Registrarse() {
         </header>
 
         <div className="inicio inicio-multistep">
-          {" "}
-          {/* Añadimos clase para posible CSS específico */}
-          <img
-            className="logo-inicio"
-            src="/img/paletaenverde.png"
-            alt="Logo paleta"
-          />
           {/* Cambiamos el <h1> por uno dinámico o lo quitamos */}
           <h1>Registrarse</h1>
           {/* Barra de Progreso */}
@@ -423,6 +479,16 @@ function Registrarse() {
           </form>
         </div>
       </div>
+
+      {/* Modal de foto de perfil - DESACTIVADO */}
+      {/*
+      <ProfilePicModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSelect={handleSelectPic}
+        predefinedPics={predefinedPics}
+      />
+      */}
     </>
   );
 }
