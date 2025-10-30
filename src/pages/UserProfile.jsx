@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
-// Importa useParams para obtener el ID del usuario de la URL
 import { Link, useParams } from 'react-router-dom';
-import { ModalContext } from '../App'; // Para modales de confirmación/error
-import { useAuth } from '../context/AuthContext'; // Para saber quién es el usuario actual
+import { ModalContext } from '../App';
+import { useAuth } from '../context/AuthContext';
+import { UserService } from '../services/UserService'; // Import the new service
 
-// Reutilizamos el CSS de Perfil.css por ahora
 import '../css/ProfileUser/Perfil.css';
 
 // --- DATOS MOCK (Simulados para diferentes usuarios) ---
@@ -47,108 +46,150 @@ const mockUserData = {
 
 function UserProfile() {
   const { showModal } = useContext(ModalContext);
-  const { usuario: currentUser } = useAuth(); // Usuario que está viendo el perfil
-  const { userId } = useParams(); // Obtiene el ID del usuario de la URL
+  const { usuario: currentUser } = useAuth();
+  const { userId } = useParams();
 
-  // Estado para los datos del perfil que se está viendo
   const [profileData, setProfileData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(false);
 
-  // Estado para saber si el usuario actual sigue a este perfil
-  const [isFollowing, setIsFollowing] = useState(false); // Simulación inicial
-
-  // --- Carga de datos del perfil ---
+  // Load profile data from API
   useEffect(() => {
-    setIsLoading(true);
-    setError(null);
-    console.log(`Cargando perfil para userId: ${userId}`);
+    const cargarPerfilUsuario = async () => {
+      setIsLoading(true);
+      setError(null);
+      console.log(`Cargando perfil para userId: ${userId}`);
 
-    // --- SIMULACIÓN DE FETCH ---
-    // En una app real, harías una llamada a tu API aquí:
-    // fetch(`/api/users/${userId}`)
-    //   .then(response => response.json())
-    //   .then(data => {
-    //      setProfileData(data);
-    //      // Aquí también determinarías si currentUser sigue a 'data'
-    //      // setIsFollowing(checkIfFollowing(currentUser.id, data.id));
-    //      setIsLoading(false);
-    //   })
-    //   .catch(err => { setError('Error al cargar el perfil.'); setIsLoading(false); });
+      try {
+        // Try to get real user data from API
+        const userData = await UserService.obtenerUsuario(userId);
+        
+        // Get followers/following counts
+        const { seguidores, siguiendo } = await UserService.contarSeguidoresYSeguidos(userId);
+        
+        // Check if current user follows this profile
+        let siguiendoEstePerfil = false;
+        if (currentUser && currentUser.id) {
+          try {
+            const response = await fetch(
+              `http://localhost:8090/api/usuarios/${currentUser.id}/sigue-a/${userId}`,
+              { credentials: 'include' }
+            );
+            siguiendoEstePerfil = await response.json();
+          } catch (err) {
+            console.error('Error checking follow status:', err);
+          }
+        }
 
-    // Simulación con datos mock:
-    const foundUser = mockUserData[userId];
-    if (foundUser) {
-        setTimeout(() => { // Simula demora de red
+        // Format the data for the component
+        const formattedData = {
+          id: userData.id,
+          displayName: userData.username,
+          profilePic: userData.fotoPerfil && userData.fotoPerfil.trim() !== '' && userData.fotoPerfil !== 'null'
+            ? `http://localhost:8090/api/usuarios/${userData.id}/foto-perfil`
+            : 'https://i.pravatar.cc/150?img=32',
+          stats: {
+            followers: seguidores.toLocaleString(),
+            following: siguiendo,
+            checkIns: userData.cantidadEventosAsistidos || 0
+          },
+          favoritePlaces: [], // You can implement this later with real data
+          pinnedActivity: [], // You can implement this later with real data
+          recentActivity: [] // You can implement this later with real data
+        };
+
+        setProfileData(formattedData);
+        setIsFollowing(siguiendoEstePerfil);
+        setIsLoading(false);
+
+      } catch (error) {
+        console.error('Error loading user profile:', error);
+        
+        // Fallback to mock data if API fails
+        const foundUser = mockUserData[userId];
+        if (foundUser) {
+          setTimeout(() => {
             setProfileData(foundUser);
-             // Simulación: sigues a 'user1' pero no a 'user2'
             setIsFollowing(userId === 'user1');
             setIsLoading(false);
-        }, 500);
-    } else {
-        setError('Usuario no encontrado.');
-        setIsLoading(false);
-    }
-    // --- FIN SIMULACIÓN ---
+          }, 500);
+        } else {
+          setError('Usuario no encontrado.');
+          setIsLoading(false);
+        }
+      }
+    };
 
-  }, [userId]); // Se ejecuta cada vez que cambia el userId en la URL
+    cargarPerfilUsuario();
+  }, [userId, currentUser]);
 
+  // Updated follow/unfollow handler to use API
+  const handleFollowToggle = async () => {
+    if (!currentUser || !profileData) return;
 
-  // --- Manejador para el botón Seguir/Dejar de Seguir ---
-  const handleFollowToggle = () => {
     const action = isFollowing ? 'Dejar de seguir' : 'Seguir';
-    console.log(`${action} a ${profileData?.displayName}`);
+    console.log(`${action} a ${profileData.displayName}`);
 
-    // --- SIMULACIÓN DE LLAMADA API ---
-    // fetch(`/api/users/${currentUser.id}/follow/${userId}`, { method: isFollowing ? 'DELETE' : 'POST' })
-    //   .then(response => { if (!response.ok) throw new Error(); return response.json(); })
-    //   .then(() => {
-    //      setIsFollowing(!isFollowing);
-    //      showModal('Éxito', `${action} a ${profileData?.displayName} realizado.`, 'success');
-    //      // Actualizar contador de seguidores/siguiendo si es necesario
-    //   })
-    //   .catch(() => showModal('Error', `No se pudo ${action.toLowerCase()} a ${profileData?.displayName}.`, 'error'));
+    try {
+      const endpoint = isFollowing ? 'dejar-seguir' : 'seguir';
+      const response = await fetch(
+        `http://localhost:8090/api/usuarios/${currentUser.id}/${endpoint}/${userId}`,
+        {
+          method: 'POST',
+          credentials: 'include'
+        }
+      );
 
-    // Simulación local:
-    setIsFollowing(!isFollowing);
-    showModal(
+      if (!response.ok) throw new Error('Error en la solicitud');
+
+      // Update local state
+      setIsFollowing(!isFollowing);
+      
+      // Update follower count
+      setProfileData(prevData => ({
+        ...prevData,
+        stats: {
+          ...prevData.stats,
+          followers: isFollowing
+            ? (parseInt(prevData.stats.followers.replace(',', ''), 10) - 1).toLocaleString()
+            : (parseInt(prevData.stats.followers.replace(',', ''), 10) + 1).toLocaleString()
+        }
+      }));
+
+      showModal(
         'Acción Realizada',
-        `Ahora ${isFollowing ? 'has dejado de seguir' : 'estás siguiendo'} a ${profileData?.displayName}. (Simulación)`,
-        'info'
-    );
-     // Simular actualización de contador de seguidores (si aplica)
-     if (profileData) {
-       setProfileData(prevData => ({
-         ...prevData,
-         stats: {
-           ...prevData.stats,
-           followers: isFollowing
-             ? (parseInt(prevData.stats.followers.replace(',', ''), 10) - 1).toLocaleString()
-             : (parseInt(prevData.stats.followers.replace(',', ''), 10) + 1).toLocaleString()
-         }
-       }));
-     }
-    // --- FIN SIMULACIÓN ---
+        `${isFollowing ? 'Has dejado de seguir' : 'Ahora sigues'} a ${profileData.displayName}.`,
+        'success'
+      );
+
+    } catch (error) {
+      console.error('Error in follow toggle:', error);
+      showModal(
+        'Error',
+        `No se pudo ${action.toLowerCase()} a ${profileData.displayName}.`,
+        'error'
+      );
+    }
   };
 
   // --- Manejador para Compartir (igual que en Perfil.jsx) ---
-   const handleShareProfile = () => {
-     // ... (mismo código que en Perfil.jsx)
-      const profileURL = window.location.href;
-      const profileTitle = profileData ? `Perfil de ${profileData.displayName}` : document.title;
+  const handleShareProfile = () => {
+    const profileURL = window.location.href;
+    const profileTitle = profileData ? `Perfil de ${profileData.displayName}` : document.title;
 
-      if (navigator.share) {
-        navigator.share({ title: profileTitle, url: profileURL })
-         .catch((error) => console.error('Error al compartir:', error));
-      } else {
-        navigator.clipboard.writeText(profileURL)
-          .then(() => showModal('Enlace Copiado', '¡Enlace del perfil copiado al portapapeles!', 'info'))
-          .catch(err => {
-              console.error('Error al copiar:', err);
-              showModal('Error al Copiar', 'No se pudo copiar el enlace al portapapeles.', 'error');
-          });
-      }
-   };
+    if (navigator.share) {
+      navigator.share({ title: profileTitle, url: profileURL })
+       .catch((error) => console.error('Error al compartir:', error));
+    } else {
+      navigator.clipboard.writeText(profileURL)
+        .then(() => showModal('Enlace Copiado', '¡Enlace del perfil copiado al portapapeles!', 'info'))
+        .catch(err => {
+            console.error('Error al copiar:', err);
+            showModal('Error al Copiar', 'No se pudo copiar el enlace al portapapeles.', 'error');
+        });
+    }
+  };
 
   // --- Renderizado Condicional ---
   if (isLoading) {
@@ -161,7 +202,6 @@ function UserProfile() {
       return <div style={{ textAlign: 'center', padding: '50px' }}>Perfil no encontrado.</div>; // Estado por si acaso
   }
 
-  // No mostrar botón de seguir en tu propio perfil
   const isOwnProfile = currentUser && currentUser.id === userId;
 
 

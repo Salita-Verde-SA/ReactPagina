@@ -56,6 +56,8 @@ import QuienesSomos from "./pages/QuienesSomos";
 import PoliticadeServicio from "./pages/PoliticadeServicio";
 import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
+// --- NUEVO ---
+import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
 
 
 // Crea un contexto para el modal
@@ -241,15 +243,16 @@ function App() {
               <Route path="/notificaciones" element={<Notificaciones />} />
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
               <Route path="/editar-evento/:eventoId" element={<CrearEventoBoliche />} />
-          
+            
             </Route>
 
 
             <Route element={<AuthLayout />}>
               <Route path="/login" element={<IniciarSesion />} />
-                  <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
+              <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
+              <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
             </Route>
             
           </Routes>

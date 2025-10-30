@@ -116,7 +116,8 @@ function Header({ isDarkMode, toggleTheme }) {
 
     useEffect(() => {
         if (usuario && usuario.id) {
-            if (usuario.fotoPerfil) {
+            // Solo intentar cargar si el usuario tiene foto de perfil válida
+            if (usuario.fotoPerfil && usuario.fotoPerfil.trim() !== '' && usuario.fotoPerfil !== 'null') {
                 const timestamp = Date.now();
                 const fotoUrl = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`;
                 
@@ -125,10 +126,12 @@ function Header({ isDarkMode, toggleTheme }) {
                     setFotoPerfil(fotoUrl);
                 };
                 img.onerror = () => {
+                    console.log('Error al cargar foto de perfil en header, usando imagen por defecto');
                     setFotoPerfil('/img/profile.jpeg');
                 };
                 img.src = fotoUrl;
             } else {
+                // Si no tiene foto válida, usar por defecto
                 setFotoPerfil('/img/profile.jpeg');
             }
         }
