@@ -34,6 +34,7 @@ function Footer({ isDarkMode }) {
           <a href="/politica-de-devolucion">Política de Cambio y Devoluciones</a>
           <a href="/politica-de-servicio">Términos de Servicio</a>
           <a href="/quienes-somos">Quiénes Somos</a>
+          <a href="/crear-evento-boliche">Crear</a>
         </div>
       </div>
     </footer>

@@ -1,168 +1,185 @@
-/* --- (AÑADIR ESTO AL FINAL) ESTILOS CONSTANCIA AFIP --- */
+/* --- ESTILOS DNI Y CONSTANCIA AFIP --- */
 
-
-/* --- (INICIO) ESTILOS DNI (Para agregar) --- */
-
-/* Título: "Adjunta tu DNI..." */
-.formulario-multistep .step-content .dni-upload-title {
-  font-size: 14px;
+/* Título "Adjunta tu DNI" y "Verificación" */
+.dni-upload-title,
+.formulario-multistep .step-content .form-subtitle {
+  font-size: 16px;
   color: #333;
   text-align: left;
-  width: 90%;
-  margin: 15px auto 10px auto;
+  width: 90%; /* Ajusta el ancho para que coincida con los campos */
+  margin: 20px auto 10px auto; /* Centrar y dar espacio */
   font-weight: 600;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #0000001a;
 }
-body.claro .formulario-multistep .step-content .dni-upload-title {
+body.claro .dni-upload-title,
+body.claro .formulario-multistep .step-content .form-subtitle {
+  color: #111;
+  border-bottom-color: #0000001a;
+}
+
+/* Contenedor general para los dos botones de DNI */
+.dni-upload-container {
+    display: flex;
+    justify-content: space-between; /* Espacio entre los dos botones */
+    gap: 15px; /* Espacio entre ellos */
+    width: 90%; /* Ancho para que coincida con inputs */
+    margin: 20px auto; /* Centrar y dar espacio */
+}
+
+/* Estilo base para las cajas de subida (DNI y Constancia AFIP) */
+.dni-upload-box,
+.profile-pic-label { /* .profile-pic-label es para la constancia AFIP */
+    display: flex;
+    flex-direction: column; /* Icono y texto apilados */
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 15px 10px;
+    width: 100%; /* Ocupa el espacio disponible */
+    min-height: 100px; /* Altura mínima para las cajas */
+    box-sizing: border-box;
+
+    border: 2px dashed #ffffff88; /* Borde punteado */
+    border-radius: 10px;
+    background-color: #ffffff55;
+    color: #555; /* Color de texto oscuro */
+    
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    font-size: 14px;
+    font-weight: 500;
+}
+body.claro .dni-upload-box,
+body.claro .profile-pic-label {
+    border-color: #00000033;
+    background-color: #00000009;
+    color: #555;
+}
+
+.dni-upload-box:hover,
+.profile-pic-label:hover {
+    border-color: #00c853; /* Color de acento al pasar el mouse */
+    background-color: #fff;
+    color: #111;
+}
+
+/* Iconos dentro de las cajas de subida */
+.dni-upload-box .bi,
+.profile-pic-label .bi {
+    font-size: 1.8rem; /* Iconos más grandes para DNI/AFIP */
+    margin-bottom: 8px; /* Espacio entre ícono y texto */
+    color: #777; /* Color de los íconos */
+}
+body.claro .dni-upload-box .bi,
+body.claro .profile-pic-label .bi {
+  color: #888;
+}
+
+
+/* Estilo para las imágenes de preview dentro de las cajas */
+.dni-preview,
+.profile-pic-preview {
+    max-width: 100%;
+    max-height: 90px; /* Limitar la altura de la preview */
+    object-fit: contain; /* Asegura que la imagen completa sea visible */
+    border-radius: 5px;
+}
+
+/* --- ESTILOS VERIFICACIÓN LUGAR (PASO 2) --- */
+
+/* Contenedor (se usa .admin-panel__form-group en el JSX) */
+.admin-panel__form-group {
+  width: 90%;
+  margin: 0 auto 15px auto;
+  box-sizing: border-box;
+}
+
+/* Botón "Subir Comprobante" */
+.file-upload-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px; 
+  padding: 12px 15px;
+  width: 100%;
+  box-sizing: border-box;
+  
+  border: 2px dashed #ffffff88;
+  border-radius: 10px;
+  background-color: #ffffff55;
+  color: #555;
+  
+  cursor: pointer; 
+  transition: all 0.3s ease; 
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+body.claro .file-upload-button {
+  border-color: #00000033;
+  background-color: #00000009;
+  color: #555;
+}
+
+.file-upload-button:hover {
+  border-color: #00c853;
+  background-color: #fff;
   color: #111;
 }
 
-/* Contenedor principal de los dos cuadros */
-.formulario-multistep .step-content .dni-upload-container {
-  display: flex;
-  flex-direction: row; /* Lado a lado */
-  justify-content: space-between;
-  width: 90%;
-  margin: 0 auto 15px auto;
-  gap: 15px;
+/* Icono dentro del botón de comprobante */
+.file-upload-button .bi {
+  font-size: 1.2rem;
 }
 
-/* Cada cuadro (que es un <label>) */
-.formulario-multistep .step-content .dni-upload-box {
-  flex: 1; /* Ocupa mitad y mitad */
-  display: flex; 
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 120px;
-  border: 2px dashed #ffffff88;
-  border-radius: 10px !important; 
-  cursor: pointer;
-  transition: all 0.3s ease;
-  overflow: hidden;
-  background-color: #ffffff55;
-  padding: 10px;
-  box-sizing: border-box;
-  margin: 0;
-  width: auto; 
+/* Vista previa del nombre del archivo (para PDF/Comprobante) */
+.file-name-preview {
+    margin-top: 10px;
+    padding: 10px 15px;
+    background-color: #ffffffaa;
+    border: 1px solid #ffffffcc;
+    border-radius: 8px;
+    color: #333;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    word-break: break-all;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+body.claro .file-name-preview {
+    background-color: #f5f5ff;
+    border-color: #e0e0e0;
+    color: #555;
 }
 
-/* Modo Claro */
-body.claro .formulario-multistep .step-content .dni-upload-box {
-  border-color: #00000033;
-  background-color: #00000009;
+.file-name-preview .bi {
+  font-size: 1.1rem;
+  color: #00c853; /* Icono verde */
 }
 
-/* Hover */
-.formulario-multistep .step-content .dni-upload-box:hover {
-  border-color: #00c853;
-  background-color: #fff;
-  box-shadow: 0 0 10px rgba(4, 153, 41, 0.2);
+/* Texto de ayuda (Hint) */
+.form-hint {
+    font-size: 12px;
+    color: #555;
+    margin-top: 8px;
+    margin-left: 2px;
+    text-align: left;
+    width: 100%;
+}
+body.claro .form-hint {
+    color: #666;
 }
 
-/* Texto "Subir Frente" / "Subir Dorso" */
-.formulario-multistep .step-content .dni-upload-box span {
-  color: #555;
-  font-size: 14px;
-  text-align: center;
-  font-weight: 500;
-  margin-top: 5px;
-}
-body.claro .formulario-multistep .step-content .dni-upload-box span {
-  color: #555;
-}
-
-/* Iconos (bi-person-vcard) */
-.formulario-multistep .step-content .dni-upload-box .bi-person-vcard,
-.formulario-multistep .step-content .dni-upload-box .bi-person-vcard-fill {
-  font-size: 2rem;
-  color: #555;
-  margin-bottom: 0;
-}
-body.claro .formulario-multistep .step-content .dni-upload-box .bi-person-vcard,
-body.claro .formulario-multistep .step-content .dni-upload-box .bi-person-vcard-fill {
-  color: #555;
-}
-
-/* Vista previa de la imagen del DNI */
-.formulario-multistep .step-content .dni-preview {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Responsive (Apilarlos en móvil) */
+/* --- RESPONSIVIDAD (Opcional, pero recomendado) --- */
 @media (max-width: 480px) {
-  .formulario-multistep .step-content .dni-upload-container {
-    flex-direction: column;
+  .dni-upload-container {
+    flex-direction: column; /* Apila los botones de DNI en móvil */
     gap: 10px;
   }
-  .formulario-multistep .step-content .dni-upload-box {
-    height: 100px;
+  .dni-upload-box,
+  .profile-pic-label {
+    min-height: 90px;
   }
 }
-
-/* --- (FIN) ESTILOS DNI --- */
-
-/* --- (AÑADIR ESTO AL FINAL) ESTILOS LOGO ORGANIZACIÓN --- */
-
-/* Estilo para el uploader de logo (circular) */
-.profile-pic-label {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 150px;
-    height: 150px;
-    border: 2px dashed #ffffff88; 
-    border-radius: 50%; /* <-- Lo hace circular */
-    margin: 15px auto;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    overflow: hidden; 
-    background-color: #ffffffaa; 
-}
-body.claro .profile-pic-label {
-    border-color: #00000033;
-    background-color: #ffffffdd;
-}
-
-.profile-pic-label:hover {
-    border-color: #00c853;
-    background-color: #fff;
-    box-shadow: 0 0 10px rgba(4, 153, 41, 0.2);
-}
-body.claro .profile-pic-label:hover {
-    border-color: #00c853;
-}
-
-.profile-pic-label span {
-    color: #555;
-    font-size: 14px;
-    text-align: center;
-    font-weight: 500;
-}
-body.claro .profile-pic-label span {
-    color: #555;
-}
-
-/* Icono de camara, edificio, o imagen */
-.profile-pic-label .bi-camera,
-.profile-pic-label .bi-building-up,
-.profile-pic-label .bi-file-earmark-image { /* <-- ICONO AÑADIDO */
-  font-size: 2.5rem;
-  color: #555;
-  margin-bottom: 5px;
-}
-body.claro .profile-pic-label .bi-camera,
-body.claro .profile-pic-label .bi-building-up,
-body.claro .profile-pic-label .bi-file-earmark-image { /* <-- ICONO AÑADIDO */
-    color: #555;
-}
-
-/* Vista previa de la imagen */
-.profile-pic-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; 
-}
-/* --- FIN DE ESTILOS A AÑADIR --- */
