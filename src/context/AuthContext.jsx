@@ -92,7 +92,7 @@ export function AuthProvider({ children }) {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include',
+        credentials: 'include', // Importante para recibir cookies
         body: JSON.stringify(datosUsuario),
       });
 
@@ -106,12 +106,13 @@ export function AuthProvider({ children }) {
 
       const usuarioCreado = await response.json();
       
-      // Guardar el usuario en el estado para tener acceso al ID
+      // Establecer el usuario y autenticado INMEDIATAMENTE
       setUsuario(usuarioCreado);
+      setAutenticado(true);
       
       return {
         exito: true,
-        usuario: usuarioCreado // Devolver el usuario completo con el ID
+        usuario: usuarioCreado
       };
     } catch (error) {
       console.error('Error en registro:', error);
@@ -212,14 +213,23 @@ export function AuthProvider({ children }) {
 
       if (response.ok) {
         const usuarioActualizado = await response.json();
-        setUsuario(usuarioActualizado); // Actualizar el contexto
+        setUsuario(usuarioActualizado);
         return { exito: true, usuario: usuarioActualizado };
       } else {
-        return { exito: false, mensaje: 'Error al subir imagen' };
+        const errorText = await response.text();
+        console.error('Error del servidor:', errorText);
+        
+        // Intentar parsear como JSON
+        try {
+          const errorJson = JSON.parse(errorText);
+          return { exito: false, mensaje: errorJson.mensaje || 'Error al subir imagen' };
+        } catch {
+          return { exito: false, mensaje: errorText || 'Error al subir imagen' };
+        }
       }
     } catch (error) {
       console.error('Error al actualizar foto:', error);
-      return { exito: false, mensaje: error.message };
+      return { exito: false, mensaje: 'Error de conexión. Intenta nuevamente.' };
     }
   };
 

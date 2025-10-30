@@ -1,12 +1,11 @@
-import React, { useState, useContext, useEffect } from 'react'; // Import useContext
+import React, { useState, useContext, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ModalContext } from '../App'; // Importa el contexto
-import { useAuth } from '../context/AuthContext'; // Importar contexto de autenticación
+import { ModalContext } from '../App';
+import { useAuth } from '../context/AuthContext';
+import { UserService } from '../services/UserService'; // Import the new service
 
-// 1. IMPORTAR EL NUEVO MODAL Y SU CSS (RUTA CORREGIDA)
-import ProfilePicModal from '../components/ProfilePicModal.jsx'; // <-- RUTA CORREGIDA AQUÍ
+import ProfilePicModal from '../components/ProfilePicModal.jsx';
 import '../css/ProfileUser/ProfilePicModal.css';
-
 import '../css/ProfileUser/Perfil.css';
 
 // --- DATOS (LOS MISMOS QUE TENÍAS) ---
@@ -51,26 +50,59 @@ const predefinedPics = [
 // 3. CAMBIADO DE UserProfile a Perfil
 function Perfil() {
   const { showModal } = useContext(ModalContext);
-  const { usuario, actualizarUsername, actualizarFotoPerfil } = useAuth(); // Añadir las nuevas funciones
+  const { usuario, actualizarUsername, actualizarFotoPerfil } = useAuth();
   
   // Inicializar con el username del usuario o valor por defecto
   const [displayName, setDisplayName] = useState(usuario?.username || 'Cargando...');
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
 
+  // Updated stats state to use real data
   const [stats, setStats] = useState({
-    followers: '2,450',
-    following: 312,
-    checkIns: 88
+    followers: '0',
+    following: 0,
+    checkIns: 88 // Keep checkIns static for now or get from usuario.cantidadEventosAsistidos
   });
 
-  // 4. NUEVOS ESTADOS PARA EL MODAL Y LA FOTO DE PERFIL
   const [profilePic, setProfilePic] = useState(
-    usuario?.fotoPerfil 
+    usuario?.fotoPerfil && usuario.fotoPerfil.trim() !== '' && usuario.fotoPerfil !== 'null'
       ? `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil`
       : '/img/Perfiles/descarga (1).jpg'
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // New states for followers/following data
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+
+  // Load user stats (followers/following) from API
+  useEffect(() => {
+    const cargarEstadisticasUsuario = async () => {
+      if (usuario && usuario.id) {
+        try {
+          setIsLoadingStats(true);
+          
+          // Get followers and following counts
+          const { seguidores, siguiendo } = await UserService.contarSeguidoresYSeguidos(usuario.id);
+          
+          // Get checkIns from user data if available
+          const checkIns = usuario.cantidadEventosAsistidos || 0;
+
+          setStats({
+            followers: seguidores.toLocaleString(), // Format with commas for large numbers
+            following: siguiendo,
+            checkIns: checkIns
+          });
+        } catch (error) {
+          console.error('Error al cargar estadísticas:', error);
+          showModal('Error', 'No se pudieron cargar las estadísticas del perfil.', 'error');
+        } finally {
+          setIsLoadingStats(false);
+        }
+      }
+    };
+
+    cargarEstadisticasUsuario();
+  }, [usuario, showModal]);
 
   // Cargar foto de perfil del usuario
   useEffect(() => {
@@ -80,20 +112,25 @@ function Perfil() {
         setDisplayName(usuario.username);
       }
       
-      // Cargar foto de perfil - SIEMPRE intentar cargar desde el servidor
-      const timestamp = Date.now();
-      const fotoPerfil = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`;
-      
-      // Verificar si la imagen existe antes de establecerla
-      const img = new Image();
-      img.onload = () => {
-        setProfilePic(fotoPerfil);
-      };
-      img.onerror = () => {
-        // Si falla, usar imagen por defecto
+      // Cargar foto de perfil - Solo si tiene una foto válida
+      if (usuario.fotoPerfil && usuario.fotoPerfil.trim() !== '' && usuario.fotoPerfil !== 'null') {
+        const timestamp = Date.now();
+        const fotoPerfil = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`;
+        
+        // Verificar si la imagen existe antes de establecerla
+        const img = new Image();
+        img.onload = () => {
+          setProfilePic(fotoPerfil);
+        };
+        img.onerror = () => {
+          // Si falla, usar imagen por defecto
+          setProfilePic('/img/Perfiles/descarga (1).jpg');
+        };
+        img.src = fotoPerfil;
+      } else {
+        // Si no tiene foto válida, usar imagen por defecto
         setProfilePic('/img/Perfiles/descarga (1).jpg');
-      };
-      img.src = fotoPerfil;
+      }
     }
   }, [usuario]); // Removido displayName de las dependencias para evitar loops
 
@@ -248,15 +285,22 @@ function Perfil() {
                 </div>
               )}
 
+              {/* Updated stats section with loading state */}
               <div className="profileStats">
                 <span className="profileStats__item">
-                  <strong>{stats.followers}</strong> Seguidores
+                  <strong>
+                    {isLoadingStats ? '...' : stats.followers}
+                  </strong> Seguidores
                 </span>
                 <span className="profileStats__item">
-                  <strong>{stats.following}</strong> Siguiendo
+                  <strong>
+                    {isLoadingStats ? '...' : stats.following}
+                  </strong> Siguiendo
                 </span>
                 <span className="profileStats__item">
-                  <strong>{stats.checkIns}</strong> Check-ins
+                  <strong>
+                    {isLoadingStats ? '...' : stats.checkIns}
+                  </strong> Check-ins
                 </span>
               </div>
             </div>

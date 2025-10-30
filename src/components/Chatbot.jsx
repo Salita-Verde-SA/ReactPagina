@@ -7,6 +7,12 @@ function Chatbot() {
     { id: 1, text: '¡Hola! 👋 ¿En qué puedo ayudarte hoy?', sender: 'bot' }
   ]);
   const [inputValue, setInputValue] = useState('');
+  
+  // --- AÑADIDO ---
+  // Estado para guardar el ID de sesión único para la memoria del chat
+  const [sessionId, setSessionId] = useState(null);
+  // --- FIN AÑADIDO ---
+
   const chatWindowRef = useRef(null);
   const messagesEndRef = useRef(null); // Ref for scrolling
 
@@ -22,12 +28,20 @@ function Chatbot() {
     }
   }, [messages, isOpen]);
 
+  // --- AÑADIDO ---
+  // Genera un ID de sesión único (UUID) cuando el componente se carga
+  useEffect(() => {
+    setSessionId(crypto.randomUUID());
+  }, []); // El array vacío asegura que solo se ejecute una vez
+  // --- FIN AÑADIDO ---
+
   // Handle input change
   const handleInputChange = (e) => {
     setInputValue(e.target.value);
   };
 
-  // Handle message sending (simulated)
+  // --- BLOQUE MODIFICADO ---
+  // Handle message sending (conectado a n8n)
   const handleSendMessage = (e) => {
     e.preventDefault(); // Prevent form submission
     const userMessage = inputValue.trim();
@@ -40,34 +54,50 @@ function Chatbot() {
     ]);
     setInputValue(''); // Clear input
 
-    // Simulate bot response (replace with n8n call)
-    setTimeout(() => {
-      setMessages(prevMessages => [
-        ...prevMessages,
-        { id: Date.now() + 1, text: 'Recibido. Procesando tu consulta...', sender: 'bot' }
-      ]);
-      // --- Aquí harías la llamada a tu webhook de n8n ---
-      // fetch('TU_WEBHOOK_URL_N8N', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ message: userMessage })
-      // })
-      // .then(response => response.json())
-      // .then(data => {
-      //   setMessages(prevMessages => [
-      //     ...prevMessages,
-      //     { id: Date.now() + 2, text: data.reply || 'No pude procesar eso.', sender: 'bot' }
-      //   ]);
-      // })
-      // .catch(error => {
-      //   console.error("Error connecting to n8n:", error);
-      //   setMessages(prevMessages => [
-      //     ...prevMessages,
-      //     { id: Date.now() + 2, text: 'Lo siento, hubo un problema al conectar.', sender: 'bot' }
-      //   ]);
-      // });
-    }, 500); // Small delay for bot "thinking"
+    // Muestra un mensaje de "Procesando" primero
+    setMessages(prevMessages => [
+      ...prevMessages,
+      { id: Date.now() + 1, text: 'Recibido. Procesando tu consulta...', sender: 'bot' }
+    ]);
+
+    // URL del Webhook de n8n (La que usas para producción)
+    const webhookUrl = 'http://localhost:5678/webhook-test/20a25a84-8d69-439e-b490-fe0912c57f77';
+
+    // Llamada real al webhook de n8n
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        message: userMessage,  // El mensaje del usuario
+        sessionId: sessionId   // El ID de sesión para la memoria
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Reemplaza el mensaje "Procesando" con la respuesta real de la IA
+      setMessages(prevMessages => {
+          // Copia todos los mensajes excepto el último ("Procesando...")
+          const updatedMessages = prevMessages.slice(0, -1);
+          // Añade la respuesta real del bot
+          return [
+              ...updatedMessages,
+              { id: Date.now() + 2, text: data.reply || 'No pude procesar eso.', sender: 'bot' }
+          ];
+      });
+    })
+    .catch(error => {
+      console.error("Error connecting to n8n:", error);
+      // Reemplaza el mensaje "Procesando" con un mensaje de error
+      setMessages(prevMessages => {
+          const updatedMessages = prevMessages.slice(0, -1);
+          return [
+              ...updatedMessages,
+              { id: Date.now() + 2, text: 'Lo siento, hubo un problema al conectar.', sender: 'bot' }
+          ];
+      });
+    });
   };
+  // --- FIN BLOQUE MODIFICADO ---
 
   // Close chat if clicking outside
   useEffect(() => {

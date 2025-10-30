@@ -1,6 +1,8 @@
 import { useState, useContext } from "react"; 
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las localidades
+// import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
 import "../css/Login-and-Register/Registrarse.css";
 import { ModalContext } from "../App"; 
 
@@ -15,44 +17,54 @@ function Registrarse() {
     fechaNacimiento: "", 
     email: "",
     celular: "",
-    dni: "", 
+    dni: "", // DNI añadido de acuerdo a la nueva descripción
+    localidad: "CAPITAL", // Agregar localidad con valor por defecto
     password: "",
     confirmPassword: "",
     username: "",
-    profilePic: null, 
+    // profilePic: null, // Para la foto de perfil - DESACTIVADO
   });
-  const [profilePicPreview, setProfilePicPreview] = useState(null); 
-  const [cargando, setCargando] = useState(false); 
-  const totalSteps = 4; 
+  // const [profilePicPreview, setProfilePicPreview] = useState(null); // Para previsualizar la foto - DESACTIVADO
+  const [error, setError] = useState(""); // Estado para mensajes de error
+  const [cargando, setCargando] = useState(false); // Estado para controlar el loading
+  const totalSteps = 4; // Número total de pasos
+
+  // Estados para el modal de foto de perfil - DESACTIVADO
+  // const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    // ... (Lógica de handleChange sin cambios)
-    const { name, value, type, files } = e.target;
-    if (type === "file") {
-      const file = files[0];
-      setFormData((prevData) => ({
-        ...prevData,
-        profilePic: file,
-      }));
-      if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setProfilePicPreview(reader.result);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        setProfilePicPreview(null);
-      }
-    } else {
-      setFormData((prevData) => ({
-        ...prevData,
-        [name]: value,
-      }));
-    }
+    const { name, value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
   };
+
+  // Manejadores para el modal de foto de perfil - DESACTIVADO
+  /*
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
+  const handleSelectPic = (selectedFile) => {
+    // selectedFile es un File object (JPG) que viene del modal
+    setFormData((prevData) => ({
+      ...prevData,
+      profilePic: selectedFile,
+    }));
+
+    // Crear previsualización
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setProfilePicPreview(reader.result);
+    };
+    reader.readAsDataURL(selectedFile);
+
+    handleCloseModal();
+  };
+  */
 
   const nextStep = () => {
     // ... (Lógica de nextStep sin cambios)
@@ -98,7 +110,7 @@ function Registrarse() {
       email: formData.email,
       username: formData.username,
       password: formData.password,
-      localidad: "CAPITAL",
+      localidad: formData.localidad, // Usar la localidad seleccionada
     };
 
     try {
@@ -108,6 +120,8 @@ function Registrarse() {
         const usuarioId = resultado.usuario.id;
         console.log('Usuario registrado con ID:', usuarioId);
 
+        // Si hay foto de perfil, subirla DESPUÉS del registro exitoso - DESACTIVADO
+        /*
         if (formData.profilePic && usuarioId) {
           try {
             const formDataImagen = new FormData();
@@ -134,6 +148,7 @@ function Registrarse() {
             console.error('Error al subir foto de perfil:', error);
           }
         }
+        */
         
         showModal(
           "¡Registro Exitoso!",
@@ -164,7 +179,8 @@ function Registrarse() {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return (
           emailRegex.test(formData.email.trim()) &&
-          formData.celular.trim() !== ""
+          formData.celular.trim() !== "" &&
+          formData.localidad.trim() !== "" // Validar que se haya seleccionado una localidad
         );
       case 3:
         return (
@@ -445,6 +461,16 @@ function Registrarse() {
           </form>
         </div>
       </div>
+
+      {/* Modal de foto de perfil - DESACTIVADO */}
+      {/*
+      <ProfilePicModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSelect={handleSelectPic}
+        predefinedPics={predefinedPics}
+      />
+      */}
     </>
   );
 }

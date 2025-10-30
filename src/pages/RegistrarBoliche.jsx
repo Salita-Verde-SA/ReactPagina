@@ -188,12 +188,9 @@ function RegistrarBoliche() {
                         <input className="input" type="text" placeholder="Nombre de usuario (para iniciar sesión)" name="username" value={formData.username} onChange={handleChange} />
                         <input className="input" type="password" placeholder="Contraseña" name="password" value={formData.password} onChange={handleChange} />
                         <input className="input" type="password" placeholder="Confirma tu Contraseña" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
-                        {/* Mensaje de error si no coinciden (ya no se muestra aquí, se usa modal) */}
-                        {/* {formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                            <p className="error-mensaje">Las contraseñas no coinciden</p>
-                        )} */}
 
-                        {/* Reutilizamos la lógica de la foto de perfil para el logo */}
+                        {/* Logo del boliche - DESACTIVADO por consistencia */}
+                        {/*
                         <label htmlFor="logoInput" className="profile-pic-label">
                             {logoPreview ? (
                                 <img src={logoPreview} alt="Vista previa" className="profile-pic-preview" />
@@ -210,6 +207,11 @@ function RegistrarBoliche() {
                             onChange={handleChange}
                             style={{ display: 'none' }}
                         />
+                        */}
+
+                        <p style={{ color: 'var(--color-secondary-text, #aaa)', fontSize: '0.85rem', textAlign: 'center', marginTop: '15px' }}>
+                            Podrás agregar el logo después del registro
+                        </p>
                     </>
                 );
             default:
