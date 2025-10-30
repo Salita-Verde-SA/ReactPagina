@@ -1,0 +1,317 @@
+/* --- ESTILOS PARA LA PÁGINA DE AMIGOS --- */
+
+/* Contenedor Principal (similar a settings) */
+.friends-page {
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.friends-container {
+  background-color: var(--color-contenedor);
+  border-radius: var(--borde-contenedor, 15px);
+  padding: 25px 30px;
+  flex-grow: 1;
+  max-width: 700px; /* Ancho intermedio */
+  width: 100%;
+  transition: background-color 0.5s ease-in-out;
+  margin: 0 auto;
+}
+body.claro .friends-container {
+  background-color: var(--fondo-blanco-contenedor);
+}
+
+.friends-container h2 {
+  font-size: 24px;
+  margin-bottom: 25px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-borde);
+  color: var(--color-letra);
+  text-align: center; /* Título centrado */
+}
+body.claro .friends-container h2 {
+  border-bottom-color: #ccc;
+  color: var(--fondo-blanco-color);
+}
+
+/* --- Tabs --- */
+.friends-tabs {
+  display: flex;
+  justify-content: center; /* Centrar tabs */
+  gap: 10px;
+  margin-bottom: 25px;
+  background-color: rgba(0,0,0,0.1); /* Fondo sutil para el contenedor de tabs */
+  padding: 5px;
+  border-radius: 25px; /* Bordes redondeados */
+}
+body.claro .friends-tabs {
+  background-color: rgba(0,0,0,0.05);
+}
+
+.tab-button {
+  background-color: transparent;
+  border: none;
+  color: var(--texto-secundario, #aaa);
+  padding: 8px 15px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 20px; /* Bordes redondeados para cada botón */
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab-button:hover {
+  color: var(--color-letra);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.tab-button.active {
+  background-color: var(--color-primario, #00c851);
+  color: #fff; /* Texto blanco en activo */
+  box-shadow: 0 2px 5px rgba(0, 200, 81, 0.3);
+}
+body.claro .tab-button {
+      background-color: rgba(0,0,0,0.05);
+  }
+.tab-button.active {
+  background-color: #00a040; /* Verde oscuro en claro */
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 160, 64, 0.2);
+}
+
+/* --- Barra de Búsqueda --- */
+.search-bar-container {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-secundario, #aaa);
+  font-size: 1.1rem;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 15px 12px 45px; /* Padding izquierdo para icono */
+  font-size: 1rem;
+  border-radius: 25px; /* Bordes redondeados */
+  border: 1px solid var(--color-borde);
+  background-color: #2c2c2c; /* Fondo oscuro */
+  color: var(--color-letra);
+  transition: all 0.3s ease;
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  background-color: #333;
+  box-shadow: 0 0 0 3px rgba(0, 200, 81, 0.15);
+}
+body.claro .search-input {
+  background-color: #f0f0f0;
+  border-color: #ddd;
+  color: var(--fondo-blanco-color);
+}
+body.claro .search-input:focus {
+  background-color: #fff;
+  border-color: #00a040;
+  box-shadow: 0 0 0 3px rgba(0, 160, 64, 0.1);
+}
+body.claro .search-icon {
+  color: #777;
+}
+
+/* --- Contenido (Lista de Usuarios) --- */
+.friends-content {
+  margin-top: 15px;
+}
+
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 15px;
+  background-color: rgba(255, 255, 255, 0.03); /* Fondo muy sutil */
+  border-radius: 10px;
+  border: 1px solid var(--color-borde);
+  transition: all 0.2s ease;
+}
+.user-item:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: #555;
+  transform: translateY(-1px); /* Ligero lift */
+}
+body.claro .user-item {
+  background-color: rgba(0, 0, 0, 0.02);
+  border-color: #eee;
+}
+body.claro .user-item:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  border-color: #ddd;
+}
+
+.user-avatar img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #444; /* Borde sutil alrededor del avatar */
+}
+body.claro .user-avatar img {
+  border-color: #ccc;
+}
+
+.user-info {
+  flex-grow: 1; /* Ocupa el espacio */
+}
+.user-info a {
+    text-decoration: none;
+}
+.user-info span {
+  font-weight: 600;
+  color: var(--color-letra);
+  font-size: 0.95rem;
+}
+.user-info span:hover {
+    text-decoration: underline;
+}
+body.claro .user-info span {
+  color: var(--fondo-blanco-color);
+}
+
+.action-buttons {
+  margin-left: auto; /* Empuja los botones a la derecha */
+  display: flex;
+  gap: 10px;
+}
+
+/* Estilos base para botones de acción */
+.action-buttons button {
+  background: none;
+  border: 1px solid; /* Borde por defecto */
+  border-radius: 50%; /* Botones redondos */
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+/* Botón Aceptar (Verde) */
+.accept-btn {
+  color: #2ecc71; /* Verde */
+  border-color: #2ecc71;
+}
+.accept-btn:hover {
+  background-color: rgba(46, 204, 113, 0.15);
+  transform: scale(1.1);
+}
+body.claro .accept-btn {
+  color: #27ae60;
+  border-color: #27ae60;
+}
+body.claro .accept-btn:hover {
+  background-color: rgba(39, 174, 96, 0.15);
+}
+
+/* Botón Rechazar/Eliminar (Rojo) */
+.decline-btn, .remove-btn {
+  color: #e74c3c; /* Rojo */
+  border-color: #e74c3c;
+}
+.decline-btn:hover, .remove-btn:hover {
+  background-color: rgba(231, 76, 60, 0.15);
+  transform: scale(1.1);
+}
+body.claro .decline-btn, body.claro .remove-btn {
+  color: #c0392b;
+  border-color: #c0392b;
+}
+body.claro .decline-btn:hover, body.claro .remove-btn:hover {
+  background-color: rgba(192, 57, 43, 0.15);
+}
+
+/* Botón Añadir (Azul/Verde) */
+.add-btn {
+  color: #3498db; /* Azul */
+  border-color: #3498db;
+}
+.add-btn:hover {
+  background-color: rgba(52, 152, 219, 0.15);
+  transform: scale(1.1);
+}
+body.claro .add-btn {
+  color: #2980b9;
+  border-color: #2980b9;
+}
+body.claro .add-btn:hover {
+  background-color: rgba(41, 128, 185, 0.15);
+}
+
+/* Mensaje de lista vacía */
+.empty-list-message {
+  text-align: center;
+  color: var(--texto-secundario, #aaa);
+  padding: 30px 0;
+  font-style: italic;
+}
+body.claro .empty-list-message {
+  color: #777;
+}
+
+/* --- RESPONSIVIDAD --- */
+@media (max-width: 600px) {
+  .friends-container {
+    padding: 20px 15px;
+  }
+  .friends-tabs {
+    flex-wrap: wrap; /* Permitir que los tabs se envuelvan */
+    justify-content: flex-start; /* Alinear a la izquierda en móvil */
+    background: none; /* Quitar fondo contenedor tabs */
+    padding: 0;
+    gap: 5px; /* Menos gap */
+  }
+  .tab-button {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    flex-grow: 1; /* Hacer que ocupen el espacio */
+    justify-content: center; /* Centrar contenido */
+    background-color: rgba(0,0,0,0.1); /* Fondo para cada tab */
+  }
+  body.claro .tab-button {
+      background-color: rgba(0,0,0,0.05);
+  }
+  .tab-button.active {
+    box-shadow: none; /* Quitar sombra en móvil */
+  }
+
+  .user-item {
+    padding: 10px;
+    gap: 10px;
+  }
+  .user-avatar img {
+    width: 40px;
+    height: 40px;
+  }
+  .user-info span {
+    font-size: 0.9rem;
+  }
+  .action-buttons button {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+}

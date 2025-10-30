@@ -64,11 +64,7 @@ function Perfil() {
     checkIns: 88 // Keep checkIns static for now or get from usuario.cantidadEventosAsistidos
   });
 
-  const [profilePic, setProfilePic] = useState(
-    usuario?.fotoPerfil && usuario.fotoPerfil.trim() !== '' && usuario.fotoPerfil !== 'null'
-      ? `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil`
-      : '/img/Perfiles/descarga (1).jpg'
-  );
+  const [profilePic, setProfilePic] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // New states for followers/following data
@@ -123,16 +119,16 @@ function Perfil() {
           setProfilePic(fotoPerfil);
         };
         img.onerror = () => {
-          // Si falla, usar imagen por defecto
-          setProfilePic('/img/Perfiles/descarga (1).jpg');
+          // Si falla, usar null para mostrar el icono
+          setProfilePic(null);
         };
         img.src = fotoPerfil;
       } else {
-        // Si no tiene foto válida, usar imagen por defecto
-        setProfilePic('/img/Perfiles/descarga (1).jpg');
+        // Si no tiene foto válida, usar null para mostrar el icono
+        setProfilePic(null);
       }
     }
-  }, [usuario]); // Removido displayName de las dependencias para evitar loops
+  }, [usuario]);
 
   const toggleEditName = () => {
     if (!isEditingName) {
@@ -246,11 +242,17 @@ function Perfil() {
 
             {/* 6. AVATAR ACTUALIZADO CON onClick y src DINÁMICO */}
             <div className="profileAvatar" onClick={handleOpenModal}>
-              <img
-                src={profilePic} // Usar el estado profilePic
-                alt="Foto de perfil"
-                className="profileAvatar__image"
-              />
+              {profilePic ? (
+                <img
+                  src={profilePic}
+                  alt="Foto de perfil"
+                  className="profileAvatar__image"
+                />
+              ) : (
+                <div className="profileAvatar__placeholder">
+                  <i className="bi bi-person-circle"></i>
+                </div>
+              )}
               <div className="profileAvatar__overlay">
                 <i className="bi bi-pencil-square profileAvatar__icon"></i>
               </div>
@@ -285,18 +287,18 @@ function Perfil() {
                 </div>
               )}
 
-              {/* Updated stats section with loading state */}
+              {/* Updated stats section with loading state and links */}
               <div className="profileStats">
-                <span className="profileStats__item">
+                <Link to="/conexiones/seguidores" className="profileStats__item profileStats__item--link">
                   <strong>
                     {isLoadingStats ? '...' : stats.followers}
                   </strong> Seguidores
-                </span>
-                <span className="profileStats__item">
+                </Link>
+                <Link to="/conexiones/seguidos" className="profileStats__item profileStats__item--link">
                   <strong>
                     {isLoadingStats ? '...' : stats.following}
                   </strong> Siguiendo
-                </span>
+                </Link>
                 <span className="profileStats__item">
                   <strong>
                     {isLoadingStats ? '...' : stats.checkIns}

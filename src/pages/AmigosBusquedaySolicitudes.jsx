@@ -1,52 +1,49 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { UserService } from '../services/UserService';
 import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
 
-// ... (Datos Mock sin cambios)
-const mockAmigos = [
-  { id: 'user1', username: 'Micaela Suarez', avatar: 'https://i.pravatar.cc/150?img=32' },
-  { id: 'user2', username: 'Juan Perez', avatar: 'https://i.pravatar.cc/150?img=12' },
-  { id: 'user3', username: 'Carlos Garcia', avatar: 'https://i.pravatar.cc/150?img=5' },
-];
-const mockSolicitudes = [
-  { id: 'user4', username: 'Laura Martinez', avatar: 'https://i.pravatar.cc/150?img=25' },
-  { id: 'user5', username: 'Pedro Ramirez', avatar: 'https://i.pravatar.cc/150?img=60' },
-];
-// --- Fin Datos Mock ---
-
 // Componente para un item de usuario en las listas
-const UserItem = ({ user, type, onAccept, onDecline, onRemove, onAdd }) => {
+const UserItem = ({ user, type, onRemove, onAdd }) => {
+  const navigate = useNavigate();
+  
+  // Construir URL de la foto de perfil o usar icono por defecto
+  const fotoPerfilUrl = user.fotoPerfil && user.fotoPerfil.trim() !== '' && user.fotoPerfil !== 'null'
+    ? `http://localhost:8090/api/usuarios/${user.id}/foto-perfil`
+    : null;
+
+  const handleClick = () => {
+    navigate(`/perfil/${user.username}`);
+  };
+
   return (
-    <div className="user-item">
-      {/* --- CAMBIO: Enlace apunta a la ruta dinámica con username --- */}
-      <Link to={`/perfil/${user.username}`} className="user-avatar">
-        <img src={user.avatar || '/img/profile.jpeg'} alt={user.username} />
-      </Link>
-      <div className="user-info">
-        {/* --- CAMBIO: Enlace apunta a la ruta dinámica con username --- */}
-        <Link to={`/perfil/${user.username}`}>
-          <span>{user.username}</span>
-        </Link>
+    <div className="user-item" onClick={handleClick} style={{ cursor: 'pointer' }}>
+      <div className="user-avatar">
+        {fotoPerfilUrl ? (
+          <img src={fotoPerfilUrl} alt={user.username} />
+        ) : (
+          <div className="user-avatar-placeholder">
+            <i className="bi bi-person-circle"></i>
+          </div>
+        )}
       </div>
-      <div className="action-buttons">
-        {/* ... (botones sin cambios) ... */}
-         {type === 'amigo' && (
-          <button className="remove-btn" onClick={() => onRemove(user.id)} title="Eliminar amigo">
+      <div className="user-info">
+        <span>{user.username}</span>
+      </div>
+      <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
+        {type === 'seguidor' && onRemove && (
+          <button className="remove-btn" onClick={() => onRemove(user.id)} title="Eliminar seguidor">
             <i className="bi bi-person-x-fill"></i>
           </button>
         )}
-        {type === 'solicitud' && (
-          <>
-            <button className="accept-btn" onClick={() => onAccept(user.id)} title="Aceptar">
-              <i className="bi bi-check-lg"></i>
-            </button>
-            <button className="decline-btn" onClick={() => onDecline(user.id)} title="Rechazar">
-              <i className="bi bi-x-lg"></i>
-            </button>
-          </>
+        {type === 'seguido' && onRemove && (
+          <button className="remove-btn" onClick={() => onRemove(user.id)} title="Dejar de seguir">
+            <i className="bi bi-person-dash-fill"></i>
+          </button>
         )}
-        {type === 'resultado' && (
-          <button className="add-btn" onClick={() => onAdd(user.id)} title="Enviar solicitud">
+        {type === 'resultado' && onAdd && (
+          <button className="add-btn" onClick={() => onAdd(user.id)} title="Seguir usuario">
             <i className="bi bi-person-plus-fill"></i>
           </button>
         )}
@@ -55,51 +52,220 @@ const UserItem = ({ user, type, onAccept, onDecline, onRemove, onAdd }) => {
   );
 };
 
-
 function AmigosBusquedaySolicitudes() {
-   // ... (estados y manejadores sin cambios) ...
-    const [activeTab, setActiveTab] = useState('buscar');
-    const [searchTerm, setSearchTerm] = useState('');
-    const [searchResults, setSearchResults] = useState([]);
+  const { usuario: currentUser } = useAuth();
+  const { tab } = useParams();
+  const [activeTab, setActiveTab] = useState(tab || 'buscar');
+  const [seguidores, setSeguidores] = useState([]);
+  const [seguidos, setSeguidos] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        if (!searchTerm.trim()) { setSearchResults([]); return; }
-        console.log(`Buscando: ${searchTerm}`);
-        setSearchResults([
-          { id: 'user6', username: 'UsuarioEncontrado1', avatar: 'https://i.pravatar.cc/150?img=50' },
-          { id: 'user7', username: searchTerm, avatar: 'https://i.pravatar.cc/150?img=51' },
-          // Simula encontrar a uno de los mocks si buscas su nombre exacto
-          ...mockAmigos.filter(u => u.username.toLowerCase() === searchTerm.toLowerCase()),
-          ...mockSolicitudes.filter(u => u.username.toLowerCase() === searchTerm.toLowerCase())
-        ]);
+  // Cargar seguidores/seguidos cuando cambia el tab
+  useEffect(() => {
+    const cargarDatos = async () => {
+      if (!currentUser || !currentUser.id) return;
+      
+      if (activeTab === 'seguidores' || activeTab === 'seguidos') {
+        setIsLoading(true);
+        try {
+          if (activeTab === 'seguidores') {
+            const seguidoresData = await UserService.obtenerSeguidores(currentUser.id);
+            setSeguidores(seguidoresData);
+          } else if (activeTab === 'seguidos') {
+            const seguidosData = await UserService.obtenerSeguidos(currentUser.id);
+            setSeguidos(seguidosData);
+          }
+        } catch (error) {
+          console.error('Error al cargar datos:', error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
     };
-    const handleAccept = (userId) => console.log(`Aceptar solicitud de: ${userId}`);
-    const handleDecline = (userId) => console.log(`Rechazar solicitud de: ${userId}`);
-    const handleRemove = (userId) => console.log(`Eliminar amigo: ${userId}`);
-    const handleAdd = (userId) => console.log(`Enviar solicitud a: ${userId}`);
+
+    cargarDatos();
+  }, [currentUser, activeTab]);
+
+  // Buscar usuarios
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!searchTerm.trim()) {
+      setSearchResults([]);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const response = await fetch('http://localhost:8090/api/usuarios', {
+        credentials: 'include'
+      });
+      const usuarios = await response.json();
+      
+      // Filtrar por username
+      const resultados = usuarios.filter(u => 
+        u.username.toLowerCase().includes(searchTerm.toLowerCase()) &&
+        u.id !== currentUser?.id // Excluir al usuario actual
+      );
+      
+      setSearchResults(resultados);
+    } catch (error) {
+      console.error('Error al buscar usuarios:', error);
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleRemoveFollower = async (userId) => {
+    console.log(`Eliminar seguidor: ${userId}`);
+    // TODO: Implementar eliminación de seguidor
+  };
+
+  const handleUnfollow = async (userId) => {
+    if (!currentUser) return;
+    
+    try {
+      const response = await fetch(
+        `http://localhost:8090/api/usuarios/${currentUser.id}/dejar-seguir/${userId}`,
+        {
+          method: 'POST',
+          credentials: 'include'
+        }
+      );
+
+      if (response.ok) {
+        setSeguidos(seguidos.filter(u => u.id !== userId));
+      }
+    } catch (error) {
+      console.error('Error al dejar de seguir:', error);
+    }
+  };
+
+  const handleFollowUser = async (userId) => {
+    if (!currentUser) return;
+    
+    try {
+      const response = await fetch(
+        `http://localhost:8090/api/usuarios/${currentUser.id}/seguir/${userId}`,
+        {
+          method: 'POST',
+          credentials: 'include'
+        }
+      );
+
+      if (response.ok) {
+        // Opcional: actualizar la lista de seguidos
+        const userData = await UserService.obtenerUsuario(userId);
+        setSeguidos([...seguidos, userData]);
+      }
+    } catch (error) {
+      console.error('Error al seguir usuario:', error);
+    }
+  };
 
   return (
     <div className="contenedor-principal-fondo friends-page">
       <div className="friends-container">
-        {/* ... (Título, Tabs, Barra de búsqueda - sin cambios) ... */}
-         <h2>Amigos</h2>
-         <div className="friends-tabs">
-            {/* ... */}
-            <button className={`tab-button ${activeTab === 'amigos' ? 'active' : ''}`} onClick={() => setActiveTab('amigos')} > <i className="bi bi-people-fill"></i> Mis Amigos </button>
-            <button className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`} onClick={() => setActiveTab('buscar')} > <i className="bi bi-search"></i> Buscar </button>
-            {/* <button className={`tab-button ${activeTab === 'solicitudes' ? 'active' : ''}`} onClick={() => setActiveTab('solicitudes')} > <i className="bi bi-person-plus-fill"></i> Solicitudes ({mockSolicitudes.length}) </button> */}
-         </div>
-         <form className="search-bar-container" onSubmit={handleSearch}>
-            <i className="bi bi-search search-icon"></i>
-            <input type="text" placeholder="Buscar por nombre de usuario..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="search-input" />
-         </form>
+        <h2>Conexiones</h2>
+        
+        <div className="friends-tabs">
+          <button 
+            className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`} 
+            onClick={() => setActiveTab('buscar')}
+          >
+            <i className="bi bi-search"></i> Buscar
+          </button>
+          <button 
+            className={`tab-button ${activeTab === 'seguidores' ? 'active' : ''}`} 
+            onClick={() => setActiveTab('seguidores')}
+          >
+            <i className="bi bi-people-fill"></i> Seguidores
+          </button>
+          <button 
+            className={`tab-button ${activeTab === 'seguidos' ? 'active' : ''}`} 
+            onClick={() => setActiveTab('seguidos')}
+          >
+            <i className="bi bi-person-check-fill"></i> Siguiendo
+          </button>
+        </div>
 
-        {/* --- Contenido Dinámico (sin cambios en la lógica, usa UserItem actualizado) --- */}
+        {/* Barra de búsqueda */}
+        <form className="search-bar-container" onSubmit={handleSearch}>
+          <i className="bi bi-search search-icon"></i>
+          <input 
+            type="text" 
+            placeholder="Buscar por nombre de usuario..." 
+            value={searchTerm} 
+            onChange={(e) => setSearchTerm(e.target.value)} 
+            className="search-input" 
+          />
+        </form>
+
         <div className="friends-content">
-          {activeTab === 'amigos' && ( <div className="user-list"> {mockAmigos.length > 0 ? mockAmigos.map(user => <UserItem key={user.id} user={user} type="amigo" onRemove={handleRemove} />) : <p className="empty-list-message">Aún no tienes amigos.</p>} </div> )}
-          {activeTab === 'buscar' && ( <div className="user-list"> {searchResults.length > 0 ? searchResults.map(user => <UserItem key={user.id} user={user} type="resultado" onAdd={handleAdd} />) : <p className="empty-list-message">{searchTerm ? 'No se encontraron usuarios.' : 'Ingresa un nombre de usuario para buscar.'}</p>} </div> )}
-          {activeTab === 'solicitudes' && ( <div className="user-list"> {mockSolicitudes.length > 0 ? mockSolicitudes.map(user => <UserItem key={user.id} user={user} type="solicitud" onAccept={handleAccept} onDecline={handleDecline} />) : <p className="empty-list-message">No tienes solicitudes pendientes.</p>} </div> )}
+          {/* Tab de Búsqueda */}
+          {activeTab === 'buscar' && (
+            <div className="user-list">
+              {isSearching ? (
+                <p className="empty-list-message">Buscando...</p>
+              ) : searchResults.length > 0 ? (
+                searchResults.map(user => (
+                  <UserItem 
+                    key={user.id} 
+                    user={user} 
+                    type="resultado" 
+                    onAdd={handleFollowUser} 
+                  />
+                ))
+              ) : (
+                <p className="empty-list-message">
+                  {searchTerm ? 'No se encontraron usuarios.' : 'Ingresa un nombre de usuario para buscar.'}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Tab de Seguidores */}
+          {activeTab === 'seguidores' && (
+            <div className="user-list">
+              {isLoading ? (
+                <p className="empty-list-message">Cargando...</p>
+              ) : seguidores.length > 0 ? (
+                seguidores.map(user => (
+                  <UserItem 
+                    key={user.id} 
+                    user={user} 
+                    type="seguidor" 
+                    onRemove={handleRemoveFollower} 
+                  />
+                ))
+              ) : (
+                <p className="empty-list-message">Aún no tienes seguidores.</p>
+              )}
+            </div>
+          )}
+          
+          {/* Tab de Siguiendo */}
+          {activeTab === 'seguidos' && (
+            <div className="user-list">
+              {isLoading ? (
+                <p className="empty-list-message">Cargando...</p>
+              ) : seguidos.length > 0 ? (
+                seguidos.map(user => (
+                  <UserItem 
+                    key={user.id} 
+                    user={user} 
+                    type="seguido" 
+                    onRemove={handleUnfollow} 
+                  />
+                ))
+              ) : (
+                <p className="empty-list-message">Aún no sigues a nadie.</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

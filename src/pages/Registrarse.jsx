@@ -335,7 +335,11 @@ function Registrarse() {
                 onChange={handleChange}
               />
             </div>
-            <label htmlFor="profilePicInput" className="profile-pic-label">
+            <p className="profile-pic-info">
+              <i className="bi bi-info-circle"></i> Podrás añadir tu foto de perfil más tarde desde la sección de Perfil.
+            </p>
+            {/* Foto de perfil - DESACTIVADO */}
+            {/* <label htmlFor="profilePicInput" className="profile-pic-label">
               {profilePicPreview ? (
                 <img
                   src={profilePicPreview}
@@ -357,7 +361,8 @@ function Registrarse() {
               name="profilePic"
               onChange={handleChange}
               style={{ display: "none" }} 
-            />
+            /> 
+            */}
           </>
         );
       default:

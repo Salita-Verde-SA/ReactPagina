@@ -175,6 +175,30 @@ body.claro .user-avatar img {
   border-color: #ccc;
 }
 
+/* NUEVO: Placeholder para foto de perfil */
+.user-avatar-placeholder {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 2px solid #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.claro .user-avatar-placeholder {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-color: #ccc;
+}
+
+.user-avatar-placeholder i {
+  font-size: 2.5rem;
+  color: #888;
+}
+body.claro .user-avatar-placeholder i {
+  color: #999;
+}
+
 .user-info {
   flex-grow: 1; /* Ocupa el espacio */
 }

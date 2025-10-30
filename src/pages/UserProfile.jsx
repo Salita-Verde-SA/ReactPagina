@@ -226,13 +226,25 @@ function UserProfile() {
           <div className="profileHeader__content">
 
             {/* Avatar (sin funcionalidad de cambio) */}
-            <div className="profileAvatar" style={{ cursor: 'default' }}> {/* Quitado onClick */}
-              <img
-                src={profileData.profilePic} // Usa la foto del perfil cargado
-                alt={`Foto de ${profileData.displayName}`}
-                className="profileAvatar__image"
-              />
-              {/* Sin overlay de edición */}
+            <div className="profileAvatar" style={{ cursor: 'default' }}>
+              {profileData.profilePic && profileData.profilePic !== 'https://i.pravatar.cc/150?img=32' ? (
+                <img
+                  src={profileData.profilePic}
+                  alt={`Foto de ${profileData.displayName}`}
+                  className="profileAvatar__image"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.nextSibling.style.display = 'flex';
+                  }}
+                />
+              ) : (
+                <div className="profileAvatar__placeholder">
+                  <i className="bi bi-person-circle"></i>
+                </div>
+              )}
+              <div className="profileAvatar__placeholder" style={{ display: 'none' }}>
+                <i className="bi bi-person-circle"></i>
+              </div>
             </div>
 
             <div className="profileInfo">
@@ -271,12 +283,12 @@ function UserProfile() {
 
               {/* Estadísticas */}
               <div className="profileStats">
-                <span className="profileStats__item">
+                <Link to={`/perfil/${username}/seguidores`} className="profileStats__item profileStats__item--link">
                   <strong>{profileData.stats.followers}</strong> Seguidores
-                </span>
-                <span className="profileStats__item">
+                </Link>
+                <Link to={`/perfil/${username}/seguidos`} className="profileStats__item profileStats__item--link">
                   <strong>{profileData.stats.following}</strong> Siguiendo
-                </span>
+                </Link>
                 <span className="profileStats__item">
                   <strong>{profileData.stats.checkIns}</strong> Check-ins
                 </span>

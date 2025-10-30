@@ -138,13 +138,13 @@ function Header({ isDarkMode, toggleTheme }) {
                     setFotoPerfil(fotoUrl);
                 };
                 img.onerror = () => {
-                    console.log('Error al cargar foto de perfil en header, usando imagen por defecto');
-                    setFotoPerfil('/img/profile.jpeg');
+                    console.log('Error al cargar foto de perfil en header, usando icono por defecto');
+                    setFotoPerfil(null); // Usar null para mostrar el icono
                 };
                 img.src = fotoUrl;
             } else {
-                // Si no tiene foto válida, usar por defecto
-                setFotoPerfil('/img/profile.jpeg');
+                // Si no tiene foto válida, usar null para mostrar el icono
+                setFotoPerfil(null);
             }
         }
     }, [usuario]);
@@ -231,11 +231,17 @@ function Header({ isDarkMode, toggleTheme }) {
                               className="boton-cuenta-usuario"
                               onClick={toggleUserMenu}
                             >
-                                <img
-                                    className="foto-perfil"
-                                    src={fotoPerfil}
-                                    alt="User Profile"
-                                />
+                                {fotoPerfil ? (
+                                    <img
+                                        className="foto-perfil"
+                                        src={fotoPerfil}
+                                        alt="User Profile"
+                                    />
+                                ) : (
+                                    <div className="foto-perfil-placeholder">
+                                        <i className="bi bi-person-circle"></i>
+                                    </div>
+                                )}
                             </button>
                             <div
                                 ref={userMenuRef}
