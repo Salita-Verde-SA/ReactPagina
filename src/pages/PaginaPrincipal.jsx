@@ -139,7 +139,7 @@ const subtiposPorLugar = {
     ],
     bodegas: [
         { id: 'degustacion_vinos', img: '/img/Subtipos/vinos.jpg', label: 'Degustación de Vinos', type: 'subtipo-bodega' },
-        { id: 'visita_guiada', img: '/img/Subtipos/visita_guiada.jpg', label: 'Visita Guiada', type: 'subtipo-bodega' },
+        { id: 'visita_guiada', img: '/img/Subtipos/visitaguiada.jpg', label: 'Visita Guiada', type: 'subtipo-bodega' },
     ],
     // --- FIN DE CAMBIOS ---
 };
