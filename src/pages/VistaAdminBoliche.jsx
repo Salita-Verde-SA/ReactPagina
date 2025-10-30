@@ -25,8 +25,7 @@ function VistaAdminBoliche() {
   const [nuevoComprobanteLugar, setNuevoComprobanteLugar] = useState(null);
   const [nuevoComprobanteLugarNombre, setNuevoComprobanteLugarNombre] = useState(null);
 
-  // --- MODIFICADO: Datos simulados para lugares y estadísticas ---
-  // Ahora tienen el 'estado' para construir la tabla dinámicamente
+  // Datos simulados para lugares y estadísticas
   const lugaresAprobados = [
     { id: 'lugar-1', nombre: nombreBoliche, direccion: direccionBoliche, estado: 'Verificado' }, // El principal
     { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA', estado: 'Verificado' }
@@ -34,7 +33,6 @@ function VistaAdminBoliche() {
   const lugaresPendientes = [
     { id: 'lugar-3', nombre: 'Salón XYZ', direccion: 'Calle Falsa 123, Avellaneda', estado: 'Pendiente' }
   ];
-  // --- FIN MODIFICADO ---
 
 
   // Manejador de navegación
@@ -111,17 +109,14 @@ function VistaAdminBoliche() {
       document.getElementById('lugar-comprobante-input').value = null;
   };
   
-  // --- NUEVO: Manejador para click en tabla de lugares ---
+  // Manejador para click en tabla de lugares (sin cambios)
   const handleLugarClick = (lugarId) => {
-      // Solo navegar si el lugar está aprobado
       const lugar = lugaresAprobados.find(l => l.id === lugarId);
       if (lugar) {
-          setEstadisticaVisible(lugar.id); // Activa la pestaña de ESE lugar
-          setSeccionActiva('estadisticas'); // Cambia a la sección de Estadísticas
+          setEstadisticaVisible(lugar.id); 
+          setSeccionActiva('estadisticas');
       }
   };
-  // --- Fin Nuevo ---
-
 
   // Componente interno para mostrar estadísticas (sin cambios)
   const EstadisticaContenido = ({ tipo }) => {
@@ -214,7 +209,7 @@ function VistaAdminBoliche() {
         </section>
 
 
-        {/* Sección Eventos (sin cambios) */}
+        {/* --- SECCIÓN EVENTOS (MODIFICADA) --- */}
         <section id="section-events" className={`admin-panel__section ${seccionActiva === 'eventos' ? 'admin-panel__section--active' : ''}`}>
           <div className="admin-panel__header">
               <h1> <i className="fas fa-calendar-alt"></i> Tus Eventos </h1>
@@ -229,6 +224,7 @@ function VistaAdminBoliche() {
                     <th>Fecha</th> 
                     <th>Vendidos</th> 
                     <th>Ingresos</th> 
+                    <th>Estado</th> {/* <-- NUEVA COLUMNA */}
                     <th>Acciones</th> 
                   </tr> 
                 </thead>
@@ -239,6 +235,9 @@ function VistaAdminBoliche() {
                     <td>18 Oct</td> 
                     <td>350 / 400</td> 
                     <td>$ 1,75M</td> 
+                    {/* --- NUEVO CAMPO DE ESTADO --- */}
+                    <td><span style={{color: 'var(--color-primario)', fontWeight: 'bold'}}>Activo</span></td>
+                    {/* --- FIN NUEVO CAMPO --- */}
                     <td className="admin-panel__table-actions"> <Link to="/editar-evento/1" className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar"><i className="fas fa-pencil-alt"></i></Link> <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Eliminar" onClick={() => handleEliminarEvento('Fiesta Electrónica')} ><i className="fas fa-trash-alt"></i></button> </td> 
                   </tr>
                   <tr> 
@@ -247,12 +246,16 @@ function VistaAdminBoliche() {
                     <td>25 Oct</td> 
                     <td>280 / 350</td> 
                     <td>$ 1,12M</td> 
+                    {/* --- NUEVO CAMPO DE ESTADO --- */}
+                    <td><span style={{color: '#f4a261', fontWeight: 'bold'}}>Desactivado</span></td>
+                    {/* --- FIN NUEVO CAMPO --- */}
                     <td className="admin-panel__table-actions"> <Link to="/editar-evento/2" className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar"><i className="fas fa-pencil-alt"></i></Link> <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Eliminar" onClick={() => handleEliminarEvento('Noche Reggaetón')}> <i className="fas fa-trash-alt"></i></button> </td> 
                   </tr>
                 </tbody>
               </table>
             </div>
         </section>
+        {/* --- FIN SECCIÓN EVENTOS --- */}
 
         {/* Sección Escanear Entradas (sin cambios) */}
         <section id="section-scan" className={`admin-panel__section ${seccionActiva === 'escanear' ? 'admin-panel__section--active' : ''}`}>
@@ -281,13 +284,12 @@ function VistaAdminBoliche() {
             </div>
         </section>
 
-        {/* --- SECCIÓN GESTIONAR LUGARES (MODIFICADA) --- */}
+        {/* Sección Gestionar Lugares (sin cambios) */}
         <section id="section-places" className={`admin-panel__section ${seccionActiva === 'lugares' ? 'admin-panel__section--active' : ''}`}>
             <div className="admin-panel__header">
               <h1> <i className="fas fa-map-marker-alt"></i> Gestionar Lugares </h1>
             </div>
 
-            {/* Formulario para agregar nuevo lugar (sin cambios) */}
             <form className="admin-panel__form" onSubmit={handleLugarFormSubmit}>
               <div className="admin-panel__form-section">
                 <h2> <i className="fas fa-plus-circle"></i> Agregar Nuevo Lugar a Verificar </h2>
@@ -341,14 +343,12 @@ function VistaAdminBoliche() {
               </div>
             </form>
             
-            {/* Listado de Lugares (MODIFICADO CON onClick) */}
             <div className="admin-panel__form-section" style={{marginTop: '2rem'}}>
                  <h2> <i className="fas fa-check-circle"></i> Lugares </h2>
                  <div className="admin-panel__table-wrapper">
                     <table>
                         <thead> <tr> <th>Nombre</th> <th>Dirección</th> <th>Estado</th> </tr> </thead>
                         <tbody>
-                            {/* Mapeo dinámico de lugares aprobados (clickeables) */}
                             {lugaresAprobados.map(lugar => (
                                 <tr 
                                     key={lugar.id} 
@@ -361,7 +361,6 @@ function VistaAdminBoliche() {
                                     <td><span style={{color: 'var(--color-primario)', fontWeight: 'bold'}}>{lugar.estado}</span></td>
                                 </tr>
                             ))}
-                            {/* Mapeo dinámico de lugares pendientes (no clickeables) */}
                             {lugaresPendientes.map(lugar => (
                                 <tr key={lugar.id} className="admin-panel__table-row--disabled"> 
                                     <td>{lugar.nombre}</td> 
@@ -374,8 +373,6 @@ function VistaAdminBoliche() {
                  </div>
             </div>
         </section>
-        {/* --- FIN SECCIÓN GESTIONAR LUGARES --- */}
-
 
         {/* Sección Configuración (sin cambios) */}
         <section id="section-config" className={`admin-panel__section ${seccionActiva === 'configuracion' ? 'admin-panel__section--active' : ''}`}>
