@@ -18,13 +18,13 @@ const mockSolicitudes = [
 const UserItem = ({ user, type, onAccept, onDecline, onRemove, onAdd }) => {
   return (
     <div className="user-item">
-      {/* --- CAMBIO: Enlace apunta a la ruta dinámica --- */}
-      <Link to={`/perfil/${user.id}`} className="user-avatar">
+      {/* --- CAMBIO: Enlace apunta a la ruta dinámica con username --- */}
+      <Link to={`/perfil/${user.username}`} className="user-avatar">
         <img src={user.avatar || '/img/profile.jpeg'} alt={user.username} />
       </Link>
       <div className="user-info">
-        {/* --- CAMBIO: Enlace apunta a la ruta dinámica --- */}
-        <Link to={`/perfil/${user.id}`}>
+        {/* --- CAMBIO: Enlace apunta a la ruta dinámica con username --- */}
+        <Link to={`/perfil/${user.username}`}>
           <span>{user.username}</span>
         </Link>
       </div>
