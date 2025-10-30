@@ -258,6 +258,7 @@ function App() {
               <Route path="/registro" element={<Registrarse />} />
               <Route path="/registro-boliche" element={<RegistrarBoliche />} />
               <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
+              <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
             </Route>
             
           </Routes>

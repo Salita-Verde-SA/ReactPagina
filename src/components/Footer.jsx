@@ -18,7 +18,7 @@ function Footer({ isDarkMode }) {
           <a href="mailto:RumbleSupport@gmail.com">RumbleSupport@gmail.com</a>
           <a href="mailto:Atencion@gmail.com">Atencion@gmail.com</a>
           <a href="tel:2616686500">2616686500</a>
-          <a href="#">Ubicación</a>
+          {/* <a href="#">Ubicación</a> {/* --- ELIMINADO --- */}
         </div>
         <div>
           <h4>Categorías</h4>
@@ -34,6 +34,7 @@ function Footer({ isDarkMode }) {
           <a href="/politica-de-devolucion">Política de Cambio y Devoluciones</a>
           <a href="/politica-de-servicio">Términos de Servicio</a>
           <a href="/quienes-somos">Quiénes Somos</a>
+          <a href="/crear-evento-boliche">Crear</a>
         </div>
       </div>
     </footer>
