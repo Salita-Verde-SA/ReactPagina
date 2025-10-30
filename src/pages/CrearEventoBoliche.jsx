@@ -3,17 +3,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ModalContext } from '../App'; // Asegúrate que la ruta a ModalContext sea correcta
 import '../css/AdminDeveloper/CrearEventoBoliche.css';
 
-// Opciones predefinidas (sin cambios)
+// Opciones predefinidas
 const tiposEvento = [
   "Boliche", "Bar", "Festival", "Stand Up", "Concierto",
   "Obra de Teatro", "Degustacion", "Restaurant", "Centro Cultural",
-  "Feria", "Cine al Aire Libre", "Museo", "Peña"
+  "Feria", "Cine al Aire Libre", "Museo", "Peña", "Cine", "Casinos", "Bodegas"
 ];
-const generosMusicalesBoliche = [
-  "Techno", "Cachengue", "Cumbia", "Techhouse", "Electronica", "Trap", "Reggaeton"
-];
+
+// --- CONSTANTES DE SUBTIPO (ACTUALIZADAS Y CORREGIDAS) ---
+const generosMusicalesBoliche = ["Techno", "Cachengue", "Trap", "Electronica", "Reggaeton" ];
+const tiposDeBares = ["Cerveceria", "Cocteleria", "Vinoteca", "Otro"]; // Corregida ortografía
+const tiposDeFestivales = ["Techno", "Cachengue", "Rock", "Pop", "Electronica", "Otro"];
 const tiposDegustacion = ["Vinos", "Cervezas", "Quesos", "Comida Regional", "Otro"];
 const tiposRestaurant = ["Parrilla", "Sushi", "Italiana", "Mexicana", "Vegano", "Otro"];
+const tiposDeConciertos = ["Rock", "Pop", "Rap & Freestyle", "Jazz", "Folklore", "Melodico", "Otro"]; // Eliminado "Tenedor Libre"
+// const tiposDeDegstaciones = ["Vinos", "Cervezas", "Quesos", "Comida Regional", "Otro"]; // Duplicado, eliminado
+const tiposDeFerias = ["Artesanal", "Gastronomica", "Ropa", "Libros", "Otro"];
+const tiposDePeña = ["Folklore", "Tango", "Chamame", "Otro"]; // Corregida mayúscula
+const tiposBodegas = ["Degustacion De Vinos", "Visita Guiada", "Otro"];
+// --- FIN CONSTANTES ---
+
 
 // --- NUEVO: Simulación de lugares verificados ---
 // En una app real, esto vendría de un useEffect() con un fetch a tu API
@@ -21,7 +30,9 @@ const lugaresVerificados = [
     { id: 'lugar-1', nombre: 'Nikki Club (Principal)', direccion: 'Av. San Martín 1234, Mendoza' },
     { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA' },
 ];
-// --- FIN NUEVO ---
+
+
+
 
 
 function CrearEventoBoliche() {
@@ -66,7 +77,7 @@ function CrearEventoBoliche() {
         return total + (isNaN(cupoNumerico) || cupoNumerico <= 0 ? 0 : cupoNumerico);
       }, 0);
       if (cupoCalculado > 0) {
-           setFormData(prev => ({ ...prev, entradasTotales: cupoCalculado.toString() }));
+          setFormData(prev => ({ ...prev, entradasTotales: cupoCalculado.toString() }));
       }
     }
   }, [formData.tiposEntrada, formData.cobraEntrada]);
@@ -118,16 +129,16 @@ function CrearEventoBoliche() {
     const nuevosTipos = [...formData.tiposEntrada];
     let processedValue = value;
      if (field === 'precio' || field === 'cupo') {
-      const numValue = parseFloat(value);
-      processedValue = value === '' ? '' : (isNaN(numValue) || numValue < 0 ? nuevosTipos[index][field] : value);
-       if (field === 'precio' && processedValue !== '') {
-           const match = processedValue.match(/^\d*(\.\d{0,2})?$/);
-           if (!match) processedValue = nuevosTipos[index][field];
-       }
-        if (field === 'cupo' && processedValue !== '') {
-            if (!/^\d*$/.test(processedValue)) processedValue = nuevosTipos[index][field];
+       const numValue = parseFloat(value);
+       processedValue = value === '' ? '' : (isNaN(numValue) || numValue < 0 ? nuevosTipos[index][field] : value);
+        if (field === 'precio' && processedValue !== '') {
+            const match = processedValue.match(/^\d*(\.\d{0,2})?$/);
+            if (!match) processedValue = nuevosTipos[index][field];
         }
-    }
+         if (field === 'cupo' && processedValue !== '') {
+             if (!/^\d*$/.test(processedValue)) processedValue = nuevosTipos[index][field];
+         }
+     }
     nuevosTipos[index] = { ...nuevosTipos[index], [field]: processedValue };
     setFormData(prev => ({ ...prev, tiposEntrada: nuevosTipos }));
   };
@@ -176,9 +187,19 @@ function CrearEventoBoliche() {
     // Validaciones Generales (existentes)
     if (formData.verificacionEdad && (!formData.edadMinima || parseInt(formData.edadMinima, 10) <= 0)) { showModal('Error', 'Ingresa una edad mínima válida > 0.', 'error'); return; }
     if (!formData.fotoEvento) { showModal('Error', 'Debes seleccionar una foto para el evento.', 'warning'); return; }
+
+    // --- INICIO VALIDACIÓN SUBTIPOS ---
     if (formData.tipoEvento === 'Boliche' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un género musical.', 'warning'); return; }
+    if (formData.tipoEvento === 'Bar' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de bar.', 'warning'); return; }
+    if (formData.tipoEvento === 'Festival' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de festival.', 'warning'); return; }
+    if (formData.tipoEvento === 'Concierto' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de concierto.', 'warning'); return; }
     if (formData.tipoEvento === 'Degustacion' && !formData.subtipoEvento) { showModal('Error', 'Selecciona el tipo de degustación.', 'warning'); return; }
     if (formData.tipoEvento === 'Restaurant' && !formData.subtipoEvento) { showModal('Error', 'Selecciona el tipo de restaurant.', 'warning'); return; }
+    if (formData.tipoEvento === 'Feria' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de feria.', 'warning'); return; }
+    if (formData.tipoEvento === 'Peña' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de peña.', 'warning'); return; }
+    if (formData.tipoEvento === 'Bodegas' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de actividad.', 'warning'); return; }
+    // --- FIN VALIDACIÓN SUBTIPOS ---
+
 
     // --- VALIDACIONES DE VERIFICACIÓN ELIMINADAS ---
     // (Ya no se piden aquí)
@@ -218,6 +239,9 @@ function CrearEventoBoliche() {
 
     // CREAR EVENTO PRIMERO
     try {
+        // Simulación de 'usuario' - deberías obtener esto del contexto de autenticación
+        const usuario = { id: 1 }; // Placeholder - REEMPLAZAR con datos reales de auth
+
         const response = await fetch('http://localhost:8090/api/publicaciones', {
             method: 'POST',
             headers: {
@@ -271,15 +295,45 @@ function CrearEventoBoliche() {
     }
   };
 
-  // Renderiza opciones de subtipo (sin cambios)
+  // Renderiza opciones de subtipo (ACTUALIZADO)
   const renderSubtipoOptions = () => {
-        switch (formData.tipoEvento) {
-            case 'Boliche': return ( <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required> <option value="">Selecciona género...</option> {generosMusicalesBoliche.map(gen => <option key={gen} value={gen}>{gen}</option>)} </select> );
-            case 'Degustacion': return ( <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required> <option value="">Selecciona tipo...</option> {tiposDegustacion.map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)} </select> );
-            case 'Restaurant': return ( <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required> <option value="">Selecciona tipo...</option> {tiposRestaurant.map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)} </select> );
-            default: return null;
-        }
-   };
+      let options = [];
+      switch (formData.tipoEvento) {
+          case 'Boliche': options = generosMusicalesBoliche; break;
+          case 'Bar': options = tiposDeBares; break;
+          case 'Festival': options = tiposDeFestivales; break;
+          case 'Concierto': options = tiposDeConciertos; break;
+          case 'Degustacion': options = tiposDegustacion; break;
+          case 'Restaurant': options = tiposRestaurant; break;
+          case 'Feria': options = tiposDeFerias; break;
+          case 'Peña': options = tiposDePeña; break;
+          case 'Bodegas': options = tiposBodegas; break;
+          default: return null;
+      }
+
+      return (
+          <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required>
+              <option value="">Selecciona un subtipo...</option>
+              {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+          </select>
+      );
+  };
+
+  // Renderiza la etiqueta del subtipo (ACTUALIZADO)
+  const renderSubtipoLabel = () => {
+      switch (formData.tipoEvento) {
+          case 'Boliche': return 'Género Musical *';
+          case 'Bar': return 'Tipo de Bar *';
+          case 'Festival': return 'Tipo de Festival *';
+          case 'Concierto': return 'Tipo de Concierto *';
+          case 'Degustacion': return 'Tipo de Degustación *';
+          case 'Restaurant': return 'Tipo de Restaurant *';
+          case 'Feria': return 'Tipo de Feria *';
+          case 'Peña': return 'Tipo de Peña *';
+          case 'Bodegas': return 'Tipo de Actividad *';
+          default: return null;
+      }
+  };
 
   return (
     <div className="crear-evento-page-container">
@@ -298,7 +352,7 @@ function CrearEventoBoliche() {
             {/* Tarjeta: Información Básica (MODIFICADA) */}
             <div className="form-card">
               <h2><i className="fas fa-info-circle"></i> Información Básica</h2>
-               <div className="admin-panel__form-group">
+                <div className="admin-panel__form-group">
                 <label htmlFor="titulo">Título del Evento *</label>
                 <input type="text" id="titulo" name="titulo" value={formData.titulo} onChange={handleChange} required />
               </div>
@@ -330,7 +384,7 @@ function CrearEventoBoliche() {
               </div>
             </div>
 
-            {/* Tarjeta: Categoría (sin cambios) */}
+            {/* Tarjeta: Categoría (ACTUALIZADA) */}
             <div className="form-card">
               <h2><i className="fas fa-tag"></i> Categoría</h2>
               <div className="admin-panel__form-group">
@@ -343,9 +397,7 @@ function CrearEventoBoliche() {
               {renderSubtipoOptions() && (
                 <div className="admin-panel__form-group">
                   <label htmlFor="subtipoEvento">
-                     {formData.tipoEvento === 'Boliche' && 'Género Musical *'}
-                     {formData.tipoEvento === 'Degustacion' && 'Tipo de Degustación *'}
-                     {formData.tipoEvento === 'Restaurant' && 'Tipo de Restaurant *'}
+                      {renderSubtipoLabel()}
                   </label>
                   {renderSubtipoOptions()}
                 </div>
@@ -355,7 +407,7 @@ function CrearEventoBoliche() {
              {/* Tarjeta: Multimedia y Extras (sin cambios) */}
             <div className="form-card">
               <h2><i className="fas fa-image"></i> Multimedia y Extras</h2>
-               <div className="admin-panel__form-group">
+                <div className="admin-panel__form-group">
                 <label htmlFor="fotoEventoInput">Foto del Evento (Poster) *</label>
                 <label htmlFor="fotoEventoInput" className="file-upload-button">
                     <i className="fas fa-upload"></i> {formData.fotoEvento ? formData.fotoEvento.name : '   Seleccionar Imagen'}
@@ -383,7 +435,7 @@ function CrearEventoBoliche() {
                 </label>
                 <span>{formData.esAccesible ? 'Sí, es accesible' : 'No / No informado'}</span>
               </div>
-               <hr className="card-divider"/>
+                <hr className="card-divider"/>
               <div className="admin-panel__form-group inline-group">
                 <label htmlFor="tieneColaboradores">¿Colaboradores?</label>
                 <label className="switch">
@@ -419,51 +471,51 @@ function CrearEventoBoliche() {
               {/* Lógica de Entradas Pagas (sin cambios) */}
                {formData.cobraEntrada && (
                  <div className="tipos-entrada-section">
-                    <label className="tipos-entrada-label">Categorías de Entrada *</label>
-                    {formData.tiposEntrada.map((tipo, index) => (
-                      <div key={tipo.id || index} className="tipo-entrada-item">
-                        <input type="text" placeholder="Nombre (Ej: VIP)" value={tipo.nombre} onChange={(e) => handleTipoEntradaChange(index, 'nombre', e.target.value)} required />
-                        <input type="number" placeholder="Precio (ARS)" value={tipo.precio} onChange={(e) => handleTipoEntradaChange(index, 'precio', e.target.value)} min="0.01" step="0.01" required />
-                        <input type="number" placeholder="Cupo (Opc.)" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" /> 
-                        <button type="button" className="remove-tipo-btn" onClick={() => removeTipoEntrada(index)} disabled={formData.tiposEntrada.length <= 1} title="Eliminar categoría"> <i className="fas fa-trash-alt"></i> </button>
-                      </div>
-                    ))}
-                    <button type="button" className="add-tipo-btn" onClick={addTipoEntrada}> <i className="fas fa-plus"></i> Añadir Categoría </button>
-                    <hr className="card-divider"/>
-                    <div className="admin-panel__form-group">
-                        <label htmlFor="entradasTotales"> Cupo Total General </label>
-                        <input type="number" id="entradasTotales" name="entradasTotales" value={formData.entradasTotales} onChange={handleChange} min="0" placeholder="Calculado o Manual"
-                            readOnly={formData.tiposEntrada.some(t => t.cupo !== '' && parseInt(t.cupo, 10) > 0)}
-                            title={formData.tiposEntrada.some(t => t.cupo !== '' && parseInt(t.cupo, 10) > 0) ? "Calculado de categorías" : "Ingrese cupo total"} />
-                    </div>
-                    <div className="admin-panel__form-group inline-group">
-                        <label htmlFor="aceptaMercadoPago">Aceptar Mercado Pago:</label>
-                        <label className="switch"> <input type="checkbox" id="aceptaMercadoPago" name="aceptaMercadoPago" checked={formData.aceptaMercadoPago} onChange={handleChange} /> <span className="slider round"></span> </label>
-                        <span>{formData.aceptaMercadoPago ? 'Activado' : 'Desactivado'}</span>
-                    </div>
-                    <hr className="card-divider"/>
-                    <div className="admin-panel__form-group inline-group">
-                        <label htmlFor="generaQrUnico">Generar QR único por entrada:</label>
-                        <label className="switch">
-                            <input type="checkbox" id="generaQrUnico" name="generaQrUnico" checked={formData.generaQrUnico} onChange={handleChange} disabled={!formData.cobraEntrada} />
-                            <span className="slider round"></span>
-                        </label>
-                        <span>{formData.generaQrUnico ? 'Activado' : 'Desactivado'}</span>
-                    </div>
-                     <p className="form-hint" style={{ marginTop: '-10px', marginBottom: '15px' }}>
+                   <label className="tipos-entrada-label">Categorías de Entrada *</label>
+                   {formData.tiposEntrada.map((tipo, index) => (
+                     <div key={tipo.id || index} className="tipo-entrada-item">
+                       <input type="text" placeholder="Nombre (Ej: VIP)" value={tipo.nombre} onChange={(e) => handleTipoEntradaChange(index, 'nombre', e.target.value)} required />
+                       <input type="number" placeholder="Precio (ARS)" value={tipo.precio} onChange={(e) => handleTipoEntradaChange(index, 'precio', e.target.value)} min="0.01" step="0.01" required />
+                       <input type="number" placeholder="Cupo (Opc.)" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" /> 
+                       <button type="button" className="remove-tipo-btn" onClick={() => removeTipoEntrada(index)} disabled={formData.tiposEntrada.length <= 1} title="Eliminar categoría"> <i className="fas fa-trash-alt"></i> </button>
+                     </div>
+                   ))}
+                   <button type="button" className="add-tipo-btn" onClick={addTipoEntrada}> <i className="fas fa-plus"></i> Añadir Categoría </button>
+                   <hr className="card-divider"/>
+                   <div className="admin-panel__form-group">
+                       <label htmlFor="entradasTotales"> Cupo Total General </label>
+                       <input type="number" id="entradasTotales" name="entradasTotales" value={formData.entradasTotales} onChange={handleChange} min="0" placeholder="Calculado o Manual"
+                           readOnly={formData.tiposEntrada.some(t => t.cupo !== '' && parseInt(t.cupo, 10) > 0)}
+                           title={formData.tiposEntrada.some(t => t.cupo !== '' && parseInt(t.cupo, 10) > 0) ? "Calculado de categorías" : "Ingrese cupo total"} />
+                   </div>
+                   <div className="admin-panel__form-group inline-group">
+                       <label htmlFor="aceptaMercadoPago">Aceptar Mercado Pago:</label>
+                       <label className="switch"> <input type="checkbox" id="aceptaMercadoPago" name="aceptaMercadoPago" checked={formData.aceptaMercadoPago} onChange={handleChange} /> <span className="slider round"></span> </label>
+                       <span>{formData.aceptaMercadoPago ? 'Activado' : 'Desactivado'}</span>
+                   </div>
+                   <hr className="card-divider"/>
+                   <div className="admin-panel__form-group inline-group">
+                       <label htmlFor="generaQrUnico">Generar QR único por entrada:</label>
+                       <label className="switch">
+                           <input type="checkbox" id="generaQrUnico" name="generaQrUnico" checked={formData.generaQrUnico} onChange={handleChange} disabled={!formData.cobraEntrada} />
+                           <span className="slider round"></span>
+                       </label>
+                       <span>{formData.generaQrUnico ? 'Activado' : 'Desactivado'}</span>
+                   </div>
+                    <p className="form-hint" style={{ marginTop: '-10px', marginBottom: '15px' }}>
                         Si activas esto, cada entrada vendida tendrá un código QR diferente para validación.
-                     </p>
+                    </p>
                  </div>
                )}
 
               {/* Lógica de Entradas Gratis (sin cambios) */}
-                {!formData.cobraEntrada && (
-                    <div className="admin-panel__form-group">
-                        <label htmlFor="entradasTotales">Cupo Total (Opcional, 0 = ilimitado)</label>
-                        <input type="number" id="entradasTotales" name="entradasTotales" value={formData.entradasTotales} onChange={handleChange} min="0" placeholder="Ej: 500" />
-                         <p className="form-hint">Dejar en 0 o vacío para "ilimitado" (por orden de llegada).</p>
-                    </div>
-                )}
+               {!formData.cobraEntrada && (
+                   <div className="admin-panel__form-group">
+                       <label htmlFor="entradasTotales">Cupo Total (Opcional, 0 = ilimitado)</label>
+                       <input type="number" id="entradasTotales" name="entradasTotales" value={formData.entradasTotales} onChange={handleChange} min="0" placeholder="Ej: 500" />
+                        <p className="form-hint">Dejar en 0 o vacío para "ilimitado" (por orden de llegada).</p>
+                   </div>
+               )}
 
               <hr className="card-divider"/>
               {/* Verificación de Edad (sin cambios) */}
@@ -487,23 +539,23 @@ function CrearEventoBoliche() {
              <div className="form-card">
                  <h2><i className="fas fa-shield-alt"></i> Datos del Lugar</h2>
                  <div className="admin-panel__form-group">
-                    <label htmlFor="capacidadMaximaHabilitada">Capacidad Máxima Habilitada *</label>
-                    <input 
-                        type="number" id="capacidadMaximaHabilitada" name="capacidadMaximaHabilitada" 
-                        value={formData.capacidadMaximaHabilitada} onChange={handleChange} 
-                        placeholder="Capacidad legal del lugar" min="1" required 
-                    />
-                     <p className="form-hint">
+                   <label htmlFor="capacidadMaximaHabilitada">Capacidad Máxima Habilitada *</label>
+                   <input 
+                       type="number" id="capacidadMaximaHabilitada" name="capacidadMaximaHabilitada" 
+                       value={formData.capacidadMaximaHabilitada} onChange={handleChange} 
+                       placeholder="Capacidad legal del lugar" min="1" required 
+                   />
+                    <p className="form-hint">
                         El cupo total de entradas no podrá superar este número.
                     </p>
                  </div>
                  <div className="admin-panel__form-group">
-                    <label htmlFor="linkUbicacion">Link Google Maps (Opcional)</label>
-                    <input 
-                        type="text" id="linkUbicacion" name="linkUbicacion" 
-                        value={formData.linkUbicacion} onChange={handleChange} 
-                        placeholder="https://maps.app.goo.gl/..." 
-                    />
+                   <label htmlFor="linkUbicacion">Link Google Maps (Opcional)</label>
+                   <input 
+                       type="text" id="linkUbicacion" name="linkUbicacion" 
+                       value={formData.linkUbicacion} onChange={handleChange} 
+                       placeholder="https://maps.app.goo.gl/..." 
+                   />
                  </div>
              </div>
 
@@ -514,10 +566,10 @@ function CrearEventoBoliche() {
                     <label htmlFor="visible">Visible en la web:</label>
                     <label className="switch"> <input type="checkbox" id="visible" name="visible" checked={formData.visible} onChange={handleChange} /> <span className="slider round"></span> </label>
                     <span>{formData.visible ? 'Publicado' : 'Guardado (Borrador)'}</span>
-               </div>
-                <p className="form-hint">
-                    {formData.visible ? 'El evento será visible públicamente.' : 'El evento se guardará como borrador.'}
-                </p>
+                 </div>
+                 <p className="form-hint">
+                     {formData.visible ? 'El evento será visible públicamente.' : 'El evento se guardará como borrador.'}
+                 </p>
              </div>
           </div> {/* Fin Columna Derecha */}
         </div> {/* Fin del form-grid-layout */}

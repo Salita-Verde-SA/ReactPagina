@@ -33,7 +33,7 @@ function EditarPerfil() {
         <h2>Editar Información Personal</h2>
 
         <form onSubmit={handleSubmit} className="settings-form">
-          <div className="form-group">
+          {/* <div className="form-group">
             <label htmlFor="nombre">Nombre de Usuario</label>
             <input
               type="text"
@@ -42,7 +42,7 @@ function EditarPerfil() {
               onChange={(e) => setNombre(e.target.value)}
               required
             />
-          </div>
+          </div> */}
           <div className="form-group">
             <label htmlFor="email">Correo Electrónico</label>
             <input
