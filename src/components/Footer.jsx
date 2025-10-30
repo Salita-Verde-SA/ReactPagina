@@ -9,7 +9,7 @@ function Footer({ isDarkMode }) {
         <a href="#"><i title="Twitter" className="fa-brands fa-twitter"></i></a>
         <a href="#"><i title="Instagram" className="fa-brands fa-instagram"></i></a>
         <a href="#"><i title="YouTube" className="fa-brands fa-youtube"></i></a>
-        <a href="#"><i title="Spotify" className="fa-brands fa-spotify"></i></a>
+        {/*<a href="#"><i title="Spotify" className="fa-brands fa-spotify"></i></a>*/}
       </div>
 
       <div className="colum">
