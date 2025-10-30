@@ -34,12 +34,12 @@ export function AuthProvider({ children }) {
   const validarSesion = async () => {
     try {
       const response = await fetch(`${API_URL}/auth/validate`, {
-        credentials: 'include' // Importante para enviar cookies
+        credentials: 'include'
       });
       
       if (response.ok) {
         const data = await response.json();
-        if (data.valido) {
+        if (data.valido && data.usuario) {
           setUsuario(data.usuario);
           setAutenticado(true);
         } else {

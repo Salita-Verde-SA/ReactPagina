@@ -6,7 +6,7 @@ import '../css/variables-globales.css';
 
 function Header({ isDarkMode, toggleTheme }) {
     const { usuario, autenticado, logout } = useAuth();
-    const { localidadSeleccionada, localidades, cambiarLocalidad } = useLocalidad();
+    const { localidadSeleccionada, localidades, cambiarLocalidad, cargando: cargandoLocalidad } = useLocalidad();
     const navigate = useNavigate();
 
     const [isUserMenuVisible, setIsUserMenuVisible] = useState(false);
@@ -111,8 +111,20 @@ function Header({ isDarkMode, toggleTheme }) {
     };
 
     const handleLocalidadChange = (e) => {
-        cambiarLocalidad(e.target.value);
+        const nuevaLocalidad = e.target.value;
+        console.log('Cambiando localidad a:', nuevaLocalidad);
+        cambiarLocalidad(nuevaLocalidad);
     };
+
+    // Actualizar localidad cuando cambie el usuario autenticado
+    useEffect(() => {
+        if (usuario && usuario.localidad && !cargandoLocalidad) {
+            // Si la localidad del usuario es diferente a la seleccionada, actualizarla
+            if (usuario.localidad !== localidadSeleccionada) {
+                cambiarLocalidad(usuario.localidad);
+            }
+        }
+    }, [usuario, cargandoLocalidad]);
 
     useEffect(() => {
         if (usuario && usuario.id) {
@@ -235,6 +247,9 @@ function Header({ isDarkMode, toggleTheme }) {
                                     <li><Link to="/calendario" onClick={closeAllMenus}><i className="bi bi-calendar-event"></i> Calendario</Link></li>
                                     <li><Link to="/favoritos" onClick={closeAllMenus}><i className="bi bi-heart"></i> Mis Likes</Link></li>
                                     <li><Link to="/configuracion" onClick={closeAllMenus}><i className="bi bi-gear"></i> Configuración</Link></li>
+                                    {usuario.admin && (
+                                        <li><Link to="/admin/vista-admin-boliche" onClick={closeAllMenus}><i className="bi bi-calendar-check"></i> Vista de administrador</Link></li>
+                                    )}
                                     <li>
                                         <a href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }}>
                                             <i className="bi bi-box-arrow-right"></i> Cerrar sesión
@@ -277,6 +292,9 @@ function Header({ isDarkMode, toggleTheme }) {
                              <Link to="/calendario" className="menu-item" onClick={closeAllMenus}>Calendario</Link>
                              <Link to="/favoritos" className="menu-item" onClick={closeAllMenus}>Mis Likes</Link>
                              <Link to="/configuracion" className="menu-item" onClick={closeAllMenus}>Configuración</Link>
+                             {usuario.admin && (
+                                 <Link to="/admin/eventos" className="menu-item" onClick={closeAllMenus}>Administrar eventos</Link>
+                             )}
                              <a href="#" className="menu-item" onClick={(e) => { e.preventDefault(); handleLogout(); }}>Cerrar sesión</a>
                          </>
                     ) : (

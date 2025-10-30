@@ -12,6 +12,19 @@ export class UserService {
     }
   }
 
+  static async obtenerUsuarioPorUsername(username) {
+    try {
+      const response = await fetch(`http://localhost:8090/api/usuarios/username/${username}`, {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Error al obtener usuario');
+      return await response.json();
+    } catch (error) {
+      console.error('Error:', error);
+      throw error;
+    }
+  }
+
   static async obtenerSeguidores(userId) {
     try {
       const usuario = await this.obtenerUsuario(userId);

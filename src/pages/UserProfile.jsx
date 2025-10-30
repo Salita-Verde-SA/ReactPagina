@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ModalContext } from '../App';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
@@ -47,7 +47,8 @@ const mockUserData = {
 function UserProfile() {
   const { showModal } = useContext(ModalContext);
   const { usuario: currentUser } = useAuth();
-  const { userId } = useParams();
+  const { username } = useParams(); // Cambiado de userId a username
+  const navigate = useNavigate();
 
   const [profileData, setProfileData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,21 +60,21 @@ function UserProfile() {
     const cargarPerfilUsuario = async () => {
       setIsLoading(true);
       setError(null);
-      console.log(`Cargando perfil para userId: ${userId}`);
+      console.log(`Cargando perfil para username: ${username}`);
 
       try {
-        // Try to get real user data from API
-        const userData = await UserService.obtenerUsuario(userId);
+        // Try to get real user data from API by username
+        const userData = await UserService.obtenerUsuarioPorUsername(username);
         
         // Get followers/following counts
-        const { seguidores, siguiendo } = await UserService.contarSeguidoresYSeguidos(userId);
+        const { seguidores, siguiendo } = await UserService.contarSeguidoresYSeguidos(userData.id);
         
         // Check if current user follows this profile
         let siguiendoEstePerfil = false;
         if (currentUser && currentUser.id) {
           try {
             const response = await fetch(
-              `http://localhost:8090/api/usuarios/${currentUser.id}/sigue-a/${userId}`,
+              `http://localhost:8090/api/usuarios/${currentUser.id}/sigue-a/${userData.id}`,
               { credentials: 'include' }
             );
             siguiendoEstePerfil = await response.json();
@@ -94,9 +95,9 @@ function UserProfile() {
             following: siguiendo,
             checkIns: userData.cantidadEventosAsistidos || 0
           },
-          favoritePlaces: [], // You can implement this later with real data
-          pinnedActivity: [], // You can implement this later with real data
-          recentActivity: [] // You can implement this later with real data
+          favoritePlaces: [],
+          pinnedActivity: [],
+          recentActivity: []
         };
 
         setProfileData(formattedData);
@@ -105,24 +106,13 @@ function UserProfile() {
 
       } catch (error) {
         console.error('Error loading user profile:', error);
-        
-        // Fallback to mock data if API fails
-        const foundUser = mockUserData[userId];
-        if (foundUser) {
-          setTimeout(() => {
-            setProfileData(foundUser);
-            setIsFollowing(userId === 'user1');
-            setIsLoading(false);
-          }, 500);
-        } else {
-          setError('Usuario no encontrado.');
-          setIsLoading(false);
-        }
+        // Redirigir a 404 si no se encuentra el usuario
+        navigate('/404', { replace: true });
       }
     };
 
     cargarPerfilUsuario();
-  }, [userId, currentUser]);
+  }, [username, currentUser, navigate]);
 
   // Updated follow/unfollow handler to use API
   const handleFollowToggle = async () => {
@@ -134,7 +124,7 @@ function UserProfile() {
     try {
       const endpoint = isFollowing ? 'dejar-seguir' : 'seguir';
       const response = await fetch(
-        `http://localhost:8090/api/usuarios/${currentUser.id}/${endpoint}/${userId}`,
+        `http://localhost:8090/api/usuarios/${currentUser.id}/${endpoint}/${profileData.id}`,
         {
           method: 'POST',
           credentials: 'include'
@@ -195,14 +185,11 @@ function UserProfile() {
   if (isLoading) {
     return <div style={{ textAlign: 'center', padding: '50px' }}>Cargando perfil...</div>;
   }
-  if (error) {
-    return <div style={{ textAlign: 'center', padding: '50px', color: 'red' }}>{error}</div>;
-  }
-  if (!profileData) {
-      return <div style={{ textAlign: 'center', padding: '50px' }}>Perfil no encontrado.</div>; // Estado por si acaso
+  if (error || !profileData) {
+    return null; // El navigate ya habrá redirigido a 404
   }
 
-  const isOwnProfile = currentUser && currentUser.id === userId;
+  const isOwnProfile = currentUser && currentUser.id === profileData.id;
 
 
   return (

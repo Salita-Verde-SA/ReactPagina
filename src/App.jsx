@@ -58,6 +58,7 @@ import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
 // --- NUEVO ---
 import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
+import NotFound from "./pages/NotFound";
 
 
 // Crea un contexto para el modal
@@ -214,7 +215,7 @@ function App() {
               <Route path="/perfil" element={<Perfil />} /> {/* Tu perfil */}
 
               <Route
-                path="/perfil/:userId" 
+                path="/perfil/:username" 
                 element={<UserProfile />}
               />
 
@@ -243,6 +244,10 @@ function App() {
               <Route path="/notificaciones" element={<Notificaciones />} />
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
               <Route path="/editar-evento/:eventoId" element={<CrearEventoBoliche />} />
+              
+              {/* Ruta 404 */}
+              <Route path="/404" element={<NotFound />} />
+              <Route path="*" element={<NotFound />} />
             
             </Route>
 
