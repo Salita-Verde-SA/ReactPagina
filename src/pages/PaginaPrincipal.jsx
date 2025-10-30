@@ -73,6 +73,11 @@ const lugaresData = [
     { id: 'cineairelibre', img: '/img/LugaresCont/CINEALAIRE.jpg', alt: 'Cine al Aire Libre', label: 'Cine al Aire Libre', type: 'lugar' },
     { id: 'museos', img: '/img/LugaresCont/MUSEO.jpg', alt: 'Museos', label: 'Museos', type: 'lugar' },
     { id: 'penas', img: '/img/LugaresCont/PENAS.jpg', alt: 'Peñas', label: 'Peñas', type: 'lugar' },
+
+    { id: 'cines', img: '/img/LugaresCont/CINE.jpg', alt: 'Cines', label: 'Cines', type: 'lugar' },
+    { id: 'casinos', img: '/img/LugaresCont/CASINO.jpg', alt: 'Casinos', label: 'Casinos', type: 'lugar' },
+    { id: 'bodegas', img: '/img/LugaresCont/BODEGA.jpg', alt: 'Bodegas', label: 'Bodegas', type: 'lugar' },
+    // --- FIN DE CAMBIOS ---
 ];
 
 // Datos para la barra izquierda SEGÚN el lugar seleccionado en la derecha
@@ -81,7 +86,7 @@ const subtiposPorLugar = {
     bares: [
         { id: 'cerveceria', img: '/img/Subtipos/cerveceria.jpg', label: 'Cervecería', type: 'subtipo-bar' },
         { id: 'vinoteca', img: '/img/Subtipos/vinoteca.jpg', label: 'Vinoteca', type: 'subtipo-bar' },
-        { id: 'tapas', img: '/img/Subtipos/tapas.jpg', label: 'Bar de Tapas', type: 'subtipo-bar' },
+        // { id: 'tapas', img: '/img/Subtipos/tapas.jpg', label: 'Bar de Tapas', type: 'subtipo-bar' },
         { id: 'cocteleria', img: '/img/Subtipos/cocteleria.jpg', label: 'Coctelería', type: 'subtipo-bar' },
     ],
     boliches: [ // Los géneros musicales originales
@@ -104,11 +109,39 @@ const subtiposPorLugar = {
         { id: 'italiana', img: '/img/Subtipos/italiana.jpg', label: 'Italiana', type: 'subtipo-restaurante' },
         { id: 'mexicana', img: '/img/Subtipos/mexicana.jpg', label: 'Mexicana', type: 'subtipo-restaurante' },
         { id: 'vegano', img: '/img/Subtipos/vegano.jpg', label: 'Vegano', type: 'subtipo-restaurante' },
+        { id: 'tenedorLibre', img: '/img/Subtipos/tenedorLibre.jpg', label: 'Tenedor Libre', type: 'subtipo-restaurante' },
     ],
     penas: [
         { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', label: 'Folklore', type: 'subtipo-pena' },
         { id: 'tango', img: '/img/Subtipos/tango.jpg', label: 'Tango', type: 'subtipo-pena' },
+        { id: 'chamame', img: '/img/Subtipos/chamame.jpg', label: 'Chamame', type: 'subtipo-pena' },
     ],
+    // --- INICIO DE CAMBIOS ---
+    conciertos: [
+        { id: 'rock', img: '/img/Generos/ROCK.jpg', label: 'Rock', type: 'subtipo-concierto' },
+        { id: 'jazz', img: '/img/Generos/JAZZ.jpg', label: 'Jazz', type: 'subtipo-concierto' },
+        { id: 'melodico', img: '/img/Generos/MELODICO.jpg', label: 'Melódico', type: 'subtipo-concierto' },
+        { id: 'pop', img: '/img/Generos/POP.jpg', label: 'Pop', type: 'subtipo-concierto' },
+        { id: 'rap', img: '/img/Generos/RAP.jpg', label: 'Rap x Freestyle', type: 'subtipo-concierto' },
+        { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', label: 'Folklore', type: 'subtipo-concierto' },
+    ],
+    festivales: [
+        { id: 'techno', img: '/img/Generos/TECHNO.jpg', label: 'Techno', type: 'subtipo-festival' },
+        { id: 'cachengue', img: '/img/Generos/CACHENGUE.jpg', label: 'Cachengue', type: 'subtipo-festival' },
+        { id: 'rock', img: '/img/Generos/ROCK.jpg', label: 'Rock', type: 'subtipo-festival' },
+        { id: 'pop', img: '/img/Generos/POP.jpg', label: 'Pop', type: 'subtipo-festival' },
+        { id: 'electronica', img: '/img/Generos/ELECTRONICA.jpg', label: 'Electrónica', type: 'subtipo-festival' },
+    ],
+    ferias: [
+        { id: 'artesanal', img: '/img/Subtipos/artesanal.jpg', label: 'Artesanal', type: 'subtipo-feria' },
+        { id: 'gastronomica', img: '/img/Subtipos/gastronomica.jpg', label: 'Gastronómica', type: 'subtipo-feria' },
+        { id: 'ropa', img: '/img/Subtipos/feriaderopa.jpg', label: 'Ropa', type: 'subtipo-feria' },
+    ],
+    bodegas: [
+        { id: 'degustacion_vinos', img: '/img/Subtipos/vinos.jpg', label: 'Degustación de Vinos', type: 'subtipo-bodega' },
+        { id: 'visita_guiada', img: '/img/Subtipos/visita_guiada.jpg', label: 'Visita Guiada', type: 'subtipo-bodega' },
+    ],
+    // --- FIN DE CAMBIOS ---
 };
 
 // Datos de EVENTOS (ahora con categorías para filtrar)
