@@ -59,6 +59,7 @@ import RecuperarContrasena from "./pages/RecuperarContrasena";
 import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
 import NotFound from "./pages/NotFound";
 import IniciarSesionGerente from "./pages/IniciarSesionGerente";
+import UserConnections from "./pages/UserConnections";
 
 
 // Crea un contexto para el modal
@@ -195,6 +196,8 @@ function App() {
               <Route path="/carrito" element={<Carrito />} />
               <Route path="/perfil" element={<Perfil />} /> 
               <Route path="/perfil/:username" element={<UserProfile />} />
+              <Route path="/perfil/:username/:tab" element={<UserConnections />} />
+              
               <Route path="/configuracion" element={<Configuraciones />} />
               <Route path="/editar-perfil" element={<EditarPerfil />} />
               <Route path="/politica-privacidad-contenido" element={<PoliticaPrivacidadContenido />} />
@@ -217,6 +220,10 @@ function App() {
               <Route path="/vista-previa" element={<VistaPrevia />} />
               <Route path="/vista-previa/:eventoId" element={<VistaPrevia />} />
               <Route path="/amigos" element={<AmigosBusquedaySolicitudes />} />
+              <Route path="/conexiones" element={<AmigosBusquedaySolicitudes />} />
+              <Route path="/conexiones/busqueda" element={<AmigosBusquedaySolicitudes />} />
+              <Route path="/conexiones/seguidores" element={<AmigosBusquedaySolicitudes />} />
+              <Route path="/conexiones/seguidos" element={<AmigosBusquedaySolicitudes />} />
               <Route path="/notificaciones" element={<Notificaciones />} />
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} />
               <Route path="/editar-evento/:eventoId" element={<CrearEventoBoliche />} />

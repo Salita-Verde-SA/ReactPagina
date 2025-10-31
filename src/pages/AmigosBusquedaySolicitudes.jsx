@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService';
 import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
@@ -65,14 +65,30 @@ const UserItem = ({ user, type, onRemove, onAdd }) => {
 
 function AmigosBusquedaySolicitudes() {
   const { usuario: currentUser } = useAuth();
-  const { tab } = useParams();
-  const [activeTab, setActiveTab] = useState(tab || 'buscar');
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  // Determinar el tab activo basado en la ruta actual
+  const determineActiveTab = () => {
+    const path = location.pathname;
+    if (path.includes('/seguidores')) return 'seguidores';
+    if (path.includes('/seguidos')) return 'seguidos';
+    if (path.includes('/busqueda')) return 'buscar';
+    return 'buscar'; // Por defecto, mostrar búsqueda
+  };
+  
+  const [activeTab, setActiveTab] = useState(determineActiveTab());
   const [seguidores, setSeguidores] = useState([]);
   const [seguidos, setSeguidos] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+
+  // Actualizar tab cuando cambia la ruta
+  useEffect(() => {
+    setActiveTab(determineActiveTab());
+  }, [location.pathname]);
 
   // Cargar seguidores/seguidos cuando cambia el tab
   useEffect(() => {
@@ -154,8 +170,23 @@ function AmigosBusquedaySolicitudes() {
   };
 
   const handleRemoveFollower = async (userId) => {
-    console.log(`Eliminar seguidor: ${userId}`);
-    // TODO: Implementar eliminación de seguidor
+    if (!currentUser) return;
+    
+    try {
+      const response = await fetch(
+        `http://localhost:8090/api/usuarios/${currentUser.id}/eliminar-seguidor/${userId}`,
+        {
+          method: 'POST',
+          credentials: 'include'
+        }
+      );
+
+      if (response.ok) {
+        setSeguidores(seguidores.filter(u => u.id !== userId));
+      }
+    } catch (error) {
+      console.error('Error al eliminar seguidor:', error);
+    }
   };
 
   const handleUnfollow = async (userId) => {
@@ -200,6 +231,18 @@ function AmigosBusquedaySolicitudes() {
     }
   };
 
+  // Función para cambiar de tab y actualizar la URL
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (tab === 'buscar') {
+      navigate('/conexiones/busqueda');
+    } else if (tab === 'seguidores') {
+      navigate('/conexiones/seguidores');
+    } else if (tab === 'seguidos') {
+      navigate('/conexiones/seguidos');
+    }
+  };
+
   // --- INICIO CAMBIO: Listas filtradas para 'seguidores' y 'seguidos' ---
   // Filtramos las listas locales en base al searchTerm
   const filteredSeguidores = seguidores.filter(user =>
@@ -222,19 +265,19 @@ function AmigosBusquedaySolicitudes() {
           <div className="friends-tabs">
             <button
               className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`}
-              onClick={() => setActiveTab('buscar')}
+              onClick={() => handleTabChange('buscar')}
             >
               <i className="bi bi-search"></i> <span>Buscar</span>
             </button>
             <button
               className={`tab-button ${activeTab === 'seguidores' ? 'active' : ''}`}
-              onClick={() => setActiveTab('seguidores')}
+              onClick={() => handleTabChange('seguidores')}
             >
               <i className="bi bi-people-fill"></i> <span>Seguidores</span>
             </button>
             <button
               className={`tab-button ${activeTab === 'seguidos' ? 'active' : ''}`}
-              onClick={() => setActiveTab('seguidos')}
+              onClick={() => handleTabChange('seguidos')}
             >
               <i className="bi bi-person-check-fill"></i> <span>Siguiendo</span>
             </button>

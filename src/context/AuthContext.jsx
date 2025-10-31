@@ -174,14 +174,13 @@ export function AuthProvider({ children }) {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include', // Importante para enviar y recibir cookies
+        credentials: 'include',
         body: JSON.stringify({ username: nuevoUsername })
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Actualizar el estado del usuario con el nuevo username
         setUsuario(prevUsuario => ({
           ...prevUsuario,
           username: nuevoUsername
@@ -194,6 +193,56 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error('Error al actualizar username:', error);
       return { exito: false, mensaje: 'Error de conexión al actualizar username' };
+    }
+  };
+
+  // Nueva función para cambiar contraseña
+  const cambiarContrasena = async (contrasenaActual, contrasenaNueva) => {
+    try {
+      const response = await fetch(
+        `http://localhost:8090/api/usuarios/${usuario.id}/cambiar-contrasena`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ contrasenaActual, contrasenaNueva })
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        return { exito: true, mensaje: data.mensaje };
+      } else {
+        return { exito: false, mensaje: data.mensaje };
+      }
+    } catch (error) {
+      return { exito: false, mensaje: 'Error al cambiar la contraseña' };
+    }
+  };
+
+  const deshabilitarCuenta = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:8090/api/usuarios/${usuario.id}/deshabilitar`,
+        {
+          method: 'PATCH',
+          credentials: 'include'
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        await logout();
+        return { exito: true, mensaje: data.mensaje };
+      } else {
+        return { exito: false, mensaje: data.mensaje };
+      }
+    } catch (error) {
+      return { exito: false, mensaje: 'Error al deshabilitar la cuenta' };
     }
   };
 
@@ -233,19 +282,57 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Nueva función para actualizar localidad (si es necesaria)
+  const actualizarLocalidad = async (nuevaLocalidad) => {
+    try {
+      if (!usuario) {
+        return { exito: false, mensaje: 'No hay sesión activa' };
+      }
+
+      const response = await fetch('http://localhost:8090/api/usuarios/actualizar-localidad', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ localidad: nuevaLocalidad })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setUsuario(prevUsuario => ({
+          ...prevUsuario,
+          localidad: nuevaLocalidad
+        }));
+        
+        return { exito: true, mensaje: 'Localidad actualizada correctamente' };
+      } else {
+        return { exito: false, mensaje: data.mensaje || 'Error al actualizar localidad' };
+      }
+    } catch (error) {
+      console.error('Error al actualizar localidad:', error);
+      return { exito: false, mensaje: 'Error de conexión al actualizar localidad' };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{
-      usuario,
-      autenticado,
-      cargando,
-      login,
-      register,
-      logout,
-      validarSesion,
-      actualizarTema,
-      actualizarUsername,
-      actualizarFotoPerfil
-    }}>
+    <AuthContext.Provider
+      value={{
+        usuario,
+        autenticado,
+        cargando,
+        login,
+        logout,
+        register,
+        actualizarFotoPerfil,
+        cambiarContrasena,
+        deshabilitarCuenta,
+        actualizarUsername,
+        actualizarLocalidad,
+        actualizarTema
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
