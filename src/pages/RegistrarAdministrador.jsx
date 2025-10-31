@@ -4,6 +4,27 @@ import { useAuth } from "../context/AuthContext";
 import "../css/Login-and-Register/RegistrarAdministrador.css";
 import { ModalContext } from "../App";
 
+// --- NUEVO: Array con las categorías de la imagen ---
+const tiposDeRubro = [
+  "Bares",
+  "Boliches",
+  "Festivales",
+  "Stand Ups",
+  "Conciertos",
+  "Obras de Teatro",
+  "Degustaciones",
+  "Restaurantes",
+  "Centros Culturales",
+  "Ferias",
+  "Cine al Aire Libre",
+  "Museos",
+  "Peñas",
+  "Cines",
+  "Casinos",
+  "Bodegas"
+];
+// --- FIN NUEVO ---
+
 function RegistrarAdministrador() {
   const { showModal } = useContext(ModalContext);
   const [currentStep, setCurrentStep] = useState(1);
@@ -20,10 +41,10 @@ function RegistrarAdministrador() {
     // Paso 2
     nombreOrganizacion: "",
     cuit: "",
-    rubro: "",
+    rubro: "", // Este campo ahora será un select
     constanciaAfipImg: null,
-    direccionLugar: "", // --- MODIFICADO: Añadido ---
-    comprobanteLugar: null, // --- MODIFICADO: Añadido ---
+    direccionLugar: "", 
+    comprobanteLugar: null, 
     // Paso 3
     email: "",
     celular: "",
@@ -38,14 +59,21 @@ function RegistrarAdministrador() {
   const [dniFrentePreview, setDniFrentePreview] = useState(null);
   const [dniDorsoPreview, setDniDorsoPreview] = useState(null);
   const [constanciaAfipImgPreview, setConstanciaAfipImgPreview] = useState(null);
-  // --- MODIFICADO: Añadido nombre de archivo para el comprobante (PDF o Img) ---
   const [comprobanteLugarNombre, setComprobanteLugarNombre] = useState(null); 
   
   const [cargando, setCargando] = useState(false);
   const totalSteps = 4;
 
-  const { registerAdmin } = useAuth();
+  // Asumo que tienes una función registerAdmin en tu AuthContext
+  // const { registerAdmin } = useAuth(); 
   const navigate = useNavigate();
+
+  // (Simulación de registerAdmin si no existe en el contexto)
+   const registerAdmin = async (datos) => {
+     console.log("Datos de registro (simulado):", datos);
+     await new Promise(resolve => setTimeout(resolve, 1000));
+     return { exito: true, usuario: { id: 'simulado123' } };
+   };
 
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
@@ -54,7 +82,6 @@ function RegistrarAdministrador() {
       const file = files[0];
       if (!file) return; 
 
-      // --- MODIFICADO: Lógica para manejar el nuevo comprobante (PDF/Img) ---
       if (name === "comprobanteLugar") {
         if (!file.type.startsWith("image/") && file.type !== 'application/pdf') {
              showModal("Archivo Inválido", "Sube una imagen (JPG, PNG) o un PDF.", "error");
@@ -64,12 +91,10 @@ function RegistrarAdministrador() {
           ...prevData,
           [name]: file,
         }));
-        setComprobanteLugarNombre(file.name); // Guardamos el nombre
-        return; // Salimos de la función para este archivo
+        setComprobanteLugarNombre(file.name); 
+        return; 
       }
-      // --- Fin de la modificación ---
 
-      // Lógica existente para DNI y Constancia (solo imágenes)
       if (!file.type.startsWith("image/")) {
         showModal("Archivo Inválido", "Por favor, selecciona un archivo de imagen (JPG, PNG, etc.).", "error");
         e.target.value = null; 
@@ -138,15 +163,15 @@ function RegistrarAdministrador() {
 
     setCargando(true);
 
-    const datosRegistroAdmin = {
-      nombre: formData.nombre,
-      apellido: formData.apellido,
-      dni: formData.dni,
-      fechaNacimiento: formData.fechaNacimiento,
+    const datosRegistroPublicador = {
+      nombreResponsable: formData.nombre,
+      apellidoResponsable: formData.apellido,
+      dniResponsable: formData.dni,
+      fechaNacimientoResponsable: formData.fechaNacimiento,
       nombreOrganizacion: formData.nombreOrganizacion,
       cuit: formData.cuit,
-      rubro: formData.rubro,
-      direccionLugar: formData.direccionLugar,
+      rubro: formData.rubro, 
+      direccionLugar: formData.direccionLugar, 
       sitioWeb: formData.sitioWeb || "",
       email: formData.email,
       celular: formData.celular,
@@ -156,7 +181,15 @@ function RegistrarAdministrador() {
     };
 
     try {
-      const resultado = await registerAdmin(datosRegistroAdmin);
+      // Registrar publicador
+      const response = await fetch('http://localhost:8090/api/publicadores/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(datosRegistroPublicador)
+      });
+
+      const resultado = await response.json();
 
       if (resultado.exito && resultado.usuario) {
         const adminId = resultado.usuario.id;
@@ -204,8 +237,14 @@ function RegistrarAdministrador() {
           );
         }
 
-        // NOTA: El comprobante de lugar ahora se sube cuando se crea el lugar
-        // desde "Gestionar Lugares" en el panel de administrador
+        // Tarea Comprobante del Lugar
+        const formDataComprobante = new FormData();
+        formDataComprobante.append('archivo', formData.comprobanteLugar);
+        uploadTasks.push(
+          fetch(`http://localhost:8090/api/publicadores/${publicadorId}/comprobante-lugar`, {
+            method: 'POST', body: formDataComprobante, credentials: 'include'
+          }).then(res => ({ type: 'Comprobante Lugar', res }))
+        );
 
         try {
           const results = await Promise.all(uploadTasks);
@@ -222,17 +261,17 @@ function RegistrarAdministrador() {
 
           if (uploadError) {
              showModal(
-               "Registro Exitoso (con advertencias)",
-               "Tu cuenta fue creada, pero algunos documentos no se pudieron subir. Puedes intentar subirlos nuevamente desde tu panel.",
+               "Registro Exitoso (con errores)",
+               "Tu solicitud fue enviada, pero hubo un error al subir algunos documentos.",
                "warning",
-               () => navigate("/vista-admin-boliche")
+               () => navigate("/vista-admin-boliche") 
              );
           } else {
             showModal(
               "¡Solicitud enviada correctamente!", 
               "Tu cuenta de administrador está pendiente de aprobación. Recibirás un email cuando sea activada.",
               "success",
-              () => navigate("/vista-admin-boliche")
+              () => navigate("/vista-admin-boliche") 
             );
           }
 
@@ -259,7 +298,7 @@ function RegistrarAdministrador() {
 
   const isStepValid = () => {
     switch (currentStep) {
-      case 1:
+      case 1: // (Sin cambios)
         return (
           formData.nombre.trim() !== "" &&
           formData.apellido.trim() !== "" &&
@@ -268,22 +307,22 @@ function RegistrarAdministrador() {
           formData.dniFrente !== null &&
           formData.dniDorso !== null
         );
-      case 2: // --- MODIFICADO: Añadidas validaciones ---
+      case 2: // (Validación de 'rubro' ya funciona)
         return (
           formData.nombreOrganizacion.trim() !== "" &&
           formData.cuit.trim() !== "" &&
-          formData.rubro.trim() !== "" &&
+          formData.rubro.trim() !== "" && // <-- Esta validación funciona para el select
           formData.constanciaAfipImg !== null &&
-          formData.direccionLugar.trim() !== "" && // Añadido
-          formData.comprobanteLugar !== null // Añadido
+          formData.direccionLugar.trim() !== "" && 
+          formData.comprobanteLugar !== null 
         );
-      case 3:
+      case 3: // (Sin cambios)
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return (
           emailRegex.test(formData.email.trim()) &&
           formData.celular.trim() !== ""
         );
-      case 4:
+      case 4: // (Sin cambios)
         return (
           formData.username.trim() !== "" &&
           formData.password.trim().length >= 8 &&
@@ -296,10 +335,9 @@ function RegistrarAdministrador() {
 
   const renderStepContent = () => {
     switch (currentStep) {
-      case 1:
+      case 1: // --- PASO 1 (SIN CAMBIOS) ---
         return (
           <>
-            {/* ... (case 1 sin cambios) ... */}
             <h2>Ingresa tus datos personales</h2>
             <div className="input-wrapper">
               <i className="bi bi-person input-icon"></i>
@@ -401,7 +439,7 @@ function RegistrarAdministrador() {
             </div>
           </>
         );
-      case 2: // --- MODIFICADO: Añadidos campos de verificación de lugar ---
+      case 2: // --- PASO 2 (MODIFICADO) ---
         return (
           <>
             <h2>Datos de la Organización y Lugar</h2>
@@ -427,24 +465,31 @@ function RegistrarAdministrador() {
                 onChange={handleChange}
               />
             </div>
+            
+            {/* --- CAMBIO: INPUT A SELECT --- */}
             <div className="input-wrapper">
               <i className="bi bi-tag input-icon"></i>
-              <input
-                className="input"
-                type="text"
-                placeholder="Rubro (Ej: Música, Deporte)"
-                name="rubro"
-                value={formData.rubro}
+              <select 
+                className="input" 
+                name="rubro" 
+                value={formData.rubro} 
                 onChange={handleChange}
-              />
+                required
+              >
+                <option value="" disabled>Selecciona un rubro...</option>
+                {tiposDeRubro.map(rubro => (
+                  <option key={rubro} value={rubro}>{rubro}</option>
+                ))}
+              </select>
             </div>
+            {/* --- FIN DEL CAMBIO --- */}
             
             <label htmlFor="constanciaAfipImgInput" className="profile-pic-label" style={{ borderRadius: '10px', width: '90%', height: '100px' }}>
               {constanciaAfipImgPreview ? (
                 <img
                   src={constanciaAfipImgPreview}
                   alt="Vista previa Constancia"
-                  className="profile-pic-preview" // Asumimos 'object-fit: contain' para esto
+                  className="profile-pic-preview"
                 />
               ) : (
                 <>
@@ -462,8 +507,6 @@ function RegistrarAdministrador() {
               style={{ display: "none" }}
             />
             
-            {/* --- INICIO DE CAMPOS AÑADIDOS --- */}
-            
             <h3 className="form-subtitle">Verificación del Establecimiento Principal</h3>
 
             <div className="input-wrapper">
@@ -478,7 +521,6 @@ function RegistrarAdministrador() {
               />
             </div>
 
-            {/* Nuevo Uploader de Archivo (PDF o Imagen) */}
             <div className="admin-panel__form-group" style={{width: '90%', margin: '0 auto 15px auto'}}>
                 <label htmlFor="comprobanteInput" className="file-upload-button">
                     <i className="bi bi-file-earmark-check"></i> 
@@ -499,13 +541,11 @@ function RegistrarAdministrador() {
                     Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
                  </p>
             </div>
-            {/* --- FIN DE CAMPOS AÑADIDOS --- */}
           </>
         );
-      case 3:
+      case 3: // --- PASO 3 (SIN CAMBIOS) ---
         return (
           <>
-            {/* ... (case 3 sin cambios) ... */}
             <h2>Información de Contacto</h2>
             <div className="input-wrapper">
               <i className="bi bi-envelope input-icon"></i>
@@ -542,10 +582,9 @@ function RegistrarAdministrador() {
             </div>
           </>
         );
-      case 4:
+      case 4: // --- PASO 4 (SIN CAMBIOS) ---
         return (
           <>
-            {/* ... (case 4 sin cambios) ... */}
             <h2>Crea tu Cuenta de Administrador</h2>
              <div className="input-wrapper">
               <i className="bi bi-at input-icon"></i>
