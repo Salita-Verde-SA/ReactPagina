@@ -18,14 +18,26 @@ function IniciarSesion() {
         event.preventDefault();
         setCargando(true);
 
-        const resultado = await login(username, password);
-        
-        if (resultado.exito) {
-            navigate('/');
-        } else {
-            showModal("Error al Iniciar Sesión", resultado.mensaje || "Usuario o contraseña incorrectos", "error"); 
+        try {
+            const resultado = await login(username, password);
+
+            if (resultado.exito) {
+                navigate("/");
+            } else {
+                if (resultado.mensaje === "CUENTA_DESHABILITADA") {
+                    showModal(
+                        "Cuenta Deshabilitada",
+                        "Tu cuenta ha sido deshabilitada. Para reactivarla, por favor contacta a rumbleempresa@gmail.com",
+                        "warning"
+                    );
+                } else {
+                    showModal("Error de Inicio de Sesión", resultado.mensaje, "error");
+                }
+            }
+        } catch (error) {
+            showModal("Error", "Error al iniciar sesión", "error");
         }
-        
+
         setCargando(false);
     };
 

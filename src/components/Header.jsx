@@ -174,7 +174,7 @@ function Header({ isDarkMode, toggleTheme }) {
             </div>
             <div className="header-derecha">
                 <div className="barra-navegacion-derecha">
-                    <Link to="/amigos" onClick={closeAllMenus} title="Amigos">
+                    <Link to="/conexiones" onClick={closeAllMenus} title="Conexiones">
                         <i className="boton-icono bi bi-people" id="amigosxd" ></i>
                     </Link>
                     <Link to="/carrito" onClick={closeAllMenus} title="Carrito"><i className="boton-icono bi-cart3 carrito"></i></Link>
