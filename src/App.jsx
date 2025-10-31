@@ -16,12 +16,12 @@ import { LocalidadProvider } from './context/LocalidadContext';
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import Chatbot from './components/Chatbot'; 
+
 
 import "./css/Header/header.css";
 import "./css/Footer/footer.css";
 import "./css/components/Modal.css";
-import "./css/components/Chatbot.css"; 
+ 
 
 // Importa tus páginas...
 import PaginaPrincipal from "./pages/PaginaPrincipal";
@@ -137,7 +137,7 @@ const AppLayout = () => {
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
       
-      <Chatbot /> 
+     
       
       <Modal
         isOpen={modalState.isOpen}
