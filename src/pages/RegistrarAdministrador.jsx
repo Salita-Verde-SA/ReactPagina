@@ -163,11 +163,11 @@ function RegistrarAdministrador() {
 
     setCargando(true);
 
-    const datosRegistroAdmin = {
-      nombre: formData.nombre,
-      apellido: formData.apellido,
-      dni: formData.dni,
-      fechaNacimiento: formData.fechaNacimiento,
+    const datosRegistroPublicador = {
+      nombreResponsable: formData.nombre,
+      apellidoResponsable: formData.apellido,
+      dniResponsable: formData.dni,
+      fechaNacimientoResponsable: formData.fechaNacimiento,
       nombreOrganizacion: formData.nombreOrganizacion,
       cuit: formData.cuit,
       rubro: formData.rubro, 
@@ -181,17 +181,25 @@ function RegistrarAdministrador() {
     };
 
     try {
-      const resultado = await registerAdmin(datosRegistroAdmin);
+      // Registrar publicador
+      const response = await fetch('http://localhost:8090/api/publicadores/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(datosRegistroPublicador)
+      });
 
-      if (resultado.exito && resultado.usuario) {
-        const usuarioId = resultado.usuario.id;
+      const resultado = await response.json();
+
+      if (resultado.exito && resultado.publicador) {
+        const publicadorId = resultado.publicador.id;
         const uploadTasks = [];
 
         // Tarea DNI Frente
         const formDataDniFrente = new FormData();
         formDataDniFrente.append('archivo', formData.dniFrente);
         uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/dni-frente`, {
+          fetch(`http://localhost:8090/api/publicadores/${publicadorId}/dni-frente`, {
             method: 'POST', body: formDataDniFrente, credentials: 'include'
           }).then(res => ({ type: 'DNI Frente', res }))
         );
@@ -200,25 +208,25 @@ function RegistrarAdministrador() {
         const formDataDniDorso = new FormData();
         formDataDniDorso.append('archivo', formData.dniDorso);
         uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/dni-dorso`, {
+          fetch(`http://localhost:8090/api/publicadores/${publicadorId}/dni-dorso`, {
             method: 'POST', body: formDataDniDorso, credentials: 'include'
           }).then(res => ({ type: 'DNI Dorso', res }))
         );
         
-        // Tarea Constancia AFIP Img
+        // Tarea Constancia AFIP
         const formDataConstancia = new FormData();
         formDataConstancia.append('archivo', formData.constanciaAfipImg);
         uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/constancia-afip-img`, {
+          fetch(`http://localhost:8090/api/publicadores/${publicadorId}/constancia-afip`, {
             method: 'POST', body: formDataConstancia, credentials: 'include'
-          }).then(res => ({ type: 'Imagen Constancia AFIP', res }))
+          }).then(res => ({ type: 'Constancia AFIP', res }))
         );
 
         // Tarea Comprobante del Lugar
         const formDataComprobante = new FormData();
         formDataComprobante.append('archivo', formData.comprobanteLugar);
         uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/comprobante-lugar`, { 
+          fetch(`http://localhost:8090/api/publicadores/${publicadorId}/comprobante-lugar`, {
             method: 'POST', body: formDataComprobante, credentials: 'include'
           }).then(res => ({ type: 'Comprobante Lugar', res }))
         );
@@ -237,7 +245,7 @@ function RegistrarAdministrador() {
           if (uploadError) {
              showModal(
                "Registro Exitoso (con errores)",
-               "Tu cuenta fue creada, pero hubo un error al subir los documentos.",
+               "Tu solicitud fue enviada, pero hubo un error al subir algunos documentos.",
                "warning",
                () => navigate("/vista-admin-boliche") 
              );
