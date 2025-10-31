@@ -20,10 +20,12 @@ function VistaAdminBoliche() {
   const [passwordActual, setPasswordActual] = useState('');
   const [passwordNueva, setPasswordNueva] = useState('');
 
-  // Estados para Gestionar Lugares
+  // --- MODIFICADO: Estados para Gestionar Lugares ---
+  const [nuevoNombreLugar, setNuevoNombreLugar] = useState(''); // <-- NUEVO
   const [nuevaDireccionLugar, setNuevaDireccionLugar] = useState('');
   const [nuevoComprobanteLugar, setNuevoComprobanteLugar] = useState(null);
   const [nuevoComprobanteLugarNombre, setNuevoComprobanteLugarNombre] = useState(null);
+  // --- FIN MODIFICADO ---
 
   // Estados dinámicos para eventos y lugares
   const [eventos, setEventos] = useState([
@@ -45,7 +47,7 @@ function VistaAdminBoliche() {
   // Manejador de navegación
   const handleNavClick = (seccion) => setSeccionActiva(seccion);
 
-  // Submit Configuración
+  // Submit Configuración (sin cambios)
   const handleConfigSubmit = (e) => {
     e.preventDefault();
     if (passwordActual && !passwordNueva) { showModal('Contraseña Nueva Requerida', 'Ingresa la nueva contraseña.', 'warning'); return; }
@@ -84,10 +86,16 @@ function VistaAdminBoliche() {
       showModal(esValido ? 'Acceso Permitido' : 'Acceso Denegado', mensaje, tipoModal);
   };
 
-  // Manejadores para el formulario de Lugar
+  // --- MODIFICADO: Manejadores para el formulario de Lugar ---
   const handleLugarFormChange = (e) => {
-      setNuevaDireccionLugar(e.target.value);
+      const { name, value } = e.target;
+      if (name === 'nombreLugar') {
+          setNuevoNombreLugar(value);
+      } else if (name === 'direccionLugar') {
+          setNuevaDireccionLugar(value);
+      }
   };
+
   const handleLugarFileChange = (e) => {
       const file = e.target.files[0];
       if (!file) { return; }
@@ -98,28 +106,41 @@ function VistaAdminBoliche() {
       setNuevoComprobanteLugar(file);
       setNuevoComprobanteLugarNombre(file.name);
   };
+
   const handleLugarFormSubmit = (e) => {
       e.preventDefault();
-      if (!nuevaDireccionLugar || !nuevoComprobanteLugar) {
-          showModal("Campos Incompletos", "Debes completar la dirección y subir el comprobante.", "warning");
+      // Validación actualizada
+      if (!nuevoNombreLugar || !nuevaDireccionLugar || !nuevoComprobanteLugar) {
+          showModal("Campos Incompletos", "Debes completar el nombre, la dirección y subir el comprobante.", "warning");
           return;
       }
       
+      console.log("Enviando nuevo lugar para verificación...");
+      console.log("Nombre:", nuevoNombreLugar);
+      console.log("Dirección:", nuevaDireccionLugar);
+      console.log("Comprobante:", nuevoComprobanteLugar.name);
+
+      // --- NUEVA LÓGICA: Añadir al estado ---
       const nuevoLugar = {
           id: `lugar-${Date.now()}`,
-          nombre: `Nuevo Lugar (${nuevaDireccionLugar.split(',')[0]})`,
+          nombre: nuevoNombreLugar,
           direccion: nuevaDireccionLugar,
           estado: 'Pendiente',
           isPrincipal: false
       };
       setLugares(prevLugares => [...prevLugares, nuevoLugar]);
+      // --- FIN NUEVA LÓGICA ---
 
       showModal("Solicitud Enviada", "El nuevo lugar ha sido enviado a verificación.", "success");
+      
+      // Limpiar todos los campos del formulario
+      setNuevoNombreLugar(''); // <-- Limpiar nombre
       setNuevaDireccionLugar('');
       setNuevoComprobanteLugar(null);
       setNuevoComprobanteLugarNombre(null);
       document.getElementById('lugar-comprobante-input').value = null;
   };
+  // --- FIN MODIFICADO ---
   
   // Manejador para click en tabla de lugares
   const handleLugarClick = (lugarId) => {
@@ -243,14 +264,13 @@ function VistaAdminBoliche() {
         </section>
 
 
-        {/* --- SECCIÓN EVENTOS (MODIFICADA A TARJETAS) --- */}
+        {/* Sección Eventos (sin cambios) */}
         <section id="section-events" className={`admin-panel__section ${seccionActiva === 'eventos' ? 'admin-panel__section--active' : ''}`}>
           <div className="admin-panel__header">
               <h1> <i className="fas fa-calendar-alt"></i> Tus Eventos </h1>
               <Link to="/crear-evento-boliche" className="admin-panel__btn admin-panel__btn--primary"> <i className="fas fa-plus"></i> Crear Nuevo Evento </Link>
             </div>
             
-            {/* Contenedor de Grid para las tarjetas */}
             <div className="admin-panel__card-grid">
               {eventos.map(evento => (
                 <article className="admin-panel__card" key={evento.id}>
@@ -325,19 +345,35 @@ function VistaAdminBoliche() {
             </div>
         </section>
 
-        {/* --- SECCIÓN GESTIONAR LUGARES (MODIFICADA A TARJETAS) --- */}
+        {/* --- SECCIÓN GESTIONAR LUGARES (MODIFICADA) --- */}
         <section id="section-places" className={`admin-panel__section ${seccionActiva === 'lugares' ? 'admin-panel__section--active' : ''}`}>
             <div className="admin-panel__header">
               <h1> <i className="fas fa-map-marker-alt"></i> Gestionar Lugares </h1>
             </div>
 
-            {/* Formulario para agregar nuevo lugar (sin cambios) */}
+            {/* Formulario para agregar nuevo lugar (MODIFICADO) */}
             <form className="admin-panel__form" onSubmit={handleLugarFormSubmit}>
               <div className="admin-panel__form-section">
                 <h2> <i className="fas fa-plus-circle"></i> Agregar Nuevo Lugar a Verificar </h2>
                 <p className="form-hint" style={{margin: '-20px 0 20px 0', fontSize: '0.9rem', color: 'var(--texto-secundario)'}}>
                     Agrega un nuevo establecimiento. Será verificado antes de poder crear eventos en él.
                 </p>
+
+                {/* --- CAMPO NOMBRE AÑADIDO --- */}
+                <div className="admin-panel__form-group">
+                  <label htmlFor="lugar-nombre">Nombre del Lugar *</label>
+                  <input
+                    type="text"
+                    id="lugar-nombre"
+                    name="nombreLugar" 
+                    placeholder="Ej: Salón El Sol"
+                    value={nuevoNombreLugar}
+                    onChange={handleLugarFormChange}
+                    required
+                  />
+                </div>
+                {/* --- FIN CAMPO NOMBRE --- */}
+
                 <div className="admin-panel__form-group">
                   <label htmlFor="lugar-direccion">Dirección Completa del Lugar *</label>
                   <input
@@ -381,11 +417,10 @@ function VistaAdminBoliche() {
               </div>
             </form>
             
-            {/* Listado de Lugares (MODIFICADO) */}
+            {/* Listado de Lugares (Leído desde 'lugares') */}
             <div className="admin-panel__form-section" style={{marginTop: '2rem'}}>
                  <h2> <i className="fas fa-check-circle"></i> Lugares </h2>
                  <div className="admin-panel__card-grid">
-                    {/* Mapeo dinámico de todos los lugares */}
                     {lugares.map(lugar => (
                         <article 
                             key={lugar.id} 
