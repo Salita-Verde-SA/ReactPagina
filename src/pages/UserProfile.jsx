@@ -4,7 +4,7 @@ import { ModalContext } from '../App';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
-import '../css/ProfileUser/Perfil.css';
+import '../css/ProfileUser/Perfil.css'; // Este CSS ya tiene los estilos del admin-badge
 
 // --- DATOS MOCK (Simulados para diferentes usuarios) ---
 const mockUserData = {
@@ -97,7 +97,15 @@ function UserProfile() {
           },
           favoritePlaces: [],
           pinnedActivity: [],
-          recentActivity: []
+          recentActivity: [],
+          // NUEVO: bandera admin derivada de varios posibles campos del backend
+          admin: Boolean(
+            userData.admin ||
+            userData.esAdmin ||
+            userData.rol === 'ADMIN' ||
+            userData.administradorId ||
+            (Array.isArray(userData.roles) && userData.roles.includes('ADMIN'))
+          )
         };
 
         setProfileData(formattedData);
@@ -250,8 +258,13 @@ function UserProfile() {
             <div className="profileInfo">
               {/* Nombre (sin edición) */}
               <div className="profileInfo__nameDisplay">
-                 <h1 className="nameDisplay__name">{profileData.displayName}</h1>
-                 {/* Sin ícono de lápiz */}
+                <h1 className="nameDisplay__name">{profileData.displayName}</h1>
+                {/* NUEVO: Chip de Administrador en perfil público */}
+                {profileData.admin && (
+                  <span className="admin-badge">
+                    <i className="bi bi-shield-check-fill"></i> Administrador
+                  </span>
+                )}
               </div>
 
                {/* Botón Seguir/Dejar de Seguir */}

@@ -210,6 +210,14 @@ function Perfil() {
     }
   };
 
+  // Bandera robusta para detectar administrador (múltiples posibles campos)
+  const esAdmin = Boolean(
+    usuario?.admin ||
+    usuario?.esAdmin ||
+    usuario?.rol === 'ADMIN' ||
+    usuario?.administradorId ||
+    (Array.isArray(usuario?.roles) && usuario.roles.includes('ADMIN'))
+  );
 
   return (
     <div className="profileLayout">
@@ -285,7 +293,7 @@ function Perfil() {
                     title="Editar nombre"
                   ></i>
                   {/* NUEVO: Chip de Administrador */}
-                  {usuario?.admin && (
+                  {esAdmin && (
                     <span className="admin-badge">
                       <i className="bi bi-shield-check-fill"></i> Administrador
                     </span>
