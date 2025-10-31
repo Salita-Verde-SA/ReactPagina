@@ -901,3 +901,15 @@ body.claro #resumen-confirmacion hr {
     font-size: 1em;
   }
 }
+
+/* NUEVO: Caja contenedora para el Brick de Mercado Pago con estilos del sitio */
+.mp-brick-box {
+  padding: 20px;
+  background-color: rgba(0,0,0,0.10);
+  border: 1px solid #444;
+  border-radius: 10px;
+}
+body.claro .mp-brick-box {
+  background-color: rgba(0,0,0,0.05);
+  border-color: #ddd;
+}

@@ -27,16 +27,20 @@ function VistaAdminBoliche() {
   const [nuevoComprobanteLugarNombre, setNuevoComprobanteLugarNombre] = useState(null);
   // --- FIN MODIFICADO ---
 
+  // --- NUEVO: tipo de lugar en el alta ---
+  const [nuevoTipoLugar, setNuevoTipoLugar] = useState('Boliche');
+
   // Estados dinámicos para eventos y lugares
   const [eventos, setEventos] = useState([
     { id: 'evt-1', nombre: 'Fiesta Electrónica', lugar: 'Nikki Club', fecha: '18 Oct', vendidos: '350 / 400', ingresos: '$ 1,75M', estado: 'Activo' },
     { id: 'evt-2', nombre: 'Noche Reggaetón', lugar: 'Estadio Geba', fecha: '25 Oct', vendidos: '280 / 350', ingresos: '$ 1,12M', estado: 'Desactivado' }
   ]);
 
+  // MODIFICADO: agregar "tipo" a cada lugar
   const [lugares, setLugares] = useState([
-    { id: 'lugar-1', nombre: nombreBoliche, direccion: direccionBoliche, estado: 'Verificado', isPrincipal: true },
-    { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA', estado: 'Verificado', isPrincipal: false },
-    { id: 'lugar-3', nombre: 'Salón XYZ', direccion: 'Calle Falsa 123, Avellaneda', estado: 'Pendiente', isPrincipal: false }
+    { id: 'lugar-1', nombre: nombreBoliche, direccion: direccionBoliche, estado: 'Verificado', isPrincipal: true, tipo: 'Boliche' },
+    { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA', estado: 'Verificado', isPrincipal: false, tipo: 'Estadio' },
+    { id: 'lugar-3', nombre: 'Salón XYZ', direccion: 'Calle Falsa 123, Avellaneda', estado: 'Pendiente', isPrincipal: false, tipo: 'Otro' }
   ]);
 
   // Arrays derivados (se actualizan solos cuando 'lugares' cambia)
@@ -93,6 +97,8 @@ function VistaAdminBoliche() {
           setNuevoNombreLugar(value);
       } else if (name === 'direccionLugar') {
           setNuevaDireccionLugar(value);
+      } else if (name === 'tipoLugar') {
+          setNuevoTipoLugar(value);
       }
   };
 
@@ -110,28 +116,27 @@ function VistaAdminBoliche() {
   const handleLugarFormSubmit = async (e) => {
       e.preventDefault();
       
-      if (!nuevoNombreLugar || !nuevaDireccionLugar || !nuevoComprobanteLugar) {
-          showModal("Campos Incompletos", "Debes completar el nombre, la dirección y subir el comprobante.", "warning");
+      if (!nuevoNombreLugar || !nuevaDireccionLugar || !nuevoComprobanteLugar || !nuevoTipoLugar) {
+          showModal("Campos Incompletos", "Debes completar nombre, dirección, tipo y comprobante.", "warning");
           return;
       }
       
       try {
-          // Crear lugar en el backend
           const response = await fetch('http://localhost:8090/api/lugares', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               credentials: 'include',
               body: JSON.stringify({
-                  administradorId: 'ID_DEL_ADMIN', // OBTENER del contexto de autenticación
+                  administradorId: 'ID_DEL_ADMIN', // reemplazar por auth real
                   nombre: nuevoNombreLugar,
                   direccion: nuevaDireccionLugar,
-                  localidad: 'CAPITAL', // Ajustar según sea necesario
-                  esPrincipal: false
+                  localidad: 'CAPITAL',
+                  esPrincipal: false,
+                  tipo: nuevoTipoLugar // --- NUEVO: tipo de lugar ---
               })
           });
 
           if (!response.ok) throw new Error('Error al crear lugar');
-          
           const lugarCreado = await response.json();
           console.log('Lugar creado con ID:', lugarCreado.id);
 
@@ -152,13 +157,14 @@ function VistaAdminBoliche() {
               console.error('Error al subir comprobante');
           }
 
-          // Añadir al estado local
+          // Añadir al estado local con el tipo
           setLugares(prevLugares => [...prevLugares, {
               id: lugarCreado.id,
               nombre: nuevoNombreLugar,
               direccion: nuevaDireccionLugar,
               estado: 'Pendiente',
-              isPrincipal: false
+              isPrincipal: false,
+              tipo: nuevoTipoLugar
           }]);
 
           showModal("Solicitud Enviada", "El nuevo lugar ha sido enviado a verificación.", "success");
@@ -421,6 +427,30 @@ function VistaAdminBoliche() {
                     required
                   />
                 </div>
+
+                {/* --- NUEVO: Tipo de lugar --- */}
+                <div className="admin-panel__form-group">
+                  <label htmlFor="lugar-tipo">Tipo de Lugar *</label>
+                  <select
+                    id="lugar-tipo"
+                    name="tipoLugar"
+                    value={nuevoTipoLugar}
+                    onChange={handleLugarFormChange}
+                    required
+                  >
+                    <option value="Boliche">Boliche</option>
+                    <option value="Bar">Bar</option>
+                    <option value="Centro Cultural">Centro Cultural</option>
+                    <option value="Estadio">Estadio</option>
+                    <option value="Teatro">Teatro</option>
+                    <option value="Restaurante">Restaurante</option>
+                    <option value="Feria">Feria</option>
+                    <option value="Museo">Museo</option>
+                    <option value="Bodega">Bodega</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+
                 <div className="admin-panel__form-group">
                     <label htmlFor="lugar-comprobante-input" className="file-upload-button">
                         <i className="fas fa-file-upload"></i> 

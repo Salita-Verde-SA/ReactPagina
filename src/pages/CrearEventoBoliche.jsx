@@ -1,48 +1,43 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ModalContext } from '../App'; // Asegúrate que la ruta a ModalContext sea correcta
+import { ModalContext } from '../App';
 import '../css/AdminDeveloper/CrearEventoBoliche.css';
 
-// Opciones predefinidas
-const tiposEvento = [
-  "Boliche", "Bar", "Festival", "Stand Up", "Concierto",
-  "Obra de Teatro", "Degustacion", "Restaurant", "Centro Cultural",
-  "Feria", "Cine al Aire Libre", "Museo", "Peña", "Cine", "Casinos", "Bodegas"
+// --- NUEVO: Lista de géneros de portada (pantalla de inicio) ---
+const GENEROS_TODOS = [
+  'Techno', 'Electronica', 'Trap', 'Reggaeton', 'Cachengue',
+  'Rock', 'Pop', 'Rap & Freestyle', 'Jazz', 'Folklore'
 ];
 
-// --- CONSTANTES DE SUBTIPO (ACTUALIZADAS Y CORREGIDAS) ---
-const generosMusicalesBoliche = ["Techno", "Cachengue", "Trap", "Electronica", "Reggaeton" ];
-const tiposDeBares = ["Cerveceria", "Cocteleria", "Vinoteca", "Otro"]; // Corregida ortografía
-const tiposDeFestivales = ["Techno", "Cachengue", "Rock", "Pop", "Electronica", "Otro"];
-const tiposDegustacion = ["Vinos", "Cervezas", "Quesos", "Comida Regional", "Otro"];
-const tiposRestaurant = ["Parrilla", "Sushi", "Italiana", "Mexicana", "Vegano", "Otro"];
-const tiposDeConciertos = ["Rock", "Pop", "Rap & Freestyle", "Jazz", "Folklore", "Melodico", "Otro"]; // Eliminado "Tenedor Libre"
-// const tiposDeDegstaciones = ["Vinos", "Cervezas", "Quesos", "Comida Regional", "Otro"]; // Duplicado, eliminado
-const tiposDeFerias = ["Artesanal", "Gastronomica", "Ropa", "Libros", "Otro"];
-const tiposDePeña = ["Folklore", "Tango", "Chamame", "Otro"]; // Corregida mayúscula
-const tiposBodegas = ["Degustacion De Vinos", "Visita Guiada", "Otro"];
-// --- FIN CONSTANTES ---
-
-
-// --- NUEVO: Simulación de lugares verificados ---
-// En una app real, esto vendría de un useEffect() con un fetch a tu API
-const lugaresVerificados = [
-    { id: 'lugar-1', nombre: 'Nikki Club (Principal)', direccion: 'Av. San Martín 1234, Mendoza' },
-    { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA' },
-];
-
-
-
+// --- NUEVO: Mapa de géneros permitidos por tipo de lugar ---
+const GENEROS_POR_TIPO_LUGAR = {
+  Boliche: ['Techno', 'Electronica', 'Trap', 'Reggaeton', 'Cachengue'],
+  Bar: ['Rock', 'Jazz', 'Pop', 'Folklore', 'Rap & Freestyle', 'Reggaeton', 'Trap'],
+  'Centro Cultural': ['Rock', 'Pop', 'Jazz', 'Folklore', 'Rap & Freestyle'],
+  Estadio: ['Rock', 'Pop', 'Rap & Freestyle', 'Electronica'],
+  Teatro: ['Jazz', 'Folklore', 'Pop'],
+  Restaurante: ['Jazz', 'Folklore', 'Pop'],
+  Feria: ['Folklore', 'Pop'],
+  Museo: ['Jazz', 'Folklore'],
+  Bodega: ['Jazz', 'Folklore', 'Pop'],
+  Otro: GENEROS_TODOS
+};
 
 
 function CrearEventoBoliche() {
   const { showModal } = useContext(ModalContext);
   const navigate = useNavigate();
+
+  // --- NUEVO: auth y lugar actual ---
+  const [authUser, setAuthUser] = useState(null);
+  const [lugaresVerificados, setLugaresVerificados] = useState([]);
+  const [lugarActual, setLugarActual] = useState(null);
+
   const [formData, setFormData] = useState({
     titulo: '',
     descripcion: '',
     fechaEvento: '',
-    idLugarSeleccionado: '', // --- NUEVO CAMPO ---
+    idLugarSeleccionado: '',
     visible: true,
     entradasTotales: '',
     cobraEntrada: false,
@@ -55,14 +50,8 @@ function CrearEventoBoliche() {
     aceptaMercadoPago: false,
     tieneColaboradores: false,
     colaboradoresTexto: '',
-    tipoEvento: '',
-    subtipoEvento: '',
-    // --- CAMPOS DE VERIFICACIÓN ELIMINADOS ---
-    // direccionLugar: '', (Eliminado)
-    // cuitLugar: '', (Eliminado)
-    // comprobanteLugar: null, (Eliminado)
-    // comprobanteNombre: '', (Eliminado)
-    // --- FIN ELIMINADOS ---
+    tipoEvento: '', // REUTILIZADO como "género"
+    // ELIMINADO: subtipoEvento
     capacidadMaximaHabilitada: '', 
     linkUbicacion: '', 
     contactoPublico: '', 
@@ -81,6 +70,36 @@ function CrearEventoBoliche() {
       }
     }
   }, [formData.tiposEntrada, formData.cobraEntrada]);
+
+  // --- NUEVO: Cargar usuario y lugares verificados del admin ---
+  useEffect(() => {
+    const cargarAuthYLugares = async () => {
+      try {
+        const meRes = await fetch('http://localhost:8090/api/auth/me', { credentials: 'include' });
+        if (!meRes.ok) throw new Error('No autenticado');
+        const me = await meRes.json();
+        const isAdmin = Array.isArray(me.roles) ? me.roles.includes('ADMIN') : (me.rol === 'ADMIN');
+        if (!isAdmin) {
+          showModal('Acceso restringido', 'Solo administradores pueden crear eventos.', 'error');
+          navigate('/vista-admin-boliche');
+          return;
+        }
+        setAuthUser(me);
+
+        const adminId = me.id;
+        const lugaresRes = await fetch(`http://localhost:8090/api/lugares/administrador/${adminId}`, { credentials: 'include' });
+        if (lugaresRes.ok) {
+          const lugares = await lugaresRes.json();
+          setLugaresVerificados((lugares || []).filter(l => l.verificado));
+        }
+      } catch (err) {
+        console.error(err);
+        showModal('Error', 'No se pudo validar la sesión.', 'error');
+        navigate('/vista-admin-boliche');
+      }
+    };
+    cargarAuthYLugares();
+  }, [navigate, showModal]);
 
   // handleChange (MODIFICADO)
   const handleChange = (e) => {
@@ -116,10 +135,21 @@ function CrearEventoBoliche() {
     } else if (type === 'number') {
       const numValue = value === '' ? '' : Math.max(0, parseInt(value, 10) || 0);
       setFormData(prev => ({ ...prev, [name]: numValue }));
+    } else if (name === 'idLugarSeleccionado') {
+      const sel = lugaresVerificados.find(l => String(l.id) === String(value)) || null;
+      const tipoLugar = sel?.tipo || 'Otro';
+      const permitidos = GENEROS_POR_TIPO_LUGAR[tipoLugar] || GENEROS_TODOS;
+
+      setLugarActual(sel);
+      setFormData(prev => ({
+        ...prev,
+        idLugarSeleccionado: value,
+        // si el género actual no está permitido para el tipo de lugar, resetear
+        tipoEvento: prev.tipoEvento && permitidos.includes(prev.tipoEvento) ? prev.tipoEvento : ''
+      }));
     } else if (name === 'tipoEvento') {
-      setFormData(prev => ({ ...prev, tipoEvento: value, subtipoEvento: '' }));
+      setFormData(prev => ({ ...prev, tipoEvento: value }));
     } else {
-      // Maneja texto: linkUbicacion, contactoPublico, idLugarSeleccionado, etc.
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
@@ -162,12 +192,17 @@ function CrearEventoBoliche() {
   // Submit del formulario
   const handleSubmit = async (event) => {
     event.preventDefault();
-    
-    // --- NUEVA VALIDACIÓN DE LUGAR ---
+
     if (!formData.idLugarSeleccionado) {
-        showModal('Error', 'Debes seleccionar un lugar verificado para el evento.', 'error'); return;
+      showModal('Error', 'Debes seleccionar un lugar verificado para el evento.', 'error'); return;
     }
-    // --- FIN NUEVA VALIDACIÓN ---
+
+    // Validación de género según tipo de lugar
+    const tipoLugar = lugarActual?.tipo || 'Otro';
+    const permitidos = GENEROS_POR_TIPO_LUGAR[tipoLugar] || GENEROS_TODOS;
+    if (!formData.tipoEvento || !permitidos.includes(formData.tipoEvento)) {
+      showModal('Error', 'Selecciona un género permitido para el tipo de lugar seleccionado.', 'warning'); return;
+    }
 
     // Validaciones de Cupo (existentes)
     if (formData.cobraEntrada) {
@@ -187,19 +222,6 @@ function CrearEventoBoliche() {
     // Validaciones Generales (existentes)
     if (formData.verificacionEdad && (!formData.edadMinima || parseInt(formData.edadMinima, 10) <= 0)) { showModal('Error', 'Ingresa una edad mínima válida > 0.', 'error'); return; }
     if (!formData.fotoEvento) { showModal('Error', 'Debes seleccionar una foto para el evento.', 'warning'); return; }
-
-    // --- INICIO VALIDACIÓN SUBTIPOS ---
-    if (formData.tipoEvento === 'Boliche' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un género musical.', 'warning'); return; }
-    if (formData.tipoEvento === 'Bar' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de bar.', 'warning'); return; }
-    if (formData.tipoEvento === 'Festival' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de festival.', 'warning'); return; }
-    if (formData.tipoEvento === 'Concierto' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de concierto.', 'warning'); return; }
-    if (formData.tipoEvento === 'Degustacion' && !formData.subtipoEvento) { showModal('Error', 'Selecciona el tipo de degustación.', 'warning'); return; }
-    if (formData.tipoEvento === 'Restaurant' && !formData.subtipoEvento) { showModal('Error', 'Selecciona el tipo de restaurant.', 'warning'); return; }
-    if (formData.tipoEvento === 'Feria' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de feria.', 'warning'); return; }
-    if (formData.tipoEvento === 'Peña' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de peña.', 'warning'); return; }
-    if (formData.tipoEvento === 'Bodegas' && !formData.subtipoEvento) { showModal('Error', 'Selecciona un tipo de actividad.', 'warning'); return; }
-    // --- FIN VALIDACIÓN SUBTIPOS ---
-
 
     // --- VALIDACIONES DE VERIFICACIÓN ELIMINADAS ---
     // (Ya no se piden aquí)
@@ -239,122 +261,71 @@ function CrearEventoBoliche() {
 
     // CREAR EVENTO PRIMERO
     try {
-        // Simulación de 'usuario' - deberías obtener esto del contexto de autenticación
-        const usuario = { id: 1 }; // Placeholder - REEMPLAZAR con datos reales de auth
+        if (!authUser?.id) { throw new Error('Usuario no encontrado'); }
+
+        const payload = {
+          publicadorId: authUser.id,
+          lugarId: formData.idLugarSeleccionado,
+          titulo: formData.titulo,
+          contenido: formData.descripcion,
+          fechaEvento: formData.fechaEvento,
+          horaEvento: formData.fechaEvento
+            ? new Date(formData.fechaEvento).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+            : '',
+          genero: formData.tipoEvento, // ahora tipoEvento = género
+          etiquetas: [formData.tipoEvento, lugarActual?.tipo].filter(Boolean),
+          entradasTotales: parseInt(formData.entradasTotales, 10) || 0,
+          entradasDisponibles: parseInt(formData.entradasTotales, 10) || 0,
+          visible: formData.visible,
+
+          // --- NUEVO: campos adicionales para el backend ---
+          cobraEntrada: !!formData.cobraEntrada,
+          tiposEntrada: (formData.tiposEntrada || []).map(t => ({
+            nombre: (t.nombre || '').trim(),
+            precio: t.precio === '' ? null : Number(t.precio),
+            cupo: t.cupo === '' ? null : parseInt(t.cupo, 10)
+          })),
+          verificacionEdad: !!formData.verificacionEdad,
+          edadMinima: formData.verificacionEdad ? parseInt(formData.edadMinima, 10) || null : null,
+          capacidadMaximaHabilitada: parseInt(formData.capacidadMaximaHabilitada, 10) || null,
+          linkUbicacion: (formData.linkUbicacion || '').trim(),
+          contactoPublico: (formData.contactoPublico || '').trim(),
+          esAccesible: !!formData.esAccesible,
+          aceptaMercadoPago: !!formData.aceptaMercadoPago,
+          generaQrUnico: !!formData.generaQrUnico,
+          tieneColaboradores: !!formData.tieneColaboradores,
+          colaboradoresTexto: (formData.colaboradoresTexto || '').trim()
+        };
 
         const response = await fetch('http://localhost:8090/api/publicaciones', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            credentials: 'include',
-            body: JSON.stringify({
-                publicadorId: usuario.id, // ID del publicador autenticado
-                titulo: formData.titulo,
-                contenido: formData.descripcion,
-                fechaEvento: formData.fechaEvento,
-                // Extraer hora del datetime-local
-                horaEvento: formData.fechaEvento ? new Date(formData.fechaEvento).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '',
-                etiquetas: [formData.tipoEvento, formData.subtipoEvento].filter(Boolean),
-                entradasTotales: parseInt(formData.entradasTotales) || 0,
-                entradasDisponibles: parseInt(formData.entradasTotales) || 0,
-                visible: formData.visible
-            })
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
         });
 
         if (!response.ok) throw new Error('Error al crear evento');
-        
         const eventoCreado = await response.json();
-        console.log('Evento creado con ID:', eventoCreado.id);
 
-        // SUBIR IMAGEN DE PORTADA SI EXISTE
+        // SUBIR IMAGEN DE PORTADA (MinIO en backend)
         if (formData.fotoEvento && eventoCreado.id) {
-            const formDataPortada = new FormData();
-            formDataPortada.append('archivo', formData.fotoEvento);
-            
-            const uploadResponse = await fetch(
-                `http://localhost:8090/api/publicaciones/${eventoCreado.id}/portada`,
-                {
-                    method: 'POST',
-                    body: formDataPortada,
-                    credentials: 'include'
-                }
-            );
+          const formDataPortada = new FormData();
+          formDataPortada.append('archivo', formData.fotoEvento);
 
-            if (!uploadResponse.ok) {
-                console.error('Error al subir portada del evento');
-            }
+          const uploadResponse = await fetch(
+            `http://localhost:8090/api/publicaciones/${eventoCreado.id}/portada`,
+            { method: 'POST', body: formDataPortada, credentials: 'include' }
+          );
+          if (!uploadResponse.ok) console.error('Error al subir portada del evento');
         }
 
         showModal('Evento Creado', `El evento "${formData.titulo}" ha sido creado.`, 'success');
         setTimeout(() => navigate('/vista-admin-boliche'), 1500);
-        
     } catch (error) {
         console.error('Error:', error);
         showModal('Error', 'No se pudo crear el evento.', 'error');
     }
   };
-
-  // Renderiza opciones de subtipo (ACTUALIZADO)
-  const renderSubtipoOptions = () => {
-      let options = [];
-      switch (formData.tipoEvento) {
-          case 'Boliche': options = generosMusicalesBoliche; break;
-          case 'Bar': options = tiposDeBares; break;
-          case 'Festival': options = tiposDeFestivales; break;
-          case 'Concierto': options = tiposDeConciertos; break;
-          case 'Degustacion': options = tiposDegustacion; break;
-          case 'Restaurant': options = tiposRestaurant; break;
-          case 'Feria': options = tiposDeFerias; break;
-          case 'Peña': options = tiposDePeña; break;
-          case 'Bodegas': options = tiposBodegas; break;
-          default: return null;
-      }
-
-      return (
-          <select id="subtipoEvento" name="subtipoEvento" value={formData.subtipoEvento} onChange={handleChange} required>
-              <option value="">Selecciona un subtipo...</option>
-              {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-          </select>
-      );
-  };
-
-  // Renderiza la etiqueta del subtipo (ACTUALIZADO)
-  const renderSubtipoLabel = () => {
-      switch (formData.tipoEvento) {
-          case 'Boliche': return 'Género Musical *';
-          case 'Bar': return 'Tipo de Bar *';
-          case 'Festival': return 'Tipo de Festival *';
-          case 'Concierto': return 'Tipo de Concierto *';
-          case 'Degustacion': return 'Tipo de Degustación *';
-          case 'Restaurant': return 'Tipo de Restaurant *';
-          case 'Feria': return 'Tipo de Feria *';
-          case 'Peña': return 'Tipo de Peña *';
-          case 'Bodegas': return 'Tipo de Actividad *';
-          default: return null;
-      }
-  };
-
-  // --- NUEVO: Cargar lugares verificados del administrador ---
-  const [lugaresVerificados, setLugaresVerificados] = useState([]);
-
-  useEffect(() => {
-      const cargarLugares = async () => {
-          try {
-              const adminId = 'ID_DEL_ADMIN'; // OBTENER del contexto
-              const response = await fetch(`http://localhost:8090/api/lugares/administrador/${adminId}`, {
-                  credentials: 'include'
-              });
-              const lugares = await response.json();
-              setLugaresVerificados(lugares.filter(l => l.verificado));
-          } catch (error) {
-              console.error('Error al cargar lugares:', error);
-          }
-      };
-      
-      cargarLugares();
-  }, []);
-  // --- FIN NUEVO ---
 
   return (
     <div className="crear-evento-page-container">
@@ -405,24 +376,32 @@ function CrearEventoBoliche() {
               </div>
             </div>
 
-            {/* Tarjeta: Categoría (ACTUALIZADA) */}
+            {/* Tarjeta: Género (REEMPLAZA "Categoría") */}
             <div className="form-card">
-              <h2><i className="fas fa-tag"></i> Categoría</h2>
+              <h2><i className="fas fa-music"></i> Género</h2>
               <div className="admin-panel__form-group">
-                <label htmlFor="tipoEvento">Tipo de Evento *</label>
-                <select id="tipoEvento" name="tipoEvento" value={formData.tipoEvento} onChange={handleChange} required>
-                  <option value="">Selecciona un tipo...</option>
-                  {tiposEvento.map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)}
+                <label htmlFor="tipoEvento">Género del Evento *</label>
+                <select
+                  id="tipoEvento"
+                  name="tipoEvento"
+                  value={formData.tipoEvento}
+                  onChange={handleChange}
+                  required
+                  disabled={!formData.idLugarSeleccionado}
+                  title={!formData.idLugarSeleccionado ? 'Seleccione primero un lugar verificado' : ''}
+                >
+                  <option value="">
+                    {formData.idLugarSeleccionado ? 'Selecciona un género...' : 'Selecciona primero un lugar...'}
+                  </option>
+                  {(formData.idLugarSeleccionado
+                    ? (GENEROS_POR_TIPO_LUGAR[lugarActual?.tipo || 'Otro'] || GENEROS_TODOS)
+                    : []
+                  ).map(g => (<option key={g} value={g}>{g}</option>))}
                 </select>
+                {lugarActual?.tipo && (
+                  <p className="form-hint">Géneros permitidos para: {lugarActual.tipo}</p>
+                )}
               </div>
-              {renderSubtipoOptions() && (
-                <div className="admin-panel__form-group">
-                  <label htmlFor="subtipoEvento">
-                      {renderSubtipoLabel()}
-                  </label>
-                  {renderSubtipoOptions()}
-                </div>
-              )}
             </div>
 
              {/* Tarjeta: Multimedia y Extras (sin cambios) */}
