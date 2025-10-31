@@ -46,7 +46,7 @@ import MiCalendario from "./pages/MiCalendario";
 import Favoritos from "./pages/Favoritos";
 import VistaPrevia from "./pages/VistaPrevia";
 import Notificaciones from "./pages/Notificaciones";
-import RegistrarBoliche from "./pages/RegistrarBoliche";
+
 import Localidades from './pages/Localidades';
 import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
@@ -230,7 +230,6 @@ function App() {
               <Route path="/login" element={<IniciarSesion />} />
               <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
               <Route path="/registro" element={<Registrarse />} />
-              <Route path="/registro-boliche" element={<RegistrarBoliche />} />
               <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
               {/* Esta ruta de /crear-evento-boliche en AuthLayout es sospechosa, pero la dejo por si es intencional */}
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} /> 

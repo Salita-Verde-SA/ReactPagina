@@ -212,22 +212,22 @@ function RegistrarAdministrador() {
 
           if (uploadError) {
              showModal(
-              "Registro Exitoso (con errores)",
-              "Tu cuenta fue creada, pero hubo un error al subir los documentos.",
-              "warning",
-              () => navigate("/")
-            );
+               "Registro Exitoso (con errores)",
+               "Tu cuenta fue creada, pero hubo un error al subir los documentos.",
+               "warning",
+               () => navigate("/vista-admin-boliche") // --- CAMBIO DE RUTA ---
+             );
           } else {
             showModal(
               "¡Solicitud enviada correctamente!", 
               "Tu cuenta de administrador está pendiente de aprobación. Recibirás un email cuando sea activada.",
               "success",
-              () => navigate("/")
+              () => navigate("/vista-admin-boliche") // --- CAMBIO DE RUTA ---
             );
           }
 
         } catch (uploadError) {
-          showModal("Error de Subida", "Tu cuenta fue creada, pero no se pudieron subir las imágenes.", "warning", () => navigate("/"));
+          showModal("Error de Subida", "Tu cuenta fue creada, pero no se pudieron subir las imágenes.", "warning", () => navigate("/vista-admin-boliche")); // --- CAMBIO DE RUTA ---
         }
 
       } else {
@@ -480,7 +480,7 @@ function RegistrarAdministrador() {
                 )}
                  <p className="form-hint">
                     Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
-                </p>
+                 </p>
             </div>
             {/* --- FIN DE CAMPOS AÑADIDOS --- */}
           </>
@@ -664,6 +664,7 @@ function RegistrarAdministrador() {
                   className="btn-submit"
                   disabled={!isStepValid() || cargando}
                 >
+                  
                   {cargando ? "Enviando solicitud..." : "Enviar solicitud"}
                 </button>
               )}

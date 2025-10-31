@@ -453,6 +453,27 @@ body.claro .link-login-alt {
   color: var(--color-background, #121212);
 }
 
+/* --- NUEVO: Estilos para mensaje informativo de foto de perfil --- */
+.profile-pic-info {
+    color: #666; /* Gris oscuro para modo oscuro */
+    font-size: 13px;
+    text-align: center;
+    margin: 10px auto;
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.profile-pic-info .bi-info-circle {
+    font-size: 14px;
+}
+
+body.claro .profile-pic-info {
+    color: #666; /* Mantener gris para modo claro */
+}
+
 /* Responsive para móvil */
 @media (max-width: 768px) {
   .profile-pic-button {
