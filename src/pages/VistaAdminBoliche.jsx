@@ -107,38 +107,73 @@ function VistaAdminBoliche() {
       setNuevoComprobanteLugarNombre(file.name);
   };
 
-  const handleLugarFormSubmit = (e) => {
+  const handleLugarFormSubmit = async (e) => {
       e.preventDefault();
-      // Validación actualizada
+      
       if (!nuevoNombreLugar || !nuevaDireccionLugar || !nuevoComprobanteLugar) {
           showModal("Campos Incompletos", "Debes completar el nombre, la dirección y subir el comprobante.", "warning");
           return;
       }
       
-      console.log("Enviando nuevo lugar para verificación...");
-      console.log("Nombre:", nuevoNombreLugar);
-      console.log("Dirección:", nuevaDireccionLugar);
-      console.log("Comprobante:", nuevoComprobanteLugar.name);
+      try {
+          // Crear lugar en el backend
+          const response = await fetch('http://localhost:8090/api/lugares', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({
+                  administradorId: 'ID_DEL_ADMIN', // OBTENER del contexto de autenticación
+                  nombre: nuevoNombreLugar,
+                  direccion: nuevaDireccionLugar,
+                  localidad: 'CAPITAL', // Ajustar según sea necesario
+                  esPrincipal: false
+              })
+          });
 
-      // --- NUEVA LÓGICA: Añadir al estado ---
-      const nuevoLugar = {
-          id: `lugar-${Date.now()}`,
-          nombre: nuevoNombreLugar,
-          direccion: nuevaDireccionLugar,
-          estado: 'Pendiente',
-          isPrincipal: false
-      };
-      setLugares(prevLugares => [...prevLugares, nuevoLugar]);
-      // --- FIN NUEVA LÓGICA ---
+          if (!response.ok) throw new Error('Error al crear lugar');
+          
+          const lugarCreado = await response.json();
+          console.log('Lugar creado con ID:', lugarCreado.id);
 
-      showModal("Solicitud Enviada", "El nuevo lugar ha sido enviado a verificación.", "success");
-      
-      // Limpiar todos los campos del formulario
-      setNuevoNombreLugar(''); // <-- Limpiar nombre
-      setNuevaDireccionLugar('');
-      setNuevoComprobanteLugar(null);
-      setNuevoComprobanteLugarNombre(null);
-      document.getElementById('lugar-comprobante-input').value = null;
+          // Subir comprobante de domicilio
+          const formDataComprobante = new FormData();
+          formDataComprobante.append('archivo', nuevoComprobanteLugar);
+          
+          const uploadResponse = await fetch(
+              `http://localhost:8090/api/lugares/${lugarCreado.id}/comprobante-domicilio`,
+              {
+                  method: 'POST',
+                  body: formDataComprobante,
+                  credentials: 'include'
+              }
+          );
+
+          if (!uploadResponse.ok) {
+              console.error('Error al subir comprobante');
+          }
+
+          // Añadir al estado local
+          setLugares(prevLugares => [...prevLugares, {
+              id: lugarCreado.id,
+              nombre: nuevoNombreLugar,
+              direccion: nuevaDireccionLugar,
+              estado: 'Pendiente',
+              isPrincipal: false
+          }]);
+
+          showModal("Solicitud Enviada", "El nuevo lugar ha sido enviado a verificación.", "success");
+          
+          // Limpiar formulario
+          setNuevoNombreLugar('');
+          setNuevaDireccionLugar('');
+          setNuevoComprobanteLugar(null);
+          setNuevoComprobanteLugarNombre(null);
+          document.getElementById('lugar-comprobante-input').value = null;
+
+      } catch (error) {
+          console.error('Error:', error);
+          showModal("Error", "No se pudo crear el lugar.", "error");
+      }
   };
   // --- FIN MODIFICADO ---
   

@@ -335,6 +335,27 @@ function CrearEventoBoliche() {
       }
   };
 
+  // --- NUEVO: Cargar lugares verificados del administrador ---
+  const [lugaresVerificados, setLugaresVerificados] = useState([]);
+
+  useEffect(() => {
+      const cargarLugares = async () => {
+          try {
+              const adminId = 'ID_DEL_ADMIN'; // OBTENER del contexto
+              const response = await fetch(`http://localhost:8090/api/lugares/administrador/${adminId}`, {
+                  credentials: 'include'
+              });
+              const lugares = await response.json();
+              setLugaresVerificados(lugares.filter(l => l.verificado));
+          } catch (error) {
+              console.error('Error al cargar lugares:', error);
+          }
+      };
+      
+      cargarLugares();
+  }, []);
+  // --- FIN NUEVO ---
+
   return (
     <div className="crear-evento-page-container">
       <div className="admin-panel__header">

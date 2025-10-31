@@ -163,15 +163,15 @@ function RegistrarAdministrador() {
 
     setCargando(true);
 
-    const datosRegistroPublicador = {
-      nombreResponsable: formData.nombre,
-      apellidoResponsable: formData.apellido,
-      dniResponsable: formData.dni,
-      fechaNacimientoResponsable: formData.fechaNacimiento,
+    const datosRegistro = {
+      nombre: formData.nombre,
+      apellido: formData.apellido,
+      dni: formData.dni,
+      fechaNacimiento: formData.fechaNacimiento,
       nombreOrganizacion: formData.nombreOrganizacion,
       cuit: formData.cuit,
-      rubro: formData.rubro, 
-      direccionLugar: formData.direccionLugar, 
+      rubro: formData.rubro,
+      direccionLugar: formData.direccionLugar,
       sitioWeb: formData.sitioWeb || "",
       email: formData.email,
       celular: formData.celular,
@@ -181,24 +181,25 @@ function RegistrarAdministrador() {
     };
 
     try {
-      // Registrar publicador
-      const response = await fetch('http://localhost:8090/api/publicadores/registro', {
+      // PRIMERO: Registrar administrador (crea Usuario, Administrador y Lugar)
+      const response = await fetch('http://localhost:8090/api/auth/register-admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(datosRegistroPublicador)
+        body: JSON.stringify(datosRegistro)
       });
 
       const resultado = await response.json();
 
       if (resultado.exito && resultado.usuario) {
-        const adminId = resultado.usuario.id;
+        const adminId = resultado.usuario.administradorId;
+        const lugarId = resultado.usuario.lugarPrincipalId;
         console.log('Admin registrado con ID:', adminId);
+        console.log('Lugar principal creado con ID:', lugarId);
 
-        // SEGUNDO: Subir documentos al MinIO de verificación
+        // SEGUNDO: Subir documentos del administrador
         const uploadTasks = [];
 
-        // DNI Frente
         if (formData.dniFrente) {
           const formDataDniFrente = new FormData();
           formDataDniFrente.append('archivo', formData.dniFrente);
@@ -211,7 +212,6 @@ function RegistrarAdministrador() {
           );
         }
 
-        // DNI Dorso
         if (formData.dniDorso) {
           const formDataDniDorso = new FormData();
           formDataDniDorso.append('archivo', formData.dniDorso);
@@ -224,7 +224,6 @@ function RegistrarAdministrador() {
           );
         }
         
-        // Constancia AFIP
         if (formData.constanciaAfipImg) {
           const formDataConstancia = new FormData();
           formDataConstancia.append('archivo', formData.constanciaAfipImg);
@@ -237,14 +236,18 @@ function RegistrarAdministrador() {
           );
         }
 
-        // Tarea Comprobante del Lugar
-        const formDataComprobante = new FormData();
-        formDataComprobante.append('archivo', formData.comprobanteLugar);
-        uploadTasks.push(
-          fetch(`http://localhost:8090/api/publicadores/${publicadorId}/comprobante-lugar`, {
-            method: 'POST', body: formDataComprobante, credentials: 'include'
-          }).then(res => ({ type: 'Comprobante Lugar', res }))
-        );
+        // TERCERO: Subir comprobante del lugar
+        if (formData.comprobanteLugar) {
+          const formDataComprobante = new FormData();
+          formDataComprobante.append('archivo', formData.comprobanteLugar);
+          uploadTasks.push(
+            fetch(`http://localhost:8090/api/lugares/${lugarId}/comprobante-domicilio`, {
+              method: 'POST', 
+              body: formDataComprobante, 
+              credentials: 'include'
+            }).then(res => ({ type: 'Comprobante Lugar', res }))
+          );
+        }
 
         try {
           const results = await Promise.all(uploadTasks);
