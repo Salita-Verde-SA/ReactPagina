@@ -1,0 +1,386 @@
+/* Importar Inter desde Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
+
+/* --------- ESTILOS DEL HEADER (.login-header) SIMPLIFICADO --------- */
+.login-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 15px;
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+
+#headernone {
+  backdrop-filter: none;
+}
+
+.login-header .login-btn,
+.login-header .register-btn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.login-header .white-btn {
+  background-color: #ffffff88;
+  color: #000000cc;
+  border: none;
+}
+
+.login-header .dark-btn {
+  background-color: #000000ff;
+  color: #ffffffcc;
+  border: none;
+}
+
+.login-header .white-btn:hover {
+  background-color: #ffffffaa;
+}
+
+.login-header .dark-btn:hover {
+  background-color: #272727ff;
+}
+
+.login-header a {
+  text-decoration: none;
+}
+
+.login-header button {
+  display: block;
+  padding: 5px 10px;
+  font-size: 15px;
+  border: 0px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.login-header .inicio-cuenta-header {
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+
+/* --- CAMBIO DE COLOR: FONDO AZUL/GRIS --- */
+.fondo {
+  background: linear-gradient(to right, #2c3e50, #34495e); /* FONDO AZUL/GRIS */
+  margin: 30px;
+  border-radius: 20px;
+  padding: 10px 10px 50px 10px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Caja de inicio de sesión (.inicio) */
+.inicio {
+  background: #fffa;
+  padding: 40px;
+  border-radius: 25px;
+  box-shadow: 0 0 30px #222a;
+  width: 100%;
+  max-width: 400px;
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+  margin-left: 70px;
+  margin-top: 50px;
+  position: relative;
+}
+
+body.claro .inicio {
+  background: #ffffffcc;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Logo grande de inicio */
+.logo-inicio {
+  width: 200px;
+  height: 200px;
+  padding: 10px;
+  margin: 0;
+  position: absolute;
+  z-index: 10;
+  top: 5%;
+  left: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* Logo chico en el header (dentro de .login-header) */
+.login-header .logo-inicio-header {
+  width: 35px;
+  height: 35px;
+  margin-right: 5px;
+  position: relative;
+  z-index: 10;
+}
+
+.inicio h1 {
+  display: none; 
+}
+
+/* --- Título del Formulario (AZUL) --- */
+.formulario .form-title {
+  width: 90%; 
+  text-align: left;
+  margin: 0 auto 15px auto; 
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2); /* Borde oscuro */
+}
+
+.formulario .form-title h2 {
+  font-size: 28px;
+  color: #3498db; /* CAMBIO: Color azul */
+  margin: 0;
+  font-weight: 700;
+}
+
+.formulario .form-title p {
+  font-size: 15px;
+  color: #333;
+  margin: 5px 0 0 0;
+}
+
+.formulario .form-title p span {
+  font-weight: 600;
+  color: #000;
+}
+
+body.claro .formulario .form-title h2 {
+  color: #2980b9; /* CAMBIO: Azul oscuro */
+}
+body.claro .formulario .form-title p {
+  color: #555;
+}
+body.claro .formulario .form-title p span {
+  color: #111;
+}
+body.claro .formulario .form-title {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Contenedor para input + icono */
+.input-wrapper {
+  position: relative;
+  width: 90%;
+  margin: 10px auto; 
+}
+
+.input-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555; 
+  z-index: 2;
+  font-size: 1.1rem;
+}
+
+.password-toggle-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 1.2rem;
+  transition: color 0.2s ease;
+}
+.password-toggle-icon:hover {
+  color: #3498db; /* CAMBIO: Color azul */
+}
+
+/* Estilo de input (AZUL) */
+.formulario .input {
+  width: 100%; 
+  padding: 12px 15px 12px 45px; 
+  border: 1px solid #ffffff88; 
+  border-bottom: 2px solid #34495e; /* CAMBIO: Color azul/gris */
+  margin: 0; 
+  font-size: 16px;
+  background: #ffffffaa; 
+  transition: all 0.3s ease;
+  color: #232323;
+  border-radius: 10px; 
+  box-sizing: border-box; 
+}
+
+.formulario .input.input-contraseña {
+  padding-right: 45px;
+}
+
+
+body.claro .formulario .input {
+  border-color: #00000033;
+  border-bottom-color: #aaa;
+  background: #ffffffdd;
+}
+
+.formulario input:focus {
+  border-color: #3498db; /* CAMBIO: Borde azul al hacer foco */
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 10px rgba(52, 152, 219, 0.2); /* CAMBIO: Sombra azul */
+}
+
+body.claro .formulario input:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
+}
+
+.formulario a {
+  display: block;
+  margin: 5px auto 15px auto;
+  text-align: right;
+  width: 90%;
+  max-width: calc(100% - 30px);
+  font-size: 12px;
+  color: #444;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+body.claro .formulario a {
+  color: #555;
+}
+
+.formulario a:hover {
+  color: #3498db; /* CAMBIO: Color azul */
+}
+
+/* Botón (AZUL) */
+.formulario button {
+  margin-left: auto;
+  margin-top: 10px;
+  margin-right: 15px;
+  display: block;
+  padding: 6px 15px;
+  font-size: 15px;
+  border: 2px solid #3498db; /* CAMBIO: Color azul */
+  border-radius: 12px;
+  background-color: transparent;
+  color: #ffffff; /* CAMBIO: Texto blanco para contraste */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+body.claro .formulario button {
+  color: #333;
+  border-color: #2980b9; /* CAMBIO: Azul oscuro */
+}
+
+.formulario button:hover {
+  text-align: right;
+  background-color: #3498db; /* CAMBIO: Color azul */
+  color: white;
+}
+
+body.claro .formulario button:hover {
+  background-color: #2980b9; /* CAMBIO: Azul oscuro */
+  color: white;
+}
+
+/* --- ESTILOS RESPONSIVE --- */
+@media (max-width: 768px) {
+  .fondo {
+    padding-left: 15px;
+    padding-right: 15px;
+    margin: 20px;
+  }
+  .inicio {
+    margin-left: auto;
+    margin-right: auto;
+    width: 80%;
+    max-width: 450px;
+    padding: 30px;
+    margin-top: 30px;
+  }
+  .logo-inicio {
+    width: 150px;
+    height: 150px;
+    left: 90%;
+    top: 8%;
+  }
+}
+
+@media (max-width: 480px) {
+  .fondo {
+    margin: 10px;
+    padding: 10px;
+  }
+  .inicio {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 25px;
+    width: 90%;
+    margin-top: 20px;
+  }
+  .inicio h1 {
+    font-size: 28px;
+  }
+  
+  .formulario .form-title {
+      width: calc(100% - 30px); 
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+  }
+  .formulario .form-title h2 {
+      font-size: 24px;
+  }
+  .formulario .form-title p {
+      font-size: 14px;
+  }
+
+  .formulario .input {
+    padding: 10px 12px 10px 40px; 
+    font-size: 14px;
+    width: 100%;
+  }
+  .input-wrapper {
+      width: calc(100% - 30px); 
+  }
+  .input-icon {
+      left: 12px;
+      font-size: 1rem;
+  }
+  .password-toggle-icon {
+      right: 12px;
+      font-size: 1.1rem;
+  }
+  .formulario .input.input-contraseña {
+    padding-right: 40px;
+  }
+
+  .formulario a {
+    font-size: 11px;
+  }
+  .formulario button {
+    padding: 9px 20px;
+    font-size: 15px;
+  }
+  .logo-inicio {
+    position: static;
+    transform: none;
+    display: block;
+    margin: 0 auto 15px auto;
+    width: 100px;
+    height: 100px;
+  }
+  .login-header .inicio-cuenta-header {
+    margin-left: 10px;
+    gap: 5px;
+  }
+  .login-header {
+    padding: 10px;
+  }
+}
