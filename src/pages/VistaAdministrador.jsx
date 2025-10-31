@@ -1,191 +1,507 @@
-import { useEffect, useState } from 'react'; // Added useState
+import { useEffect, useState, useContext, useMemo } from 'react'; // Imports actualizados
+import { Link } from 'react-router-dom'; 
+import { ModalContext } from '../App'; 
 
-// 1. Importar los estilos CSS locales con el nuevo nombre si aplica
 import '../css/AdminDeveloper/VistaAdmin.css';
 import '../css/variables-globales.css';
 
+// --- DATOS SIMULADOS (MOVIBLES A ESTADO) ---
+const mockSolicitudesPendientes = [
+  {
+    id: 'admin-1',
+    nombreAdmin: 'Eduardo Perez',
+    emailAdmin: 'eduardo@fiestas.com',
+    dniAdmin: '30.123.456',
+    celularAdmin: '261-555-1234',
+    nombreOrg: 'Fiestas del Sol',
+    cuitOrg: '30-12345678-9',
+    rubroOrg: 'Música, Festivales',
+    direccionLugar: 'Av. Siempreviva 742, Springfield',
+    linkConstanciaAfip: '/ruta/simulada/constancia.jpg', 
+    linkComprobanteLugar: '/ruta/simulada/comprobante.pdf'
+  },
+    {
+    id: 'admin-2',
+    nombreAdmin: 'Micaela Suarez',
+    emailAdmin: 'mica@bares.com',
+    dniAdmin: '33.987.654',
+    celularAdmin: '261-555-9876',
+    nombreOrg: 'Bares Nocturnos S.A.',
+    cuitOrg: '30-98765432-1',
+    rubroOrg: 'Bares, Coctelería',
+    direccionLugar: 'Calle Falsa 123, Ciudad',
+    linkConstanciaAfip: '/ruta/simulada/constancia-2.jpg', 
+    linkComprobanteLugar: '/ruta/simulada/comprobante-2.pdf'
+  },
+];
+
+const mockUsuarios = [
+  { id: '#001', nombre: 'Juan Pérez', email: 'juan@example.com', rol: 'Administrador', bloqueado: false },
+  { id: '#002', nombre: 'María González', email: 'maria@example.com', rol: 'Usuario', bloqueado: false },
+  { id: '#003', nombre: 'Carlos Boliche', email: 'carlos@boliche.com', rol: 'Admin Evento', bloqueado: true },
+];
+
+const mockLugaresAprobados = [
+  {
+    id: 'lugar-1',
+    nombreAdmin: 'Admin Principal', emailAdmin: 'admin@nikki.com', dniAdmin: '29.111.222', celularAdmin: '261-555-0000',
+    nombreOrg: 'Nikki Club', cuitOrg: '30-11223344-5', rubroOrg: 'Boliche',
+    direccionLugar: 'Av. San Martín 1234, Mendoza',
+    linkConstanciaAfip: '/ruta/simulada/constancia-nikki.jpg', 
+    linkComprobanteLugar: '/ruta/simulada/comprobante-nikki.pdf',
+    estado: 'Verificado', isPrincipal: true 
+  },
+  {
+    id: 'lugar-2',
+    nombreAdmin: 'Admin Geba', emailAdmin: 'admin@geba.com', dniAdmin: '28.222.333', celularAdmin: '11-555-1111',
+    nombreOrg: 'Estadio Geba', cuitOrg: '30-44556677-8', rubroOrg: 'Estadio, Conciertos',
+    direccionLugar: 'Av. Corrientes 1234, CABA',
+    linkConstanciaAfip: '/ruta/simulada/constancia-geba.jpg', 
+    linkComprobanteLugar: '/ruta/simulada/comprobante-geba.pdf',
+    estado: 'Verificado', isPrincipal: false 
+  }
+];
+// --- FIN DATOS SIMULADOS ---
+
+
 // Componente VistaAdministrador
 const VistaAdministrador = () => {
-  // Estado para manejar la sección activa
-  const [seccionActiva, setSeccionActiva] = useState('dashboard'); // Default to dashboard
+  const { showModal } = useContext(ModalContext); 
+  const [seccionActiva, setSeccionActiva] = useState('dashboard');
+  
+  const [solicitudes, setSolicitudes] = useState(mockSolicitudesPendientes);
+  const [usuarios, setUsuarios] = useState(mockUsuarios);
+  const [lugares, setLugares] = useState(mockLugaresAprobados);
 
-  // Lógica para cambiar secciones movida a useEffect
+  const [busquedaSolicitudes, setBusquedaSolicitudes] = useState('');
+  const [busquedaUsuarios, setBusquedaUsuarios] = useState('');
+  const [busquedaLugares, setBusquedaLugares] = useState('');
+
+  // Lógica para cambiar secciones (sin cambios)
   useEffect(() => {
     const navLinks = document.querySelectorAll('.general-admin__nav-link');
-    const sections = document.querySelectorAll('.general-admin__section');
-
     const handleNavClick = (e) => {
       e.preventDefault();
-      const clickedLink = e.currentTarget;
-      const sectionId = clickedLink.getAttribute('data-section');
-
-      // Actualizar estado de React en lugar de manipular clases directamente
-      setSeccionActiva(sectionId);
+      setSeccionActiva(e.currentTarget.getAttribute('data-section'));
     };
-
-    // Agregar los event listeners
-    navLinks.forEach((link) => {
-      link.addEventListener('click', handleNavClick);
-    });
-
-    // Función de limpieza para remover los listeners
+    navLinks.forEach((link) => link.addEventListener('click', handleNavClick));
     return () => {
-      navLinks.forEach((link) => {
-        link.removeEventListener('click', handleNavClick);
-      });
+      navLinks.forEach((link) => link.removeEventListener('click', handleNavClick));
     };
-  }, []); // El array vacío asegura que esto se ejecute solo una vez
+  }, []); 
 
-  // Actualizar clases activas basado en el estado
+  // Actualizar clases activas basado en el estado (sin cambios)
   useEffect(() => {
     const navLinks = document.querySelectorAll('.general-admin__nav-link');
     const sections = document.querySelectorAll('.general-admin__section');
-
     navLinks.forEach((l) => {
-      if (l.getAttribute('data-section') === seccionActiva) {
-        l.classList.add('general-admin__nav-link--active');
-      } else {
-        l.classList.remove('general-admin__nav-link--active');
-      }
+      l.classList.toggle('general-admin__nav-link--active', l.getAttribute('data-section') === seccionActiva);
     });
-
     sections.forEach((s) => {
-      if (s.id === `section-${seccionActiva}`) { // Updated ID reference
-        s.classList.add('general-admin__section--active');
-      } else {
-        s.classList.remove('general-admin__section--active');
-      }
+      s.classList.toggle('general-admin__section--active', s.id === `section-${seccionActiva}`);
     });
-  }, [seccionActiva]); // Re-run when seccionActiva changes
+  }, [seccionActiva]); 
+
+  // --- LÓGICA DE FILTRADO (Sin cambios) ---
+  const filteredSolicitudes = useMemo(() => {
+    const busqueda = busquedaSolicitudes.toLowerCase();
+    if (!busqueda) return solicitudes;
+    return solicitudes.filter(s => 
+      s.nombreOrg.toLowerCase().includes(busqueda) ||
+      s.nombreAdmin.toLowerCase().includes(busqueda) ||
+      s.emailAdmin.toLowerCase().includes(busqueda) ||
+      s.cuitOrg.includes(busqueda)
+    );
+  }, [solicitudes, busquedaSolicitudes]);
+
+  const filteredUsuarios = useMemo(() => {
+    const busqueda = busquedaUsuarios.toLowerCase();
+    if (!busqueda) return usuarios;
+    return usuarios.filter(u =>
+      u.id.toLowerCase().includes(busqueda) ||
+      u.nombre.toLowerCase().includes(busqueda) ||
+      u.email.toLowerCase().includes(busqueda) ||
+      u.rol.toLowerCase().includes(busqueda)
+    );
+  }, [usuarios, busquedaUsuarios]);
+
+  const filteredLugares = useMemo(() => {
+    const busqueda = busquedaLugares.toLowerCase();
+    if (!busqueda) return lugares;
+    return lugares.filter(l =>
+      l.nombreOrg.toLowerCase().includes(busqueda) || // Modificado para buscar por nombre de Org
+      l.direccionLugar.toLowerCase().includes(busqueda)
+    );
+  }, [lugares, busquedaLugares]);
+  // --- FIN LÓGICA DE FILTRADO ---
+
+
+  // --- FUNCIONES DE ACCIÓN (Solicitudes) ---
+  const handleAprobar = (lugarId) => {
+    showModal('Confirmar Aprobación', `¿Deseas aprobar esta solicitud?`, 'confirm', () => {
+        const solicitudAprobada = solicitudes.find(s => s.id === lugarId);
+        if (!solicitudAprobada) return;
+
+        // Añadir a lugares aprobados
+        setLugares(prev => [...prev, {
+            ...solicitudAprobada, // Copia toda la info
+            estado: 'Verificado',
+            isPrincipal: false // Asumimos que no es principal al aprobar
+        }]);
+        // Quitar de solicitudes pendientes
+        setSolicitudes(prev => prev.filter(s => s.id !== lugarId));
+        
+        console.log("Aprobado:", lugarId);
+        showModal('Éxito', `El administrador "${solicitudAprobada.nombreOrg}" ha sido aprobado.`, 'success');
+    });
+  };
+
+  const handleRechazar = (lugarId, nombreOrg) => {
+    showModal('Confirmar Rechazo', `¿Rechazar y eliminar la solicitud de "${nombreOrg}"?`, 'danger', () => {
+        setSolicitudes(prev => prev.filter(solicitud => solicitud.id !== lugarId));
+        console.log("Rechazado:", lugarId);
+        showModal('Solicitud Rechazada', `La solicitud de "${nombreOrg}" ha sido rechazada.`, 'info');
+    });
+  };
+  // --- FIN FUNCIONES DE ACCIÓN (Solicitudes) ---
+
+  // --- FUNCIONES DE ACCIÓN (Usuarios) ---
+  // --- handleEditarUsuario ELIMINADO ---
+
+  const handleToggleBloqueo = (userId, nombre, estaBloqueado) => {
+      const accion = estaBloqueado ? 'Desbloquear' : 'Bloquear';
+      showModal(`Confirmar ${accion}`, `¿Deseas ${accion.toLowerCase()} a "${nombre}"?`, 'danger', () => {
+          setUsuarios(prevUsuarios => 
+              prevUsuarios.map(u => 
+                  u.id === userId ? { ...u, bloqueado: !u.bloqueado } : u
+              )
+          );
+          showModal('Éxito', `El usuario "${nombre}" ha sido ${estaBloqueado ? 'desbloqueado' : 'bloqueado'}.`, 'success');
+      });
+  };
+  
+  const handleEliminarUsuario = (userId, nombre) => {
+       showModal('Confirmar Eliminación', `¿Eliminar permanentemente a "${nombre}"? Esta acción no se puede deshacer.`, 'danger', () => {
+          setUsuarios(prevUsuarios => prevUsuarios.filter(u => u.id !== userId));
+          showModal('Usuario Eliminado', `"${nombre}" ha sido eliminado.`, 'info');
+      });
+  };
+  // --- FIN FUNCIONES DE ACCIÓN (Usuarios) ---
+
+  // --- FUNCIONES DE ACCIÓN (Lugares Aprobados) ---
+  
+  // --- NUEVA FUNCIÓN: Ver Información ---
+  const handleVerInfoLugar = (lugar) => {
+      // Reutiliza la información completa del objeto 'lugar'
+      const infoMessage = `
+INFORMACIÓN DEL ADMINISTRADOR:
+- Nombre: ${lugar.nombreAdmin}
+- DNI: ${lugar.dniAdmin}
+- Email: ${lugar.emailAdmin}
+- Celular: ${lugar.celularAdmin}
+
+INFORMACIÓN DE LA ORGANIZACIÓN:
+- Nombre: ${lugar.nombreOrg}
+- CUIT: ${lugar.cuitOrg}
+- Rubro: ${lugar.rubroOrg}
+- Dirección: ${lugar.direccionLugar}
+      `;
+      
+      // Muestra un modal de tipo 'info' (que solo tiene botón "Entendido")
+      showModal(`Información: ${lugar.nombreOrg}`, infoMessage, 'info');
+  };
+  // --- FIN NUEVA FUNCIÓN ---
+  
+  const handleEliminarLugar = (lugarId, nombreLugar) => {
+       const lugar = lugares.find(l => l.id === lugarId);
+       if (lugar && lugar.isPrincipal) { 
+           showModal('Acción no permitida', 'No puedes eliminar el lugar principal de una cuenta.', 'error');
+           return;
+       }
+       
+       showModal('Confirmar Eliminación', `¿Eliminar el lugar "${nombreLugar}"?`, 'danger', () => {
+          setLugares(prevLugares => prevLugares.filter(l => l.id !== lugarId));
+          showModal('Lugar Eliminado', `"${nombreLugar}" ha sido eliminado.`, 'info');
+      });
+  };
+  // --- FIN FUNCIONES DE ACCIÓN (Lugares Aprobados) ---
+
 
   return (
     <>
-      {/* <header id="Header"></header> Placeholder for Header component */}
-
-      {/* BLOQUE: general-admin */}
       <div className="general-admin">
-        {/* ELEMENTO: general-admin__sidebar */}
         <aside className="general-admin__sidebar">
-          {/* ELEMENTO: general-admin__profile */}
           <div className="general-admin__profile">
             <img src="img/profile.jpeg" alt="Avatar del Admin" />
             <h3>Admin General</h3>
             <p>Control Total del Sitio</p>
           </div>
-          {/* ELEMENTO: general-admin__nav */}
           <nav className="general-admin__nav">
-            {/* ELEMENTO: general-admin__nav-link */}
-            {/* Usamos data-section para identificar la sección */}
             <a href="#" className="general-admin__nav-link" data-section="dashboard">
-              <i className="fas fa-tachometer-alt"></i>
-              <span>Panel de Control</span>
-            </a>
-            <a href="#" className="general-admin__nav-link" data-section="stats">
-              <i className="fas fa-chart-line"></i>
-              <span>Estadísticas</span>
+              <i className="fas fa-hourglass-half"></i>
+              <span>Solicitudes Pendientes</span>
             </a>
             <a href="#" className="general-admin__nav-link" data-section="users">
               <i className="fas fa-users-cog"></i>
               <span>Gestionar Usuarios</span>
+            </a>
+            <a href="#" className="general-admin__nav-link" data-section="lugares">
+              <i className="fas fa-check-circle"></i>
+              <span>Lugares Aprobados</span>
+            </a>
+            <a href="#" className="general-admin__nav-link" data-section="stats">
+              <i className="fas fa-chart-line"></i>
+              <span>Estadísticas</span>
             </a>
             <a href="#" className="general-admin__nav-link" data-section="settings">
               <i className="fas fa-sliders-h"></i>
               <span>Configuración</span>
             </a>
           </nav>
-          {/* ELEMENTO: general-admin__sidebar-footer */}
           <div className="general-admin__sidebar-footer">
-            {/* ELEMENTO: general-admin__return-link */}
-            <a href="iniciar2-0.html" className="general-admin__return-link">
+            <Link to="/" className="general-admin__return-link">
               <i className="fas fa-sign-out-alt"></i>
               <span>Volver al Sitio</span>
-            </a>
+            </Link>
           </div>
         </aside>
 
-        {/* ELEMENTO: general-admin__content */}
         <main className="general-admin__content">
-          {/* ELEMENTO: general-admin__section (con ID y modificador) */}
+          
+          {/* --- SECCIÓN SOLICITUDES PENDIENTES --- */}
           <section id="section-dashboard" className="general-admin__section">
-            {/* ELEMENTO: general-admin__header */}
             <div className="general-admin__header">
-              <h1><i className="fas fa-calendar-alt"></i> Gestión de Eventos</h1>
+              <h1><i className="fas fa-hourglass-half"></i> Solicitudes Pendientes de Aprobación</h1>
             </div>
 
-            {/* ELEMENTO: general-admin__form-container */}
-            <div className="general-admin__form-container">
-              <h2><i className="fas fa-plus-circle"></i> Agregar Nuevo Evento</h2>
-              {/* ELEMENTO: general-admin__form */}
-              <form id="form-add-event" className="general-admin__form">
-                {/* ELEMENTO: general-admin__form-grid */}
-                <div className="general-admin__form-grid">
-                  <input type="text" name="event-name" placeholder="Nombre del Evento" required />
-                  <input type="date" name="event-date" required />
-                  <input type="text" name="event-location" placeholder="Lugar del Evento" required />
-                  <select name="event-category" required>
-                    <option value="">Selecciona una categoría</option>
-                    <option value="concierto">Concierto</option>
-                    <option value="stand-up">Stand Up</option>
-                    <option value="teatro">Obra de Teatro</option>
-                    <option value="festival">Festival</option>
-                    <option value="bar">Bar</option>
-                    <option value="boliche">Boliche</option>
-                  </select>
-                  <textarea name="event-description" rows="3" placeholder="Descripción breve del evento..."></textarea>
-                  <input type="text" name="event-image-url" placeholder="URL del Póster del Evento" required />
+            <div className="general-admin__search-bar">
+                <i className="fas fa-search general-admin__search-icon"></i>
+                <input 
+                    type="text" 
+                    placeholder="Buscar por nombre de admin, email, CUIT, organización..." 
+                    className="general-admin__search-input"
+                    value={busquedaSolicitudes}
+                    onChange={(e) => setBusquedaSolicitudes(e.target.value)}
+                />
+            </div>
+
+            <div className="general-admin__card-grid">
+              {filteredSolicitudes.length > 0 ? (
+                filteredSolicitudes.map(solicitud => (
+                  <article className="general-admin__card" key={solicitud.id}>
+                    
+                    <div className="card__header">
+                      <h3 className="card__title">{solicitud.nombreOrg}</h3>
+                      <span className="card__status card__status--pending">{solicitud.rubroOrg}</span>
+                    </div>
+
+                    <div className="card__body">
+                      <h4 className="card__subtitle">Datos del Administrador</h4>
+                      <div className="card__info-item">
+                        <i className="fas fa-user"></i>
+                        <span>{solicitud.nombreAdmin} (DNI: {solicitud.dniAdmin})</span>
+                      </div>
+                      <div className="card__info-item">
+                        <i className="fas fa-envelope"></i>
+                        <a href={`mailto:${solicitud.emailAdmin}`}>{solicitud.emailAdmin}</a>
+                      </div>
+                      <div className="card__info-item">
+                        <i className="fas fa-phone"></i>
+                        <a href={`tel:${solicitud.celularAdmin}`}>{solicitud.celularAdmin}</a>
+                      </div>
+
+                      <h4 className="card__subtitle">Datos del Establecimiento</h4>
+                      <div className="card__info-item">
+                        <i className="fas fa-id-card"></i>
+                        <span>CUIT: {solicitud.cuitOrg}</span>
+                      </div>
+                      <div className="card__info-item">
+                        <i className="fas fa-map-marker-alt"></i>
+                        <span>{solicitud.direccionLugar}</span>
+                      </div>
+                      
+                      <h4 className="card__subtitle">Documentación</h4>
+                      <div className="card__doc-links">
+                        <a href={solicitud.linkConstanciaAfip} target="_blank" rel="noopener noreferrer" className="general-admin__btn general-admin__btn--secondary">
+                           <i className="fas fa-file-image"></i> Ver Constancia AFIP
+                        </a>
+                        <a href={solicitud.linkComprobanteLugar} target="_blank" rel="noopener noreferrer" className="general-admin__btn general-admin__btn--secondary">
+                           <i className="fas fa-file-pdf"></i> Ver Comprobante Lugar
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="card__actions">
+                      <button 
+                        className="general-admin__btn general-admin__btn--approve" 
+                        title="Aprobar"
+                        onClick={() => handleAprobar(solicitud.id, solicitud.nombreOrg)}
+                      >
+                        <i className="fas fa-check"></i> Aprobar
+                      </button>
+                      <button 
+                        className="general-admin__btn general-admin__btn--delete" 
+                        title="Rechazar"
+                        onClick={() => handleRechazar(solicitud.id, solicitud.nombreOrg)}
+                      >
+                        <i className="fas fa-trash-alt"></i> Rechazar
+                      </button>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <div className="admin-panel__empty-message" style={{gridColumn: '1 / -1'}}>
+                  <p>{busquedaSolicitudes ? 'No se encontraron solicitudes que coincidan.' : 'No hay solicitudes pendientes.'}</p>
                 </div>
-                {/* ELEMENTO: general-admin__btn (con modificador) */}
-                <button type="submit" className="general-admin__btn general-admin__btn--primary"><i className="fas fa-plus"></i> Agregar Evento</button>
-              </form>
+              )}
+            </div>
+          </section>
+
+          {/* --- SECCIÓN GESTIONAR USUARIOS (MODIFICADA) --- */}
+          <section id="section-users" className="general-admin__section">
+            <div className="general-admin__header">
+              <h1><i className="fas fa-users-cog"></i> Gestión de Usuarios</h1>
             </div>
 
-            {/* ELEMENTO: general-admin__table-wrapper */}
+            <div className="general-admin__search-bar">
+                <i className="fas fa-search general-admin__search-icon"></i>
+                <input 
+                    type="text" 
+                    placeholder="Buscar por ID, nombre, email o rol..." 
+                    className="general-admin__search-input"
+                    value={busquedaUsuarios}
+                    onChange={(e) => setBusquedaUsuarios(e.target.value)}
+                />
+            </div>
+
             <div className="general-admin__table-wrapper">
-              <h2><i className="fas fa-list-ul"></i> Eventos Existentes</h2>
               <table>
                 <thead>
                   <tr>
-                    <th>Póster</th>
-                    <th>Evento</th>
-                    <th>Fecha</th>
-                    <th>Categoría</th>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Rol</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><img src="img/img-eventos/image 24.png" alt="Poster Nanuti" /></td>
-                    <td>Show de Nanuti</td>
-                    <td>2025-08-26</td>
-                    <td>Stand Up</td>
-                    {/* ELEMENTO: general-admin__table-actions */}
-                    <td className="general-admin__table-actions">
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--edit"><i className="fas fa-pencil-alt"></i></button>
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--delete"><i className="fas fa-trash-alt"></i></button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><img src="img/img-eventos/image 26.png" alt="Poster Freud" /></td>
-                    <td>La Sesión de Freud</td>
-                    <td>2025-09-01</td>
-                    <td>Obra de Teatro</td>
-                    <td className="general-admin__table-actions">
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--edit"><i className="fas fa-pencil-alt"></i></button>
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--delete"><i className="fas fa-trash-alt"></i></button>
-                    </td>
-                  </tr>
+                  {filteredUsuarios.map(user => (
+                    <tr key={user.id} className={user.bloqueado ? 'general-admin__table-row--blocked' : ''}>
+                      <td>{user.id}</td>
+                      <td>{user.nombre}</td>
+                      <td>{user.email}</td>
+                      <td>{user.rol}</td>
+                      <td className="general-admin__table-actions">
+                        {/* --- BOTÓN EDITAR ELIMINADO --- */}
+                        <button 
+                          className={`general-admin__btn general-admin__btn--icon ${user.bloqueado ? 'general-admin__btn--approve' : 'general-admin__btn--delete'}`} 
+                          title={user.bloqueado ? 'Desbloquear' : 'Bloquear'}
+                          onClick={() => handleToggleBloqueo(user.id, user.nombre, user.bloqueado)}
+                        >
+                          <i className={`fas ${user.bloqueado ? 'fa-unlock' : 'fa-user-lock'}`}></i>
+                        </button>
+                         <button 
+                            className="general-admin__btn general-admin__btn--icon general-admin__btn--delete" 
+                            title="Eliminar Usuario"
+                            onClick={() => handleEliminarUsuario(user.id, user.nombre)}
+                          >
+                            <i className="fas fa-user-slash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredUsuarios.length === 0 && (
+                      <tr>
+                          <td colSpan="5" className="admin-panel__empty-message">
+                            {busquedaUsuarios ? 'No se encontraron usuarios.' : 'No hay usuarios para mostrar.'}
+                          </td>
+                      </tr>
+                  )}
                 </tbody>
               </table>
             </div>
           </section>
+          
+          {/* --- NUEVA SECCIÓN: LUGARES APROBADOS --- */}
+          <section id="section-lugares" className="general-admin__section">
+            <div className="general-admin__header">
+              <h1><i className="fas fa-check-circle"></i> Lugares Aprobados</h1>
+            </div>
 
+            <div className="general-admin__search-bar">
+                <i className="fas fa-search general-admin__search-icon"></i>
+                <input 
+                    type="text" 
+                    placeholder="Buscar por nombre o dirección..." 
+                    className="general-admin__search-input"
+                    value={busquedaLugares}
+                    onChange={(e) => setBusquedaLugares(e.target.value)}
+                />
+            </div>
+
+            <div className="general-admin__card-grid">
+              {filteredLugares.length > 0 ? (
+                filteredLugares.map(lugar => (
+                  <article className="general-admin__card" key={lugar.id}>
+                    <div className="card__header">
+                      <h3 className="card__title">{lugar.nombreOrg} {lugar.isPrincipal ? '(Principal)' : ''}</h3>
+                      <span className="card__status card__status--active">{lugar.estado}</span>
+                    </div>
+                    <div className="card__body">
+                       {/* Mostramos la misma info que en solicitudes pendientes */}
+                       <h4 className="card__subtitle">Datos del Administrador</h4>
+                        <div className="card__info-item">
+                            <i className="fas fa-user"></i>
+                            <span>{lugar.nombreAdmin}</span>
+                        </div>
+                        <div className="card__info-item">
+                            <i className="fas fa-envelope"></i>
+                            <a href={`mailto:${lugar.emailAdmin}`}>{lugar.emailAdmin}</a>
+                        </div>
+                        <h4 className="card__subtitle">Datos del Establecimiento</h4>
+                        <div className="card__info-item">
+                            <i className="fas fa-id-card"></i>
+                            <span>CUIT: {lugar.cuitOrg}</span>
+                        </div>
+                        <div className="card__info-item">
+                            <i className="fas fa-map-marker-alt"></i>
+                            <span>{lugar.direccionLugar}</span>
+                        </div>
+                    </div>
+                    <div className="card__actions">
+                      {/* --- BOTÓN EDITAR CAMBIADO A "VER INFO" --- */}
+                      <button 
+                        className="general-admin__btn general-admin__btn--icon general-admin__btn--info" 
+                        title="Ver Información" 
+                        onClick={() => handleVerInfoLugar(lugar)}>
+                        <i className="fas fa-info-circle"></i>
+                      </button>
+                      <button 
+                        className="general-admin__btn general-admin__btn--icon general-admin__btn--delete" 
+                        title="Eliminar"
+                        onClick={() => handleEliminarLugar(lugar.id, lugar.nombreOrg)}>
+                        <i className="fas fa-trash-alt"></i>
+                      </button>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <div className="admin-panel__empty-message" style={{gridColumn: '1 / -1'}}>
+                  <p>{busquedaLugares ? 'No se encontraron lugares.' : 'No hay lugares aprobados.'}</p>
+                </div>
+              )}
+            </div>
+          </section>
+          {/* --- FIN NUEVA SECCIÓN --- */}
+
+
+          {/* --- SECCIÓN ESTADÍSTICAS (SIN CAMBIOS) --- */}
           <section id="section-stats" className="general-admin__section">
             <div className="general-admin__header">
               <h1><i className="fas fa-chart-line"></i> Estadísticas Generales</h1>
             </div>
-            {/* ELEMENTO: general-admin__stats-grid */}
             <div className="general-admin__stats-grid">
-              {/* ELEMENTO: general-admin__stat-card */}
               <div className="general-admin__stat-card">
                 <div className="general-admin__stat-card-icon" style={{ backgroundColor: '#2a9d8f' }}><i className="fas fa-calendar-check"></i></div>
                 <div className="general-admin__stat-card-info"><span className="general-admin__stat-card-value">127</span><span className="general-admin__stat-card-label">Eventos Totales</span></div>
@@ -201,47 +517,7 @@ const VistaAdministrador = () => {
             </div>
           </section>
 
-          <section id="section-users" className="general-admin__section">
-            <div className="general-admin__header">
-              <h1><i className="fas fa-users-cog"></i> Gestión de Usuarios</h1>
-            </div>
-            <div className="general-admin__table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Email</th>
-                    <th>Rol</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>#001</td>
-                    <td>Juan Pérez</td>
-                    <td>juan@example.com</td>
-                    <td>Administrador</td>
-                    <td className="general-admin__table-actions">
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--edit"><i className="fas fa-user-edit"></i></button>
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--delete"><i className="fas fa-user-slash"></i></button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>#002</td>
-                    <td>María González</td>
-                    <td>maria@example.com</td>
-                    <td>Usuario</td>
-                    <td className="general-admin__table-actions">
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--edit"><i className="fas fa-user-edit"></i></button>
-                      <button className="general-admin__btn general-admin__btn--icon general-admin__btn--delete"><i className="fas fa-user-slash"></i></button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
+          {/* --- SECCIÓN CONFIGURACIÓN (SIN CAMBIOS) --- */}
           <section id="section-settings" className="general-admin__section">
             <div className="general-admin__header">
               <h1><i className="fas fa-sliders-h"></i> Configuración General</h1>
