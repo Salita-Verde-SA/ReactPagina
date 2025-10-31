@@ -58,6 +58,7 @@ import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
 import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
 import NotFound from "./pages/NotFound";
+import IniciarSesionGerente from "./pages/IniciarSesionGerente";
 
 
 // Crea un contexto para el modal
@@ -233,6 +234,7 @@ function App() {
               <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
               {/* Esta ruta de /crear-evento-boliche en AuthLayout es sospechosa, pero la dejo por si es intencional */}
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} /> 
+              {/*<Route path="/sesion-gerentes" element={<IniciarSesionGerente />} /> */}
             </Route>
             
           </Routes>
