@@ -146,7 +146,7 @@ function RegistrarAdministrador() {
       nombreOrganizacion: formData.nombreOrganizacion,
       cuit: formData.cuit,
       rubro: formData.rubro,
-      direccionLugar: formData.direccionLugar, // --- MODIFICADO: Añadido ---
+      direccionLugar: formData.direccionLugar,
       sitioWeb: formData.sitioWeb || "",
       email: formData.email,
       celular: formData.celular,
@@ -159,45 +159,53 @@ function RegistrarAdministrador() {
       const resultado = await registerAdmin(datosRegistroAdmin);
 
       if (resultado.exito && resultado.usuario) {
-        const usuarioId = resultado.usuario.id;
+        const adminId = resultado.usuario.id;
+        console.log('Admin registrado con ID:', adminId);
+
+        // SEGUNDO: Subir documentos al MinIO de verificación
         const uploadTasks = [];
 
-        // Tarea DNI Frente
-        const formDataDniFrente = new FormData();
-        formDataDniFrente.append('archivo', formData.dniFrente);
-        uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/dni-frente`, {
-            method: 'POST', body: formDataDniFrente, credentials: 'include'
-          }).then(res => ({ type: 'DNI Frente', res }))
-        );
+        // DNI Frente
+        if (formData.dniFrente) {
+          const formDataDniFrente = new FormData();
+          formDataDniFrente.append('archivo', formData.dniFrente);
+          uploadTasks.push(
+            fetch(`http://localhost:8090/api/administradores/${adminId}/dni-frente`, {
+              method: 'POST', 
+              body: formDataDniFrente, 
+              credentials: 'include'
+            }).then(res => ({ type: 'DNI Frente', res }))
+          );
+        }
 
-        // Tarea DNI Dorso
-        const formDataDniDorso = new FormData();
-        formDataDniDorso.append('archivo', formData.dniDorso);
-        uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/dni-dorso`, {
-            method: 'POST', body: formDataDniDorso, credentials: 'include'
-          }).then(res => ({ type: 'DNI Dorso', res }))
-        );
+        // DNI Dorso
+        if (formData.dniDorso) {
+          const formDataDniDorso = new FormData();
+          formDataDniDorso.append('archivo', formData.dniDorso);
+          uploadTasks.push(
+            fetch(`http://localhost:8090/api/administradores/${adminId}/dni-dorso`, {
+              method: 'POST', 
+              body: formDataDniDorso, 
+              credentials: 'include'
+            }).then(res => ({ type: 'DNI Dorso', res }))
+          );
+        }
         
-        // Tarea Constancia AFIP Img
-        const formDataConstancia = new FormData();
-        formDataConstancia.append('archivo', formData.constanciaAfipImg);
-        uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/constancia-afip-img`, {
-            method: 'POST', body: formDataConstancia, credentials: 'include'
-          }).then(res => ({ type: 'Imagen Constancia AFIP', res }))
-        );
+        // Constancia AFIP
+        if (formData.constanciaAfipImg) {
+          const formDataConstancia = new FormData();
+          formDataConstancia.append('archivo', formData.constanciaAfipImg);
+          uploadTasks.push(
+            fetch(`http://localhost:8090/api/administradores/${adminId}/constancia-afip-img`, {
+              method: 'POST', 
+              body: formDataConstancia, 
+              credentials: 'include'
+            }).then(res => ({ type: 'Constancia AFIP', res }))
+          );
+        }
 
-        // --- MODIFICADO: Tarea Comprobante del Lugar ---
-        const formDataComprobante = new FormData();
-        formDataComprobante.append('archivo', formData.comprobanteLugar);
-        uploadTasks.push(
-          fetch(`http://localhost:8090/api/usuarios/${usuarioId}/comprobante-lugar`, { // Endpoint asumido
-            method: 'POST', body: formDataComprobante, credentials: 'include'
-          }).then(res => ({ type: 'Comprobante Lugar', res }))
-        );
-        // --- Fin de la modificación ---
+        // NOTA: El comprobante de lugar ahora se sube cuando se crea el lugar
+        // desde "Gestionar Lugares" en el panel de administrador
 
         try {
           const results = await Promise.all(uploadTasks);
@@ -207,34 +215,43 @@ function RegistrarAdministrador() {
             if (!result.res.ok) {
               console.error(`Error al subir ${result.type}`);
               uploadError = true;
+            } else {
+              console.log(`✓ ${result.type} subido correctamente`);
             }
           });
 
           if (uploadError) {
              showModal(
-               "Registro Exitoso (con errores)",
-               "Tu cuenta fue creada, pero hubo un error al subir los documentos.",
+               "Registro Exitoso (con advertencias)",
+               "Tu cuenta fue creada, pero algunos documentos no se pudieron subir. Puedes intentar subirlos nuevamente desde tu panel.",
                "warning",
-               () => navigate("/vista-admin-boliche") // --- CAMBIO DE RUTA ---
+               () => navigate("/vista-admin-boliche")
              );
           } else {
             showModal(
               "¡Solicitud enviada correctamente!", 
               "Tu cuenta de administrador está pendiente de aprobación. Recibirás un email cuando sea activada.",
               "success",
-              () => navigate("/vista-admin-boliche") // --- CAMBIO DE RUTA ---
+              () => navigate("/vista-admin-boliche")
             );
           }
 
         } catch (uploadError) {
-          showModal("Error de Subida", "Tu cuenta fue creada, pero no se pudieron subir las imágenes.", "warning", () => navigate("/vista-admin-boliche")); // --- CAMBIO DE RUTA ---
+          console.error('Error en Promise.all:', uploadError);
+          showModal(
+            "Error de Subida", 
+            "Tu cuenta fue creada, pero los documentos no se pudieron subir.", 
+            "warning", 
+            () => navigate("/vista-admin-boliche")
+          );
         }
 
       } else {
-        showModal("Error", "Error de registro\n" + (resultado.mensaje || "Error desconocido"), "error");
+        showModal("Error", resultado.mensaje || "Error desconocido", "error");
       }
     } catch (error) {
-      showModal("Error", "Error de registro\n" + error.message, "error");
+      console.error('Error general:', error);
+      showModal("Error", error.message || "Error de conexión", "error");
     }
 
     setCargando(false);

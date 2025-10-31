@@ -123,6 +123,29 @@ const ProtectedRoute = ({ children }) => {
   return autenticado ? children : <Navigate to="/login" replace />;
 };
 
+// Nuevo componente de protección para administradores
+const AdminRoute = ({ children }) => {
+  const { usuario, autenticado, cargando } = useAuth();
+
+  if (cargando) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
+        Cargando...
+      </div>
+    );
+  }
+
+  if (!autenticado) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!usuario?.admin) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
 // --- AppLayout (MODIFICADO) ---
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
@@ -189,7 +212,6 @@ function App() {
           <Routes>
 
             <Route element={<AppLayout />}>
-
               <Route path="/" element={<PaginaPrincipal />} />
               <Route path="/localidades" element={<Localidades />} />
 
@@ -214,7 +236,11 @@ function App() {
               <Route path="/politica-de-devolucion" element={<PoliticaDevolucion />} />
               <Route path="/quienes-somos" element={<QuienesSomos />} />
               <Route path="/vista-admin-boliche" element={<VistaAdminBoliche />} />
-              <Route path="/vista-administrador" element={<VistaAdministrador />} />
+              <Route path="/vista-administrador" element={
+                <AdminRoute>
+                  <VistaAdministrador />
+                </AdminRoute>
+              } />
               <Route path="/calendario" element={<MiCalendario />} />
               <Route path="/favoritos" element={<Favoritos />} />
               <Route path="/vista-previa" element={<VistaPrevia />} />

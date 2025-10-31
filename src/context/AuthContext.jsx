@@ -92,7 +92,7 @@ export function AuthProvider({ children }) {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include', // Importante para recibir cookies
+        credentials: 'include',
         body: JSON.stringify(datosUsuario),
       });
 
@@ -106,7 +106,6 @@ export function AuthProvider({ children }) {
 
       const usuarioCreado = await response.json();
       
-      // Establecer el usuario y autenticado INMEDIATAMENTE
       setUsuario(usuarioCreado);
       setAutenticado(true);
       
@@ -116,6 +115,47 @@ export function AuthProvider({ children }) {
       };
     } catch (error) {
       console.error('Error en registro:', error);
+      return {
+        exito: false,
+        mensaje: error.message || 'Error de conexión'
+      };
+    }
+  };
+
+  // Nueva función específica para registro de administradores
+  const registerAdmin = async (datosAdmin) => {
+    try {
+      const response = await fetch('http://localhost:8090/api/auth/register-admin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(datosAdmin),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        return {
+          exito: false,
+          mensaje: errorText || 'Error al registrar administrador'
+        };
+      }
+
+      const resultado = await response.json();
+      
+      // Ahora resultado contiene: usuario, administrador y lugarPrincipal
+      setUsuario(resultado.usuario);
+      setAutenticado(true);
+      
+      return {
+        exito: true,
+        usuario: resultado.usuario,
+        administrador: resultado.administrador,
+        lugarPrincipal: resultado.lugarPrincipal
+      };
+    } catch (error) {
+      console.error('Error en registro admin:', error);
       return {
         exito: false,
         mensaje: error.message || 'Error de conexión'
@@ -325,6 +365,7 @@ export function AuthProvider({ children }) {
         login,
         logout,
         register,
+        registerAdmin, // <-- AÑADIR ESTA FUNCIÓN
         actualizarFotoPerfil,
         cambiarContrasena,
         deshabilitarCuenta,

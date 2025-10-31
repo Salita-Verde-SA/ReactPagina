@@ -262,6 +262,21 @@ function Header({ isDarkMode, toggleTheme }) {
                                         </a>
                                     </li>
                                 </ul>
+                                {/* NUEVO: Botón para Administradores */}
+                                {usuario.admin && (
+                                  <>
+                                    <Link to="/vista-administrador" className="dropdown-item">
+                                      <i className="bi bi-building-gear"></i>
+                                      <span>Panel de Administrador</span>
+                                    </Link>
+                                    <div className="dropdown-divider"></div>
+                                  </>
+                                )}
+                                
+                                <Link to="/perfil" className="dropdown-item">
+                                  <i className="bi bi-person-circle"></i>
+                                  <span>Mi Perfil</span>
+                                </Link>
                             </div>
                         </div>
                     ) : (

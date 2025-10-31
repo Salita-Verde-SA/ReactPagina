@@ -563,3 +563,22 @@ body.claro .profileHeader {
     url('/img/backgrounds/profile-cover-light.jpg') no-repeat center center/cover; /* <--- REEMPLAZA ESTA IMAGEN DE MODO CLARO */
 }
 }
+
+/* --- NUEVO: ESTILOS PARA EL CHIP DE ADMIN --- */
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 8px;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.admin-badge i {
+  font-size: 0.85rem;
+}

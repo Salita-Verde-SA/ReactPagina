@@ -284,6 +284,12 @@ function Perfil() {
                     onClick={toggleEditName}
                     title="Editar nombre"
                   ></i>
+                  {/* NUEVO: Chip de Administrador */}
+                  {usuario?.admin && (
+                    <span className="admin-badge">
+                      <i className="bi bi-shield-check-fill"></i> Administrador
+                    </span>
+                  )}
                 </div>
               )}
 
