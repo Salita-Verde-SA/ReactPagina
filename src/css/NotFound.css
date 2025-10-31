@@ -1,51 +1,132 @@
+/*
+  src/css/NotFound.css
+  Estilos actualizados para integrarse con la estética de la app.
+*/
+
 .not-found-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80vh;
+  /* 100vh - (header + footer aprox) para centrar mejor */
+  min-height: calc(100vh - 140px); 
   padding: 2rem;
+  /* Fondo de la página principal de la app */
+  background-color: var(--color-fondo, #121212); 
+  color: var(--color-primary-text, #ffffff);
+  overflow: hidden; /* Para evitar barras de scroll por animaciones */
 }
 
 .not-found-content {
   text-align: center;
   max-width: 500px;
+  /* Animación de entrada */
+  animation: fadeInContent 0.5s ease-out forwards;
+}
+
+@keyframes fadeInContent {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Icono nuevo */
+.not-found-icon {
+  font-size: 5rem; 
+  color: var(--color-primario, #00c851); /* Color de acento verde */
+  margin-bottom: 2rem;
+  display: block;
+  /* Animación sutil de pulso */
+  animation: pulseIcon 2.5s infinite ease-in-out;
+}
+
+@keyframes pulseIcon {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
 }
 
 .not-found-title {
   font-size: 8rem;
-  font-weight: 700;
-  color: var(--color-accent);
+  font-weight: 800; /* Más grueso */
+  color: var(--color-primary-text, #ffffff); /* Título en blanco */
   margin: 0;
   line-height: 1;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.3);
 }
 
 .not-found-subtitle {
   font-size: 2rem;
-  color: var(--color-text);
-  margin: 1rem 0;
+  color: var(--color-primary-text, #ffffff); /* Título secundario también blanco */
+  margin: 1.5rem 0 1rem 0;
+  font-weight: 600;
 }
 
 .not-found-message {
   font-size: 1.1rem;
-  color: var(--color-secondary-text);
+  color: var(--color-secondary-text, #aaaaaa); /* Mensaje en gris claro */
   margin: 1.5rem 0;
+  line-height: 1.6;
 }
 
 .not-found-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.5rem;
-  background-color: var(--color-accent);
-  color: var(--color-background);
+  gap: 0.75rem; /* Más espacio */
+  padding: 0.8rem 1.75rem; /* Más padding horizontal */
+  /* Usamos el verde de acento de la app */
+  background-color: var(--color-primario, #00c851); 
+  /* Texto oscuro para contraste con verde */
+  color: var(--color-fondo, #121212); 
   text-decoration: none;
   border-radius: 50px;
-  font-weight: 600;
+  font-weight: 700; /* Más grueso */
+  font-size: 1rem;
   transition: all 0.3s ease;
-  margin-top: 1rem;
+  margin-top: 1.5rem;
+  border: none;
 }
 
 .not-found-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(var(--color-accent-rgb), 0.3);
+  transform: translateY(-3px) scale(1.03); /* Efecto "lift" */
+  /* Sombra verde */
+  box-shadow: 0 5px 15px rgba(0, 200, 81, 0.3);
+  background-color: #00e65f; /* Verde más brillante al hover */
+}
+
+/* --- Ajuste para modo claro --- */
+
+body.claro .not-found-container {
+    background-color: var(--fondo-blanco, #f5f5f5);
+    color: var(--fondo-blanco-color, #333);
+}
+body.claro .not-found-icon {
+    color: var(--color-primario, #00a040); /* Verde más oscuro en claro */
+}
+body.claro .not-found-title {
+    color: var(--fondo-blanco-color, #333);
+    text-shadow: none;
+}
+body.claro .not-found-subtitle {
+    color: var(--fondo-blanco-color, #333);
+}
+body.claro .not-found-message {
+    color: var(--color-secondary-text, #666);
+}
+body.claro .not-found-button {
+    background-color: var(--color-primario, #00a040);
+    color: #ffffff; /* Texto blanco en botón claro */
+}
+body.claro .not-found-button:hover {
+    background-color: #00c853;
+    box-shadow: 0 5px 15px rgba(0, 160, 64, 0.3);
 }
