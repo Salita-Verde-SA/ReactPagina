@@ -16,12 +16,12 @@ import { LocalidadProvider } from './context/LocalidadContext';
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import Chatbot from './components/Chatbot'; 
+
 
 import "./css/Header/header.css";
 import "./css/Footer/footer.css";
 import "./css/components/Modal.css";
-import "./css/components/Chatbot.css"; 
+ 
 
 // Importa tus páginas...
 import PaginaPrincipal from "./pages/PaginaPrincipal";
@@ -46,7 +46,7 @@ import MiCalendario from "./pages/MiCalendario";
 import Favoritos from "./pages/Favoritos";
 import VistaPrevia from "./pages/VistaPrevia";
 import Notificaciones from "./pages/Notificaciones";
-import RegistrarBoliche from "./pages/RegistrarBoliche";
+
 import Localidades from './pages/Localidades';
 import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
@@ -138,7 +138,7 @@ const AppLayout = () => {
       <Outlet />
       <Footer isDarkMode={isDarkMode} />
       
-      <Chatbot /> 
+     
       
       <Modal
         isOpen={modalState.isOpen}
@@ -237,7 +237,6 @@ function App() {
               <Route path="/login" element={<IniciarSesion />} />
               <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
               <Route path="/registro" element={<Registrarse />} />
-              <Route path="/registro-boliche" element={<RegistrarBoliche />} />
               <Route path="/registro-administrador" element={<RegistrarAdministrador />} />
               {/* Esta ruta de /crear-evento-boliche en AuthLayout es sospechosa, pero la dejo por si es intencional */}
               <Route path="/crear-evento-boliche" element={<CrearEventoBoliche />} /> 

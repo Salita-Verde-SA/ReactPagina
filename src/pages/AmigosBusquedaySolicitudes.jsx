@@ -7,7 +7,7 @@ import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
 // Componente para un item de usuario en las listas
 const UserItem = ({ user, type, onRemove, onAdd }) => {
   const navigate = useNavigate();
-  
+
   // Construir URL de la foto de perfil o usar icono por defecto
   const fotoPerfilUrl = user.fotoPerfil && user.fotoPerfil.trim() !== '' && user.fotoPerfil !== 'null'
     ? `http://localhost:8090/api/usuarios/${user.id}/foto-perfil`
@@ -19,32 +19,43 @@ const UserItem = ({ user, type, onRemove, onAdd }) => {
 
   return (
     <div className="user-item" onClick={handleClick} style={{ cursor: 'pointer' }}>
-      <div className="user-avatar">
-        {fotoPerfilUrl ? (
-          <img src={fotoPerfilUrl} alt={user.username} />
-        ) : (
-          <div className="user-avatar-placeholder">
-            <i className="bi bi-person-circle"></i>
-          </div>
-        )}
-      </div>
-      <div className="user-info">
-        <span>{user.username}</span>
+      {/* CAMBIO: Agregado user-item-header para responsividad */}
+      <div className="user-item-header">
+        <div className="user-avatar">
+          {fotoPerfilUrl ? (
+            <img src={fotoPerfilUrl} alt={user.username} />
+          ) : (
+            <div className="user-avatar-placeholder">
+              <i className="bi bi-person-circle"></i>
+            </div>
+          )}
+        </div>
+        <div className="user-info">
+          <span>{user.username}</span>
+          {/* CAMBIO: Añadido 'small' para el nombre (requerido por el CSS) */}
+          <small>@{user.username}</small>
+        </div>
       </div>
       <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
         {type === 'seguidor' && onRemove && (
           <button className="remove-btn" onClick={() => onRemove(user.id)} title="Eliminar seguidor">
             <i className="bi bi-person-x-fill"></i>
+            {/* CAMBIO: Añadido span para texto (requerido por el CSS) */}
+            <span>Eliminar</span>
           </button>
         )}
         {type === 'seguido' && onRemove && (
           <button className="remove-btn" onClick={() => onRemove(user.id)} title="Dejar de seguir">
             <i className="bi bi-person-dash-fill"></i>
+            {/* CAMBIO: Añadido span para texto (requerido por el CSS) */}
+            <span>Dejar de seguir</span>
           </button>
         )}
         {type === 'resultado' && onAdd && (
           <button className="add-btn" onClick={() => onAdd(user.id)} title="Seguir usuario">
             <i className="bi bi-person-plus-fill"></i>
+            {/* CAMBIO: Añadido span para texto (requerido por el CSS) */}
+            <span>Seguir</span>
           </button>
         )}
       </div>
@@ -83,7 +94,7 @@ function AmigosBusquedaySolicitudes() {
   useEffect(() => {
     const cargarDatos = async () => {
       if (!currentUser || !currentUser.id) return;
-      
+
       if (activeTab === 'seguidores' || activeTab === 'seguidos') {
         setIsLoading(true);
         try {
@@ -105,11 +116,11 @@ function AmigosBusquedaySolicitudes() {
     cargarDatos();
   }, [currentUser, activeTab]);
 
-  // Buscar usuarios
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!searchTerm.trim()) {
+  // Lógica de búsqueda "global" (para la pestaña 'buscar')
+  const ejecutarBusqueda = async (termino) => {
+    if (!termino.trim()) {
       setSearchResults([]);
+      setIsSearching(false); 
       return;
     }
 
@@ -119,13 +130,12 @@ function AmigosBusquedaySolicitudes() {
         credentials: 'include'
       });
       const usuarios = await response.json();
-      
-      // Filtrar por username
-      const resultados = usuarios.filter(u => 
-        u.username.toLowerCase().includes(searchTerm.toLowerCase()) &&
-        u.id !== currentUser?.id // Excluir al usuario actual
+
+      const resultados = usuarios.filter(u =>
+        u.username.toLowerCase().includes(termino.toLowerCase()) &&
+        u.id !== currentUser?.id
       );
-      
+
       setSearchResults(resultados);
     } catch (error) {
       console.error('Error al buscar usuarios:', error);
@@ -133,6 +143,30 @@ function AmigosBusquedaySolicitudes() {
     } finally {
       setIsSearching(false);
     }
+  };
+
+  // useEffect para búsqueda "en vivo" (debouncing)
+  useEffect(() => {
+    // --- CAMBIO: Solo ejecutar la búsqueda API si estamos en 'buscar' ---
+    if (activeTab !== 'buscar') {
+      // Si no estamos en 'buscar', no hacemos nada aquí.
+      // El filtrado de las otras listas se hace en el render.
+      return;
+    }
+    // --- FIN CAMBIO ---
+
+    const timerId = setTimeout(() => {
+      ejecutarBusqueda(searchTerm);
+    }, 500); 
+
+    return () => {
+      clearTimeout(timerId);
+    };
+
+  }, [searchTerm, currentUser, activeTab]); // Se ejecuta si cambia el término o el tab
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
   };
 
   const handleRemoveFollower = async (userId) => {
@@ -157,7 +191,7 @@ function AmigosBusquedaySolicitudes() {
 
   const handleUnfollow = async (userId) => {
     if (!currentUser) return;
-    
+
     try {
       const response = await fetch(
         `http://localhost:8090/api/usuarios/${currentUser.id}/dejar-seguir/${userId}`,
@@ -177,7 +211,7 @@ function AmigosBusquedaySolicitudes() {
 
   const handleFollowUser = async (userId) => {
     if (!currentUser) return;
-    
+
     try {
       const response = await fetch(
         `http://localhost:8090/api/usuarios/${currentUser.id}/seguir/${userId}`,
@@ -188,9 +222,9 @@ function AmigosBusquedaySolicitudes() {
       );
 
       if (response.ok) {
-        // Opcional: actualizar la lista de seguidos
         const userData = await UserService.obtenerUsuario(userId);
         setSeguidos([...seguidos, userData]);
+        setSearchResults(searchResults.filter(u => u.id !== userId));
       }
     } catch (error) {
       console.error('Error al seguir usuario:', error);
@@ -209,109 +243,141 @@ function AmigosBusquedaySolicitudes() {
     }
   };
 
+  // --- INICIO CAMBIO: Listas filtradas para 'seguidores' y 'seguidos' ---
+  // Filtramos las listas locales en base al searchTerm
+  const filteredSeguidores = seguidores.filter(user =>
+    user.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredSeguidos = seguidos.filter(user =>
+    user.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  // --- FIN CAMBIO ---
+
+
   return (
-    <div className="contenedor-principal-fondo friends-page">
+    <div className="contenedor-principal-fondo friends-page" style={{ alignSelf: 'flex-start' }}>
       <div className="friends-container">
-        <h2>Conexiones</h2>
-        
-        <div className="friends-tabs">
-          <button 
-            className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`} 
-            onClick={() => handleTabChange('buscar')}
-          >
-            <i className="bi bi-search"></i> Buscar
-          </button>
-          <button 
-            className={`tab-button ${activeTab === 'seguidores' ? 'active' : ''}`} 
-            onClick={() => handleTabChange('seguidores')}
-          >
-            <i className="bi bi-people-fill"></i> Seguidores
-          </button>
-          <button 
-            className={`tab-button ${activeTab === 'seguidos' ? 'active' : ''}`} 
-            onClick={() => handleTabChange('seguidos')}
-          >
-            <i className="bi bi-person-check-fill"></i> Siguiendo
-          </button>
+
+        {/* --- Estructura de Sidebar --- */}
+        <div className="friends-sidebar">
+          <h2>Conexiones</h2>
+          <div className="friends-tabs">
+            <button
+              className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`}
+              onClick={() => handleTabChange('buscar')}
+            >
+              <i className="bi bi-search"></i> <span>Buscar</span>
+            </button>
+            <button
+              className={`tab-button ${activeTab === 'seguidores' ? 'active' : ''}`}
+              onClick={() => handleTabChange('seguidores')}
+            >
+              <i className="bi bi-people-fill"></i> <span>Seguidores</span>
+            </button>
+            <button
+              className={`tab-button ${activeTab === 'seguidos' ? 'active' : ''}`}
+              onClick={() => handleTabChange('seguidos')}
+            >
+              <i className="bi bi-person-check-fill"></i> <span>Siguiendo</span>
+            </button>
+          </div>
         </div>
 
-        {/* Barra de búsqueda */}
-        <form className="search-bar-container" onSubmit={handleSearch}>
-          <i className="bi bi-search search-icon"></i>
-          <input 
-            type="text" 
-            placeholder="Buscar por nombre de usuario..." 
-            value={searchTerm} 
-            onChange={(e) => setSearchTerm(e.target.value)} 
-            className="search-input" 
-          />
-        </form>
 
         <div className="friends-content">
-          {/* Tab de Búsqueda */}
+
+          {/* La barra de búsqueda ahora funciona para todas las pestañas */}
+          <form className="search-bar-container" onSubmit={handleFormSubmit}>
+            <i className="bi bi-search search-icon"></i>
+            <input
+              type="text"
+              placeholder="Buscar por nombre de usuario..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="search-input"
+            />
+          </form>
+
+          {/* Tab de Búsqueda (Sin cambios) */}
           {activeTab === 'buscar' && (
             <div className="user-list">
               {isSearching ? (
                 <p className="empty-list-message">Buscando...</p>
               ) : searchResults.length > 0 ? (
                 searchResults.map(user => (
-                  <UserItem 
-                    key={user.id} 
-                    user={user} 
-                    type="resultado" 
-                    onAdd={handleFollowUser} 
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    type="resultado"
+                    onAdd={handleFollowUser}
                   />
                 ))
               ) : (
                 <p className="empty-list-message">
-                  {searchTerm ? 'No se encontraron usuarios.' : 'Ingresa un nombre de usuario para buscar.'}
+                  {searchTerm ? (
+                    'No se encontraron usuarios.'
+                  ) : (
+                    'Ingresa un nombre de usuario para buscar.'
+                  )}
                 </p>
               )}
             </div>
           )}
 
-          {/* Tab de Seguidores */}
+          {/* --- INICIO CAMBIO: Tab de Seguidores actualizado --- */}
           {activeTab === 'seguidores' && (
             <div className="user-list">
               {isLoading ? (
                 <p className="empty-list-message">Cargando...</p>
-              ) : seguidores.length > 0 ? (
-                seguidores.map(user => (
-                  <UserItem 
-                    key={user.id} 
-                    user={user} 
-                    type="seguidor" 
-                    onRemove={handleRemoveFollower} 
+              ) : seguidores.length === 0 ? (
+                <p className="empty-list-message">Aún no tienes seguidores.</p>
+              ) : filteredSeguidores.length > 0 ? (
+                // Usamos la lista FILTRADA para el map
+                filteredSeguidores.map(user => (
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    type="seguidor"
+                    onRemove={handleRemoveFollower}
                   />
                 ))
               ) : (
-                <p className="empty-list-message">Aún no tienes seguidores.</p>
+                // Si la lista original tiene gente, pero la filtrada no...
+                <p className="empty-list-message">No se encontraron seguidores que coincidan con "{searchTerm}".</p>
               )}
             </div>
           )}
-          
-          {/* Tab de Siguiendo */}
+          {/* --- FIN CAMBIO --- */}
+
+          {/* --- INICIO CAMBIO: Tab de Siguiendo actualizado --- */}
           {activeTab === 'seguidos' && (
             <div className="user-list">
               {isLoading ? (
                 <p className="empty-list-message">Cargando...</p>
-              ) : seguidos.length > 0 ? (
-                seguidos.map(user => (
-                  <UserItem 
-                    key={user.id} 
-                    user={user} 
-                    type="seguido" 
-                    onRemove={handleUnfollow} 
+              ) : seguidos.length === 0 ? (
+                <p className="empty-list-message">Aún no sigues a nadie.</p>
+              ) : filteredSeguidos.length > 0 ? (
+                // Usamos la lista FILTRADA para el map
+                filteredSeguidos.map(user => (
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    type="seguido"
+                    onRemove={handleUnfollow}
                   />
                 ))
               ) : (
-                <p className="empty-list-message">Aún no sigues a nadie.</p>
+                 // Si la lista original tiene gente, pero la filtrada no...
+                <p className="empty-list-message">No sigues a nadie que coincida con "{searchTerm}".</p>
               )}
             </div>
           )}
+          {/* --- FIN CAMBIO --- */}
+
         </div>
-      </div>
-    </div>
+      </div >
+    </div >
   );
 }
 
