@@ -35,6 +35,7 @@ function Footer({ isDarkMode }) {
           <a href="/politica-de-servicio">Términos de Servicio</a>
           <a href="/quienes-somos">Quiénes Somos</a>
           {/*<a href="/sesion-gerentes">Gerentes</a>*/}
+          <a href="/login-admin">Admin Boliche Login</a>
         </div>
       </div>
     </footer>
