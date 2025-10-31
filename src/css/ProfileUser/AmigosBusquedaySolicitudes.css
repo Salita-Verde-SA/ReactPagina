@@ -610,11 +610,13 @@ body.claro .empty-list-message {
     padding: 14px 20px 14px 50px;
     font-size: 1rem;
     border-radius: 12px;
+    /* margin-bottom: 20px; */
   }
 
   .search-icon {
     left: 18px;
     font-size: 1.1rem;
+    
   }
 
   /* User items en móvil */

@@ -100,13 +100,11 @@ function AmigosBusquedaySolicitudes() {
     cargarDatos();
   }, [currentUser, activeTab]);
 
-  // --- INICIO CAMBIO: Lógica de búsqueda separada ---
-  // Esta función ahora contiene la lógica de búsqueda
+  // Lógica de búsqueda "global" (para la pestaña 'buscar')
   const ejecutarBusqueda = async (termino) => {
-    // Si el término está vacío, limpia los resultados y no busques
     if (!termino.trim()) {
       setSearchResults([]);
-      setIsSearching(false); // Asegurarse de que no se quede "buscando..."
+      setIsSearching(false); 
       return;
     }
 
@@ -117,10 +115,9 @@ function AmigosBusquedaySolicitudes() {
       });
       const usuarios = await response.json();
 
-      // Filtrar por username
       const resultados = usuarios.filter(u =>
         u.username.toLowerCase().includes(termino.toLowerCase()) &&
-        u.id !== currentUser?.id // Excluir al usuario actual
+        u.id !== currentUser?.id
       );
 
       setSearchResults(resultados);
@@ -131,35 +128,29 @@ function AmigosBusquedaySolicitudes() {
       setIsSearching(false);
     }
   };
-  // --- FIN CAMBIO ---
 
-  // --- INICIO CAMBIO: useEffect para búsqueda "en vivo" (debouncing) ---
+  // useEffect para búsqueda "en vivo" (debouncing)
   useEffect(() => {
-    // No buscar si la pestaña no es 'buscar'
+    // --- CAMBIO: Solo ejecutar la búsqueda API si estamos en 'buscar' ---
     if (activeTab !== 'buscar') {
+      // Si no estamos en 'buscar', no hacemos nada aquí.
+      // El filtrado de las otras listas se hace en el render.
       return;
     }
+    // --- FIN CAMBIO ---
 
-    // Iniciar el temporizador
-    // Se ejecutará 500ms después de que el usuario deje de teclear
     const timerId = setTimeout(() => {
       ejecutarBusqueda(searchTerm);
-    }, 500); // 500ms de espera (puedes ajustar este valor)
+    }, 500); 
 
-    // Función de limpieza: se ejecuta si el usuario vuelve a teclear
-    // Esto cancela el temporizador anterior y evita búsquedas innecesarias
     return () => {
       clearTimeout(timerId);
     };
 
-  }, [searchTerm, currentUser, activeTab]); // Se ejecuta cada vez que 'searchTerm' cambia
-  // --- FIN CAMBIO ---
+  }, [searchTerm, currentUser, activeTab]); // Se ejecuta si cambia el término o el tab
 
-  // Esta función ahora solo previene el 'submit' del form (recarga de página)
-  // si el usuario *igualmente* presiona Enter
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    // Ya no es necesario llamar a la búsqueda aquí, el useEffect se encarga
   };
 
   const handleRemoveFollower = async (userId) => {
@@ -200,10 +191,8 @@ function AmigosBusquedaySolicitudes() {
       );
 
       if (response.ok) {
-        // Opcional: actualizar la lista de seguidos
         const userData = await UserService.obtenerUsuario(userId);
         setSeguidos([...seguidos, userData]);
-        // Quitar al usuario seguido de los resultados de búsqueda para evitar seguirlo de nuevo
         setSearchResults(searchResults.filter(u => u.id !== userId));
       }
     } catch (error) {
@@ -211,16 +200,25 @@ function AmigosBusquedaySolicitudes() {
     }
   };
 
+  // --- INICIO CAMBIO: Listas filtradas para 'seguidores' y 'seguidos' ---
+  // Filtramos las listas locales en base al searchTerm
+  const filteredSeguidores = seguidores.filter(user =>
+    user.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredSeguidos = seguidos.filter(user =>
+    user.username.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  // --- FIN CAMBIO ---
+
+
   return (
     <div className="contenedor-principal-fondo friends-page" style={{ alignSelf: 'flex-start' }}>
       <div className="friends-container">
 
         {/* --- Estructura de Sidebar --- */}
         <div className="friends-sidebar">
-          {/* El ícono se añade automáticamente por el CSS que te pasé antes */}
           <h2>Conexiones</h2>
-
-          {/* Las pestañas van DENTRO del sidebar */}
           <div className="friends-tabs">
             <button
               className={`tab-button ${activeTab === 'buscar' ? 'active' : ''}`}
@@ -242,26 +240,23 @@ function AmigosBusquedaySolicitudes() {
             </button>
           </div>
         </div>
-        {/* --- FIN CAMBIO --- */}
 
 
         <div className="friends-content">
 
-          {/* --- INICIO CAMBIO: onSubmit modificado --- */}
+          {/* La barra de búsqueda ahora funciona para todas las pestañas */}
           <form className="search-bar-container" onSubmit={handleFormSubmit}>
             <i className="bi bi-search search-icon"></i>
             <input
               type="text"
               placeholder="Buscar por nombre de usuario..."
               value={searchTerm}
-              // Esto actualiza el estado, lo que dispara el useEffect
               onChange={(e) => setSearchTerm(e.target.value)}
               className="search-input"
             />
           </form>
-          {/* --- FIN CAMBIO --- */}
 
-          {/* Tab de Búsqueda */}
+          {/* Tab de Búsqueda (Sin cambios) */}
           {activeTab === 'buscar' && (
             <div className="user-list">
               {isSearching ? (
@@ -276,13 +271,10 @@ function AmigosBusquedaySolicitudes() {
                   />
                 ))
               ) : (
-                // Esta lógica ahora es correcta:
                 <p className="empty-list-message">
                   {searchTerm ? (
-                    // Si hay texto de búsqueda pero no resultados...
                     'No se encontraron usuarios.'
                   ) : (
-                    // Si no hay texto de búsqueda...
                     'Ingresa un nombre de usuario para buscar.'
                   )}
                 </p>
@@ -290,13 +282,16 @@ function AmigosBusquedaySolicitudes() {
             </div>
           )}
 
-          {/* Tab de Seguidores */}
+          {/* --- INICIO CAMBIO: Tab de Seguidores actualizado --- */}
           {activeTab === 'seguidores' && (
             <div className="user-list">
               {isLoading ? (
                 <p className="empty-list-message">Cargando...</p>
-              ) : seguidores.length > 0 ? (
-                seguidores.map(user => (
+              ) : seguidores.length === 0 ? (
+                <p className="empty-list-message">Aún no tienes seguidores.</p>
+              ) : filteredSeguidores.length > 0 ? (
+                // Usamos la lista FILTRADA para el map
+                filteredSeguidores.map(user => (
                   <UserItem
                     key={user.id}
                     user={user}
@@ -305,17 +300,23 @@ function AmigosBusquedaySolicitudes() {
                   />
                 ))
               ) : (
-                < p className="empty-list-message">Aún no tienes seguidores.</p>
+                // Si la lista original tiene gente, pero la filtrada no...
+                <p className="empty-list-message">No se encontraron seguidores que coincidan con "{searchTerm}".</p>
               )}
             </div>
           )}
-          {/* Tab de Siguiendo */}
+          {/* --- FIN CAMBIO --- */}
+
+          {/* --- INICIO CAMBIO: Tab de Siguiendo actualizado --- */}
           {activeTab === 'seguidos' && (
             <div className="user-list">
               {isLoading ? (
-                < p className="empty-list-message">Cargando...</p>
-              ) : seguidos.length > 0 ? (
-                seguidos.map(user => (
+                <p className="empty-list-message">Cargando...</p>
+              ) : seguidos.length === 0 ? (
+                <p className="empty-list-message">Aún no sigues a nadie.</p>
+              ) : filteredSeguidos.length > 0 ? (
+                // Usamos la lista FILTRADA para el map
+                filteredSeguidos.map(user => (
                   <UserItem
                     key={user.id}
                     user={user}
@@ -324,10 +325,13 @@ function AmigosBusquedaySolicitudes() {
                   />
                 ))
               ) : (
-                <p className="empty-list-message">Aún no sigues a nadie.</p>
+                 // Si la lista original tiene gente, pero la filtrada no...
+                <p className="empty-list-message">No sigues a nadie que coincida con "{searchTerm}".</p>
               )}
             </div>
           )}
+          {/* --- FIN CAMBIO --- */}
+
         </div>
       </div >
     </div >
