@@ -581,3 +581,16 @@ body.claro .addToCartButton {
     width: 100%;
   }
 }
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .assistButton,
+  .actionButton {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}

@@ -268,8 +268,8 @@ body.claro .opciones-tickets {
   background-color: var(--color-botones-carrito);
   color: var(--color-letra);
   border: none;
-  width: 30px; /* Botones cuadrados */
-  height: 30px;
+  width: 32px; /* Botones cuadrados */
+  height: 32px;
   padding: 0;
   cursor: pointer;
   font-size: 1.2em;
@@ -864,7 +864,7 @@ body.claro #resumen-confirmacion hr {
   }
   .tipo-ticket h4 { font-size: 0.9em; }
   .cantidad-ticket { gap: 8px; font-size: 0.85em;}
-  .contador button { width: 25px; height: 25px; font-size: 1em; }
+  .contador button { font-size: 1em; }
   .contador .valor { padding: 3px 10px; min-width: 25px; }
 
   .resumen-factura { padding: 15px; margin-top: 20px;}
@@ -984,5 +984,13 @@ body.claro .button:disabled {
 @media (max-width: 767px) {
   .nav-buttons .button {
     font-size: 12px;
+  }
+}
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .contador button {
+    width: 44px;
+    height: 44px;
   }
 }

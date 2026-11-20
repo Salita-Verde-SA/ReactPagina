@@ -304,7 +304,6 @@ body.claro .back-link:hover {
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  outline: none;
   border-color: #00c853;
   background-color: #333;
 }
@@ -975,4 +974,39 @@ body.claro .external-link:hover {
   .barra-opciones-seguridadyprivacidad .elemento-barra-lateral span {
     font-size: 0.95rem;
   }
+}
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .back-link {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+
+
+/* --- FOCO VISIBLE (reemplaza outline: none) --- */
+.form-group input:focus:not(:focus-visible),
+.form-group select:focus:not(:focus-visible),
+.form-group textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.form-group input:focus-visible,
+.form-group select:focus-visible,
+.form-group textarea:focus-visible,
+.back-link:focus-visible {
+  outline: 2px solid #00c853;
+  outline-offset: 2px;
+}
+
+body.claro .form-group input:focus-visible,
+body.claro .form-group select:focus-visible,
+body.claro .form-group textarea:focus-visible,
+body.claro .back-link:focus-visible {
+  outline-color: #007a33; /* >= 3:1 sobre fondo claro */
 }

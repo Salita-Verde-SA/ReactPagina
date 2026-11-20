@@ -798,3 +798,12 @@ body.claro .admin-panel__tab-button:focus-visible,
 body.claro .admin-panel__nav-link:focus-visible {
   outline-color: #00805f; /* >= 3:1 sobre fondo claro */
 }
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .admin-panel__nav-link {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

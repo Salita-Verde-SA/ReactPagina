@@ -97,3 +97,23 @@ footer .social.claro {
 
 
 
+
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .footer .colum div a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .footer .social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

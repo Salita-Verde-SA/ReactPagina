@@ -161,3 +161,16 @@ body.claro .back-link:hover {
     font-size: 0.95rem; /* Texto ligeramente más pequeño */
   }
 }
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .back-link,
+  .bottom-link {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}

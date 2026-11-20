@@ -582,3 +582,15 @@ body.claro .profileHeader {
 .admin-badge i {
   font-size: 0.85rem;
 }
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .profileStats__item {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}

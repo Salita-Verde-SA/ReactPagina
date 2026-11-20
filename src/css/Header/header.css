@@ -1243,3 +1243,28 @@ header .register-btn {
     color: #555;
   }
 }
+
+
+/* --- FOCO VISIBLE en tema claro (el anillo blanco no se ve sobre fondo claro) --- */
+header.claro .barra-navegacion-centro .barra-busqueda:focus,
+body.claro .menu-hamburguesa:focus,
+body.claro .busqueda-movil:focus {
+  outline-color: #333;
+}
+
+.menu-hamburguesa:focus-visible,
+.cerrar-menu:focus-visible,
+.barra-navegacion-derecha a:focus-visible,
+.boton-cuenta-usuario:focus-visible,
+.menu-hamburguesa-contenedor .menu-item:focus-visible {
+  outline: 2px solid #00c851;
+  outline-offset: 2px;
+}
+
+body.claro .menu-hamburguesa:focus-visible,
+body.claro .cerrar-menu:focus-visible,
+body.claro .barra-navegacion-derecha a:focus-visible,
+body.claro .boton-cuenta-usuario:focus-visible,
+body.claro .menu-hamburguesa-contenedor .menu-item:focus-visible {
+  outline-color: #007a33;
+}

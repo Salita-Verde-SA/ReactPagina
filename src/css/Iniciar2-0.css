@@ -469,7 +469,6 @@ body.claro .elemento-barra-lateral-derecha span {
   width: 100%;
   border: none;
   text-align: left;
-  outline: none;
   font-size: 16px;
   border-radius: 25px;
   transition: background-color 0.3s ease, border-radius 0.3s ease;
@@ -663,20 +662,32 @@ body.claro .acordeon-panel {
   }
 
 
-  /* --- Estilos para Recomendados/Amigos (Carrusel Horizontal Simple) --- */
+  /* --- Recomendados/Amigos: CARRUSEL horizontal (decisión: no convertir a grilla) --- */
   /* (Estos se mantienen igual) */
   .eventos-recomendados {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    align-items: stretch;
-    gap: 10px;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    min-width: 0;
+    gap: 15px;
     padding: 10px 5px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .eventos-recomendados::-webkit-scrollbar {
+    display: none;
   }
 
 
   .eventos-recomendados .tarjeta-recomendado {
     flex-direction: row;
-    width: 100%;
+    width: 85%;
+    max-width: 320px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
     padding: 10px;
     background-color: rgba(0, 0, 0, 0.2);
   }
@@ -851,7 +862,6 @@ body.claro .titulo-barra-lateral {
 }
 
 .buscador-principal:focus {
-  outline: none;
   border-color: var(--color-letra-secundario);
   background-color: var(--color-contenedor);
 }
@@ -981,3 +991,27 @@ body.claro button.elemento-barra-lateral-derecha.filtro-activo:hover {
 }
 
 /* --- FIN ESTILOS CORREGIDOS --- */
+
+/* --- FOCO VISIBLE (reemplaza outline: none) --- */
+.buscador-principal:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.acordeon-trigger:focus-visible,
+.buscador-principal:focus-visible {
+  outline: 2px solid #00c851; /* 9:1 sobre fondo oscuro */
+  outline-offset: 2px;
+}
+
+body.claro .acordeon-trigger:focus-visible,
+body.claro .buscador-principal:focus-visible {
+  outline-color: #007a33; /* >= 3:1 sobre fondo claro */
+}
+
+/* --- ÁREAS TÁCTILES >= 44 px EN MÓVIL --- */
+@media (max-width: 767px) {
+  .elemento-barra-lateral,
+  .elemento-barra-lateral-derecha {
+    min-height: 44px;
+  }
+}
