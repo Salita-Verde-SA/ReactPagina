@@ -284,6 +284,7 @@ body.claro h6 {
 }
 
 .secciones h6 {
+  font-size: 12px;
   color: var(--color-letra-secundario);
   font-weight: normal;
   margin-bottom: -10px;
