@@ -273,39 +273,32 @@ input:checked+.deslizador:before {
 
 /* RESPONSIVIDAD DE LA BARRA DE BÚSQUEDA */
 
-@media (max-width: 768px) {
-  .barra-navegacion-centro .barra-busqueda {
-    width: 200px;
-  }
-
+/* Tablet (768-1023): el buscador ocupa el espacio sobrante de la barra */
+@media (max-width: 1023px) {
   .header-derecha {
-    min-width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
   }
-}
 
-@media (max-width: 1024px) {
+  .barra-navegacion-centro {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
   .barra-navegacion-centro .barra-busqueda {
-    width: 400px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .barra-navegacion-centro .barra-busqueda {
-    width: 300px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .barra-navegacion-centro .barra-busqueda {
-    width: 200px;
-  }
-}
-
-@media (max-width: 768px) {
-  .barra-navegacion-centro .barra-busqueda {
-    width: 100px;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
   }
 
+  .header-izquierda {
+    flex: 0 0 auto;
+  }
+
+  .barra-navegacion-izquierda {
+    padding: 8px 18px;
+    max-width: 150px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1059,4 +1052,194 @@ header .register-btn {
   transition: all 0.3s ease-in-out;
   text-align: center;
   min-width: 50px;
+}
+
+/* --------- TABLET (768-1023): íconos y márgenes compactos para que quepa el buscador --------- */
+@media (max-width: 1023px) {
+  header {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  #amigosxd {
+    margin-right: 6px;
+  }
+
+  .carrito,
+  .campana {
+    margin-right: 8px;
+  }
+
+  .inicio-cuenta-header {
+    margin: 0 4px 0 6px;
+  }
+}
+
+/* --------- MÓVIL (< 768): logo, carrito, notificaciones, hamburguesa y avatar --------- */
+@media (max-width: 767px) {
+  header {
+    padding: 6px 8px;
+    gap: 0;
+  }
+
+  /* Localidad, tema, amigos y buscador pasan al menú hamburguesa */
+  .header-izquierda,
+  .barra-navegacion-centro,
+  .barra-navegacion-derecha > a.enlace-amigos-header {
+    display: none;
+  }
+
+  .header-derecha {
+    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .enlace-logo-header {
+    order: -1;
+    margin-right: auto;
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .logo-inicio-header {
+    margin: 0;
+  }
+
+  .barra-navegacion-derecha {
+    gap: 4px;
+  }
+
+  .barra-navegacion-derecha > a,
+  .notificaciones-wrapper {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .barra-navegacion-derecha .carrito,
+  .barra-navegacion-derecha .campana {
+    margin: 0;
+  }
+
+  .menu-hamburguesa {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .inicio-cuenta-header {
+    margin: 0;
+    gap: 4px;
+  }
+
+  .inicio-cuenta-header .sombra-perfil {
+    display: flex;
+  }
+
+  .boton-cuenta-usuario {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .boton-cuenta-usuario::after {
+    bottom: 28px;
+    right: 5px;
+  }
+
+  /* Botones de login/registro cuando no hay sesión */
+  header .login-btn,
+  header .register-btn {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+
+  /* Menú hamburguesa: controles de búsqueda, localidad y tema */
+  .menu-hamburguesa-contenido {
+    margin-top: 0;
+    top: 60px;
+  }
+
+  .cerrar-menu {
+    min-width: 44px;
+    min-height: 44px;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+  }
+
+  .busqueda-movil-contenedor {
+    margin: 36px 0 12px;
+  }
+
+  .busqueda-movil {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .menu-controles-movil {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .selector-localidad-movil {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 20px;
+    border: none;
+    background-color: #333;
+    color: #fff;
+    font-size: 16px;
+  }
+
+  body.claro .selector-localidad-movil {
+    background-color: #cccccccc;
+    color: #333;
+  }
+
+  .menu-hamburguesa-contenedor .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    margin: 4px 0;
+  }
+
+  .menu-controles-movil .tema-claro-oscuro-header {
+    flex: 0 0 auto;
+  }
+
+  /* Tema claro: el fondo del menú también se aclara */
+  body.claro .menu-hamburguesa-contenedor {
+    background-color: rgba(245, 245, 245, 0.96);
+  }
+
+  body.claro .menu-hamburguesa-contenido {
+    background-color: #ffffffdd;
+  }
+
+  body.claro .cerrar-menu {
+    color: #333;
+  }
+
+  body.claro .busqueda-movil::placeholder {
+    color: #555;
+  }
 }

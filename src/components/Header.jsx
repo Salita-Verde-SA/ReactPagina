@@ -1,10 +1,82 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLocalidad } from "../context/LocalidadContext";
 import "../css/variables-globales.css";
 import { construirUrl } from '../services/api';
 import { esMovil } from "../utils/breakpoints";
+
+/** Selector de Localidad: se usa en la barra (>= 768 px) y dentro del menú hamburguesa (< 768 px). */
+function SelectorLocalidad({ isDarkMode, value, localidades, onChange, enMenu = false }) {
+  return (
+    <select
+      className={
+        enMenu
+          ? "selector-localidad-movil"
+          : `barra-navegacion-izquierda ${isDarkMode ? "" : "claro"}`
+      }
+      aria-label="Localidad"
+      value={value}
+      onChange={onChange}
+    >
+      {localidades.map((localidad) => (
+        <option key={localidad.id} value={localidad.id}>
+          {localidad.nombre}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Campo de búsqueda: en la barra (>= 768 px) o dentro del menú hamburguesa (< 768 px). */
+function CampoBusqueda({ isDarkMode, enMenu = false }) {
+  if (enMenu) {
+    return (
+      <div className="busqueda-movil-contenedor">
+        <i className="busqueda-movil-icono bi bi-search"></i>
+        <input
+          className="busqueda-movil"
+          type="text"
+          role="searchbox"
+          aria-label="Buscar"
+          placeholder="Buscar"
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="barra-navegacion-centro">
+      <i className="lupa bi bi-search"></i>
+      <input
+        className={`barra-busqueda ${isDarkMode ? "" : "claro"}`}
+        type="text"
+        role="searchbox"
+        aria-label="Buscar"
+        placeholder="Buscar"
+      />
+    </div>
+  );
+}
+
+/** Interruptor de tema claro/oscuro (barra y menú hamburguesa comparten markup y handler). */
+function InterruptorTema({ isDarkMode, toggleTheme, id }) {
+  return (
+    <div className="tema-claro-oscuro-header">
+      <i className={`bx bx-moon ${isDarkMode ? "mecer" : "oscuro"}`}></i>
+      <label className="interruptor" id={id}>
+        <input
+          type="checkbox"
+          aria-label="Cambiar tema claro u oscuro"
+          checked={!isDarkMode}
+          onChange={toggleTheme}
+        />
+        <span className="deslizador"></span>
+      </label>
+      <i className={`bx bx-sun ${isDarkMode ? "" : "girar oscuro"}`}></i>
+    </div>
+  );
+}
 
 function Header({ isDarkMode, toggleTheme }) {
   const { usuario, autenticado, logout } = useAuth();
@@ -121,9 +193,13 @@ function Header({ isDarkMode, toggleTheme }) {
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
-      document.body.style.overflow = "";
     };
   }, [isMobileMenuVisible]);
+
+  // Al desmontar el Header se libera el bloqueo de scroll del body.
+  useEffect(() => () => {
+    document.body.style.overflow = "";
+  }, []);
 
   const closeAllMenus = () => {
     setIsUserMenuVisible(false);
@@ -186,33 +262,26 @@ function Header({ isDarkMode, toggleTheme }) {
   return (
     <header className={isDarkMode ? "" : "claro"}>
       <div className="header-izquierda">
-        <select
-          className={`barra-navegacion-izquierda ${isDarkMode ? "" : "claro"}`}
+        <SelectorLocalidad
+          isDarkMode={isDarkMode}
           value={localidadSeleccionada}
+          localidades={localidades}
           onChange={handleLocalidadChange}
-        >
-          {localidades.map((localidad) => (
-            <option key={localidad.id} value={localidad.id}>
-              {localidad.nombre}
-            </option>
-          ))}
-        </select>
-        <div className="tema-claro-oscuro-header">
-          <i className={`bx bx-moon ${isDarkMode ? "mecer" : "oscuro"}`}></i>
-          <label className="interruptor" id="toggle">
-            <input
-              type="checkbox"
-              checked={!isDarkMode}
-              onChange={toggleTheme}
-            />
-            <span className="deslizador"></span>
-          </label>
-          <i className={`bx bx-sun ${isDarkMode ? "" : "girar oscuro"}`}></i>
-        </div>
+        />
+        <InterruptorTema
+          isDarkMode={isDarkMode}
+          toggleTheme={toggleTheme}
+          id="toggle"
+        />
       </div>
       <div className="header-derecha">
         <div className="barra-navegacion-derecha">
-          <Link to="/conexiones" onClick={closeAllMenus} title="Conexiones">
+          <Link
+            to="/conexiones"
+            className="enlace-amigos-header"
+            onClick={closeAllMenus}
+            title="Conexiones"
+          >
             <i className="boton-icono bi bi-people" id="amigosxd"></i>
           </Link>
           <Link to="/carrito" onClick={closeAllMenus} title="Carrito">
@@ -256,24 +325,18 @@ function Header({ isDarkMode, toggleTheme }) {
             </div>
           </div>
         </div>
-        <Link to="/" onClick={closeAllMenus}>
+        <Link to="/" className="enlace-logo-header" onClick={closeAllMenus}>
           <img
             className="logo-inicio-header"
             src="/img/paletaenverde.png"
             alt="Logo paleta"
           />
         </Link>
-        <div className="barra-navegacion-centro">
-          <i className="lupa bi bi-search"></i>
-          <input
-            className={`barra-busqueda ${isDarkMode ? "" : "claro"}`}
-            type="text"
-            placeholder="Buscar"
-          />
-        </div>
+        <CampoBusqueda isDarkMode={isDarkMode} />
         <button
           ref={mobileMenuButtonRef}
           className="menu-hamburguesa"
+          aria-label="Abrir menú"
           onClick={toggleMobileMenu}
         >
           <i className="bi bi-list"></i>
@@ -365,91 +428,110 @@ function Header({ isDarkMode, toggleTheme }) {
         </div>
       </div>
 
-      <div
-        ref={mobileMenuRef}
-        className="menu-hamburguesa-contenedor"
-        style={{ display: isMobileMenuVisible ? "flex" : "none" }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) toggleMobileMenu();
-        }}
-      >
-        <div className="menu-hamburguesa-contenido">
-          <button className="cerrar-menu" onClick={toggleMobileMenu}>
-            <i className="bi bi-x-lg"></i>
-          </button>
-          <Link to="/" className="menu-item" onClick={closeAllMenus}>
-            Inicio
-          </Link>
-          <Link to="/localidades" className="menu-item" onClick={closeAllMenus}>
-            Localidad
-          </Link>
-          <Link to="/amigos" className="menu-item" onClick={closeAllMenus}>
-            Amigos
-          </Link>
-          <Link to="/carrito" className="menu-item" onClick={closeAllMenus}>
-            Carrito
-          </Link>
-          <hr
-            style={{ borderColor: "rgba(255,255,255,0.1)", margin: "15px 0" }}
-          />
-          {autenticado && usuario ? (
-            <>
-              <Link to="/perfil" className="menu-item" onClick={closeAllMenus}>
-                Perfil
-              </Link>
-              <Link
-                to="/calendario"
-                className="menu-item"
-                onClick={closeAllMenus}
-              >
-                Calendario
-              </Link>
-              <Link
-                to="/favoritos"
-                className="menu-item"
-                onClick={closeAllMenus}
-              >
-                Mis Likes
-              </Link>
-              <Link
-                to="/configuracion"
-                className="menu-item"
-                onClick={closeAllMenus}
-              >
-                Configuración
-              </Link>
-              {usuario.admin && (
+      {/* El menú va en un portal: el backdrop-filter del header crearía un contenedor para position: fixed */}
+      {createPortal(
+        <div
+          ref={mobileMenuRef}
+          className="menu-hamburguesa-contenedor"
+          style={{ display: isMobileMenuVisible ? "flex" : "none" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) toggleMobileMenu();
+          }}
+        >
+          <div className="menu-hamburguesa-contenido">
+            <button
+              className="cerrar-menu"
+              aria-label="Cerrar menú"
+              onClick={toggleMobileMenu}
+            >
+              <i className="bi bi-x-lg"></i>
+            </button>
+            <CampoBusqueda isDarkMode={isDarkMode} enMenu />
+            <div className="menu-controles-movil">
+              <SelectorLocalidad
+                isDarkMode={isDarkMode}
+                value={localidadSeleccionada}
+                localidades={localidades}
+                onChange={handleLocalidadChange}
+                enMenu
+              />
+              <InterruptorTema isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
+            </div>
+            <Link to="/" className="menu-item" onClick={closeAllMenus}>
+              Inicio
+            </Link>
+            <Link to="/localidades" className="menu-item" onClick={closeAllMenus}>
+              Localidad
+            </Link>
+            <Link to="/amigos" className="menu-item" onClick={closeAllMenus}>
+              Amigos
+            </Link>
+            <Link to="/carrito" className="menu-item" onClick={closeAllMenus}>
+              Carrito
+            </Link>
+            <hr
+              style={{ borderColor: "rgba(255,255,255,0.1)", margin: "15px 0" }}
+            />
+            {autenticado && usuario ? (
+              <>
+                <Link to="/perfil" className="menu-item" onClick={closeAllMenus}>
+                  Perfil
+                </Link>
                 <Link
-                  to="/vista-admin-boliche"
+                  to="/calendario"
                   className="menu-item"
                   onClick={closeAllMenus}
                 >
-                  Administrar eventos
+                  Calendario
                 </Link>
-              )}
-              <a
-                href="#"
-                className="menu-item"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLogout();
-                }}
-              >
-                Cerrar sesión
-              </a>
-            </>
-          ) : (
-            <div className="botones-movil-contenedor">
-              <Link to="/login" onClick={closeAllMenus}>
-                <button className="boton-movil">Iniciar sesión</button>
-              </Link>
-              <Link to="/registro" onClick={closeAllMenus}>
-                <button className="boton-movil">Registrarse</button>
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
+                <Link
+                  to="/favoritos"
+                  className="menu-item"
+                  onClick={closeAllMenus}
+                >
+                  Mis Likes
+                </Link>
+                <Link
+                  to="/configuracion"
+                  className="menu-item"
+                  onClick={closeAllMenus}
+                >
+                  Configuración
+                </Link>
+                {usuario.admin && (
+                  <Link
+                    to="/vista-admin-boliche"
+                    className="menu-item"
+                    onClick={closeAllMenus}
+                  >
+                    Administrar eventos
+                  </Link>
+                )}
+                <a
+                  href="#"
+                  className="menu-item"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLogout();
+                  }}
+                >
+                  Cerrar sesión
+                </a>
+              </>
+            ) : (
+              <div className="botones-movil-contenedor">
+                <Link to="/login" onClick={closeAllMenus}>
+                  <button className="boton-movil">Iniciar sesión</button>
+                </Link>
+                <Link to="/registro" onClick={closeAllMenus}>
+                  <button className="boton-movil">Registrarse</button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
     </header>
   );
 }
