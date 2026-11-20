@@ -207,7 +207,6 @@ body {
     box-sizing: border-box;
 }
 .general-admin__search-input:focus {
-    outline: none;
     border-color: var(--color-acento);
     background-color: #333;
     box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.15);
@@ -258,7 +257,6 @@ body.claro .general-admin__search-input:focus {
 .general-admin__form-grid input:focus,
 .general-admin__form-grid select:focus,
 .general-admin__form-grid textarea:focus {
-  outline: none;
   border-color: var(--color-primario);
   box-shadow: 0 0 0 3px rgba(0, 200, 81, 0.15); 
 }
@@ -749,4 +747,27 @@ body.claro .general-admin__btn--info:hover {
    .card__doc-links .general-admin__btn {
        width: 100%; /* Botones ocupan todo el ancho */
    }
+}
+
+/* --- FOCO VISIBLE (reemplaza outline: none) --- */
+.general-admin__search-input:focus:not(:focus-visible),
+.general-admin__form-grid input:focus:not(:focus-visible),
+.general-admin__form-grid select:focus:not(:focus-visible),
+.general-admin__form-grid textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.general-admin__search-input:focus-visible,
+.general-admin__form-grid input:focus-visible,
+.general-admin__form-grid select:focus-visible,
+.general-admin__form-grid textarea:focus-visible {
+  outline: 2px solid var(--color-primario, #00c851);
+  outline-offset: 2px;
+}
+
+body.claro .general-admin__search-input:focus-visible,
+body.claro .general-admin__form-grid input:focus-visible,
+body.claro .general-admin__form-grid select:focus-visible,
+body.claro .general-admin__form-grid textarea:focus-visible {
+  outline-color: #00805f; /* >= 3:1 sobre fondo claro */
 }
