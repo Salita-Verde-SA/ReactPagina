@@ -170,7 +170,7 @@ function Favoritos() {
                                 ) : (
                                     <>
                                         <span>Aún no le has dado 'Me Gusta' a ningún evento.</span>
-                                        <Link to="/explorar" className="empty-state-action">
+                                        <Link to="/" className="empty-state-action">
                                             ¡Explorar eventos!
                                         </Link>
                                     </>

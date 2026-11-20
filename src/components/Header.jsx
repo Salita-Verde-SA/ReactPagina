@@ -474,18 +474,13 @@ function Header({ isDarkMode, toggleTheme }) {
             <Link to="/" className="menu-item" onClick={closeAllMenus}>
               Inicio
             </Link>
-            <Link to="/localidades" className="menu-item" onClick={closeAllMenus}>
-              Localidad
-            </Link>
             <Link to="/amigos" className="menu-item" onClick={closeAllMenus}>
               Amigos
             </Link>
             <Link to="/carrito" className="menu-item" onClick={closeAllMenus}>
               Carrito
             </Link>
-            <hr
-              style={{ borderColor: "rgba(255,255,255,0.1)", margin: "15px 0" }}
-            />
+            <hr className="menu-separador" />
             {autenticado && usuario ? (
               <>
                 <Link to="/perfil" className="menu-item" onClick={closeAllMenus}>

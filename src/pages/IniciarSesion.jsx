@@ -1,8 +1,9 @@
 import React, { useState, useContext } from 'react'; 
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { rutaRedireccionSegura } from '../utils/redireccion';
 import { useAuth } from '../context/AuthContext';
 import '../css/Login-and-Register/IniciarSesion.css';
-import { ModalContext } from '../App'; 
+import { ModalContext } from '../context/ModalContext'; 
 
 function IniciarSesion() {
     const [username, setUsername] = useState('');
@@ -12,6 +13,7 @@ function IniciarSesion() {
     
     const { login } = useAuth();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const { showModal } = useContext(ModalContext); 
 
     const handleSubmit = async (event) => {
@@ -22,7 +24,7 @@ function IniciarSesion() {
             const resultado = await login(username, password);
 
             if (resultado.exito) {
-                navigate("/");
+                navigate(rutaRedireccionSegura(searchParams.get('redirect')), { replace: true });
             } else {
                 if (resultado.mensaje === "CUENTA_DESHABILITADA") {
                     showModal(

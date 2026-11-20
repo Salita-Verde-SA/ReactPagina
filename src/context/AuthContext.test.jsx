@@ -99,3 +99,18 @@ describe('AuthContext.validarSesion', () => {
     expect(result.current.autenticado).toBe(false)
   })
 })
+
+describe('AuthContext.roles', () => {
+  it('expone los roles del usuario validado', async () => {
+    rutas['/auth/validate'] = () =>
+      respuesta(200, { valido: true, usuario: { id: 'u1', roles: ['USER', 'GERENTE'] } })
+    const { result } = await renderAuth()
+    expect(result.current.roles).toEqual(['USER', 'GERENTE'])
+  })
+
+  it('es un array vacío para anónimos o usuarios sin roles', async () => {
+    rutas['/auth/validate'] = () => respuesta(401, { valido: false })
+    const { result } = await renderAuth()
+    expect(result.current.roles).toEqual([])
+  })
+})

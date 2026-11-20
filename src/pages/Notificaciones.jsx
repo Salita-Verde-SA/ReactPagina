@@ -27,8 +27,7 @@ const mockGroupedNotificaciones = [
         id: 3,
         type: 'confirmacion',
         text: '¡Tu entrada para el show de Nanutria ha sido confirmada!',
-        time: 'Hace 5 horas',
-        link: '/mis-entradas'
+        time: 'Hace 5 horas'
       },
     ]
   },
@@ -84,8 +83,12 @@ const NotificationItem = ({ notificacion }) => {
   const { type, text, time, image, link } = notificacion;
   const iconClass = getIconPorTipo(type);
 
+  // Sin enlace (p. ej. "mis entradas" aún no existe) se muestra como bloque no clickeable
+  const Contenedor = link ? Link : 'div';
+  const propsContenedor = link ? { to: link } : {};
+
   return (
-    <Link to={link} className={`notificacion-item notificacion-item--${type}`}>
+    <Contenedor {...propsContenedor} className={`notificacion-item notificacion-item--${type}`}>
       {type === 'follow' && image ? (
         <img src={image} alt="Perfil" className="notificacion-imagen" />
       ) : (
@@ -97,7 +100,7 @@ const NotificationItem = ({ notificacion }) => {
         <p>{text}</p>
         <span className="notificacion-tiempo">{time}</span>
       </div>
-    </Link>
+    </Contenedor>
   );
 };
 

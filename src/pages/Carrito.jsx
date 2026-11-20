@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useContext, useRef } from "react";
-import { ModalContext } from "../App";
+import { ModalContext } from "../context/ModalContext";
 
 // En una app real, importarías tus CSS aquí
 // import './css/variables-globales.css';
@@ -227,7 +227,6 @@ function Carrito() {
       "success"
     );
     // Aquí podrías redirigir al usuario, limpiar el carrito, etc.
-    // Ejemplo: setTimeout(() => navigate('/mis-entradas'), 3000);
     // Limpiar carrito (simulación):
     // setEventos(eventosIniciales.map(e => ({...e, tipos: e.tipos.map(t => ({...t, cantidad: 0}))})));
     // setSeccionActiva('orden'); // Volver a la primera sección

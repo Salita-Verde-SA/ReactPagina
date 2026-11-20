@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { ModalContext } from '../App';
+import { ModalContext } from '../context/ModalContext';
 
 import '../css/AdminDeveloper/VistaAdmBoli.css';
 import { apiFetch } from '../services/api';

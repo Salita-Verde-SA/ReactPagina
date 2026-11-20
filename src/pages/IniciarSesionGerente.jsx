@@ -2,7 +2,7 @@ import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import '../css/Login-and-Register/IniciarSesion.css'; 
-import { ModalContext } from '../App'; 
+import { ModalContext } from '../context/ModalContext'; 
 
 function IniciarSesionGerente() {
     const [username, setUsername] = useState('');

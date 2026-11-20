@@ -2,7 +2,7 @@ import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../css/Login-and-Register/RegistrarAdministrador.css";
-import { ModalContext } from "../App";
+import { ModalContext } from "../context/ModalContext";
 import { apiFetch } from '../services/api';
 
 // --- NUEVO: Array con las categorías de la imagen ---

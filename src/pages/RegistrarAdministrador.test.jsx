@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ apiFetch: vi.fn() }))
-vi.mock('../App', async () => {
+vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
 })
@@ -14,7 +14,7 @@ vi.mock('../context/AuthContext', () => ({
 }))
 
 import { apiFetch } from '../services/api'
-import { ModalContext } from '../App'
+import { ModalContext } from '../context/ModalContext'
 import RegistrarAdministrador from './RegistrarAdministrador'
 
 const orden = []

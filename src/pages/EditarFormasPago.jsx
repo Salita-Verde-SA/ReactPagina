@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css';
-import { ModalContext } from '../App'; // Importa el contexto
+import { ModalContext } from '../context/ModalContext'; // Importa el contexto
 
 function EditarFormasPago() {
   const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
@@ -50,10 +50,10 @@ function EditarFormasPago() {
           )}
         </div>
 
-        {/* Idealmente, este link debería ir a una ruta donde se muestre un formulario para agregar tarjeta */}
-        <Link to="/agregar-tarjeta" className="button primary">
-           <i className="bi bi-plus-circle"></i> Añadir Nueva Tarjeta
-        </Link>
+        {/* No existe una pantalla para agregar tarjetas: los pagos llegan en la Fase 4 */}
+        <button type="button" className="button primary" disabled title="Próximamente">
+           <i className="bi bi-plus-circle"></i> Añadir Nueva Tarjeta (próximamente)
+        </button>
          {/* Aquí podrías añadir un componente/ruta para agregar tarjeta */}
       </div>
     </div>

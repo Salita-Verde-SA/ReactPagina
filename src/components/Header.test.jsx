@@ -123,3 +123,32 @@ describe('Header: el botón de notificaciones', () => {
     expect(screen.getAllByTitle('Notificaciones')).toHaveLength(1)
   })
 })
+
+describe('Header: enlaces del menú móvil', () => {
+  it('no tiene el enlace "Localidad" (el selector ya está arriba)', async () => {
+    const { abrirMenu } = renderHeader()
+    const menu = await abrirMenu()
+    expect(menu.querySelector('a[href="/localidades"]')).toBeNull()
+    expect(within(menu).queryByRole('link', { name: /^localidad$/i })).toBeNull()
+    expect(within(menu).getByRole('combobox', { name: /localidad/i })).toBeInTheDocument()
+  })
+
+  it('no deja filas vacías: todos los menu-item tienen texto', async () => {
+    const { abrirMenu } = renderHeader()
+    const menu = await abrirMenu()
+    const items = [...menu.querySelectorAll('.menu-item')]
+    expect(items.length).toBeGreaterThan(0)
+    items.forEach((item) => expect(item.textContent.trim()).not.toBe(''))
+  })
+
+  it('entre Carrito y Perfil hay un único separador con clase CSS (sin estilos inline)', async () => {
+    const { abrirMenu } = renderHeader()
+    const menu = await abrirMenu()
+    const carrito = within(menu).getByRole('link', { name: 'Carrito' })
+    const separador = carrito.nextElementSibling
+    expect(separador.tagName).toBe('HR')
+    expect(separador).toHaveClass('menu-separador')
+    expect(separador.getAttribute('style')).toBeNull()
+    expect(separador.nextElementSibling).toHaveTextContent('Perfil')
+  })
+})

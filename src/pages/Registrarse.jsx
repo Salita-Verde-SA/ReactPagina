@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las localidades
 // import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
 import "../css/Login-and-Register/Registrarse.css";
-import { ModalContext } from "../App"; 
+import { ModalContext } from "../context/ModalContext"; 
 // Al reactivar la subida de foto (bloque comentado abajo): import { apiFetch } from '../services/api';
 
 function Registrarse() {

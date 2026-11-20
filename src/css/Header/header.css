@@ -1268,3 +1268,15 @@ body.claro .boton-cuenta-usuario:focus-visible,
 body.claro .menu-hamburguesa-contenedor .menu-item:focus-visible {
   outline-color: #007a33;
 }
+
+/* Separador del menú hamburguesa (reemplaza al <hr> con estilos inline) */
+.menu-hamburguesa-contenedor .menu-separador {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+body.claro .menu-hamburguesa-contenedor .menu-separador {
+  border-top-color: rgba(0, 0, 0, 0.1);
+}

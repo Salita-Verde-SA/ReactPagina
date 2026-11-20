@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { ModalContext } from '../App';
+import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 

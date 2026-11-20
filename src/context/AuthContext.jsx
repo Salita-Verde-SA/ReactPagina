@@ -357,6 +357,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         usuario,
+        roles: Array.isArray(usuario?.roles) ? usuario.roles : [],
         autenticado,
         cargando,
         login,

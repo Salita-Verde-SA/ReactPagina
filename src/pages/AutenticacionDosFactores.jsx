@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css';
-import { ModalContext } from '../App'; // Importa el contexto
+import { ModalContext } from '../context/ModalContext'; // Importa el contexto
 
 function AutenticacionDosFactores() {
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);

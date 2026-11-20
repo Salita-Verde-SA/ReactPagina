@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
-import { ModalContext } from '../App'; // Importa el contexto
+import { ModalContext } from '../context/ModalContext'; // Importa el contexto
 
 import '../css/ProfileUser/VistaPrevia.css';
 
@@ -20,7 +20,7 @@ const formatCurrency = (value) => {
 };
 
 
-function VistaPrevia() {
+function DetalleEvento() {
   const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
   // 3. Estado de React para manejar la funcionalidad
   const [quantity, setQuantity] = useState(1);
@@ -292,4 +292,4 @@ function VistaPrevia() {
   );
 }
 
-export default VistaPrevia;
+export default DetalleEvento;

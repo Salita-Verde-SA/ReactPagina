@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react'; 
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ModalContext } from '../App'; 
+import { ModalContext } from '../context/ModalContext'; 
 
 
 // --- 2. Importamos el MISMO CSS de IniciarSesion ---

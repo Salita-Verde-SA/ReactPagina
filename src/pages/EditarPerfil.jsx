@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react'; // Import useContext
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css'; // Reutilizamos el CSS
-import { ModalContext } from '../App'; // Importa el contexto
+import { ModalContext } from '../context/ModalContext'; // Importa el contexto
 
 function EditarPerfil() {
   const [nombre, setNombre] = useState('Usuario Actual');

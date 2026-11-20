@@ -3,13 +3,13 @@ import { render, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ apiFetch: vi.fn() }))
-vi.mock('../App', async () => {
+vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
 })
 
 import { apiFetch } from '../services/api'
-import { ModalContext } from '../App'
+import { ModalContext } from '../context/ModalContext'
 import CrearEventoBoliche from './CrearEventoBoliche'
 
 const showModal = vi.fn()
@@ -36,27 +36,19 @@ function renderPagina() {
   )
 }
 
-describe('CrearEventoBoliche: acceso por rol', () => {
+describe('CrearEventoBoliche: carga de lugares', () => {
   beforeEach(() => {
     apiFetch.mockReset()
     showModal.mockReset()
   })
 
-  it('un USER ve acceso restringido y no pide lugares', async () => {
-    mockApi({ me: { id: 'u1', administradorId: null, roles: ['USER'] } })
+  it('no restringe por rol dentro de la página (lo hace GerenteRoute) ni pide lugares sin administradorId', async () => {
+    mockApi({ me: { id: 'u1', administradorId: null, roles: ['USER', 'ADMIN'] } })
     renderPagina()
 
-    await waitFor(() => expect(showModal).toHaveBeenCalled())
-    expect(showModal.mock.calls[0][0]).toBe('Acceso restringido')
+    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/auth/me', expect.anything()))
+    expect(showModal).not.toHaveBeenCalled()
     expect(apiFetch.mock.calls.some(([ruta]) => ruta.startsWith('/lugares/'))).toBe(false)
-  })
-
-  it('un ADMIN de plataforma sin GERENTE tampoco crea eventos', async () => {
-    mockApi({ me: { id: 'u2', administradorId: null, roles: ['USER', 'ADMIN'] } })
-    renderPagina()
-
-    await waitFor(() => expect(showModal).toHaveBeenCalled())
-    expect(showModal.mock.calls[0][0]).toBe('Acceso restringido')
   })
 
   it('un GERENTE pide los lugares con su administradorId (no con su id de usuario)', async () => {
@@ -70,13 +62,5 @@ describe('CrearEventoBoliche: acceso por rol', () => {
       expect(apiFetch).toHaveBeenCalledWith('/lugares/administrador/adm-9', expect.anything())
     )
     expect(showModal).not.toHaveBeenCalled()
-  })
-
-  it('con el campo legacy rol: ADMIN y sin roles queda restringido', async () => {
-    mockApi({ me: { id: 'u4', administradorId: 'a1', rol: 'ADMIN', admin: true } })
-    renderPagina()
-
-    await waitFor(() => expect(showModal).toHaveBeenCalled())
-    expect(showModal.mock.calls[0][0]).toBe('Acceso restringido')
   })
 })

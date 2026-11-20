@@ -1,6 +1,6 @@
 import { useEffect, useState, useContext, useMemo } from 'react'; // Imports actualizados
 import { Link } from 'react-router-dom'; 
-import { ModalContext } from '../App'; 
+import { ModalContext } from '../context/ModalContext'; 
 
 import '../css/AdminDeveloper/VistaAdmin.css';
 import '../css/variables-globales.css';
