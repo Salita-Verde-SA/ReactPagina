@@ -64,6 +64,8 @@ const UserItem = ({ user, type, onRemove, onAdd }) => {
   );
 };
 
+const MIN_CARACTERES_BUSQUEDA = 2;
+
 function AmigosBusquedaySolicitudes() {
   const { usuario: currentUser } = useAuth();
   const location = useLocation();
@@ -119,7 +121,8 @@ function AmigosBusquedaySolicitudes() {
 
   // Lógica de búsqueda "global" (para la pestaña 'buscar')
   const ejecutarBusqueda = async (termino) => {
-    if (!termino.trim()) {
+    // El backend exige al menos 2 caracteres (400 si no)
+    if (termino.trim().length < MIN_CARACTERES_BUSQUEDA) {
       setSearchResults([]);
       setIsSearching(false); 
       return;
@@ -135,7 +138,8 @@ function AmigosBusquedaySolicitudes() {
         setSearchResults([]);
         return;
       }
-      const usuarios = await response.json();
+      const pagina = await response.json();
+      const usuarios = Array.isArray(pagina?.contenido) ? pagina.contenido : [];
 
       setSearchResults(usuarios.filter(u => u.id !== currentUser?.id));
     } catch (error) {
@@ -316,10 +320,10 @@ function AmigosBusquedaySolicitudes() {
                 ))
               ) : (
                 <p className="empty-list-message">
-                  {searchTerm ? (
+                  {searchTerm.trim().length >= MIN_CARACTERES_BUSQUEDA ? (
                     'No se encontraron usuarios.'
                   ) : (
-                    'Ingresa un nombre de usuario para buscar.'
+                    'Ingresa al menos 2 caracteres para buscar.'
                   )}
                 </p>
               )}

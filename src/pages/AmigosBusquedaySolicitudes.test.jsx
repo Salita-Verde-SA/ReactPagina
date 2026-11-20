@@ -17,6 +17,8 @@ vi.mock('../context/AuthContext', () => ({
 import { apiFetch } from '../services/api'
 import AmigosBusquedaySolicitudes from './AmigosBusquedaySolicitudes'
 
+const PAGINA_VACIA = { contenido: [], pagina: 0, tamanio: 20, totalElementos: 0, totalPaginas: 0 }
+
 function renderPagina() {
   return render(
     <MemoryRouter initialEntries={['/amigos/busqueda']}>
@@ -31,7 +33,7 @@ describe('AmigosBusquedaySolicitudes: búsqueda en el servidor', () => {
   })
 
   it('llama a /usuarios/buscar con el término codificado (ana p -> ana%20p)', async () => {
-    apiFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve([]) })
+    apiFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve(PAGINA_VACIA) })
     renderPagina()
 
     await userEvent.type(screen.getByPlaceholderText(/Buscar por nombre de usuario/i), 'ana p')
@@ -43,7 +45,7 @@ describe('AmigosBusquedaySolicitudes: búsqueda en el servidor', () => {
   })
 
   it('codifica caracteres especiales (a&b=c)', async () => {
-    apiFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve([]) })
+    apiFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve(PAGINA_VACIA) })
     renderPagina()
 
     await userEvent.type(screen.getByPlaceholderText(/Buscar por nombre de usuario/i), 'a&b')
@@ -57,17 +59,33 @@ describe('AmigosBusquedaySolicitudes: búsqueda en el servidor', () => {
     apiFetch.mockResolvedValue({
       ok: true,
       json: () =>
-        Promise.resolve([
-          { id: 'yo', username: 'yoyo' },
-          { id: 'u2', username: 'otroana' },
-        ]),
+        Promise.resolve({
+          contenido: [
+            { id: 'yo', username: 'yoyo' },
+            { id: 'u2', username: 'otroana' },
+          ],
+          pagina: 0,
+          tamanio: 20,
+          totalElementos: 2,
+          totalPaginas: 1,
+        }),
     })
     renderPagina()
 
-    await userEvent.type(screen.getByPlaceholderText(/Buscar por nombre de usuario/i), 'o')
+    await userEvent.type(screen.getByPlaceholderText(/Buscar por nombre de usuario/i), 'ot')
 
     expect(await screen.findByText('otroana', {}, { timeout: 2000 })).toBeInTheDocument()
     expect(screen.queryByText('yoyo')).not.toBeInTheDocument()
+  })
+
+  it('no consulta al servidor con menos de 2 caracteres', async () => {
+    apiFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve(PAGINA_VACIA) })
+    renderPagina()
+
+    await userEvent.type(screen.getByPlaceholderText(/Buscar por nombre de usuario/i), 'a')
+    await new Promise((r) => setTimeout(r, 800))
+
+    expect(apiFetch.mock.calls.some(([ruta]) => String(ruta).startsWith('/usuarios/buscar'))).toBe(false)
   })
 
   it('si el servidor responde error no rompe y muestra lista vacía', async () => {

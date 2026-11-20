@@ -1,0 +1,113 @@
+/**
+ * Catálogos de la UI: tipos de lugar (con su valor del enum TipoLugar del backend) y géneros/subtipos.
+ * Los ids de género y subtipo son los slugs que guarda y filtra el backend (minúscula, sin tildes).
+ */
+
+export const TIPOS_LUGAR = [
+  'BAR', 'BOLICHE', 'FESTIVAL', 'STAND_UP', 'CONCIERTO', 'TEATRO', 'DEGUSTACION', 'RESTAURANTE',
+  'CENTRO_CULTURAL', 'FERIA', 'CINE_AIRE_LIBRE', 'MUSEO', 'PENA', 'CINE', 'CASINO', 'BODEGA',
+]
+
+
+// Definimos los datos iniciales para las barras laterales
+export const generosData = [
+    { id: 'techno', img: '/img/Generos/TECHNO.jpg', alt: 'Techno', label: 'Techno', type: 'genero' },
+    { id: 'cachengue', img: '/img/Generos/CACHENGUE.jpg', alt: 'Cachengue', label: 'Cachengue', type: 'genero' },
+    { id: 'trap', img: '/img/Generos/TRAP.jpg', alt: 'Trap', label: 'Trap', type: 'genero' },
+    { id: 'reggaeton', img: '/img/Generos/REGUETTON.jpg', alt: 'Reggaeton', label: 'Reggaeton', type: 'genero' },
+    { id: 'rock', img: '/img/Generos/ROCK.jpg', alt: 'Rock', label: 'Rock', type: 'genero' },
+    { id: 'pop', img: '/img/Generos/POP.jpg', alt: 'Pop', label: 'Pop', type: 'genero' },
+    { id: 'electronica', img: '/img/Generos/ELECTRONICA.jpg', alt: 'Electrónica', label: 'Electrónica', type: 'genero' },
+    { id: 'indie', img: '/img/Generos/INDIE.jpg', alt: 'Indie', label: 'Indie', type: 'genero' },
+    { id: 'jazz', img: '/img/Generos/JAZZ.jpg', alt: 'Jazz', label: 'Jazz', type: 'genero' },
+    { id: 'melodico', img: '/img/Generos/MELODICO.jpg', alt: 'Melódico', label: 'Melódico', type: 'genero' },
+    { id: 'rap', img: '/img/Generos/RAP.jpg', alt: 'Rap x Freestyle', label: 'Rap x Freestyle', type: 'genero' },
+    { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', alt: 'Folklore', label: 'Folklore', type: 'genero' },
+];
+
+export const lugaresData = [
+    { id: 'bares', img: '/img/LugaresCont/BAR.jpg', alt: 'Bares', label: 'Bares', tipoLugar: 'BAR', type: 'lugar' },
+    { id: 'boliches', img: '/img/LugaresCont/BOLICHE.jpg', alt: 'Boliche', label: 'Boliches', tipoLugar: 'BOLICHE', type: 'lugar' },
+    { id: 'festivales', img: '/img/LugaresCont/FESTIVAL.jpg', alt: 'Festivales', label: 'Festivales', tipoLugar: 'FESTIVAL', type: 'lugar' },
+    { id: 'standups', img: '/img/LugaresCont/STANDUP.jpg', alt: 'Stand Ups', label: 'Stand Ups', tipoLugar: 'STAND_UP', type: 'lugar' },
+    { id: 'conciertos', img: '/img/LugaresCont/CONCIERTO.jpg', alt: 'Conciertos', label: 'Conciertos', tipoLugar: 'CONCIERTO', type: 'lugar' },
+    { id: 'teatro', img: '/img/LugaresCont/OBRADETEATRO.jpg', alt: 'Obras de Teatro', label: 'Obras de Teatro', tipoLugar: 'TEATRO', type: 'lugar' },
+    { id: 'degustaciones', img: '/img/LugaresCont/DEGUSTACIONES.jpg', alt: 'Degustaciones', label: 'Degustaciones', tipoLugar: 'DEGUSTACION', type: 'lugar' },
+    { id: 'restaurantes', img: '/img/LugaresCont/RESTAURANT.jpg', alt: 'Restaurantes', label: 'Restaurantes', tipoLugar: 'RESTAURANTE', type: 'lugar' },
+    { id: 'centrosculturales', img: '/img/LugaresCont/CENTROCULT.jpg', alt: 'Centros Culturales', label: 'Centros Culturales', tipoLugar: 'CENTRO_CULTURAL', type: 'lugar' },
+    { id: 'ferias', img: '/img/LugaresCont/FERIAS.jpg', alt: 'Ferias', label: 'Ferias', tipoLugar: 'FERIA', type: 'lugar' },
+    { id: 'cineairelibre', img: '/img/LugaresCont/CINEALAIRE.jpg', alt: 'Cine al Aire Libre', label: 'Cine al Aire Libre', tipoLugar: 'CINE_AIRE_LIBRE', type: 'lugar' },
+    { id: 'museos', img: '/img/LugaresCont/MUSEO.jpg', alt: 'Museos', label: 'Museos', tipoLugar: 'MUSEO', type: 'lugar' },
+    { id: 'penas', img: '/img/LugaresCont/PENAS.jpg', alt: 'Peñas', label: 'Peñas', tipoLugar: 'PENA', type: 'lugar' },
+
+    { id: 'cines', img: '/img/LugaresCont/CINE.jpg', alt: 'Cines', label: 'Cines', tipoLugar: 'CINE', type: 'lugar' },
+    { id: 'casinos', img: '/img/LugaresCont/CASINO.jpg', alt: 'Casinos', label: 'Casinos', tipoLugar: 'CASINO', type: 'lugar' },
+    { id: 'bodegas', img: '/img/LugaresCont/BODEGA.jpg', alt: 'Bodegas', label: 'Bodegas', tipoLugar: 'BODEGA', type: 'lugar' },
+];
+
+// Datos para la barra izquierda SEGÚN el lugar seleccionado en la derecha
+export const subtiposPorLugar = {
+    todos: generosData, // Estado inicial
+    bares: [
+        { id: 'cerveceria', img: '/img/Subtipos/cerveceria.jpg', label: 'Cervecería', type: 'subtipo-bar' },
+        { id: 'vinoteca', img: '/img/Subtipos/vinoteca.jpg', label: 'Vinoteca', type: 'subtipo-bar' },
+        // { id: 'tapas', img: '/img/Subtipos/tapas.jpg', label: 'Bar de Tapas', type: 'subtipo-bar' },
+        { id: 'cocteleria', img: '/img/Subtipos/cocteleria.jpg', label: 'Coctelería', type: 'subtipo-bar' },
+    ],
+    boliches: [ // Los géneros musicales originales
+        { id: 'techno', img: '/img/Generos/TECHNO.jpg', label: 'Techno', type: 'subtipo-boliche' },
+        { id: 'cachengue', img: '/img/Generos/CACHENGUE.jpg', label: 'Cachengue', type: 'subtipo-boliche' },
+        { id: 'trap', img: '/img/Generos/TRAP.jpg', label: 'Trap', type: 'subtipo-boliche' },
+        { id: 'reggaeton', img: '/img/Generos/REGUETTON.jpg', label: 'Reggaeton', type: 'subtipo-boliche' },
+        { id: 'electronica', img: '/img/Generos/ELECTRONICA.jpg', label: 'Electrónica', type: 'subtipo-boliche' },
+    ],
+    // Puedes añadir más mapeos aquí para otros lugares si tienen subtipos relevantes
+    // Por ejemplo, para 'degustaciones':
+    degustaciones: [
+        { id: 'vinos', img: '/img/Subtipos/vinos.jpg', label: 'Vinos', type: 'subtipo-degustacion' },
+        { id: 'cervezas', img: '/img/Subtipos/cervezas.jpg', label: 'Cervezas', type: 'subtipo-degustacion' },
+        { id: 'quesos', img: '/img/Subtipos/quesos.jpg', label: 'Quesos', type: 'subtipo-degustacion' },
+    ],
+    restaurantes: [
+        { id: 'parrilla', img: '/img/Subtipos/parrilla.jpg', label: 'Parrilla', type: 'subtipo-restaurante' },
+        { id: 'sushi', img: '/img/Subtipos/sushi.jpg', label: 'Sushi', type: 'subtipo-restaurante' },
+        { id: 'italiana', img: '/img/Subtipos/italiana.jpg', label: 'Italiana', type: 'subtipo-restaurante' },
+        { id: 'mexicana', img: '/img/Subtipos/mexicana.jpg', label: 'Mexicana', type: 'subtipo-restaurante' },
+        { id: 'vegano', img: '/img/Subtipos/vegano.jpg', label: 'Vegano', type: 'subtipo-restaurante' },
+        { id: 'tenedorlibre', img: '/img/Subtipos/tenedorLibre.jpg', label: 'Tenedor Libre', type: 'subtipo-restaurante' },
+    ],
+    penas: [
+        { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', label: 'Folklore', type: 'subtipo-pena' },
+        { id: 'tango', img: '/img/Subtipos/tango.jpg', label: 'Tango', type: 'subtipo-pena' },
+        { id: 'chamame', img: '/img/Subtipos/chamame.jpg', label: 'Chamame', type: 'subtipo-pena' },
+    ],
+    conciertos: [
+        { id: 'rock', img: '/img/Generos/ROCK.jpg', label: 'Rock', type: 'subtipo-concierto' },
+        { id: 'jazz', img: '/img/Generos/JAZZ.jpg', label: 'Jazz', type: 'subtipo-concierto' },
+        { id: 'melodico', img: '/img/Generos/MELODICO.jpg', label: 'Melódico', type: 'subtipo-concierto' },
+        { id: 'pop', img: '/img/Generos/POP.jpg', label: 'Pop', type: 'subtipo-concierto' },
+        { id: 'rap', img: '/img/Generos/RAP.jpg', label: 'Rap x Freestyle', type: 'subtipo-concierto' },
+        { id: 'folklore', img: '/img/Generos/FOLKLORE.jpg', label: 'Folklore', type: 'subtipo-concierto' },
+    ],
+    festivales: [
+        { id: 'techno', img: '/img/Generos/TECHNO.jpg', label: 'Techno', type: 'subtipo-festival' },
+        { id: 'cachengue', img: '/img/Generos/CACHENGUE.jpg', label: 'Cachengue', type: 'subtipo-festival' },
+        { id: 'rock', img: '/img/Generos/ROCK.jpg', label: 'Rock', type: 'subtipo-festival' },
+        { id: 'pop', img: '/img/Generos/POP.jpg', label: 'Pop', type: 'subtipo-festival' },
+        { id: 'electronica', img: '/img/Generos/ELECTRONICA.jpg', label: 'Electrónica', type: 'subtipo-festival' },
+    ],
+    ferias: [
+        { id: 'artesanal', img: '/img/Subtipos/artesanal.jpg', label: 'Artesanal', type: 'subtipo-feria' },
+        { id: 'gastronomica', img: '/img/Subtipos/gastronomica.jpg', label: 'Gastronómica', type: 'subtipo-feria' },
+        { id: 'ropa', img: '/img/Subtipos/feriaderopa.jpg', label: 'Ropa', type: 'subtipo-feria' },
+    ],
+    bodegas: [
+        { id: 'degustacion_vinos', img: '/img/Subtipos/vinos.jpg', label: 'Degustación de Vinos', type: 'subtipo-bodega' },
+        { id: 'visita_guiada', img: '/img/Subtipos/visitaguiada.jpg', label: 'Visita Guiada', type: 'subtipo-bodega' },
+    ],
+};
+
+/** Valor TipoLugar del backend para un id de lugar de la UI (`undefined` para 'todos' o desconocidos). */
+export function tipoLugarDeId(idLugar) {
+  return lugaresData.find((l) => l.id === idLugar)?.tipoLugar
+}
