@@ -534,7 +534,7 @@ body.claro .empty-state-action:hover {
 /* ================================================== */
 /* 6. RESPONSIVENESS                             */
 /* ================================================== */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
     .liked-events-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 15px;

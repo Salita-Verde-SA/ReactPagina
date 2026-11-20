@@ -466,7 +466,7 @@ background: var(--color-surface);
 }
 
 /* --- ESTILOS RESPONSIVOS (MÓVIL Y TABLET) --- */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .profileLayout {
     flex-direction: column;
     padding: 10px;
@@ -546,7 +546,7 @@ background: var(--color-surface);
     width: 100%;
   }
 }
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .profileLayout {
     flex-direction: column;
   }

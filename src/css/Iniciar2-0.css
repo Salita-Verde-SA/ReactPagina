@@ -539,7 +539,7 @@ body.claro .acordeon-panel {
   DISEÑO RESPONSIVE (MEDIA QUERIES - MODIFICADO)
 ================================================================
 */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .banner {
     height: 170px;
     margin-top: 5px;
@@ -599,34 +599,17 @@ body.claro .acordeon-panel {
 
   /*
   ================================================
-        ¡ESTILOS PARA EVENTOS DESTACADOS! (3x2 Carrusel)
+        ¡ESTILOS PARA EVENTOS DESTACADOS! (grilla adaptable)
   ================================================
   */
   .eventos-destacados {
-    /* 1. Contenedor del Carrusel */
     display: grid;
-    grid-auto-flow: column;
-    /* Flujo horizontal */
-    grid-template-rows: repeat(2, auto);
-    /* Crea 2 filas */
-    grid-auto-columns: calc(33.33% - 7px);
-    /* Ancho para 3 columnas visibles */
-    overflow-x: auto;
-    overflow-y: hidden;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    align-items: stretch;
     gap: 10px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
     padding: 10px 5px;
-    /* Padding similar a otros carruseles */
-    scrollbar-width: none;
-    /* Oculta scrollbar Firefox */
-
   }
 
-  .eventos-destacados::-webkit-scrollbar {
-    display: none;
-    /* Oculta scrollbar Webkit */
-  }
 
   /* 2. Tarjetas (verticales, pequeñas) */
   .eventos-destacados .tarjeta-recomendado {
@@ -636,8 +619,6 @@ body.claro .acordeon-panel {
     border-radius: 8px;
     width: 100%;
     /* Ocupa el ancho de la columna del grid */
-    scroll-snap-align: start;
-    /* Alinea al inicio del scroll */
     background-color: rgba(0, 0, 0, 0.2);
     /* Fondo más visible */
   }
@@ -658,7 +639,7 @@ body.claro .acordeon-panel {
   /* 4. Info de la tarjeta */
   .eventos-destacados .tarjeta-recomendado .informacion {
     padding: 5px 0 0 0;
-    font-size: 11px;
+    font-size: 12px;
     /* Aún más pequeña */
     min-height: auto;
     /* Altura automática */
@@ -684,27 +665,18 @@ body.claro .acordeon-panel {
   /* --- Estilos para Recomendados/Amigos (Carrusel Horizontal Simple) --- */
   /* (Estos se mantienen igual) */
   .eventos-recomendados {
-    display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    align-items: stretch;
+    gap: 10px;
     padding: 10px 5px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
   }
 
-  .eventos-recomendados::-webkit-scrollbar {
-    display: none;
-  }
 
   .eventos-recomendados .tarjeta-recomendado {
     flex-direction: row;
-    width: 85%;
-    max-width: 320px;
-    flex-shrink: 0;
+    width: 100%;
     padding: 10px;
-    scroll-snap-align: start;
     background-color: rgba(0, 0, 0, 0.2);
   }
 
@@ -753,38 +725,22 @@ body.claro .acordeon-panel {
   }
 
   .eventos-recomendados .tarjeta-recomendado .circulo-amigos-adicionales {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   /*
   ================================================
-        ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"! (3x3 Carrusel)
+        ¡NUEVOS ESTILOS PARA "LOS MAS LIKEADOS"! (grilla adaptable)
   ================================================
   */
   .eventos-likeados-grid {
-    /* 1. Contenedor del Carrusel (copiado de destacados) */
     display: grid;
-    grid-auto-flow: column;
-    /* Flujo horizontal */
-    grid-template-rows: repeat(3, auto);
-    /* !CAMBIO! Crea 3 filas */
-    grid-auto-columns: calc(33.33% - 7px);
-    /* Ancho para 3 columnas visibles */
-    overflow-x: auto;
-    overflow-y: hidden;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    align-items: stretch;
     gap: 10px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
     padding: 10px 5px;
-    /* Padding similar */
-    scrollbar-width: none;
-    /* Oculta scrollbar Firefox */
   }
 
-  .eventos-likeados-grid::-webkit-scrollbar {
-    display: none;
-    /* Oculta scrollbar Webkit */
-  }
 
   /* 2. Tarjetas (verticales, pequeñas) - (copiado de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado {
@@ -792,7 +748,6 @@ body.claro .acordeon-panel {
     padding: 5px;
     border-radius: 8px;
     width: 100%;
-    scroll-snap-align: start;
     background-color: rgba(0, 0, 0, 0.2);
   }
 
@@ -812,7 +767,7 @@ body.claro .acordeon-panel {
   /* 4. Info de la tarjeta (copiado de destacados) */
   .eventos-likeados-grid .tarjeta-recomendado .informacion {
     padding: 5px 0 0 0;
-    font-size: 11px;
+    font-size: 12px;
     /* Pequeña */
     min-height: auto;
     line-height: 1.3;
@@ -835,7 +790,7 @@ body.claro .acordeon-panel {
 
   .eventos-likeados-grid .tarjeta-recomendado .Contador-de-likes h5,
   .eventos-likeados-grid .tarjeta-recomendado .Contador-de-likes i {
-    font-size: 11px;
+    font-size: 12px;
     /* Pequeño */
   }
 

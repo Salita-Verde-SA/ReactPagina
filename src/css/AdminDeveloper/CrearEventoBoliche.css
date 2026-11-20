@@ -364,7 +364,7 @@ body.claro .form-hint {
 
 
 /* --- RESPONSIVIDAD --- */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .form-grid-layout { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 

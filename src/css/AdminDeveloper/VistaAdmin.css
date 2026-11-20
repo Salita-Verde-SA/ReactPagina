@@ -680,7 +680,7 @@ body.claro .general-admin__btn--info:hover {
 /* --- FIN MODO CLARO: TARJETAS --- */
 
 /* --- RESPONSIVIDAD (BEM) --- */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .general-admin {
     flex-direction: column;
   }

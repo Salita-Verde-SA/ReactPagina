@@ -522,7 +522,7 @@ body.claro .addToCartButton {
   RESPONSIVIDAD
 ==========================================
 */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .eventDetailsHeader {
     grid-template-columns: 1fr; /* Una sola columna */
     text-align: center;
