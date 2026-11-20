@@ -5,6 +5,7 @@ import {
   generosData,
   subtiposPorLugar,
   tipoLugarDeId,
+  todosLosGeneros,
 } from './catalogos'
 
 describe('catalogos', () => {
@@ -35,5 +36,15 @@ describe('catalogos', () => {
     Object.keys(subtiposPorLugar)
       .filter((k) => k !== 'todos')
       .forEach((k) => expect(ids).toContain(k))
+  })
+})
+
+describe('todosLosGeneros', () => {
+  it('junta géneros y subtipos de todos los lugares sin repetir ids', () => {
+    const generos = todosLosGeneros()
+    const ids = generos.map((g) => g.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toEqual(expect.arrayContaining(['techno', 'rock', 'cerveceria', 'sushi', 'folklore']))
+    generos.forEach((g) => expect(g).toEqual({ id: expect.any(String), label: expect.any(String) }))
   })
 })

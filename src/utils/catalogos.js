@@ -111,3 +111,14 @@ export const subtiposPorLugar = {
 export function tipoLugarDeId(idLugar) {
   return lugaresData.find((l) => l.id === idLugar)?.tipoLugar
 }
+
+/** Todos los géneros/subtipos de la UI como `{ id, label }`, sin repetir ids (para selectores de filtro). */
+export function todosLosGeneros() {
+  const vistos = new Map()
+  for (const lista of Object.values(subtiposPorLugar)) {
+    for (const { id, label } of lista) {
+      if (!vistos.has(id)) vistos.set(id, { id, label })
+    }
+  }
+  return [...vistos.values()]
+}

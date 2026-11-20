@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import Header from './Header'
 
 const cambiarLocalidad = vi.fn()
@@ -150,5 +150,68 @@ describe('Header: enlaces del menú móvil', () => {
     expect(separador).toHaveClass('menu-separador')
     expect(separador.getAttribute('style')).toBeNull()
     expect(separador.nextElementSibling).toHaveTextContent('Perfil')
+  })
+})
+
+function Ubicacion() {
+  const { pathname, search } = useLocation()
+  return <output data-testid="ubicacion">{pathname + search}</output>
+}
+
+function renderConUbicacion() {
+  const utils = render(
+    <MemoryRouter initialEntries={['/']}>
+      <Header isDarkMode={true} toggleTheme={toggleTheme} />
+      <Ubicacion />
+    </MemoryRouter>
+  )
+  return utils
+}
+
+describe('Header: buscador', () => {
+  it('es un formulario de búsqueda: enviar "techno" en la barra navega a /buscar?q=techno', async () => {
+    const { container } = renderConUbicacion()
+    const barra = container.querySelector('header form[role="search"]')
+    expect(barra).not.toBeNull()
+    await userEvent.type(within(barra).getByRole('searchbox'), 'techno{Enter}')
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/buscar?q=techno')
+  })
+
+  it('codifica el texto y recorta espacios', async () => {
+    const { container } = renderConUbicacion()
+    const barra = container.querySelector('header form[role="search"]')
+    await userEvent.type(within(barra).getByRole('searchbox'), '  rock & roll {Enter}')
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/buscar?q=rock+%26+roll')
+  })
+
+  it('un texto vacío o solo con espacios no navega', async () => {
+    const { container } = renderConUbicacion()
+    const barra = container.querySelector('header form[role="search"]')
+    const campo = within(barra).getByRole('searchbox')
+    await userEvent.type(campo, '{Enter}')
+    await userEvent.type(campo, '   {Enter}')
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/)
+  })
+
+  it('en el menú móvil navega y cierra el menú', async () => {
+    window.innerWidth = 375
+    const { container } = renderConUbicacion()
+    await userEvent.click(container.querySelector('.menu-hamburguesa'))
+    const menu = document.querySelector('.menu-hamburguesa-contenedor')
+    expect(menu.style.display).toBe('flex')
+    await userEvent.type(within(menu).getByRole('searchbox'), 'techno{Enter}')
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/buscar?q=techno')
+    expect(menu.style.display).toBe('none')
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('en el menú móvil un texto vacío no navega ni cierra el menú', async () => {
+    window.innerWidth = 375
+    const { container } = renderConUbicacion()
+    await userEvent.click(container.querySelector('.menu-hamburguesa'))
+    const menu = document.querySelector('.menu-hamburguesa-contenedor')
+    await userEvent.type(within(menu).getByRole('searchbox'), '{Enter}')
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/)
+    expect(menu.style.display).toBe('flex')
   })
 })

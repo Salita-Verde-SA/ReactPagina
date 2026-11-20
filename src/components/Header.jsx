@@ -30,33 +30,47 @@ function SelectorLocalidad({ isDarkMode, value, localidades, onChange, enMenu = 
   );
 }
 
-/** Campo de búsqueda: en la barra (>= 768 px) o dentro del menú hamburguesa (< 768 px). */
-function CampoBusqueda({ isDarkMode, enMenu = false }) {
+/**
+ * Campo de búsqueda: en la barra (>= 768 px) o dentro del menú hamburguesa (< 768 px).
+ * Formulario controlado: con texto no vacío navega a `/buscar?q=...` y avisa con `onBuscar`.
+ */
+function CampoBusqueda({ isDarkMode, enMenu = false, onBuscar }) {
+  const [texto, setTexto] = useState("");
+  const navigate = useNavigate();
+
+  const enviar = (evento) => {
+    evento.preventDefault();
+    const q = texto.trim();
+    if (!q) return;
+    navigate(`/buscar?${new URLSearchParams({ q }).toString()}`);
+    onBuscar?.();
+  };
+
+  const campo = (
+    <input
+      className={enMenu ? "busqueda-movil" : `barra-busqueda ${isDarkMode ? "" : "claro"}`}
+      type="text"
+      role="searchbox"
+      aria-label="Buscar"
+      placeholder="Buscar"
+      value={texto}
+      onChange={(e) => setTexto(e.target.value)}
+    />
+  );
+
   if (enMenu) {
     return (
-      <div className="busqueda-movil-contenedor">
+      <form role="search" className="busqueda-movil-contenedor" onSubmit={enviar}>
         <i className="busqueda-movil-icono bi bi-search"></i>
-        <input
-          className="busqueda-movil"
-          type="text"
-          role="searchbox"
-          aria-label="Buscar"
-          placeholder="Buscar"
-        />
-      </div>
+        {campo}
+      </form>
     );
   }
   return (
-    <div className="barra-navegacion-centro">
+    <form role="search" className="barra-navegacion-centro" onSubmit={enviar}>
       <i className="lupa bi bi-search"></i>
-      <input
-        className={`barra-busqueda ${isDarkMode ? "" : "claro"}`}
-        type="text"
-        role="searchbox"
-        aria-label="Buscar"
-        placeholder="Buscar"
-      />
-    </div>
+      {campo}
+    </form>
   );
 }
 
@@ -217,7 +231,6 @@ function Header({ isDarkMode, toggleTheme }) {
 
   const handleLocalidadChange = (e) => {
     const nuevaLocalidad = e.target.value;
-    console.log("Cambiando localidad a:", nuevaLocalidad);
     cambiarLocalidad(nuevaLocalidad);
   };
 
@@ -247,9 +260,6 @@ function Header({ isDarkMode, toggleTheme }) {
           setFotoPerfil(fotoUrl);
         };
         img.onerror = () => {
-          console.log(
-            "Error al cargar foto de perfil en header, usando icono por defecto"
-          );
           setFotoPerfil(null); // Usar null para mostrar el icono
         };
         img.src = fotoUrl;
@@ -460,7 +470,7 @@ function Header({ isDarkMode, toggleTheme }) {
             >
               <i className="bi bi-x-lg"></i>
             </button>
-            <CampoBusqueda isDarkMode={isDarkMode} enMenu />
+            <CampoBusqueda isDarkMode={isDarkMode} enMenu onBuscar={closeAllMenus} />
             <div className="menu-controles-movil">
               <SelectorLocalidad
                 isDarkMode={isDarkMode}
