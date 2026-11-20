@@ -994,3 +994,12 @@ body.claro .button:disabled {
     height: 44px;
   }
 }
+
+/* Paso de pago deshabilitado hasta la Fase 4 */
+.contenido-button .nav-proximamente {
+  display: block;
+  font-size: 10px;
+  font-weight: normal;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}

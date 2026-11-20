@@ -594,3 +594,19 @@ body.claro .addToCartButton {
     box-sizing: border-box;
   }
 }
+
+/* Lugar del evento (enlace a /lugar/:id) y estados de carga/404 */
+.eventVenue {
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.eventVenue a,
+.eventPageLayout .estado-consulta a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.locationButton {
+  text-decoration: none;
+}

@@ -1,295 +1,243 @@
-import React, { useState, useContext } from 'react'; // Import useContext
-import { Link } from 'react-router-dom';
-import { ModalContext } from '../context/ModalContext'; // Importa el contexto
+import { useCallback, useContext, useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ModalContext } from '../context/ModalContext'
+import { useAuth } from '../context/AuthContext'
+import { obtenerEvento } from '../services/eventosService'
+import { obtenerLugar } from '../services/lugaresService'
+import { agregar } from '../services/carritoLocal'
+import { useEventos } from '../hooks/useEventos'
+import EstadoConsulta from '../components/EstadoConsulta'
+import { urlPortada, formatearFechaEvento } from '../utils/imagenes'
 
-import '../css/ProfileUser/VistaPrevia.css';
+import '../css/ProfileUser/VistaPrevia.css'
 
-// 1. Definimos los tipos de ticket como un array de objetos
-const ticketTypes = [
-  { id: 'general', name: 'General', price: 20000.00 },
-  { id: 'vip', name: 'VIP', price: 32000.00 },
-];
+const MAX_ENTRADAS = 10
 
-// 2. Helper para formatear moneda (ARS)
-const formatCurrency = (value) => {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    minimumFractionDigits: 2,
-  }).format(value);
-};
+const formatCurrency = (value) =>
+  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2 }).format(value)
 
+/** Opciones de entrada del evento: las reales de `tiposEntrada`, o gratuitas si `cobraEntrada` es falso. */
+function opcionesDeEntrada(evento) {
+  const tipos = Array.isArray(evento.tiposEntrada) ? evento.tiposEntrada : []
+  if (!evento.cobraEntrada) {
+    return (tipos.length ? tipos : [{ nombre: 'General' }]).map((t) => ({ nombre: t.nombre, precio: 0 }))
+  }
+  return tipos.map((t) => ({ nombre: t.nombre, precio: Number(t.precio) || 0 }))
+}
+
+/** Enlace del mapa: `linkUbicacion`, o las coordenadas del lugar; `null` si no hay ninguno. */
+function urlMapa(evento, lugar) {
+  if (evento.linkUbicacion?.trim()) return evento.linkUbicacion.trim()
+  if (Number.isFinite(lugar?.latitud) && Number.isFinite(lugar?.longitud)) {
+    return `https://www.google.com/maps?q=${lugar.latitud},${lugar.longitud}`
+  }
+  return null
+}
+
+/** Otros próximos eventos de la misma localidad (datos reales de la API). */
+function MasEventos({ evento }) {
+  const { datos } = useEventos({ localidad: evento.localidad, orden: 'fecha', size: 5 })
+  const otros = (datos?.contenido ?? []).filter((e) => e.id !== evento.id).slice(0, 4)
+  if (otros.length === 0) return null
+  return (
+    <div className="recommendedEvents">
+      <h2 className="sectionTitle">Más eventos</h2>
+      <div className="eventGrid">
+        {otros.map((otro) => (
+          <Link key={otro.id} to={`/evento/${otro.id}`} className="eventCard">
+            <div className="eventCard__imageContainer">
+              <img src={urlPortada(otro)} alt={otro.titulo} className="eventCard__image" />
+            </div>
+            <div className="eventCard__info">
+              <h4 className="eventCard__title">{otro.titulo}</h4>
+              <p className="eventCard__type">{otro.genero}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 function DetalleEvento() {
-  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
-  // 3. Estado de React para manejar la funcionalidad
-  const [quantity, setQuantity] = useState(1);
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [selectedTicketId, setSelectedTicketId] = useState(ticketTypes[0].id);
+  const { id } = useParams()
+  const { showModal } = useContext(ModalContext)
+  const { autenticado } = useAuth()
+  const navigate = useNavigate()
 
-  // --- NUEVOS ESTADOS PARA FUNCIONALIDAD ---
-  const [isAttending, setIsAttending] = useState(false);
-  // const [shareText, setShareText] = useState('Compartir'); // Ya no es necesario con el modal
-  const [cartButtonText, setCartButtonText] = useState('Agregar al carrito');
-  const [isAddingToCart, setIsAddingToCart] = useState(false); // Para deshabilitar botón
+  const [estado, setEstado] = useState({ evento: null, cargando: true, error: null, noEncontrado: false })
+  const [lugar, setLugar] = useState(null)
+  const [intento, setIntento] = useState(0)
+  const [tipoElegido, setTipoElegido] = useState(null)
+  const [quantity, setQuantity] = useState(1)
 
-  // --- FUNCIONES EXISTENTES ---
-
-  // Funciones para el contador
-  const handleDecrement = () => {
-    setQuantity((prevQuantity) => (prevQuantity > 1 ? prevQuantity - 1 : 1));
-  };
-  const handleIncrement = () => {
-    setQuantity((prevQuantity) => (prevQuantity < 10 ? prevQuantity + 1 : 10)); // Límite de 10
-  };
-  // Función para el botón de favorito
-  const toggleFavorite = () => {
-    const newState = !isFavorite;
-    setIsFavorite(newState);
-    // Modal de confirmación para favorito
-    showModal(
-        newState ? 'Guardado en Favoritos' : 'Eliminado de Favoritos',
-        newState ? 'Este evento ha sido añadido a tu lista de Me Gusta.' : 'Este evento ha sido eliminado de tu lista de Me Gusta.',
-        'info' // o 'success' si prefieres
-    );
-  };
-
-  // 4. --- NUEVAS FUNCIONES PARA BOTONES ---
-
-  // Función para el botón "Asistiré"
-  const toggleAttending = () => {
-    setIsAttending((prev) => !prev);
-    // Opcional: Modal de confirmación para asistencia
-    // showModal(
-    //     !isAttending ? '¡Nos vemos allí!' : 'Asistencia Cancelada',
-    //     !isAttending ? 'Has marcado que asistirás a este evento.' : 'Ya no asistirás a este evento.',
-    //     'info'
-    // );
-  };
-
-  // Función para el botón "Compartir"
-  const handleShare = () => {
-    // Simula copiar al portapapeles
-    navigator.clipboard.writeText(window.location.href)
-      .then(() => {
-        // Reemplaza alert/setShareText con showModal
-        showModal('Enlace Copiado', '¡El enlace del evento ha sido copiado al portapapeles!', 'info');
+  useEffect(() => {
+    const controlador = new AbortController()
+    setEstado({ evento: null, cargando: true, error: null, noEncontrado: false })
+    setLugar(null)
+    obtenerEvento(id, { signal: controlador.signal })
+      .then((evento) => {
+        if (controlador.signal.aborted) return
+        setEstado({ evento, cargando: false, error: null, noEncontrado: false })
+        setTipoElegido(opcionesDeEntrada(evento)[0]?.nombre ?? null)
+        setQuantity(1)
+        if (evento.lugarId) {
+          obtenerLugar(evento.lugarId, { signal: controlador.signal })
+            .then((datos) => !controlador.signal.aborted && setLugar(datos))
+            .catch(() => {}) // el lugar es opcional: sin él solo se pierden coordenadas y nombre
+        }
       })
-      .catch(err => {
-        console.error('Error al copiar: ', err);
-        // Modal de error si falla la copia
-        showModal('Error al Copiar', 'No se pudo copiar el enlace automáticamente.', 'error');
-      });
-  };
+      .catch((error) => {
+        if (controlador.signal.aborted || error?.name === 'AbortError') return
+        const noEncontrado = error?.status === 404
+        setEstado({
+          evento: null,
+          cargando: false,
+          noEncontrado,
+          error: noEncontrado ? null : error?.message || 'No se pudo cargar el evento',
+        })
+      })
+    return () => controlador.abort()
+  }, [id, intento])
 
-  // Función para el botón "Ubicación"
-  const handleLocationClick = () => {
-    // URL de ejemplo para Complejo Art Media
-    const mapUrl = "https://maps.app.goo.gl/TUqN5kQfLxGKeGCJ9"; // URL real de ejemplo
-    // Abre en una nueva pestaña
-    window.open(mapUrl, '_blank', 'noopener,noreferrer');
-  };
+  const reintentar = useCallback(() => setIntento((n) => n + 1), [])
 
-  // Función para el botón "Agregar al carrito"
+  const { evento, cargando, error, noEncontrado } = estado
+
+  if (cargando || error) {
+    return (
+      <div className="eventPageLayout">
+        <EstadoConsulta cargando={cargando} error={error} onReintentar={reintentar} textoCarga="Cargando evento…" />
+      </div>
+    )
+  }
+
+  if (noEncontrado || !evento) {
+    return (
+      <div className="eventPageLayout">
+        <div className="estado-consulta">
+          <p>Evento no encontrado</p>
+          <Link to="/">Volver al inicio</Link>
+        </div>
+      </div>
+    )
+  }
+
+  const opciones = opcionesDeEntrada(evento)
+  const seleccionada = opciones.find((o) => o.nombre === tipoElegido)
+  const gratis = !evento.cobraEntrada
+  const totalPrice = seleccionada ? seleccionada.precio * quantity : 0
+  const mapa = urlMapa(evento, lugar)
+  const nombreLugar = lugar?.nombre || evento.lugarNombre
+
+  const handleDecrement = () => setQuantity((q) => Math.max(1, q - 1))
+  const handleIncrement = () => setQuantity((q) => Math.min(MAX_ENTRADAS, q + 1))
+
+  const handleShare = () => {
+    navigator.clipboard
+      .writeText(window.location.href)
+      .then(() => showModal('Enlace Copiado', '¡El enlace del evento ha sido copiado al portapapeles!', 'info'))
+      .catch(() => showModal('Error al Copiar', 'No se pudo copiar el enlace automáticamente.', 'error'))
+  }
+
   const handleAddToCart = () => {
-    // Evita doble clic mientras se procesa
-    if (isAddingToCart) return;
-
-    setIsAddingToCart(true); // Deshabilita botón
-    setCartButtonText('Agregando...'); // Cambia texto
-
-    const itemToAdd = {
-      id: Date.now(), // Simulación de ID único
-      evento: 'WABI', // Nombre del evento
-      ticket: selectedTicket,
-      quantity: quantity,
-      total: totalPrice,
-    };
-
-    // 1. Muestra en la consola lo que se "compró"
-    console.log('Agregado al carrito:', itemToAdd);
-
-    // 2. Simulación de UX con Modal
-    // Simula una pequeña demora (ej: llamada API)
-    setTimeout(() => {
-        showModal(
-            '¡Agregado al Carrito!',
-            `${quantity} x ${selectedTicket.name} para WABI añadido correctamente.`,
-            'success'
-        );
-
-        // 3. Resetea después de mostrar el modal y un tiempo adicional
-        setCartButtonText('Agregar al carrito');
-        setIsAddingToCart(false); // Rehabilita botón
-        // Opcional: resetear estado
-        setQuantity(1);
-        setSelectedTicketId(ticketTypes[0].id);
-    }, 500); // Pequeña demora simulada
-  };
-
-
-  // 5. Cálculos dinámicos (sin cambios)
-  const selectedTicket = ticketTypes.find(t => t.id === selectedTicketId);
-  const totalPrice = selectedTicket ? selectedTicket.price * quantity : 0;
+    if (!autenticado) {
+      navigate(`/login?redirect=/evento/${evento.id}`)
+      return
+    }
+    if (!seleccionada) return
+    agregar({ publicacionId: evento.id, tipoEntrada: seleccionada.nombre, cantidad: quantity })
+    showModal(
+      '¡Agregado al Carrito!',
+      `${quantity} x ${seleccionada.nombre} para ${evento.titulo} añadido correctamente.`,
+      'success'
+    )
+    setQuantity(1)
+  }
 
   return (
-    <>
-      <div className="eventPageLayout">
-
-        <div className="eventDetailsHeader">
-          <div className="eventImageContainer">
-            <img src="img/img-eventos/fiesta.jpg" alt="Evento Wabi" className="eventBannerImage" />
-            <div className="eventImageOverlay">
-              <div className="attendeeCounter">
-                <i className="fa-solid fa-users"></i>
-                {/* Suma 1 si el usuario asiste */}
-                <span>{12 + (isAttending ? 1 : 0)} Asistentes</span>
-              </div>
-              {/* BOTÓN "ASISTIRÉ" CON FUNCIONALIDAD */}
-              <button
-                className={`assistButton ${isAttending ? 'active' : ''}`}
-                onClick={toggleAttending}
-              >
-                <i className={`fa-solid ${isAttending ? 'fa-user-check' : 'fa-user-plus'}`}></i> {isAttending ? 'Asistiendo' : 'Asistiré'}
-              </button>
-            </div>
-          </div>
-
-          <div className="eventInfoContainer">
-            <div className="eventActionButtons">
-              {/* BOTÓN "FAVORITO" CON FUNCIONALIDAD */}
-              <button
-                className={`actionButton ${isFavorite ? 'active' : ''}`}
-                onClick={toggleFavorite}
-              >
-                {isFavorite ? 'Guardado' : 'Favorito'}
-                <i className={`fa-star ${isFavorite ? 'fa-solid' : 'fa-regular'}`}></i>
-              </button>
-              {/* BOTÓN "COMPARTIR" CON FUNCIONALIDAD */}
-              <button className="actionButton" onClick={handleShare}>
-                 Compartir <i className="fa-solid fa-share-nodes"></i>
-              </button>
-            </div>
-
-            <h1>WABI</h1>
-
-            <div className="eventTimeInfo">
-              <p><strong>VIERNES 22, Agosto</strong></p>
-              <p><strong>Horario: 22:05hs</strong></p>
-            </div>
-
-            {/* BOTÓN "UBICACIÓN" CON FUNCIONALIDAD */}
-            <button className="locationButton" onClick={handleLocationClick}>
-              <i className="fa-solid fa-location-dot"></i> Complejo Art Media, CABA
-            </button>
-
-            <div className="eventDescription">
-              <p><strong>Descripción:</strong></p>
-              <p>
-                WABI no es solo una fiesta, es una experiencia audiovisual inmersiva.
-                Sumérgete en una noche donde los ritmos vanguardistas del techno melódico
-                y el house progresivo se fusionan con instalaciones de arte visual en tiempo real.
-                Prepárate para un viaje sensorial único en el corazón de la ciudad.
-              </p>
-              <p>Lineup: DJ Stellar, VJ Synapse (Special Guest). Código de vestimenta: Neo-futurista.</p>
-            </div>
-
-            <div className="ticketSelection">
-              <h3>Seleccione los tickets</h3>
-
-              <div className="ticketOptions">
-                <div className="ticketTypeSelector">
-                  {ticketTypes.map((ticket) => (
-                    <button
-                      key={ticket.id}
-                      className={`ticketOptionButton ${selectedTicketId === ticket.id ? 'active' : ''}`}
-                      onClick={() => setSelectedTicketId(ticket.id)}
-                    >
-                      <span className="ticketName">{ticket.name}</span>
-                      <span className="ticketPrice">{formatCurrency(ticket.price)}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="ticketQuantity">
-                  <span>Cantidad:</span>
-                  <div className="quantityCounter">
-                    {/* Botones deshabilitados condicionalmente */}
-                    <button className="counterButton" onClick={handleDecrement} disabled={quantity <= 1}>-</button>
-                    <span className="counterValue">{quantity}</span>
-                    <button className="counterButton" onClick={handleIncrement} disabled={quantity >= 10}>+</button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="cartActions">
-                <div className="totalPriceContainer">
-                  <span className="totalLabel">Total:</span>
-                  <span className="totalAmount">{formatCurrency(totalPrice)}</span>
-                </div>
-                {/* BOTÓN "AGREGAR AL CARRITO" CON FUNCIONALIDAD */}
-                <button
-                  className="addToCartButton"
-                  onClick={handleAddToCart}
-                  disabled={isAddingToCart} // Deshabilita durante la "carga"
-                >
-                  <i className="fa-solid fa-cart-shopping"></i> {cartButtonText}
-                </button>
-              </div>
-            </div>
-          </div>
+    <div className="eventPageLayout">
+      <div className="eventDetailsHeader">
+        <div className="eventImageContainer">
+          <img src={urlPortada(evento)} alt={evento.titulo} className="eventBannerImage" />
         </div>
 
-        {/* Sección de Eventos Recomendados */}
-        <div className="recommendedEvents">
-          <h2 className="sectionTitle">Eventos Recomendados</h2>
+        <div className="eventInfoContainer">
+          <div className="eventActionButtons">
+            <button className="actionButton" onClick={handleShare}>
+              Compartir <i className="fa-solid fa-share-nodes"></i>
+            </button>
+          </div>
 
-          <div className="eventGrid">
-            {/* ... tus tarjetas de evento ... */}
-            <Link to="/vista-previa/otro-id-1" className="eventCard"> {/* Usa Link aquí */}
-              <div className="eventCard__imageContainer">
-                <img src="img/img-eventos/image 24.png" alt="Showman" className="eventCard__image" />
-              </div>
-              <div className="eventCard__info">
-                <h4 className="eventCard__title">Showman</h4>
-                <p className="eventCard__type">Comedia</p>
-              </div>
-            </Link>
+          <h1>{evento.titulo}</h1>
 
-            <Link to="/vista-previa/otro-id-2" className="eventCard"> {/* Usa Link aquí */}
-              <div className="eventCard__imageContainer">
-                <img src="img/img-eventos/image 1.png" alt="Otro Evento" className="eventCard__image" /> {/* Imagen diferente */}
-              </div>
-              <div className="eventCard__info">
-                <h4 className="eventCard__title">Otro Evento</h4>
-                <p className="eventCard__type">Música</p>
-              </div>
-            </Link>
+          <div className="eventTimeInfo">
+            <p><strong>{formatearFechaEvento(evento.fechaEvento)}</strong></p>
+            {evento.horaEvento && <p><strong>Horario: {evento.horaEvento}hs</strong></p>}
+            {evento.verificacionEdad && evento.edadMinima > 0 && <p><strong>Edad mínima: +{evento.edadMinima}</strong></p>}
+          </div>
 
-            <Link to="/vista-previa/otro-id-3" className="eventCard"> {/* Usa Link aquí */}
-              <div className="eventCard__imageContainer">
-                <img src="img/img-eventos/image 15.png" alt="Evento 3" className="eventCard__image" /> {/* Imagen diferente */}
-              </div>
-              <div className="eventCard__info">
-                <h4 className="eventCard__title">Evento 3</h4>
-                <p className="eventCard__type">Fiesta</p>
-              </div>
-            </Link>
+          {nombreLugar && (
+            <p className="eventVenue">
+              <i className="fa-solid fa-location-dot"></i>{' '}
+              {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
+            </p>
+          )}
 
-            <Link to="/vista-previa/otro-id-4" className="eventCard"> {/* Usa Link aquí */}
-              <div className="eventCard__imageContainer">
-                <img src="img/img-eventos/image 26.png" alt="Evento 4" className="eventCard__image" /> {/* Imagen diferente */}
+          {mapa && (
+            <a className="locationButton" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación en el mapa">
+              <i className="fa-solid fa-location-dot"></i> Ver ubicación
+            </a>
+          )}
+
+          <div className="eventDescription">
+            <p><strong>Descripción:</strong></p>
+            <p>{evento.contenido}</p>
+          </div>
+
+          <div className="ticketSelection">
+            <h3>Seleccione los tickets</h3>
+
+            <div className="ticketOptions">
+              <div className="ticketTypeSelector">
+                {opciones.map((ticket) => (
+                  <button
+                    key={ticket.nombre}
+                    className={`ticketOptionButton ${tipoElegido === ticket.nombre ? 'active' : ''}`}
+                    onClick={() => setTipoElegido(ticket.nombre)}
+                  >
+                    <span className="ticketName">{ticket.nombre}</span>
+                    <span className="ticketPrice">{gratis ? 'Gratis' : formatCurrency(ticket.precio)}</span>
+                  </button>
+                ))}
               </div>
-              <div className="eventCard__info">
-                <h4 className="eventCard__title">Evento 4</h4>
-                <p className="eventCard__type">Concierto</p>
+
+              <div className="ticketQuantity">
+                <span>Cantidad:</span>
+                <div className="quantityCounter">
+                  <button className="counterButton" onClick={handleDecrement} disabled={quantity <= 1}>-</button>
+                  <span className="counterValue">{quantity}</span>
+                  <button className="counterButton" onClick={handleIncrement} disabled={quantity >= MAX_ENTRADAS}>+</button>
+                </div>
               </div>
-            </Link>
+            </div>
+
+            <div className="cartActions">
+              <div className="totalPriceContainer">
+                <span className="totalLabel">Total:</span>
+                <span className="totalAmount">{gratis ? 'Gratis' : formatCurrency(totalPrice)}</span>
+              </div>
+              <button className="addToCartButton" onClick={handleAddToCart} disabled={!seleccionada}>
+                <i className="fa-solid fa-cart-shopping"></i> Agregar al carrito
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </>
-  );
+
+      <MasEventos evento={evento} />
+    </div>
+  )
 }
 
-export default DetalleEvento;
+export default DetalleEvento
