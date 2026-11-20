@@ -570,7 +570,6 @@ body.claro .formulario-tarjeta input {
   border-color: #ccc;
 }
 .formulario-tarjeta input:focus {
-    outline: none;
     border-color: #00c853; /* Borde verde al enfocar */
 }
 
@@ -664,7 +663,6 @@ body.claro .campo input, body.claro .campo textarea {
   border-color: #ccc;
 }
 .campo input:focus, .campo textarea:focus {
-    outline: none;
     border-color: #00c853;
 }
 
@@ -912,4 +910,79 @@ body.claro #resumen-confirmacion hr {
 body.claro .mp-brick-box {
   background-color: rgba(0,0,0,0.05);
   border-color: #ddd;
+}
+
+/* --- FOCO VISIBLE (reemplaza outline: none) --- */
+.formulario-tarjeta input:focus:not(:focus-visible),
+.campo input:focus:not(:focus-visible),
+.campo textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.formulario-tarjeta input:focus-visible,
+.campo input:focus-visible,
+.campo textarea:focus-visible,
+.button:focus-visible,
+.boton-siguiente:focus-visible,
+.pagar:focus-visible,
+.button-enviar:focus-visible,
+.metodo-pago-btn:focus-visible {
+  outline: 2px solid #00c853; /* 8.5:1 sobre fondo oscuro */
+  outline-offset: 2px;
+}
+
+body.claro .formulario-tarjeta input:focus-visible,
+body.claro .campo input:focus-visible,
+body.claro .campo textarea:focus-visible,
+body.claro .button:focus-visible,
+body.claro .boton-siguiente:focus-visible,
+body.claro .pagar:focus-visible,
+body.claro .button-enviar:focus-visible,
+body.claro .metodo-pago-btn:focus-visible {
+  outline-color: #007a33; /* 5:1 sobre fondo claro */
+}
+
+/* --- STEPPER: pasos inactivos con contraste >= 3:1 (colores locales) --- */
+.button:disabled {
+  color: #9a9a9a; /* sobre #2a2a2a: 5.2:1 */
+  opacity: 1;
+}
+
+body.claro .button:disabled {
+  color: #5f5f5f; /* sobre #e0e0e0: 4.8:1 */
+}
+
+/* --- STEPPER COMPACTO (< 1024): una sola fila de 4 pasos --- */
+@media (max-width: 1023px) {
+  .contenedor-botones {
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+
+  .nav-buttons {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .nav-buttons .button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 2px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-buttons .contenido-button {
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+}
+
+/* Móvil (< 768): etiquetas de 12 px para que quepan los 4 pasos en 320 px */
+@media (max-width: 767px) {
+  .nav-buttons .button {
+    font-size: 12px;
+  }
 }
