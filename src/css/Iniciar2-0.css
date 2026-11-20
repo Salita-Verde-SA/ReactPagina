@@ -1015,3 +1015,47 @@ body.claro .buscador-principal:focus-visible {
     min-height: 44px;
   }
 }
+
+/* --- MÓVIL: grillas de tarjetas como carrusel de bloques 2×2 ---
+   Destacados y "Los más likeados": 4 tarjetas chicas visibles (2 columnas × 2 filas)
+   y se desliza hacia el costado para ver más. Los carruseles de tarjetas horizontales
+   (.eventos-recomendados: Recomendados / Amigos irán) NO se tocan. */
+@media (max-width: 767px) {
+  .eventos-destacados,
+  .eventos-likeados-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    /* 2 columnas visibles; el resto queda a la derecha para deslizar */
+    grid-auto-columns: calc((100% - 10px) / 2);
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    min-width: 0;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .eventos-destacados::-webkit-scrollbar,
+  .eventos-likeados-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .eventos-destacados .tarjeta-recomendado,
+  .eventos-likeados-grid .tarjeta-recomendado {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  /* Cada 2 columnas = un "bloque" de 4 tarjetas: el snap se detiene al inicio de cada bloque */
+  .eventos-destacados .tarjeta-recomendado:nth-child(4n + 3),
+  .eventos-destacados .tarjeta-recomendado:nth-child(4n + 4),
+  .eventos-likeados-grid .tarjeta-recomendado:nth-child(4n + 3),
+  .eventos-likeados-grid .tarjeta-recomendado:nth-child(4n + 4) {
+    scroll-snap-align: none;
+  }
+}
