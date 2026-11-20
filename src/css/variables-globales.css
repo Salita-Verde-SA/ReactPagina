@@ -14,3 +14,18 @@
     --color-degradado-azul-claro: #979797; /* <-- AÑADE ESTA LÍNEA */
 
 }
+
+/* ------------------------------------------------------------------
+   BREAKPOINTS ESTÁNDAR: 480 / 768 / 1024 px
+   CSS no admite var() dentro de @media, así que las custom properties
+   de abajo son solo de referencia: en las @media escribir el valor literal.
+   - Móvil chico: max-width: 480px (o 479px si no debe solaparse con min-width: 480px)
+   - Tablet:      max-width: 768px / min-width: 768px (rango móvil exacto: max-width: 767px)
+   - Desktop:     max-width: 1024px / min-width: 1024px (rango inferior exacto: max-width: 1023px)
+   Mismo conjunto en JS: src/utils/breakpoints.js
+   ------------------------------------------------------------------ */
+:root {
+    --bp-sm: 480px;
+    --bp-md: 768px;
+    --bp-lg: 1024px;
+}

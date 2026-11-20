@@ -708,7 +708,7 @@ body.claro .admin-panel__scan-container {
 }
 
 /* --- RESPONSIVIDAD (BEM) --- */
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .admin-panel {
     flex-direction: column;
   }

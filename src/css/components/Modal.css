@@ -155,7 +155,7 @@ body.claro .custom-modal-cancel-button:hover {
 
 
 /* Responsive */
-@media (max-width: 600px) {
+@media (max-width: 480px) {
   .custom-modal-content {
     max-width: 90%;
   }

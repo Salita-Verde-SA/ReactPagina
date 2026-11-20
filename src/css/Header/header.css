@@ -283,32 +283,32 @@ input:checked+.deslizador:before {
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .barra-navegacion-centro .barra-busqueda {
     width: 400px;
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1024px) {
   .barra-navegacion-centro .barra-busqueda {
     width: 300px;
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1024px) {
   .barra-navegacion-centro .barra-busqueda {
     width: 200px;
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   .barra-navegacion-centro .barra-busqueda {
     width: 100px;
   }
 
 }
 
-@media (min-width: 800px) {
+@media (min-width: 768px) {
 
   /* Desactivar el menú hamburguesa */
   .menu-hamburguesa {
@@ -338,7 +338,7 @@ se pase a interfaz de teléfono
  */
 
 /* Interfaz móvil a partir de 800px */
-@media (max-width: 800px) {
+@media (max-width: 767px) {
 
   /* Ocultar elementos del header en modo móvil */
   .barra-navegacion-centro .barra-busqueda,
@@ -939,7 +939,7 @@ body.claro .ver-todas:hover {
 
 /* --- RESPONSIVIDAD MÓVIL PARA NOTIFICACIONES --- */
 
-@media (max-width: 800px) {
+@media (max-width: 767px) {
 
   header {
     padding-left: 6px;  /* Reduce el espacio izquierdo */

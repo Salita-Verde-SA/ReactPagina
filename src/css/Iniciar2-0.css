@@ -539,7 +539,7 @@ body.claro .acordeon-panel {
   DISEÑO RESPONSIVE (MEDIA QUERIES - MODIFICADO)
 ================================================================
 */
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
   .banner {
     height: 170px;
     margin-top: 5px;

@@ -686,7 +686,7 @@ body.claro .empty-list-message {
   }
 
   /* --- REGLAS PARA MÓVIL MUY PEQUEÑO (botones solo-ícono) --- */
-  @media (max-width: 400px) {
+  @media (max-width: 480px) {
     .action-buttons {
       gap: 8px;
     }

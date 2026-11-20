@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLocalidad } from "../context/LocalidadContext";
 import "../css/variables-globales.css";
 import { construirUrl } from '../services/api';
+import { esMovil } from "../utils/breakpoints";
 
 function Header({ isDarkMode, toggleTheme }) {
   const { usuario, autenticado, logout } = useAuth();
@@ -80,7 +81,7 @@ function Header({ isDarkMode, toggleTheme }) {
 
   const toggleNotificationPanel = (event) => {
     event.stopPropagation();
-    if (typeof window !== "undefined" && window.innerWidth <= 800) {
+    if (typeof window !== "undefined" && esMovil()) {
       setIsUserMenuVisible(false);
       setIsMobileMenuVisible(false);
       setIsNotificationPanelVisible(false);
@@ -110,7 +111,7 @@ function Header({ isDarkMode, toggleTheme }) {
       }
     };
     const handleResize = () => {
-      if (window.innerWidth > 800 && isMobileMenuVisible) {
+      if (!esMovil() && isMobileMenuVisible) {
         toggleMobileMenu();
       }
     };
