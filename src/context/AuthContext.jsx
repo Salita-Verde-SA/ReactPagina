@@ -3,6 +3,22 @@ import { apiFetch } from '../services/api';
 
 const AuthContext = createContext();
 
+/** Lee el mensaje de error del backend (`{mensaje}`); si no es JSON usa el texto o el valor por defecto. */
+async function leerMensajeError(response, porDefecto) {
+  try {
+    const texto = await response.text();
+    if (!texto) return porDefecto;
+    try {
+      const datos = JSON.parse(texto);
+      return datos?.mensaje || porDefecto;
+    } catch {
+      return texto;
+    }
+  } catch {
+    return porDefecto;
+  }
+}
+
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -80,21 +96,21 @@ export function AuthProvider({ children }) {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
         return {
           exito: false,
-          mensaje: errorText || 'Error al registrar usuario'
+          mensaje: await leerMensajeError(response, 'Error al registrar usuario')
         };
       }
 
-      const usuarioCreado = await response.json();
+      // La respuesta es { usuario, mensaje }: el usuario autenticado es solo el campo `usuario`
+      const data = await response.json();
       
-      setUsuario(usuarioCreado);
+      setUsuario(data.usuario);
       setAutenticado(true);
       
       return {
         exito: true,
-        usuario: usuarioCreado
+        usuario: data.usuario
       };
     } catch (error) {
       console.error('Error en registro:', error);
@@ -118,18 +134,16 @@ export function AuthProvider({ children }) {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
         return {
           exito: false,
-          mensaje: errorText || 'Error al registrar administrador'
+          mensaje: await leerMensajeError(response, 'Error al registrar administrador')
         };
       }
 
       const resultado = await response.json();
       
-      // Ahora resultado contiene: usuario, administrador y lugarPrincipal
-      setUsuario(resultado.usuario);
-      setAutenticado(true);
+      // resultado.usuario solo trae ids; se recarga el usuario completo (con roles) desde /auth/validate
+      await validarSesion();
       
       return {
         exito: true,
@@ -348,7 +362,8 @@ export function AuthProvider({ children }) {
         login,
         logout,
         register,
-        registerAdmin, // <-- AÑADIR ESTA FUNCIÓN
+        registerAdmin,
+        validarSesion,
         actualizarFotoPerfil,
         cambiarContrasena,
         deshabilitarCuenta,

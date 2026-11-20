@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ModalContext } from '../App';
 import '../css/AdminDeveloper/CrearEventoBoliche.css';
 import { apiFetch } from '../services/api';
+import { esGerente } from '../utils/roles';
 
 // --- NUEVO: Lista de géneros de portada (pantalla de inicio) ---
 const GENEROS_TODOS = [
@@ -79,16 +80,14 @@ function CrearEventoBoliche() {
         const meRes = await apiFetch('/auth/me', { credentials: 'include' });
         if (!meRes.ok) throw new Error('No autenticado');
         const me = await meRes.json();
-        const isAdmin = Array.isArray(me.roles) ? me.roles.includes('ADMIN') : (me.rol === 'ADMIN');
-        if (!isAdmin) {
-          showModal('Acceso restringido', 'Solo administradores pueden crear eventos.', 'error');
+        if (!esGerente(me)) {
+          showModal('Acceso restringido', 'Solo gerentes de un lugar pueden crear eventos.', 'error');
           navigate('/vista-admin-boliche');
           return;
         }
         setAuthUser(me);
 
-        const adminId = me.id;
-        const lugaresRes = await apiFetch(`/lugares/administrador/${adminId}`, { credentials: 'include' });
+        const lugaresRes = await apiFetch(`/lugares/administrador/${me.administradorId}`, { credentials: 'include' });
         if (lugaresRes.ok) {
           const lugares = await lugaresRes.json();
           setLugaresVerificados((lugares || []).filter(l => l.verificado));
@@ -265,7 +264,7 @@ function CrearEventoBoliche() {
         if (!authUser?.id) { throw new Error('Usuario no encontrado'); }
 
         const payload = {
-          publicadorId: authUser.id,
+          publicadorId: authUser.administradorId,
           lugarId: formData.idLugarSeleccionado,
           titulo: formData.titulo,
           contenido: formData.descripcion,

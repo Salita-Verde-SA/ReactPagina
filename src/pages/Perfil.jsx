@@ -8,6 +8,7 @@ import ProfilePicModal from '../components/ProfilePicModal.jsx';
 import '../css/ProfileUser/ProfilePicModal.css';
 import '../css/ProfileUser/Perfil.css';
 import { construirUrl } from '../services/api';
+import { esGerente } from '../utils/roles';
 
 // --- DATOS (LOS MISMOS QUE TENÍAS) ---
 const favoritePlaces = [
@@ -211,14 +212,8 @@ function Perfil() {
     }
   };
 
-  // Bandera robusta para detectar administrador (múltiples posibles campos)
-  const esAdmin = Boolean(
-    usuario?.admin ||
-    usuario?.esAdmin ||
-    usuario?.rol === 'ADMIN' ||
-    usuario?.administradorId ||
-    (Array.isArray(usuario?.roles) && usuario.roles.includes('ADMIN'))
-  );
+  // Badge de administrador (boliche): se muestra a los gerentes de lugar
+  const mostrarBadgeAdmin = esGerente(usuario);
 
   return (
     <div className="profileLayout">
@@ -294,7 +289,7 @@ function Perfil() {
                     title="Editar nombre"
                   ></i>
                   {/* NUEVO: Chip de Administrador */}
-                  {esAdmin && (
+                  {mostrarBadgeAdmin && (
                     <span className="admin-badge">
                       <i className="bi bi-shield-check-fill"></i> Administrador
                     </span>

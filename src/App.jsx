@@ -9,6 +9,7 @@ import {
 
 // Importa el nuevo hook y el componente Modal
 import { useModal } from "./hooks/useModal";
+import { esAdmin } from "./utils/roles";
 import Modal from "./components/Modal";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -125,7 +126,7 @@ const ProtectedRoute = ({ children }) => {
 };
 
 // Nuevo componente de protección para administradores
-const AdminRoute = ({ children }) => {
+export const AdminRoute = ({ children }) => {
   const { usuario, autenticado, cargando } = useAuth();
 
   if (cargando) {
@@ -140,7 +141,7 @@ const AdminRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (!usuario?.admin) {
+  if (!esAdmin(usuario)) {
     return <Navigate to="/" replace />;
   }
 

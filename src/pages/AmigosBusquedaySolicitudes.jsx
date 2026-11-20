@@ -127,17 +127,17 @@ function AmigosBusquedaySolicitudes() {
 
     setIsSearching(true);
     try {
-      const response = await apiFetch('/usuarios', {
+      // La búsqueda se resuelve en el servidor (máx. 20, solo vista pública, sin descargar todos los usuarios)
+      const response = await apiFetch(`/usuarios/buscar?q=${encodeURIComponent(termino.trim())}`, {
         credentials: 'include'
       });
+      if (!response.ok) {
+        setSearchResults([]);
+        return;
+      }
       const usuarios = await response.json();
 
-      const resultados = usuarios.filter(u =>
-        u.username.toLowerCase().includes(termino.toLowerCase()) &&
-        u.id !== currentUser?.id
-      );
-
-      setSearchResults(resultados);
+      setSearchResults(usuarios.filter(u => u.id !== currentUser?.id));
     } catch (error) {
       console.error('Error al buscar usuarios:', error);
       setSearchResults([]);

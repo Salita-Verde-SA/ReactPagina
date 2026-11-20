@@ -6,6 +6,7 @@ import { useLocalidad } from "../context/LocalidadContext";
 import "../css/variables-globales.css";
 import { construirUrl } from '../services/api';
 import { esMovil } from "../utils/breakpoints";
+import { esAdmin, esGerente } from "../utils/roles";
 
 /** Selector de Localidad: se usa en la barra (>= 768 px) y dentro del menú hamburguesa (< 768 px). */
 function SelectorLocalidad({ isDarkMode, value, localidades, onChange, enMenu = false }) {
@@ -388,7 +389,7 @@ function Header({ isDarkMode, toggleTheme }) {
                       <i className="bi bi-gear"></i> Configuración
                     </Link>
                   </li>
-                  {usuario.admin && (
+                  {esGerente(usuario) && (
                     <>
                       <Link
                         to="/vista-admin-boliche"
@@ -397,6 +398,19 @@ function Header({ isDarkMode, toggleTheme }) {
                       >
                         <i className="bi bi-building-gear"></i>
                         <span>Panel de Administrador</span>
+                      </Link>
+                      <div className="dropdown-divider"></div>
+                    </>
+                  )}
+                  {esAdmin(usuario) && (
+                    <>
+                      <Link
+                        to="/vista-administrador"
+                        className="dropdown-item"
+                        onClick={closeAllMenus}
+                      >
+                        <i className="bi bi-building-gear"></i>
+                        <span>Administrar plataforma</span>
                       </Link>
                       <div className="dropdown-divider"></div>
                     </>
@@ -498,13 +512,22 @@ function Header({ isDarkMode, toggleTheme }) {
                 >
                   Configuración
                 </Link>
-                {usuario.admin && (
+                {esGerente(usuario) && (
                   <Link
                     to="/vista-admin-boliche"
                     className="menu-item"
                     onClick={closeAllMenus}
                   >
                     Administrar eventos
+                  </Link>
+                )}
+                {esAdmin(usuario) && (
+                  <Link
+                    to="/vista-administrador"
+                    className="menu-item"
+                    onClick={closeAllMenus}
+                  >
+                    Administrar plataforma
                   </Link>
                 )}
                 <a

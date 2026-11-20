@@ -6,6 +6,7 @@ import { UserService } from '../services/UserService'; // Import the new service
 
 import '../css/ProfileUser/Perfil.css'; // Este CSS ya tiene los estilos del admin-badge
 import { apiFetch, construirUrl } from '../services/api';
+import { esGerente } from '../utils/roles';
 
 // --- DATOS MOCK (Simulados para diferentes usuarios) ---
 const mockUserData = {
@@ -99,14 +100,8 @@ function UserProfile() {
           favoritePlaces: [],
           pinnedActivity: [],
           recentActivity: [],
-          // NUEVO: bandera admin derivada de varios posibles campos del backend
-          admin: Boolean(
-            userData.admin ||
-            userData.esAdmin ||
-            userData.rol === 'ADMIN' ||
-            userData.administradorId ||
-            (Array.isArray(userData.roles) && userData.roles.includes('ADMIN'))
-          )
+          // Gerente de un lugar (badge "Administrador"), según el array roles
+          esGerente: esGerente(userData)
         };
 
         setProfileData(formattedData);
@@ -261,7 +256,7 @@ function UserProfile() {
               <div className="profileInfo__nameDisplay">
                 <h1 className="nameDisplay__name">{profileData.displayName}</h1>
                 {/* NUEVO: Chip de Administrador en perfil público */}
-                {profileData.admin && (
+                {profileData.esGerente && (
                   <span className="admin-badge">
                     <i className="bi bi-shield-check-fill"></i> Administrador
                   </span>

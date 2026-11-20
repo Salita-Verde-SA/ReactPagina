@@ -28,6 +28,7 @@ const tiposDeRubro = [
 
 function RegistrarAdministrador() {
   const { showModal } = useContext(ModalContext);
+  const { validarSesion } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -263,6 +264,9 @@ function RegistrarAdministrador() {
             }
           });
 
+          // Recargar el usuario del contexto (con roles GERENTE) antes de navegar al panel
+          await validarSesion();
+
           if (uploadError) {
              showModal(
                "Registro Exitoso (con errores)",
@@ -281,6 +285,7 @@ function RegistrarAdministrador() {
 
         } catch (uploadError) {
           console.error('Error en Promise.all:', uploadError);
+          await validarSesion();
           showModal(
             "Error de Subida", 
             "Tu cuenta fue creada, pero los documentos no se pudieron subir.", 

@@ -9,7 +9,7 @@ const toggleTheme = vi.fn()
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({
-    usuario: { id: 'u1', localidad: 'CAPITAL', admin: false, fotoPerfil: '' },
+    usuario: { id: 'u1', localidad: 'CAPITAL', roles: ["USER"], fotoPerfil: '' },
     autenticado: true,
     logout: vi.fn(),
   }),
