@@ -110,7 +110,7 @@ def main():
                         pg.evaluate("document.body.classList.add('claro')")
                     else:
                         pg.evaluate("document.body.classList.remove('claro')")
-                    pg.wait_for_timeout(200)
+                    pg.wait_for_timeout(800)  # deja terminar las transiciones del tema
                     info = pg.evaluate(JS)
                     info["claro"] = pg.evaluate("document.body.classList.contains('claro')")
                     name = (rt.strip("/") or "home").replace("/", "_")
