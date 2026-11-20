@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService';
 import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
+import { apiFetch, construirUrl } from '../services/api';
 
 // Componente para un item de usuario en las listas
 const UserItem = ({ user, type, onRemove, onAdd }) => {
@@ -10,7 +11,7 @@ const UserItem = ({ user, type, onRemove, onAdd }) => {
 
   // Construir URL de la foto de perfil o usar icono por defecto
   const fotoPerfilUrl = user.fotoPerfil && user.fotoPerfil.trim() !== '' && user.fotoPerfil !== 'null'
-    ? `http://localhost:8090/api/usuarios/${user.id}/foto-perfil`
+    ? construirUrl(`/usuarios/${user.id}/foto-perfil`)
     : null;
 
   const handleClick = () => {
@@ -126,7 +127,7 @@ function AmigosBusquedaySolicitudes() {
 
     setIsSearching(true);
     try {
-      const response = await fetch('http://localhost:8090/api/usuarios', {
+      const response = await apiFetch('/usuarios', {
         credentials: 'include'
       });
       const usuarios = await response.json();
@@ -173,8 +174,8 @@ function AmigosBusquedaySolicitudes() {
     if (!currentUser) return;
     
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${currentUser.id}/eliminar-seguidor/${userId}`,
+      const response = await apiFetch(
+        `/usuarios/${currentUser.id}/eliminar-seguidor/${userId}`,
         {
           method: 'POST',
           credentials: 'include'
@@ -193,8 +194,8 @@ function AmigosBusquedaySolicitudes() {
     if (!currentUser) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${currentUser.id}/dejar-seguir/${userId}`,
+      const response = await apiFetch(
+        `/usuarios/${currentUser.id}/dejar-seguir/${userId}`,
         {
           method: 'POST',
           credentials: 'include'
@@ -213,8 +214,8 @@ function AmigosBusquedaySolicitudes() {
     if (!currentUser) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${currentUser.id}/seguir/${userId}`,
+      const response = await apiFetch(
+        `/usuarios/${currentUser.id}/seguir/${userId}`,
         {
           method: 'POST',
           credentials: 'include'

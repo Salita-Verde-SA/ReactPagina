@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../css/Login-and-Register/RegistrarAdministrador.css";
 import { ModalContext } from "../App";
+import { apiFetch } from '../services/api';
 
 // --- NUEVO: Array con las categorías de la imagen ---
 const tiposDeRubro = [
@@ -182,7 +183,7 @@ function RegistrarAdministrador() {
 
     try {
       // PRIMERO: Registrar administrador (crea Usuario, Administrador y Lugar)
-      const response = await fetch('http://localhost:8090/api/auth/register-admin', {
+      const response = await apiFetch('/auth/register-admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -204,7 +205,7 @@ function RegistrarAdministrador() {
           const formDataDniFrente = new FormData();
           formDataDniFrente.append('archivo', formData.dniFrente);
           uploadTasks.push(
-            fetch(`http://localhost:8090/api/administradores/${adminId}/dni-frente`, {
+            apiFetch(`/administradores/${adminId}/dni-frente`, {
               method: 'POST', 
               body: formDataDniFrente, 
               credentials: 'include'
@@ -216,7 +217,7 @@ function RegistrarAdministrador() {
           const formDataDniDorso = new FormData();
           formDataDniDorso.append('archivo', formData.dniDorso);
           uploadTasks.push(
-            fetch(`http://localhost:8090/api/administradores/${adminId}/dni-dorso`, {
+            apiFetch(`/administradores/${adminId}/dni-dorso`, {
               method: 'POST', 
               body: formDataDniDorso, 
               credentials: 'include'
@@ -228,7 +229,7 @@ function RegistrarAdministrador() {
           const formDataConstancia = new FormData();
           formDataConstancia.append('archivo', formData.constanciaAfipImg);
           uploadTasks.push(
-            fetch(`http://localhost:8090/api/administradores/${adminId}/constancia-afip-img`, {
+            apiFetch(`/administradores/${adminId}/constancia-afip-img`, {
               method: 'POST', 
               body: formDataConstancia, 
               credentials: 'include'
@@ -241,7 +242,7 @@ function RegistrarAdministrador() {
           const formDataComprobante = new FormData();
           formDataComprobante.append('archivo', formData.comprobanteLugar);
           uploadTasks.push(
-            fetch(`http://localhost:8090/api/lugares/${lugarId}/comprobante-domicilio`, {
+            apiFetch(`/lugares/${lugarId}/comprobante-domicilio`, {
               method: 'POST', 
               body: formDataComprobante, 
               credentials: 'include'

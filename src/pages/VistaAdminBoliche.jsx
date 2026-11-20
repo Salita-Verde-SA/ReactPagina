@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ModalContext } from '../App';
 
 import '../css/AdminDeveloper/VistaAdmBoli.css';
+import { apiFetch } from '../services/api';
 
 function VistaAdminBoliche() {
   const { showModal } = useContext(ModalContext);
@@ -122,7 +123,7 @@ function VistaAdminBoliche() {
       }
       
       try {
-          const response = await fetch('http://localhost:8090/api/lugares', {
+          const response = await apiFetch('/lugares', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               credentials: 'include',
@@ -144,8 +145,8 @@ function VistaAdminBoliche() {
           const formDataComprobante = new FormData();
           formDataComprobante.append('archivo', nuevoComprobanteLugar);
           
-          const uploadResponse = await fetch(
-              `http://localhost:8090/api/lugares/${lugarCreado.id}/comprobante-domicilio`,
+          const uploadResponse = await apiFetch(
+              `/lugares/${lugarCreado.id}/comprobante-domicilio`,
               {
                   method: 'POST',
                   body: formDataComprobante,

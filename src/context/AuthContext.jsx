@@ -1,25 +1,8 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { apiFetch } from '../services/api';
 
 const AuthContext = createContext();
 
-// Detectar si estamos en desarrollo o producción
-const getApiUrl = () => {
-  // Si estás accediendo desde otro dispositivo, usa la IP de tu máquina
-  // En desarrollo, puedes usar una variable de entorno
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
-  }
-  
-  // Si no hay variable de entorno, intentar detectar
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    return 'http://localhost:8090/api';
-  }
-  
-  // Para acceso desde red local, usar la IP del servidor
-  return `http://${window.location.hostname}:8090/api`;
-};
-
-const API_URL = getApiUrl();
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -33,7 +16,7 @@ export function AuthProvider({ children }) {
 
   const validarSesion = async () => {
     try {
-      const response = await fetch(`${API_URL}/auth/validate`, {
+      const response = await apiFetch(`/auth/validate`, {
         credentials: 'include'
       });
       
@@ -61,7 +44,7 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
+      const response = await apiFetch(`/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -87,7 +70,7 @@ export function AuthProvider({ children }) {
 
   const register = async (datosUsuario) => {
     try {
-      const response = await fetch('http://localhost:8090/api/auth/register', {
+      const response = await apiFetch('/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -125,7 +108,7 @@ export function AuthProvider({ children }) {
   // Nueva función específica para registro de administradores
   const registerAdmin = async (datosAdmin) => {
     try {
-      const response = await fetch('http://localhost:8090/api/auth/register-admin', {
+      const response = await apiFetch('/auth/register-admin', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -165,7 +148,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await fetch(`${API_URL}/auth/logout`, {
+      await apiFetch(`/auth/logout`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -181,7 +164,7 @@ export function AuthProvider({ children }) {
     if (!usuario || !autenticado) return;
     
     try {
-      const response = await fetch(`${API_URL}/usuarios/${usuario.id}/settings`, {
+      const response = await apiFetch(`/usuarios/${usuario.id}/settings`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -209,7 +192,7 @@ export function AuthProvider({ children }) {
         return { exito: false, mensaje: 'No hay sesión activa' };
       }
 
-      const response = await fetch(`${API_URL}/usuarios/${usuario.id}/username`, {
+      const response = await apiFetch(`/usuarios/${usuario.id}/username`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -239,8 +222,8 @@ export function AuthProvider({ children }) {
   // Nueva función para cambiar contraseña
   const cambiarContrasena = async (contrasenaActual, contrasenaNueva) => {
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${usuario.id}/cambiar-contrasena`,
+      const response = await apiFetch(
+        `/usuarios/${usuario.id}/cambiar-contrasena`,
         {
           method: 'PUT',
           headers: {
@@ -265,8 +248,8 @@ export function AuthProvider({ children }) {
 
   const deshabilitarCuenta = async () => {
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${usuario.id}/deshabilitar`,
+      const response = await apiFetch(
+        `/usuarios/${usuario.id}/deshabilitar`,
         {
           method: 'PATCH',
           credentials: 'include'
@@ -294,7 +277,7 @@ export function AuthProvider({ children }) {
       const formData = new FormData();
       formData.append('archivo', archivo);
       
-      const response = await fetch(`${API_URL}/usuarios/${usuario.id}/foto-perfil`, {
+      const response = await apiFetch(`/usuarios/${usuario.id}/foto-perfil`, {
         method: 'POST',
         body: formData,
         credentials: 'include'
@@ -329,7 +312,7 @@ export function AuthProvider({ children }) {
         return { exito: false, mensaje: 'No hay sesión activa' };
       }
 
-      const response = await fetch('http://localhost:8090/api/usuarios/actualizar-localidad', {
+      const response = await apiFetch('/usuarios/actualizar-localidad', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

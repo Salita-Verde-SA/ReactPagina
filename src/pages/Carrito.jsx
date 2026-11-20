@@ -4,6 +4,7 @@ import { ModalContext } from "../App";
 // En una app real, importarías tus CSS aquí
 // import './css/variables-globales.css';
 import "../css/Cart/carrito.css";
+import { apiFetch } from '../services/api';
 // import './css/Header/header.css';
 // import './css/Footer/footer.css';
 
@@ -396,7 +397,7 @@ function Carrito() {
           onSubmit: (cardFormData) => {
             return new Promise((resolve, reject) => {
               // Ajusta el endpoint de tu backend
-              fetch("http://localhost:8090/api/pagos/process_payment", {
+              apiFetch("/pagos/process_payment", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",

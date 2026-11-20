@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLocalidad } from "../context/LocalidadContext";
 import "../css/variables-globales.css";
+import { construirUrl } from '../services/api';
 
 function Header({ isDarkMode, toggleTheme }) {
   const { usuario, autenticado, logout } = useAuth();
@@ -161,7 +162,7 @@ function Header({ isDarkMode, toggleTheme }) {
         usuario.fotoPerfil !== "null"
       ) {
         const timestamp = Date.now();
-        const fotoUrl = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`;
+        const fotoUrl = construirUrl(`/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`);
 
         const img = new Image();
         img.onload = () => {

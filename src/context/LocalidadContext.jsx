@@ -1,4 +1,5 @@
 import { createContext, useState, useContext, useEffect } from 'react';
+import { apiFetch } from '../services/api';
 
 const LocalidadContext = createContext();
 
@@ -42,7 +43,7 @@ export const LocalidadProvider = ({ children }) => {
   useEffect(() => {
     const cargarLocalidadUsuario = async () => {
       try {
-        const response = await fetch('http://localhost:8090/api/usuarios/localidad-actual', {
+        const response = await apiFetch('/usuarios/localidad-actual', {
           credentials: 'include'
         });
         
@@ -85,7 +86,7 @@ export const LocalidadProvider = ({ children }) => {
 
     try {
       // Actualizar en el backend si el usuario está autenticado
-      const response = await fetch('http://localhost:8090/api/usuarios/actualizar-localidad', {
+      const response = await apiFetch('/usuarios/actualizar-localidad', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

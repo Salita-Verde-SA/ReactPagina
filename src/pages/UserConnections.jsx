@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { UserService } from '../services/UserService';
 import { useAuth } from '../context/AuthContext';
 import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
+import { apiFetch, construirUrl } from '../services/api';
 
 // Reutilizar el componente UserItem
 const UserItem = ({ user, type, onAction }) => {
@@ -10,7 +11,7 @@ const UserItem = ({ user, type, onAction }) => {
   const { usuario: currentUser } = useAuth();
   
   const fotoPerfilUrl = user.fotoPerfil && user.fotoPerfil.trim() !== '' && user.fotoPerfil !== 'null'
-    ? `http://localhost:8090/api/usuarios/${user.id}/foto-perfil`
+    ? construirUrl(`/usuarios/${user.id}/foto-perfil`)
     : null;
 
   const handleClick = () => {
@@ -100,8 +101,8 @@ function UserConnections() {
     }
     
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${currentUser.id}/seguir/${userId}`,
+      const response = await apiFetch(
+        `/usuarios/${currentUser.id}/seguir/${userId}`,
         {
           method: 'POST',
           credentials: 'include'

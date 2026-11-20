@@ -5,6 +5,7 @@ import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las local
 // import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
 import "../css/Login-and-Register/Registrarse.css";
 import { ModalContext } from "../App"; 
+// Al reactivar la subida de foto (bloque comentado abajo): import { apiFetch } from '../services/api';
 
 function Registrarse() {
   const { showModal } = useContext(ModalContext); 
@@ -101,8 +102,8 @@ function Registrarse() {
             
             console.log('Subiendo foto de perfil para usuario:', usuarioId);
             
-            const uploadResponse = await fetch(
-              `http://localhost:8090/api/usuarios/${usuarioId}/foto-perfil`, 
+            const uploadResponse = await apiFetch(
+              `/usuarios/${usuarioId}/foto-perfil`, 
               {
                 method: 'POST',
                 body: formDataImagen,

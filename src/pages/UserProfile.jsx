@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
 import '../css/ProfileUser/Perfil.css'; // Este CSS ya tiene los estilos del admin-badge
+import { apiFetch, construirUrl } from '../services/api';
 
 // --- DATOS MOCK (Simulados para diferentes usuarios) ---
 const mockUserData = {
@@ -73,8 +74,8 @@ function UserProfile() {
         let siguiendoEstePerfil = false;
         if (currentUser && currentUser.id) {
           try {
-            const response = await fetch(
-              `http://localhost:8090/api/usuarios/${currentUser.id}/sigue-a/${userData.id}`,
+            const response = await apiFetch(
+              `/usuarios/${currentUser.id}/sigue-a/${userData.id}`,
               { credentials: 'include' }
             );
             siguiendoEstePerfil = await response.json();
@@ -88,7 +89,7 @@ function UserProfile() {
           id: userData.id,
           displayName: userData.username,
           profilePic: userData.fotoPerfil && userData.fotoPerfil.trim() !== '' && userData.fotoPerfil !== 'null'
-            ? `http://localhost:8090/api/usuarios/${userData.id}/foto-perfil`
+            ? construirUrl(`/usuarios/${userData.id}/foto-perfil`)
             : 'https://i.pravatar.cc/150?img=32',
           stats: {
             followers: seguidores.toLocaleString(),
@@ -131,8 +132,8 @@ function UserProfile() {
 
     try {
       const endpoint = isFollowing ? 'dejar-seguir' : 'seguir';
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${currentUser.id}/${endpoint}/${profileData.id}`,
+      const response = await apiFetch(
+        `/usuarios/${currentUser.id}/${endpoint}/${profileData.id}`,
         {
           method: 'POST',
           credentials: 'include'

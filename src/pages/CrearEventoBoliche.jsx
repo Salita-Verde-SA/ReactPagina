@@ -2,6 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ModalContext } from '../App';
 import '../css/AdminDeveloper/CrearEventoBoliche.css';
+import { apiFetch } from '../services/api';
 
 // --- NUEVO: Lista de géneros de portada (pantalla de inicio) ---
 const GENEROS_TODOS = [
@@ -75,7 +76,7 @@ function CrearEventoBoliche() {
   useEffect(() => {
     const cargarAuthYLugares = async () => {
       try {
-        const meRes = await fetch('http://localhost:8090/api/auth/me', { credentials: 'include' });
+        const meRes = await apiFetch('/auth/me', { credentials: 'include' });
         if (!meRes.ok) throw new Error('No autenticado');
         const me = await meRes.json();
         const isAdmin = Array.isArray(me.roles) ? me.roles.includes('ADMIN') : (me.rol === 'ADMIN');
@@ -87,7 +88,7 @@ function CrearEventoBoliche() {
         setAuthUser(me);
 
         const adminId = me.id;
-        const lugaresRes = await fetch(`http://localhost:8090/api/lugares/administrador/${adminId}`, { credentials: 'include' });
+        const lugaresRes = await apiFetch(`/lugares/administrador/${adminId}`, { credentials: 'include' });
         if (lugaresRes.ok) {
           const lugares = await lugaresRes.json();
           setLugaresVerificados((lugares || []).filter(l => l.verificado));
@@ -297,7 +298,7 @@ function CrearEventoBoliche() {
           colaboradoresTexto: (formData.colaboradoresTexto || '').trim()
         };
 
-        const response = await fetch('http://localhost:8090/api/publicaciones', {
+        const response = await apiFetch('/publicaciones', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -312,8 +313,8 @@ function CrearEventoBoliche() {
           const formDataPortada = new FormData();
           formDataPortada.append('archivo', formData.fotoEvento);
 
-          const uploadResponse = await fetch(
-            `http://localhost:8090/api/publicaciones/${eventoCreado.id}/portada`,
+          const uploadResponse = await apiFetch(
+            `/publicaciones/${eventoCreado.id}/portada`,
             { method: 'POST', body: formDataPortada, credentials: 'include' }
           );
           if (!uploadResponse.ok) console.error('Error al subir portada del evento');

@@ -7,6 +7,7 @@ import { UserService } from '../services/UserService'; // Import the new service
 import ProfilePicModal from '../components/ProfilePicModal.jsx';
 import '../css/ProfileUser/ProfilePicModal.css';
 import '../css/ProfileUser/Perfil.css';
+import { construirUrl } from '../services/api';
 
 // --- DATOS (LOS MISMOS QUE TENÍAS) ---
 const favoritePlaces = [
@@ -111,7 +112,7 @@ function Perfil() {
       // Cargar foto de perfil - Solo si tiene una foto válida
       if (usuario.fotoPerfil && usuario.fotoPerfil.trim() !== '' && usuario.fotoPerfil !== 'null') {
         const timestamp = Date.now();
-        const fotoPerfil = `http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`;
+        const fotoPerfil = construirUrl(`/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`);
         
         // Verificar si la imagen existe antes de establecerla
         const img = new Image();
@@ -199,7 +200,7 @@ function Perfil() {
       
       if (resultado.exito) {
         const timestamp = Date.now();
-        setProfilePic(`http://localhost:8090/api/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`);
+        setProfilePic(construirUrl(`/usuarios/${usuario.id}/foto-perfil?t=${timestamp}`));
         showModal('Foto Actualizada', 'Tu foto de perfil ha sido cambiada exitosamente.', 'success');
       } else {
         throw new Error(resultado.mensaje);

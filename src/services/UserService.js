@@ -1,7 +1,9 @@
+import { apiFetch } from './api';
+
 export class UserService {
   static async obtenerUsuario(userId) {
     try {
-      const response = await fetch(`http://localhost:8090/api/usuarios/${userId}`, {
+      const response = await apiFetch(`/usuarios/${userId}`, {
         credentials: 'include'
       });
       if (!response.ok) throw new Error('Error al obtener usuario');
@@ -14,7 +16,7 @@ export class UserService {
 
   static async obtenerUsuarioPorUsername(username) {
     try {
-      const response = await fetch(`http://localhost:8090/api/usuarios/username/${username}`, {
+      const response = await apiFetch(`/usuarios/username/${username}`, {
         credentials: 'include'
       });
       if (!response.ok) throw new Error('Error al obtener usuario');
@@ -27,7 +29,7 @@ export class UserService {
 
   static async obtenerSeguidores(userId) {
     try {
-      const response = await fetch(`http://localhost:8090/api/usuarios/${userId}/seguidores/detalles`, {
+      const response = await apiFetch(`/usuarios/${userId}/seguidores/detalles`, {
         credentials: 'include'
       });
       if (!response.ok) throw new Error('Error al obtener seguidores');
@@ -40,7 +42,7 @@ export class UserService {
 
   static async obtenerSeguidos(userId) {
     try {
-      const response = await fetch(`http://localhost:8090/api/usuarios/${userId}/seguidos/detalles`, {
+      const response = await apiFetch(`/usuarios/${userId}/seguidos/detalles`, {
         credentials: 'include'
       });
       if (!response.ok) throw new Error('Error al obtener seguidos');
@@ -53,7 +55,7 @@ export class UserService {
 
   static async obtenerSeguidosDetalles(userId) {
     try {
-      const response = await fetch(`http://localhost:8090/api/usuarios/${userId}/seguidos/detalles`, {
+      const response = await apiFetch(`/usuarios/${userId}/seguidos/detalles`, {
         credentials: 'include'
       });
       if (!response.ok) throw new Error('Error al obtener seguidos');
@@ -66,8 +68,8 @@ export class UserService {
 
   static async eliminarSeguidor(userId, seguidorId) {
     try {
-      const response = await fetch(
-        `http://localhost:8090/api/usuarios/${userId}/eliminar-seguidor/${seguidorId}`,
+      const response = await apiFetch(
+        `/usuarios/${userId}/eliminar-seguidor/${seguidorId}`,
         {
           method: 'POST',
           credentials: 'include'
