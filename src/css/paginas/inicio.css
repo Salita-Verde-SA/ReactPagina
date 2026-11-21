@@ -12,9 +12,6 @@
   backdrop-filter: var(--blur-vidrio);
   border-bottom: 1px solid var(--borde-vidrio);
 }
-@media (prefers-reduced-transparency: reduce) {
-  .ui-filtros { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 .ui-filtros__tipos,
 .ui-filtros__generos {
   display: flex;
@@ -118,30 +115,27 @@
 .ui-evento--horizontal img { width: 64px; height: 64px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
 .ui-evento--horizontal .ui-evento__meta { font-size: 13px; }
 
-/* Avatares de amigos que asistirán */
+/* Avatares de amigos que asistirán: pila de círculos de 26 px con anillo de 2 px y solape de 8 px */
 .Amigos-que-asistiran { display: flex; align-items: center; margin-top: 6px; }
-.Amigos-que-asistiran img {
-  width: 24px;
-  height: 24px;
-  margin-left: -6px;
-  border: 2px solid var(--elevado);
+.Amigos-que-asistiran img,
+.circulo-amigos-adicionales {
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 2px solid var(--panel);
   border-radius: 50%;
-  object-fit: cover;
 }
+.Amigos-que-asistiran img { object-fit: cover; }
 .Amigos-que-asistiran img:first-child { margin-left: 0; }
 .circulo-amigos-adicionales {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-left: -6px;
-  border: 2px solid var(--elevado);
-  border-radius: 50%;
   background: var(--elevado-hover);
   color: var(--tinta);
   font-size: 12px;
   font-weight: 700;
 }
+.ui-demo-celda { display: block; }
 
 /* ---------- Lugares populares (círculos) ---------- */
 .ui-lugares { gap: 12px; }
@@ -161,8 +155,8 @@
   .ui-lugar { width: 160px; }
 }
 
-/* Tarjetas horizontales en móvil (< 768 px): vidrio liviano sobre el resplandor; sólido si no hay backdrop-filter */
-@media (max-width: 767px) {
+/* Tarjetas horizontales en móvil y tablet (< 1024 px): vidrio liviano sobre el resplandor; sólido si no hay backdrop-filter */
+@media (max-width: 1023px) {
   .ui-carrusel .ui-evento--horizontal,
   .ui-carrusel .ui-evento--horizontal:hover {
     background: var(--vidrio-tarjeta);
@@ -175,7 +169,14 @@
   .ui-carrusel .ui-evento--horizontal,
   .ui-carrusel .ui-evento--horizontal:hover { background: var(--elevado); }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .ui-carrusel .ui-evento--horizontal,
-  .ui-carrusel .ui-evento--horizontal:hover { background: var(--elevado); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Escritorio: vidrio liviano sobre el panel, un poco más brillante al pasar el puntero */
+@media (min-width: 1024px) {
+  .ui-carrusel .ui-evento--horizontal {
+    background: var(--vidrio-tarjeta-panel);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--borde-tarjeta);
+  }
+  .ui-carrusel .ui-evento--horizontal:hover { background: var(--vidrio-tarjeta-panel-hover); }
 }

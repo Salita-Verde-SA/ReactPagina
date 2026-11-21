@@ -39,6 +39,17 @@ export const PARES_CONTRASTE = [
   ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
     ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--vidrio-tarjeta', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'tarjeta de vidrio sobre el resplandor' })),
   ),
+  // Paneles de escritorio translúcidos sobre el resplandor, y tarjetas de vidrio encima (peor caso: hover)
+  ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
+    ['--tinta', '--tinta-suave', '--verde-texto'].flatMap((texto) => [
+      { texto, fondo: '--panel-vidrio', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'panel translúcido sobre el resplandor' },
+      { texto, fondo: '--vidrio-tarjeta-panel-hover', sobre: ['--panel-vidrio', halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'tarjeta de vidrio sobre el panel' },
+    ]),
+  ),
+  ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
+    ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--panel-vidrio-fuerte', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'filtros y planes' })),
+  ),
+  { texto: '--tinta', fondo: '--vidrio-header', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header sobre contenido de brillo medio' },
   { texto: '--tinta-sobre-foto', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS, nota: 'fallback sin transparencia' },
   { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS },
   { texto: '--tinta-suave', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header y barra de filtros (constantes)' },

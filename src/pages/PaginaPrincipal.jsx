@@ -20,6 +20,7 @@ import IconTile from '../components/ui/IconTile';
 import Icono from '../components/ui/Icono';
 import SeccionCabecera from '../components/ui/SeccionCabecera';
 import { lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos';
+import { amigosDemoParaEventos } from '../dev/demoAmigos';
 import { nombreRangoActivo, rangoFinde, rangoHoy } from '../utils/fechasFiltro';
 import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda';
 import { formatearFechaEvento, urlImagen } from '../utils/imagenes';
@@ -120,6 +121,8 @@ function IniciarPrincipal() {
     const recomendados = useEventos({ ...filtrosServidor, ...localidadRecomendados, orden: 'fecha', size: 10 });
     // Más likeados.
     const likeados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'likes', size: 8 });
+
+    const amigosDemo = amigosDemoParaEventos(destacados.datos?.contenido ?? []);
 
     const itemsDe = (consulta) => consulta.datos?.contenido ?? [];
     const propsEstado = (consulta) => ({
@@ -260,12 +263,20 @@ function IniciarPrincipal() {
                 ))}
             </Carrusel>
 
-            {/* Sin datos de asistencia hasta la Fase 6: solo estado vacío honesto */}
+            {/* Sin datos de asistencia hasta la Fase 6: en desarrollo se previsualiza con datos de demo (src/dev); si no, estado vacío honesto */}
             {autenticado && (
                 <Carrusel titulo="Algunos de tus amigos irán">
-                    <p className="estado-consulta">
-                        Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
-                    </p>
+                    {amigosDemo.length > 0 ? (
+                        amigosDemo.map(({ evento, amigos }) => (
+                            <div key={evento.id} data-demo="true" className="ui-demo-celda">
+                                <EventoCard evento={evento} variante="horizontal" amigos={amigos} />
+                            </div>
+                        ))
+                    ) : (
+                        <p className="estado-consulta">
+                            Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
+                        </p>
+                    )}
                 </Carrusel>
             )}
 

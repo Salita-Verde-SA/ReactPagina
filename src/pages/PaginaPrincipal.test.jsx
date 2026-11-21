@@ -66,6 +66,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
 })
 
 describe('PaginaPrincipal: consultas (D11)', () => {
@@ -112,7 +113,7 @@ describe('PaginaPrincipal: consultas (D11)', () => {
     autenticado = true
     respuestaPorOrden()
     renderPagina()
-    await screen.findByText(/Destacado Uno/)
+    await screen.findAllByText(/Destacado Uno/)
     for (const titulo of ['Destacados', 'Recomendados', 'Los más likeados', 'Algunos de tus amigos irán']) {
       expect(screen.getByRole('heading', { level: 2, name: titulo })).toBeInTheDocument()
     }
@@ -222,6 +223,7 @@ describe('PaginaPrincipal: amigos', () => {
   })
 
   it('autenticado: título y estado vacío sin avatares', async () => {
+    vi.stubEnv('VITE_DEMO_AMIGOS', 'false')
     autenticado = true
     respuestaPorOrden()
     const { container } = renderPagina()
@@ -231,6 +233,29 @@ describe('PaginaPrincipal: amigos', () => {
     expect(within(seccion).getByText(/Cuando tus amigos confirmen que van a un evento/)).toBeInTheDocument()
     expect(seccion.querySelector('img')).toBeNull()
     expect(container.innerHTML).not.toMatch(/pravatar/)
+  })
+})
+
+describe('PaginaPrincipal: amigos (demo de desarrollo)', () => {
+  it('en desarrollo muestra tarjetas reales con pilas de avatares de demo', async () => {
+    autenticado = true
+    respuestaPorOrden()
+    const { container } = renderPagina()
+    await screen.findAllByText(/Destacado Uno/)
+    const celdas = container.querySelectorAll('[data-demo="true"]')
+    expect(celdas.length).toBeGreaterThan(0)
+    expect(celdas[0].querySelector('.Amigos-que-asistiran img')).not.toBeNull()
+    expect(celdas[0].querySelector('a')).toHaveAttribute('href', '/evento/d1')
+  })
+
+  it('en producción (DEV falso) no se usa el demo: queda el estado vacío', async () => {
+    vi.stubEnv('DEV', false)
+    autenticado = true
+    respuestaPorOrden()
+    const { container } = renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    expect(container.querySelector('[data-demo="true"]')).toBeNull()
+    expect(screen.getByText(/Cuando tus amigos confirmen/)).toBeInTheDocument()
   })
 })
 

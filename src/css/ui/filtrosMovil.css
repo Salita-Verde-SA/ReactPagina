@@ -13,9 +13,6 @@
 }
 /* Se oculta con transform (no mueve el contenido): sube bajo el header */
 .ui-filtros-chips--oculta { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-@media (prefers-reduced-transparency: reduce) {
-  .ui-filtros-chips { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 .ui-filtros-chips__fila {
   display: flex;
   align-items: center;

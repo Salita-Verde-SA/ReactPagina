@@ -51,11 +51,22 @@
   --vidrio-tarjeta: rgba(18, 18, 18, 0.4);
   --borde-tarjeta: rgba(255, 255, 255, 0.08);
   --blur-tarjeta: blur(10px);
+  /* Paneles del escritorio: translúcidos para que se asome el resplandor del fondo */
+  --panel-vidrio: rgba(18, 18, 18, 0.76);
+  /* Filtros y Tus planes: opacos casi del todo para que el resplandor no dibuje un degradé visible */
+  --panel-vidrio-fuerte: rgba(18, 18, 18, 0.92);
+  --borde-panel: rgba(255, 255, 255, 0.06);
+  --blur-panel: blur(20px) saturate(140%);
+  --vidrio-tarjeta-panel: rgba(255, 255, 255, 0.05);
+  --vidrio-tarjeta-panel-hover: rgba(255, 255, 255, 0.09);
   --vidrio-solido: #1a1a1a;
   --vidrio-foto-solido: #1a1a1a;
   --velo: rgba(0, 0, 0, 0.6);
   /* Header y barra de filtros: mismo tratamiento siempre (no cambian al hacer scroll) */
   --vidrio-barra: rgba(10, 10, 10, 0.82);
+  /* Header: más translúcido para que el contenido que pasa por debajo se vea desenfocado */
+  --vidrio-header: rgba(10, 10, 10, 0.62);
+  --blur-header: blur(18px) saturate(150%);
 
   /* Halos de color difuminados detrás de los paneles (verde de marca y violeta frío, muy bajos) */
   --halo-verde-pico: rgba(42, 212, 106, 0.1);
@@ -83,7 +94,8 @@
   --tracking-titulo: -0.025em;
 
   /* Medidas, capas y movimiento */
-  --alto-header: 64px;
+  --alto-header: 72px;
+  --hueco-marco: 16px;
   --ancho-lateral: 300px;
   --z-barra: 20;
   --z-header: 100;
@@ -137,10 +149,16 @@ body.claro {
   --borde-vidrio: rgba(255, 255, 255, 0.7);
   --vidrio-tarjeta: rgba(255, 255, 255, 0.5);
   --borde-tarjeta: rgba(18, 18, 18, 0.08);
+  --panel-vidrio: rgba(237, 240, 245, 0.74);
+  --panel-vidrio-fuerte: rgba(237, 240, 245, 0.92);
+  --borde-panel: rgba(255, 255, 255, 0.8);
+  --vidrio-tarjeta-panel: rgba(255, 255, 255, 0.45);
+  --vidrio-tarjeta-panel-hover: rgba(255, 255, 255, 0.68);
   --vidrio-solido: #f2f2f5;
   --vidrio-foto-solido: #1a1a1a;
   --velo: rgba(18, 20, 28, 0.45);
   --vidrio-barra: rgba(237, 240, 245, 0.84);
+  --vidrio-header: rgba(237, 240, 245, 0.64);
 
   --halo-verde-pico: rgba(42, 212, 106, 0.1);
   --halo-frio-pico: rgba(120, 110, 255, 0.08);

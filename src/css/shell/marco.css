@@ -7,7 +7,7 @@
 }
 .ui-principal {
   min-width: 0;
-  min-height: calc(100vh - var(--alto-header) - 8px);
+  min-height: calc(100vh - var(--alto-header) - var(--hueco-marco));
   /* clip (no hidden): recorta a las esquinas sin crear un contenedor de scroll, así el sticky interno funciona */
   overflow: clip;
 }
@@ -55,8 +55,8 @@
 @media (min-width: 1024px) {
   .ui-lateral {
     position: sticky;
-    top: var(--alto-header);
-    max-height: calc(100vh - var(--alto-header) - 8px);
+    top: calc(var(--alto-header) + var(--hueco-marco));
+    max-height: calc(100vh - var(--alto-header) - var(--hueco-marco) * 2);
     overflow-y: auto;
   }
 }
@@ -66,24 +66,14 @@
 .ui-marco-auth__marca { margin: 8px 8px 0; }
 .ui-marco-auth__panel { min-height: 0; }
 
-/* Halos difuminados de color (muy bajos) sobre los paneles; en móvil se omiten para no repintar en scroll */
-@media (min-width: 768px) {
-  .ui-principal,
-  .ui-lateral,
-  .ui-rail {
-    background-image: var(--halo-panel);
-    background-attachment: fixed;
-  }
-}
-
 /* Carril izquierdo de filtros (>= 1024 px): primera columna sticky; vacío no ocupa lugar */
 .ui-rail { display: none; }
 @media (min-width: 1024px) {
   .ui-rail:not(:empty) {
     display: block;
     position: sticky;
-    top: var(--alto-header);
-    max-height: calc(100vh - var(--alto-header) - 8px);
+    top: calc(var(--alto-header) + var(--hueco-marco));
+    max-height: calc(100vh - var(--alto-header) - var(--hueco-marco) * 2);
     overflow-y: auto;
     padding: 18px 12px;
     /* rueda independiente del documento, sin barra nativa y con desvanecidos suaves arriba y abajo */
@@ -122,4 +112,37 @@
     border-radius: 0;
     overflow: visible;
   }
+}
+
+/* >= 1024 px: aire entre el header y los paneles, y entre los paneles (mismo hueco) */
+@media (min-width: 1024px) {
+  .ui-marco {
+    gap: var(--hueco-marco);
+    padding: var(--hueco-marco) clamp(16px, 2vw, 32px) 24px;
+  }
+}
+
+/*
+ * Paneles del escritorio (>= 1024 px): ligeramente translúcidos con desenfoque, para que el resplandor del
+ * fondo se asome. Solo estas tres capas llevan backdrop-filter (costo de pintura acotado).
+ */
+@media (min-width: 1024px) {
+  .ui-marco .ui-principal,
+  .ui-marco .ui-lateral,
+  .ui-marco .ui-rail {
+    background-color: var(--panel-vidrio);
+    background-image: none;
+    -webkit-backdrop-filter: var(--blur-panel);
+    backdrop-filter: var(--blur-panel);
+    border: 1px solid var(--borde-panel);
+  }
+}
+@media (min-width: 1024px) {
+  .ui-marco .ui-lateral,
+  .ui-marco .ui-rail { background-color: var(--panel-vidrio-fuerte); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-marco .ui-principal,
+  .ui-marco .ui-lateral,
+  .ui-marco .ui-rail { background-color: var(--panel); }
 }

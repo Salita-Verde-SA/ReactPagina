@@ -9,13 +9,10 @@
   height: var(--alto-header);
   padding: 0 12px 0 16px;
   /* Mismo tratamiento siempre (scrollY 0 o no): oscuro translúcido con desenfoque */
-  background: var(--vidrio-barra);
-  -webkit-backdrop-filter: var(--blur-vidrio);
-  backdrop-filter: var(--blur-vidrio);
+  background: var(--vidrio-header);
+  -webkit-backdrop-filter: var(--blur-header);
+  backdrop-filter: var(--blur-header);
   border-bottom: 1px solid var(--borde-vidrio);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .ui-header { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 .ui-header__marca {
@@ -182,5 +179,10 @@
   .ui-localidad { min-height: 40px; }
 }
 @media (min-width: 1024px) {
-  .ui-header { padding: 0 16px 0 20px; }
+  .ui-header { padding: 0 clamp(16px, 2vw, 32px); }
+  .ui-header .ui-buscador { height: 46px; }
+  .ui-header .ui-localidad { min-height: 46px; }
 }
+
+/* Íconos del header en tinta plena: pueden quedar sobre fotos claras que pasan por debajo */
+.ui-header .ui-circular--plano { color: var(--tinta); }

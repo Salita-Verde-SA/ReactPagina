@@ -829,9 +829,12 @@
 
 .contenido-button .nav-proximamente {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: normal;
   overflow-wrap: normal;
   word-break: keep-all;
 }
 
+
+/* Enlace del carrito vacío: objetivo táctil mínimo */
+.carrito-vacio-mensaje a { display: inline-flex; align-items: center; min-height: 32px; }
