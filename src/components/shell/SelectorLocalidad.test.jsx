@@ -162,33 +162,71 @@ describe('SelectorLocalidad — clic fuera', () => {
   })
 })
 
-describe('SelectorLocalidad — filtro', () => {
-  it('con 8 o menos opciones no hay campo de búsqueda', async () => {
+const lupa = () => screen.queryByRole('button', { name: /buscar localidad/i })
+const abrirYExpandir = async () => {
+  await abrir()
+  await userEvent.click(lupa())
+  return screen.getByRole('combobox')
+}
+
+describe('SelectorLocalidad — filtro con lupa', () => {
+  it('con 8 o menos opciones no hay lupa ni campo', async () => {
     montar({ localidades: muchas.slice(0, 8) })
     await abrir()
+    expect(lupa()).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 
-  it('con más de 8 aparece el campo con foco y filtra sin tildes', async () => {
+  it('con más de 8 solo se ve la lupa; el campo aparece al pulsarla y toma el foco', async () => {
     montar({ localidades: muchas })
     await abrir()
-    const campo = screen.getByRole('combobox', { name: /buscar localidad/i })
-    expect(campo).toHaveFocus()
+    expect(lupa()).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    await userEvent.click(lupa())
+    expect(screen.getByRole('combobox', { name: /buscar localidad/i })).toHaveFocus()
+  })
+
+  it('el panel reutiliza el vidrio del menú de usuario', async () => {
+    montar({ localidades: muchas })
+    await abrir()
+    expect(document.querySelector('.ui-desplegable')).toHaveClass('ui-vidrio-menu')
+  })
+
+  it('filtra sin tildes desde el campo', async () => {
+    montar({ localidades: muchas })
+    const campo = await abrirYExpandir()
     await userEvent.type(campo, 'tunuyan')
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Tunuyán'])
+  })
+
+  it('filtra con otra consulta (Las Heras)', async () => {
+    montar({ localidades: muchas })
+    const campo = await abrirYExpandir()
+    await userEvent.type(campo, 'JUNIN')
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Junín'])
+  })
+
+  it('teclear con la lista enfocada expande el campo y enruta los caracteres', async () => {
+    montar({ localidades: muchas })
+    await abrir()
+    await userEvent.keyboard('tu')
+    const campo = screen.getByRole('combobox')
+    expect(campo).toHaveFocus()
+    expect(campo).toHaveValue('tu')
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Tunuyán'])
   })
 
   it('filtrar y pulsar Enter elige la primera coincidencia', async () => {
     const { onChange } = montar({ localidades: muchas })
     await abrir()
-    await userEvent.type(screen.getByRole('combobox'), 'las h{Enter}')
+    await userEvent.keyboard('las h{Enter}')
     expect(onChange).toHaveBeenCalledWith('X0')
   })
 
   it('sin coincidencias muestra un aviso y Enter no elige', async () => {
     const { onChange } = montar({ localidades: muchas })
     await abrir()
-    await userEvent.type(screen.getByRole('combobox'), 'zzz{Enter}')
+    await userEvent.keyboard('zzz{Enter}')
     expect(screen.getByText(/sin resultados/i)).toBeInTheDocument()
     expect(screen.queryAllByRole('option')).toHaveLength(0)
     expect(onChange).not.toHaveBeenCalled()
@@ -196,13 +234,53 @@ describe('SelectorLocalidad — filtro', () => {
 
   it('las flechas funcionan desde el campo y Espacio escribe en lugar de elegir', async () => {
     const { onChange } = montar({ localidades: muchas })
-    await abrir()
-    const campo = screen.getByRole('combobox')
+    const campo = await abrirYExpandir()
     await userEvent.keyboard('{ArrowDown}')
     expect(campo).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[1].id)
     await userEvent.type(campo, 'a ')
     expect(campo).toHaveValue('a ')
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('Escape: borra el texto, luego colapsa el campo, luego cierra y devuelve el foco', async () => {
+    montar({ localidades: muchas })
+    await abrir()
+    await userEvent.keyboard('tu')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByRole('combobox')).toHaveValue('')
+    expect(screen.getAllByRole('option')).toHaveLength(muchas.length)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(disparador()).toHaveFocus()
+  })
+
+  it('al pasar el puntero (hover) el campo se expande sin robar el foco', async () => {
+    const previo = window.matchMedia
+    window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })
+    try {
+      montar({ localidades: muchas })
+      await abrir()
+      await userEvent.hover(document.querySelector('.ui-desplegable__cabecera'))
+      const campo = screen.getByRole('combobox')
+      expect(campo).not.toHaveFocus()
+      await userEvent.unhover(document.querySelector('.ui-desplegable__cabecera'))
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    } finally {
+      window.matchMedia = previo
+    }
+  })
+
+  it('la opción elegida usa aria-selected y un check, sin clases verdes', async () => {
+    montar({ value: 'MAIPU', localidades: muchas })
+    await abrir()
+    const op = screen.getByRole('option', { name: 'Maipú' })
+    expect(op).toHaveAttribute('aria-selected', 'true')
+    expect(op.querySelector('svg')).not.toBeNull()
+    expect(op.className).not.toMatch(/verde/)
+    expect(screen.getByRole('option', { name: 'Capital' }).querySelector('svg')).toBeNull()
   })
 })
 

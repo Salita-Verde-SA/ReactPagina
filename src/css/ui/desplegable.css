@@ -1,18 +1,13 @@
-/* Desplegable de opciones (listbox) de vidrio: localidad. Panel en portal, position: fixed junto al disparador. */
+/* Desplegable de opciones (listbox): mismo lenguaje que el menú de usuario (.ui-vidrio-menu, radio 16, filas de 44 con radio 10). */
 .ui-desplegable {
   position: fixed;
   z-index: calc(var(--z-menu) + 10);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  min-width: 200px;
-  padding: 6px;
-  border: 1px solid var(--borde-menu);
+  min-width: 240px;
+  padding: 8px;
   border-radius: 16px;
-  background: var(--vidrio-menu);
-  -webkit-backdrop-filter: var(--blur-menu);
-  backdrop-filter: var(--blur-menu);
-  box-shadow: var(--sombra-flotante);
   color: var(--tinta);
   overflow: hidden;
   transform-origin: top left;
@@ -23,20 +18,75 @@
   from { opacity: 0; transform: scale(0.96) translateY(-4px); }
 }
 
-.ui-desplegable__buscar {
+/* Cabecera: rótulo + lupa circular que al pasar el puntero (o tocar) se despliega en campo de búsqueda */
+.ui-desplegable__cabecera {
+  position: relative;
   flex: none;
-  width: 100%;
-  height: 38px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 32px;
   margin: 0 0 6px;
-  padding: 0 12px;
-  border: 1px solid var(--borde-control);
-  border-radius: var(--radio-pildora);
+  padding: 0 0 0 12px;
+}
+.ui-desplegable__rotulo {
+  position: absolute;
+  left: 12px;
+  color: var(--tinta-suave);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.ui-desplegable__busqueda {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: none;
+  overflow: hidden;
+  transition: width 0.2s ease-out, border-radius 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
+}
+.ui-desplegable__cabecera:not(.is-buscando) .ui-desplegable__busqueda:hover { background: var(--elevado-hover); }
+.is-buscando .ui-desplegable__busqueda {
+  width: 100%;
+  border-color: var(--borde-control);
+  border-radius: 10px;
   background: var(--elevado);
-  box-shadow: var(--hundido);
+}
+.ui-desplegable__lupa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.ui-desplegable__lupa .ui-icono { width: 16px; height: 16px; }
+.is-buscando .ui-desplegable__lupa { pointer-events: none; color: var(--tinta-suave); }
+.ui-desplegable__lupa:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.ui-desplegable__buscar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px 0 0;
+  border: 0;
+  background: transparent;
   color: var(--tinta);
   font-size: 14px;
 }
-.ui-desplegable__buscar:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+.ui-desplegable__buscar::placeholder { color: var(--tinta-suave); opacity: 1; }
+.ui-desplegable__buscar::-webkit-search-cancel-button { filter: grayscale(1); }
+.ui-desplegable__busqueda:has(.ui-desplegable__buscar:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
+.ui-desplegable__buscar:focus-visible { outline-width: 0; }
 
 .ui-desplegable__lista {
   margin: 0;
@@ -57,22 +107,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 10px;
   color: var(--tinta);
-  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
 .ui-desplegable__opcion.is-activa { background: var(--elevado-hover); }
-.ui-desplegable__opcion.is-seleccionada { color: var(--verde-texto); }
+.ui-desplegable__opcion .ui-icono { color: var(--tinta); }
 .ui-desplegable__opcion .ui-icono { flex: none; width: 18px; height: 18px; stroke-width: 2.4; }
 .ui-desplegable__vacio { margin: 0; padding: 12px; color: var(--tinta); font-size: 14px; text-align: center; }
 @media (pointer: coarse) {
-  .ui-desplegable__opcion { min-height: 44px; }
+  .ui-desplegable__lupa { width: 36px; height: 36px; }
+  .ui-desplegable__busqueda { width: 36px; height: 36px; }
+  .ui-desplegable__cabecera { height: 36px; }
 }
 
 /* Hoja inferior (< 768 px) */
@@ -103,13 +154,10 @@
   border-radius: var(--radio-pildora);
   background: var(--borde-control);
 }
-.ui-desplegable--hoja .ui-desplegable__opcion { min-height: 48px; font-size: 16px; }
+.ui-desplegable--hoja .ui-desplegable__opcion { min-height: 48px; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-desplegable, .ui-desplegable--hoja, .ui-desplegable__velo { animation: none; }
+  .ui-desplegable__busqueda { transition: none; }
   .ui-localidad__flecha { transition: none; }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-desplegable { background: var(--vidrio-menu-solido); }
 }

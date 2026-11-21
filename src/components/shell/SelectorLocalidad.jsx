@@ -17,12 +17,16 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   const [consulta, setConsulta] = useState('')
   const [activo, setActivo] = useState(0)
   const [posicion, setPosicion] = useState(null)
+  const [buscando, setBuscando] = useState(false)
   const movil = useEsMovil()
   const idLista = useId()
   const disparadorRef = useRef(null)
   const panelRef = useRef(null)
   const listaRef = useRef(null)
   const campoRef = useRef(null)
+  const lupaRef = useRef(null)
+  const sobreCabeceraRef = useRef(false)
+  const enfocarCampoRef = useRef(false)
 
   const conFiltro = localidades.length > UMBRAL_FILTRO
   const visibles = useMemo(() => filtrarOpciones(localidades, consulta), [localidades, consulta])
@@ -33,6 +37,7 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   const cerrar = useCallback(
     (devolverFoco = true) => {
       setAbierto(false)
+      setBuscando(false)
       setConsulta('')
       if (devolverFoco) disparadorRef.current?.focus()
       onCerrar?.()
@@ -43,6 +48,7 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   const abrir = () => {
     const i = localidades.findIndex((l) => l.id === value)
     setConsulta('')
+    setBuscando(false)
     setActivo(Math.max(0, i))
     setAbierto(true)
   }
@@ -78,11 +84,30 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
     }
   }, [abierto, movil, medir, visibles.length])
 
-  // Foco al abrir: campo de búsqueda si existe; si no, la propia lista.
+  // Foco al abrir: la lista (el campo de búsqueda solo se enfoca al pedirlo con la lupa o al teclear).
   useEffect(() => {
-    if (!abierto) return
-    ;(campoRef.current ?? listaRef.current)?.focus({ preventScroll: true })
+    if (abierto) listaRef.current?.focus({ preventScroll: true })
   }, [abierto])
+
+  // Tras expandir con clic o tecla, el campo recién montado recibe el foco.
+  useEffect(() => {
+    if (buscando && enfocarCampoRef.current) {
+      enfocarCampoRef.current = false
+      campoRef.current?.focus({ preventScroll: true })
+    }
+  }, [buscando])
+
+  const expandir = () => {
+    enfocarCampoRef.current = true
+    if (campoRef.current) campoRef.current.focus({ preventScroll: true })
+    setBuscando(true)
+  }
+  const colapsar = () => {
+    setBuscando(false)
+    setConsulta('')
+    setActivo(0)
+  }
+  const puedeHover = () => window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches === true
 
   // Clic fuera cierra (sin devolver el foco: el clic ya lo movió).
   useEffect(() => {
@@ -122,26 +147,46 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
         setActivo(visibles.length - 1)
         break
       case 'Enter':
+        if (e.target === lupaRef.current) return
         e.preventDefault()
         elegir(visibles[activo])
         break
       case ' ':
-        if (conFiltro) return
+        if (e.target === lupaRef.current) return
+        if (conFiltro && e.target === campoRef.current) return
         e.preventDefault()
         elegir(visibles[activo])
         break
       case 'Escape':
         e.preventDefault()
         e.stopPropagation()
-        cerrar()
+        if (e.target === campoRef.current) {
+          if (consulta) {
+            setConsulta('')
+            setActivo(0)
+          } else {
+            colapsar()
+            listaRef.current?.focus({ preventScroll: true })
+          }
+        } else {
+          cerrar()
+        }
         break
       case 'Tab':
         cerrar()
         break
       default:
-        if (!conFiltro && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const i = indicePorLetra(visibles, e.key, activo)
-          if (i >= 0) setActivo(i)
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (!conFiltro) {
+            const i = indicePorLetra(visibles, e.key, activo)
+            if (i >= 0) setActivo(i)
+          } else if (e.target !== campoRef.current && e.target !== lupaRef.current) {
+            // Con la lista enfocada, teclear expande el buscador y envía el carácter al campo.
+            e.preventDefault()
+            setConsulta((c) => c + e.key)
+            setActivo(0)
+            expandir()
+          }
         }
     }
   }
@@ -159,29 +204,60 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
       {movil && <div className="ui-desplegable__velo" onMouseDown={() => cerrar(false)} />}
       <div
         ref={panelRef}
-        className={`ui-desplegable ui-desplegable--vidrio${movil ? ' ui-desplegable--hoja' : ''}${posicion?.arriba && !movil ? ' ui-desplegable--arriba' : ''}`}
+        className={`ui-desplegable ui-vidrio-menu${movil ? ' ui-desplegable--hoja' : ''}${posicion?.arriba && !movil ? ' ui-desplegable--arriba' : ''}`}
         style={estilo}
         onKeyDown={alTeclear}
       >
         {movil && <span className="ui-desplegable__asa" aria-hidden="true" />}
         {conFiltro && (
-          <input
-            ref={campoRef}
-            type="search"
-            role="combobox"
-            className="ui-desplegable__buscar"
-            placeholder="Buscar localidad…"
-            aria-label="Buscar localidad"
-            aria-expanded="true"
-            aria-controls={idLista}
-            aria-activedescendant={idActivo}
-            autoComplete="off"
-            value={consulta}
-            onChange={(e) => {
-              setConsulta(e.target.value)
-              setActivo(0)
+          <div
+            className={`ui-desplegable__cabecera${buscando ? ' is-buscando' : ''}`}
+            onMouseEnter={() => {
+              sobreCabeceraRef.current = true
+              if (puedeHover()) setBuscando(true)
             }}
-          />
+            onMouseLeave={() => {
+              sobreCabeceraRef.current = false
+              if (!consulta && document.activeElement !== campoRef.current) setBuscando(false)
+            }}
+          >
+            <span className="ui-desplegable__rotulo">Localidad</span>
+            <div className="ui-desplegable__busqueda">
+              <button
+                ref={lupaRef}
+                type="button"
+                className="ui-desplegable__lupa"
+                aria-label="Buscar localidad"
+                tabIndex={buscando ? -1 : 0}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={expandir}
+              >
+                <Icono nombre="buscar" />
+              </button>
+              {buscando && (
+                <input
+                  ref={campoRef}
+                  type="search"
+                  role="combobox"
+                  className="ui-desplegable__buscar"
+                  placeholder="Buscar localidad…"
+                  aria-label="Buscar localidad"
+                  aria-expanded="true"
+                  aria-controls={idLista}
+                  aria-activedescendant={idActivo}
+                  autoComplete="off"
+                  value={consulta}
+                  onChange={(e) => {
+                    setConsulta(e.target.value)
+                    setActivo(0)
+                  }}
+                  onBlur={() => {
+                    if (!consulta && !sobreCabeceraRef.current) setBuscando(false)
+                  }}
+                />
+              )}
+            </div>
+          </div>
         )}
         <ul
           ref={listaRef}
@@ -189,7 +265,7 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
           role="listbox"
           aria-label="Localidades"
           tabIndex={-1}
-          aria-activedescendant={conFiltro ? undefined : idActivo}
+          aria-activedescendant={idActivo}
           className="ui-desplegable__lista"
         >
           {visibles.map((l, i) => {
