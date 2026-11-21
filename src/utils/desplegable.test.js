@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizar, filtrarOpciones, moverIndice, indicePorLetra, calcularPosicion } from './desplegable'
+import { normalizar, filtrarOpciones, moverIndice, indicePorLetra, calcularPosicion, calcularPosicionLateral } from './desplegable'
 
 const opciones = [
   { id: 'CAPITAL', nombre: 'Capital' },
@@ -91,5 +91,27 @@ describe('calcularPosicion', () => {
   it('no se sale por la izquierda', () => {
     const p = calcularPosicion({ top: 10, bottom: 48, left: -20, right: 40, width: 60 }, { alto: 200, ancho: 240 }, { ancho: 390, alto: 800 })
     expect(p.left).toBeGreaterThanOrEqual(8)
+  })
+})
+
+describe('calcularPosicionLateral', () => {
+  const vista = { ancho: 1280, alto: 800 }
+  it('prefiere la derecha del panel, alineada arriba, con 8px de separación', () => {
+    const p = calcularPosicionLateral({ top: 66, left: 100, right: 340 }, { ancho: 220 }, vista)
+    expect(p).toEqual({ left: 348, top: 66, lado: 'derecha' })
+  })
+  it('si no entra a la derecha, abre a la izquierda', () => {
+    const p = calcularPosicionLateral({ top: 66, left: 900, right: 1140 }, { ancho: 220 }, { ancho: 1280, alto: 800 })
+    expect(p).toEqual({ left: 900 - 8 - 220, top: 66, lado: 'izquierda' })
+  })
+  it('respeta el margen de 8px con el borde derecho (justo entra)', () => {
+    const p = calcularPosicionLateral({ top: 0, left: 0, right: 1280 - 8 - 8 - 220 }, { ancho: 220 }, vista)
+    expect(p.lado).toBe('derecha')
+    expect(p.left + 220).toBe(1280 - 8)
+  })
+  it('si tampoco entra a la izquierda, se pega al margen izquierdo', () => {
+    const p = calcularPosicionLateral({ top: 5, left: 100, right: 300 }, { ancho: 220 }, { ancho: 400, alto: 800 })
+    expect(p.lado).toBe('izquierda')
+    expect(p.left).toBe(8)
   })
 })

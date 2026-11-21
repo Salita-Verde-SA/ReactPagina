@@ -267,7 +267,7 @@ describe('SelectorLocalidad — filtro con lupa', () => {
       const campo = screen.getByRole('combobox')
       expect(campo).not.toHaveFocus()
       await userEvent.unhover(document.querySelector('.ui-desplegable__cabecera'))
-      expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+      await vi.waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument())
     } finally {
       window.matchMedia = previo
     }
@@ -281,6 +281,52 @@ describe('SelectorLocalidad — filtro con lupa', () => {
     expect(op.querySelector('svg')).not.toBeNull()
     expect(op.className).not.toMatch(/verde/)
     expect(screen.getByRole('option', { name: 'Capital' }).querySelector('svg')).toBeNull()
+  })
+})
+
+describe('SelectorLocalidad — caja lateral de búsqueda (escritorio)', () => {
+  it('el campo vive en una caja de vidrio hermana del panel, fuera de la lista', async () => {
+    montar({ localidades: muchas })
+    const campo = await abrirYExpandir()
+    const caja = campo.closest('.ui-desplegable__caja')
+    const panel = document.querySelector('.ui-desplegable')
+    expect(caja).not.toBeNull()
+    expect(caja).toHaveClass('ui-vidrio-menu')
+    expect(panel.contains(caja)).toBe(false)
+    expect(screen.getByRole('listbox').contains(campo)).toBe(false)
+    expect(lupa()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('pulsar dentro de la caja no cierra el panel; pulsar fuera cierra todo', async () => {
+    montar({ localidades: muchas })
+    const campo = await abrirYExpandir()
+    await userEvent.click(campo.closest('.ui-desplegable__caja'))
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'afuera' }))
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+
+  it('Escape en la caja: borra, cierra la caja y luego el panel', async () => {
+    montar({ localidades: muchas })
+    await abrir()
+    await userEvent.keyboard('tu{Escape}')
+    expect(screen.getByRole('combobox')).toHaveValue('')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(disparador()).toHaveFocus()
+  })
+
+  it('en móvil el campo queda dentro de la hoja, sin caja lateral', async () => {
+    window.innerWidth = 390
+    montar({ localidades: muchas })
+    await abrir()
+    await userEvent.click(lupa())
+    const campo = screen.getByRole('combobox')
+    expect(document.querySelector('.ui-desplegable__caja')).toBeNull()
+    expect(document.querySelector('.ui-desplegable').contains(campo)).toBe(true)
   })
 })
 

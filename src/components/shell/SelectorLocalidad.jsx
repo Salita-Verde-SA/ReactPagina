@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useEsMovil } from '../../hooks/useEsMovil'
-import { calcularPosicion, filtrarOpciones, indicePorLetra, moverIndice } from '../../utils/desplegable'
+import { calcularPosicion, calcularPosicionLateral, filtrarOpciones, indicePorLetra, moverIndice } from '../../utils/desplegable'
 import Icono from '../ui/Icono'
 
 const UMBRAL_FILTRO = 8
@@ -18,6 +18,7 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   const [activo, setActivo] = useState(0)
   const [posicion, setPosicion] = useState(null)
   const [buscando, setBuscando] = useState(false)
+  const [posCaja, setPosCaja] = useState(null)
   const movil = useEsMovil()
   const idLista = useId()
   const disparadorRef = useRef(null)
@@ -25,7 +26,12 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   const listaRef = useRef(null)
   const campoRef = useRef(null)
   const lupaRef = useRef(null)
+  const consultaRef = useRef('')
+  consultaRef.current = consulta
   const sobreCabeceraRef = useRef(false)
+  const cajaRef = useRef(null)
+  const anchoMaxRef = useRef(0)
+  const temporizadorRef = useRef(0)
   const enfocarCampoRef = useRef(false)
 
   const conFiltro = localidades.length > UMBRAL_FILTRO
@@ -37,7 +43,10 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   const cerrar = useCallback(
     (devolverFoco = true) => {
       setAbierto(false)
+      window.clearTimeout(temporizadorRef.current)
+      anchoMaxRef.current = 0
       setBuscando(false)
+      setPosCaja(null)
       setConsulta('')
       if (devolverFoco) disparadorRef.current?.focus()
       onCerrar?.()
@@ -64,13 +73,16 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
     const ancla = disparadorRef.current?.getBoundingClientRect()
     const panel = panelRef.current
     if (!ancla || !panel) return
-    setPosicion(
-      calcularPosicion(
+    // El ancho nunca se encoge al filtrar: el panel conserva el de la lista completa.
+    anchoMaxRef.current = Math.max(anchoMaxRef.current, panel.offsetWidth)
+    setPosicion({
+      ...calcularPosicion(
         ancla,
-        { alto: panel.scrollHeight, ancho: panel.offsetWidth },
+        { alto: panel.scrollHeight, ancho: anchoMaxRef.current },
         { ancho: window.innerWidth, alto: window.innerHeight },
       ),
-    )
+      minWidth: anchoMaxRef.current,
+    })
   }, [])
 
   useLayoutEffect(() => {
@@ -83,6 +95,17 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
       window.removeEventListener('scroll', medir, true)
     }
   }, [abierto, movil, medir, visibles.length])
+
+  // Caja lateral de búsqueda (escritorio): junto al panel, a la derecha o a la izquierda si no entra.
+  useLayoutEffect(() => {
+    const panel = panelRef.current?.getBoundingClientRect()
+    if (!buscando || movil || !panel || !cajaRef.current) return
+    setPosCaja(
+      calcularPosicionLateral(panel, { ancho: cajaRef.current.offsetWidth }, { ancho: window.innerWidth, alto: window.innerHeight }),
+    )
+  }, [buscando, movil, posicion, visibles.length])
+
+  useEffect(() => () => window.clearTimeout(temporizadorRef.current), [])
 
   // Foco al abrir: la lista (el campo de búsqueda solo se enfoca al pedirlo con la lupa o al teclear).
   useEffect(() => {
@@ -104,8 +127,25 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   }
   const colapsar = () => {
     setBuscando(false)
+    setPosCaja(null)
     setConsulta('')
     setActivo(0)
+  }
+  const entrarHover = () => {
+    window.clearTimeout(temporizadorRef.current)
+    sobreCabeceraRef.current = true
+    if (puedeHover()) setBuscando(true)
+  }
+  // Pequeño margen para cruzar el hueco entre el panel y la caja lateral sin que se cierre.
+  const salirHover = () => {
+    sobreCabeceraRef.current = false
+    window.clearTimeout(temporizadorRef.current)
+    temporizadorRef.current = window.setTimeout(() => {
+      if (!sobreCabeceraRef.current && !consultaRef.current && document.activeElement !== campoRef.current) {
+        setBuscando(false)
+        setPosCaja(null)
+      }
+    }, 140)
   }
   const puedeHover = () => window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches === true
 
@@ -113,7 +153,7 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
   useEffect(() => {
     if (!abierto) return undefined
     const alPulsar = (e) => {
-      if (panelRef.current?.contains(e.target) || disparadorRef.current?.contains(e.target)) return
+      if (panelRef.current?.contains(e.target) || cajaRef.current?.contains(e.target) || disparadorRef.current?.contains(e.target)) return
       cerrar(false)
     }
     document.addEventListener('mousedown', alPulsar)
@@ -198,6 +238,31 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
     }
   }
 
+  const campo = (
+    <input
+      ref={campoRef}
+      type="search"
+      role="combobox"
+      className="ui-desplegable__buscar"
+      placeholder="Buscar localidad…"
+      aria-label="Buscar localidad"
+      aria-expanded="true"
+      aria-controls={idLista}
+      aria-activedescendant={idActivo}
+      autoComplete="off"
+      value={consulta}
+      onChange={(e) => {
+        setConsulta(e.target.value)
+        setActivo(0)
+      }}
+      onBlur={() => {
+        if (!consulta && !sobreCabeceraRef.current) {
+          setBuscando(false)
+          setPosCaja(null)
+        }
+      }}
+    />
+  )
   const estilo = movil || !posicion ? undefined : posicion
   const panel = (
     <>
@@ -212,14 +277,8 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
         {conFiltro && (
           <div
             className={`ui-desplegable__cabecera${buscando ? ' is-buscando' : ''}`}
-            onMouseEnter={() => {
-              sobreCabeceraRef.current = true
-              if (puedeHover()) setBuscando(true)
-            }}
-            onMouseLeave={() => {
-              sobreCabeceraRef.current = false
-              if (!consulta && document.activeElement !== campoRef.current) setBuscando(false)
-            }}
+            onMouseEnter={entrarHover}
+            onMouseLeave={salirHover}
           >
             <span className="ui-desplegable__rotulo">Localidad</span>
             <div className="ui-desplegable__busqueda">
@@ -228,34 +287,14 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
                 type="button"
                 className="ui-desplegable__lupa"
                 aria-label="Buscar localidad"
+                aria-expanded={buscando}
                 tabIndex={buscando ? -1 : 0}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={expandir}
               >
                 <Icono nombre="buscar" />
               </button>
-              {buscando && (
-                <input
-                  ref={campoRef}
-                  type="search"
-                  role="combobox"
-                  className="ui-desplegable__buscar"
-                  placeholder="Buscar localidad…"
-                  aria-label="Buscar localidad"
-                  aria-expanded="true"
-                  aria-controls={idLista}
-                  aria-activedescendant={idActivo}
-                  autoComplete="off"
-                  value={consulta}
-                  onChange={(e) => {
-                    setConsulta(e.target.value)
-                    setActivo(0)
-                  }}
-                  onBlur={() => {
-                    if (!consulta && !sobreCabeceraRef.current) setBuscando(false)
-                  }}
-                />
-              )}
+              {buscando && movil && campo}
             </div>
           </div>
         )}
@@ -289,6 +328,21 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
         </ul>
         {visibles.length === 0 && <p className="ui-desplegable__vacio">Sin resultados</p>}
       </div>
+      {buscando && !movil && (
+        <div
+          ref={cajaRef}
+          className={`ui-desplegable__caja ui-vidrio-menu${posCaja?.lado === 'izquierda' ? ' ui-desplegable__caja--izquierda' : ''}`}
+          style={posCaja ? { left: posCaja.left, top: posCaja.top } : { left: 0, top: 0, visibility: 'hidden' }}
+          onKeyDown={alTeclear}
+          onMouseEnter={entrarHover}
+          onMouseLeave={salirHover}
+        >
+          <div className="ui-desplegable__busqueda ui-desplegable__busqueda--caja">
+            <Icono nombre="buscar" />
+            {campo}
+          </div>
+        </div>
+      )}
     </>
   )
 

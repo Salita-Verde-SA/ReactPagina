@@ -51,3 +51,13 @@ export function calcularPosicion(ancla, panel, vista) {
     ? { ...base, bottom: vista.alto - ancla.top + SEPARACION }
     : { ...base, top: ancla.bottom + SEPARACION }
 }
+
+/**
+ * Posición `fixed` de la caja de búsqueda junto al panel: a la derecha si entra (con margen al borde),
+ * si no a la izquierda (sin salir del margen izquierdo). Alineada con el borde superior del panel.
+ */
+export function calcularPosicionLateral(panel, caja, vista) {
+  const derecha = panel.right + SEPARACION
+  if (derecha + caja.ancho <= vista.ancho - MARGEN) return { left: derecha, top: panel.top, lado: 'derecha' }
+  return { left: Math.max(MARGEN, panel.left - SEPARACION - caja.ancho), top: panel.top, lado: 'izquierda' }
+}

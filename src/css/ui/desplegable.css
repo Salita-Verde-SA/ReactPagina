@@ -5,7 +5,6 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  min-width: 240px;
   padding: 8px;
   border-radius: 16px;
   color: var(--tinta);
@@ -51,7 +50,9 @@
   transition: width 0.2s ease-out, border-radius 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 }
 .ui-desplegable__cabecera:not(.is-buscando) .ui-desplegable__busqueda:hover { background: var(--elevado-hover); }
-.is-buscando .ui-desplegable__busqueda {
+/* Escritorio: la lupa queda "presionada" mientras la caja lateral está abierta; el campo no deforma el panel */
+.is-buscando .ui-desplegable__busqueda { background: var(--elevado-hover); }
+.ui-desplegable--hoja .is-buscando .ui-desplegable__busqueda {
   width: 100%;
   border-color: var(--borde-control);
   border-radius: 10px;
@@ -71,7 +72,7 @@
   cursor: pointer;
 }
 .ui-desplegable__lupa .ui-icono { width: 16px; height: 16px; }
-.is-buscando .ui-desplegable__lupa { pointer-events: none; color: var(--tinta-suave); }
+.ui-desplegable--hoja .is-buscando .ui-desplegable__lupa { pointer-events: none; color: var(--tinta-suave); }
 .ui-desplegable__lupa:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 .ui-desplegable__buscar {
   flex: 1;
@@ -87,6 +88,29 @@
 .ui-desplegable__buscar::-webkit-search-cancel-button { filter: grayscale(1); }
 .ui-desplegable__busqueda:has(.ui-desplegable__buscar:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
 .ui-desplegable__buscar:focus-visible { outline-width: 0; }
+
+/* Caja lateral de búsqueda (escritorio): vidrio de menú hermano del panel, alineado con la fila "Localidad" */
+.ui-desplegable__caja {
+  position: fixed;
+  z-index: calc(var(--z-menu) + 10);
+  box-sizing: border-box;
+  width: 220px;
+  padding: 8px;
+  border-radius: 16px;
+  color: var(--tinta);
+  animation: ui-desplegable-lateral-der 0.18s ease-out;
+}
+.ui-desplegable__caja--izquierda { animation-name: ui-desplegable-lateral-izq; }
+@keyframes ui-desplegable-lateral-der { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes ui-desplegable-lateral-izq { from { opacity: 0; transform: translateX(8px); } }
+.ui-desplegable__busqueda--caja {
+  width: 100%;
+  border-color: var(--borde-control);
+  border-radius: 10px;
+  background: var(--elevado);
+  transition: none;
+}
+.ui-desplegable__busqueda--caja > .ui-icono { flex: none; width: 16px; height: 16px; margin: 0 8px 0 10px; color: var(--tinta-suave); }
 
 .ui-desplegable__lista {
   margin: 0;
@@ -159,5 +183,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-desplegable, .ui-desplegable--hoja, .ui-desplegable__velo { animation: none; }
   .ui-desplegable__busqueda { transition: none; }
+  .ui-desplegable__caja { animation: none; }
   .ui-localidad__flecha { transition: none; }
 }
