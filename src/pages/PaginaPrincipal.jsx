@@ -197,7 +197,7 @@ function IniciarPrincipal() {
                         selectedLugar={selectedLugar}
                         onLugar={handleLugarSelect}
                     />
-                    {/* Celular (< 768 px): solo el botón flotante; la fila de chips queda para tablet (CSS) */}
+                    {/* Celular y tablet (< 1024 px): solo el botón flotante (la fila de chips queda oculta por CSS) */}
                     <BotonFiltrosFlotante
                         filtros={filtrosUrl}
                         abierta={hojaAbierta}
