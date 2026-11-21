@@ -19,6 +19,26 @@
   .ui-spinner__anillo { animation: none; }
 }
 
+/* ---------- Carga de página (paleta de Rumble) ---------- */
+.ui-carga-rumble { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
+.ui-carga-rumble__logo {
+  --tam: 48px;
+  width: var(--tam);
+  height: var(--tam);
+  object-fit: contain;
+  transform-origin: 50% 85%;
+  animation: ui-carga-vaiven 2.4s ease-in-out infinite;
+}
+.ui-carga-rumble--sm .ui-carga-rumble__logo { --tam: 32px; }
+.ui-carga-rumble--lg .ui-carga-rumble__logo { --tam: 64px; }
+@keyframes ui-carga-vaiven {
+  0%, 100% { transform: rotate(-7deg) translateY(0); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--verde) 30%, transparent)); }
+  50% { transform: rotate(7deg) translateY(-4px); filter: drop-shadow(0 0 12px color-mix(in srgb, var(--verde) 65%, transparent)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-carga-rumble__logo { animation: none; }
+}
+
 /* ---------- Esqueleto ---------- */
 .ui-esqueleto { display: grid; gap: 10px; width: 100%; }
 .ui-esqueleto__bloque {

@@ -47,6 +47,7 @@ import VistaAdminBoliche from "./pages/VistaAdminBoliche";
 import VistaAdministrador from "./pages/VistaAdministrador";
 import MiCalendario from "./pages/MiCalendario";
 import Favoritos from "./pages/Favoritos";
+import Mensajes from "./pages/Mensajes";
 import DetalleEvento from "./pages/DetalleEvento";
 import Busqueda from "./pages/Busqueda";
 import PaginaLugar from "./pages/PaginaLugar";
@@ -191,6 +192,7 @@ function App() {
               <Route path="/autenticacion-dos-factores" element={<ProtectedRoute><AutenticacionDosFactores /></ProtectedRoute>} />
               <Route path="/dispositivos-conectados" element={<ProtectedRoute><DispositivosConectados /></ProtectedRoute>} />
               <Route path="/calendario" element={<ProtectedRoute><MiCalendario /></ProtectedRoute>} />
+              <Route path="/mensajes" element={<ProtectedRoute><Mensajes /></ProtectedRoute>} />
               <Route path="/favoritos" element={<ProtectedRoute><Favoritos /></ProtectedRoute>} />
               <Route path="/amigos" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
               <Route path="/conexiones" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />

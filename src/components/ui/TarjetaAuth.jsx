@@ -7,6 +7,8 @@ function TarjetaAuth({ titulo, subtitulo, ancha = false, pie, children, classNam
   return (
     <section className={`ui-auth ${ancha ? 'ui-auth--ancha' : ''} ${className}`.trim()}>
       <header className="ui-auth__cabecera">
+        {/* Decorativa: la marca "Rumble" ya está escrita en el marco */}
+        <img className="ui-auth__logo" src="/img/paletaenverde.png" alt="" width="60" height="60" />
         <h1>{titulo}</h1>
         {subtitulo && <p>{subtitulo}</p>}
       </header>

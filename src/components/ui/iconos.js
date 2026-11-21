@@ -21,6 +21,8 @@ export const ICONOS = {
     t('circle', { cx: 17, cy: 19.5, r: 1.5 }),
   ],
   campana: [t('path', { d: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z' }), t('path', { d: 'M10 20a2 2 0 0 0 4 0' })],
+  // Chat: burbuja de diálogo con cola abajo a la izquierda.
+  chat: [t('path', { d: 'M4 5h16v11H9l-5 4z' }), t('path', { d: 'M8 9.5h8M8 12.5h5' })],
   chevron: [t('path', { d: 'm9 6 6 6-6 6' })],
   check: [t('path', { d: 'm5 12.5 4.5 4.5L19 7.5' })],
   mas: [t('path', { d: 'M12 5v14M5 12h14' })],

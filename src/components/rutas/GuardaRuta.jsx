@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import Spinner from '../ui/Spinner'
+import CargaRumble from '../ui/CargaRumble'
 
 /**
  * Base de las guardas de ruta.
@@ -15,7 +15,7 @@ export default function GuardaRuta({ children, permitido, mensaje = 'No tenés p
   if (cargando) {
     return (
       <div className="ui-guarda-carga">
-        <Spinner etiqueta="Cargando…" mostrarEtiqueta />
+        <CargaRumble etiqueta="Cargando…" tamanio="lg" mostrarEtiqueta />
       </div>
     )
   }

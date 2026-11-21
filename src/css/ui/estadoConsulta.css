@@ -8,6 +8,7 @@
 }
 .estado-consulta p { margin: 0 0 12px; overflow-wrap: anywhere; }
 
-.estado-consulta .ui-spinner { gap: 10px; flex-direction: column; }
+.estado-consulta .ui-spinner,
+.estado-consulta .ui-carga-rumble { gap: 10px; flex-direction: column; }
 .ui-spinner__texto { color: var(--tinta-suave); font-size: 14px; }
 .ui-guarda-carga { display: flex; align-items: center; justify-content: center; min-height: 100vh; }

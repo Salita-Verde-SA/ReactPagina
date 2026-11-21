@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import MenuUsuario from './MenuUsuario'
 import { useNoLeidas } from '../../hooks/useNoLeidas'
+import { etiquetaCarrito } from './etiquetasHeader'
 
 /** Foto de perfil o marcador cuando no hay foto. */
 function Avatar({ foto }) {
@@ -9,17 +10,14 @@ function Avatar({ foto }) {
 }
 
 /**
- * Acciones de la derecha del header. Escritorio: amigos, carrito, notificaciones y avatar con desplegable.
- * Móvil: buscar (salvo en /buscar), notificaciones y avatar que abre el menú móvil. Anónimo: "Ingresar".
+ * Acciones de la derecha del header. Escritorio: amigos, chat, carrito (solo con entradas), notificaciones y avatar con desplegable.
+ * Móvil: chat, notificaciones y avatar que abre el menú móvil (el buscar vive en el lado izquierdo, en Header). Anónimo: "Ingresar".
  */
 function HeaderAcciones({
   movil,
   usuario,
   foto,
   cantidadCarrito,
-  mostrarBuscar,
-  buscarAbierto,
-  onAlternarBuscar,
   menuAbierto,
   onAlternarMenu,
   botonUsuarioRef,
@@ -31,34 +29,26 @@ function HeaderAcciones({
 }) {
   const noLeidas = useNoLeidas(Boolean(usuario))
   const etiquetaNotificaciones = noLeidas > 0 ? `Notificaciones, ${noLeidas} sin leer` : 'Notificaciones'
-  const etiquetaCarrito = cantidadCarrito > 0 ? `Carrito, ${cantidadCarrito} ${cantidadCarrito === 1 ? 'entrada' : 'entradas'}` : 'Carrito'
   return (
     <div className="ui-header__acciones">
-      {movil && mostrarBuscar && (
-        <button
-          type="button"
-          className="ui-circular ui-circular--sm ui-circular--plano"
-          aria-label="Buscar"
-          aria-expanded={buscarAbierto}
-          onClick={onAlternarBuscar}
-        >
-          <Icono nombre="buscar" />
-        </button>
-      )}
       {!movil && usuario && (
-        <>
-          <Link to="/conexiones" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Amigos" onClick={onCerrar}>
-            <Icono nombre="amigos" />
-          </Link>
-          <Link to="/carrito" className="ui-circular ui-circular--sm ui-circular--plano" aria-label={etiquetaCarrito} onClick={onCerrar}>
-            <Icono nombre="carrito" />
-            {cantidadCarrito > 0 && (
-              <span className="ui-contador" aria-hidden="true">
-                {cantidadCarrito}
-              </span>
-            )}
-          </Link>
-        </>
+        <Link to="/conexiones" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Amigos" onClick={onCerrar}>
+          <Icono nombre="amigos" />
+        </Link>
+      )}
+      {usuario && (
+        <Link to="/mensajes" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Mensajes" title="Mensajes" onClick={onCerrar}>
+          <Icono nombre="chat" />
+        </Link>
+      )}
+      {/* Carrito minimalista: solo aparece cuando hay entradas (el acceso fijo está en el menú de la cuenta) */}
+      {!movil && usuario && cantidadCarrito > 0 && (
+        <Link to="/carrito" className="ui-circular ui-circular--sm ui-circular--plano" aria-label={etiquetaCarrito(cantidadCarrito)} onClick={onCerrar}>
+          <Icono nombre="carrito" />
+          <span className="ui-contador" aria-hidden="true">
+            {cantidadCarrito > 99 ? '99+' : cantidadCarrito}
+          </span>
+        </Link>
       )}
       {usuario && (
         <Link to="/notificaciones" className="ui-circular ui-circular--sm ui-circular--plano" aria-label={etiquetaNotificaciones} title="Notificaciones" onClick={onCerrar}>

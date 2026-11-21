@@ -9,6 +9,7 @@ import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
 import { useDesplazado } from "../hooks/useDesplazado";
 import Buscador from "./ui/Buscador";
+import Icono from "./ui/Icono";
 import BuscadorConHaz from "./ui/BuscadorConHaz";
 import HeaderAcciones from "./shell/HeaderAcciones";
 import MenuMovil from "./shell/MenuMovil";
@@ -16,8 +17,8 @@ import SelectorLocalidad from "./shell/SelectorLocalidad";
 import "../css/shell/header.css";
 
 /**
- * Header de la app: marca (que es el enlace al inicio), buscador + localidad (>= 768 px) y acciones.
- * En < 768 px: buscar desplegable y menú móvil que abre el avatar.
+ * Header de la app: marca solo-texto (que es el enlace al inicio), buscador + localidad (>= 768 px) y acciones.
+ * En < 768 px: grilla buscar | marca centrada | acciones; buscar desplegable y menú móvil que abre el avatar.
  */
 function Header({ isDarkMode, toggleTheme }) {
   const { usuario, autenticado, logout } = useAuth();
@@ -135,8 +136,27 @@ function Header({ isDarkMode, toggleTheme }) {
   return (
     <>
       <header className={`ui-header${desplazado ? "" : " ui-header--arriba"}`}>
-        <Link to="/" className="ui-header__marca" aria-label="Rumble, ir al inicio" onClick={() => cerrarTodo()}>
-          <img src="/img/paletaenverde.png" alt="" width="30" height="30" />
+        {movil && (
+          <div className="ui-header__izq">
+            {!enBusqueda && (
+              <button
+                type="button"
+                className="ui-circular ui-circular--sm ui-circular--plano"
+                aria-label="Buscar"
+                aria-expanded={buscarAbierto}
+                onClick={() => {
+                  setBuscarAbierto((v) => !v);
+                  setMenuMovil(false);
+                }}
+              >
+                <Icono nombre="buscar" />
+              </button>
+            )}
+          </div>
+        )}
+
+        <Link to="/" className="ui-header__marca" aria-label="Rumble, inicio" onClick={() => cerrarTodo()}>
+          {!movil && <img src="/img/paletaenverde.png" alt="" width="30" height="30" />}
           <span>Rumble</span>
         </Link>
 
@@ -152,12 +172,6 @@ function Header({ isDarkMode, toggleTheme }) {
           usuario={autenticado ? usuario : null}
           foto={foto}
           cantidadCarrito={cantidadCarrito}
-          mostrarBuscar={!enBusqueda}
-          buscarAbierto={buscarAbierto}
-          onAlternarBuscar={() => {
-            setBuscarAbierto((v) => !v);
-            setMenuMovil(false);
-          }}
           menuAbierto={movil ? menuMovil : menuUsuario}
           onAlternarMenu={alternarMenu}
           botonUsuarioRef={botonUsuarioRef}

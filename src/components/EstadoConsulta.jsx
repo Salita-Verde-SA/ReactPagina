@@ -1,5 +1,5 @@
 import Boton from './ui/Boton'
-import Spinner from './ui/Spinner'
+import CargaRumble from './ui/CargaRumble'
 import '../css/ui/estadoConsulta.css'
 
 /**
@@ -10,7 +10,7 @@ function EstadoConsulta({ cargando, error, vacio, mensajeVacio, onReintentar, te
   if (cargando) {
     return (
       <div className="estado-consulta">
-        <Spinner etiqueta={textoCarga} mostrarEtiqueta />
+        <CargaRumble etiqueta={textoCarga} mostrarEtiqueta />
       </div>
     )
   }
