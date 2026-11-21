@@ -1,0 +1,99 @@
+/*
+ * Tokens de diseño de Rumble (fuente única). Se verifican con `npm run contraste`.
+ * Tema oscuro en :root; el tema claro (body.claro) se agrega en el grupo "Modo claro".
+ * Ninguna otra hoja define colores sueltos ni :root (ver higieneCss.test.js).
+ */
+:root {
+  /* Superficies */
+  --marco: #000000;
+  --panel: #121212;
+  --elevado: #1f1f1f;
+  --elevado-hover: #2a2a2a;
+
+  /* Texto */
+  --tinta: #ffffff;
+  --tinta-suave: #b3b3b3;
+  --verde-texto: #3be27a;
+  --peligro-texto: #ff6b6b;
+  --aviso-texto: #f5a524;
+  --tinta-sobre-foto: #ffffff;
+  --tinta-sobre-foto-suave: #dcdcdc;
+
+  /* Marca */
+  --verde: #2ad46a;
+  --verde-tinta: #04210f;
+  --peligro: #c62828;
+  --peligro-tinta: #ffffff;
+
+  /* Límites */
+  --borde-control: #8a8a8a;
+  --separador: rgba(255, 255, 255, 0.08);
+  --foco: #2ad46a;
+
+  /* Relieve (neumorphism, solo controles) */
+  --luz: #262626;
+  --sombra: #000000;
+  --relieve: 6px 6px 14px var(--sombra), -5px -5px 12px var(--luz);
+  --relieve-sm: 4px 4px 9px var(--sombra), -3px -3px 8px var(--luz);
+  --hundido: inset 3px 3px 7px var(--sombra), inset -2px -2px 6px var(--luz);
+  --glow: 0 8px 22px rgba(42, 212, 106, 0.38), inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+  --filo: inset 1px 1px 0 rgba(255, 255, 255, 0.06);
+  --led: radial-gradient(circle at 35% 30%, #c8f7d8 0 18%, var(--verde) 48%, #14903f 100%);
+
+  /* Vidrio (solo capas flotantes) */
+  --vidrio: rgba(18, 18, 18, 0.62);
+  --borde-vidrio: rgba(255, 255, 255, 0.1);
+  --vidrio-foto: rgba(18, 18, 18, 0.72);
+  --borde-vidrio-foto: rgba(255, 255, 255, 0.14);
+  --blur-vidrio: blur(16px) saturate(150%);
+  --vidrio-solido: #1a1a1a;
+  --velo: rgba(0, 0, 0, 0.6);
+
+  /* Forma */
+  --radio-foto: 6px;
+  --radio-tarjeta: 8px;
+  --radio-panel: 10px;
+  --radio-control: 14px;
+  --radio-tile: 18px;
+  --radio-pildora: 999px;
+
+  /* Tipografía */
+  --fuente-texto: "Figtree", system-ui, sans-serif;
+  --fuente-marca: "Unbounded", "Figtree", system-ui, sans-serif;
+  --peso-titulo: 800;
+  --tracking-titulo: -0.025em;
+
+  /* Medidas, capas y movimiento */
+  --alto-header: 64px;
+  --ancho-lateral: 300px;
+  --z-barra: 20;
+  --z-header: 100;
+  --z-menu: 200;
+  --z-modal: 1000;
+  --dur-rapida: 0.15s;
+  --dur: 0.18s;
+
+  /*
+   * Breakpoints estándar: 480 / 768 / 1024 px. CSS no admite var() dentro de @media, así que estas
+   * propiedades son solo de referencia: en las @media escribir el valor literal.
+   * Mismo conjunto en JS: src/utils/breakpoints.js
+   */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+
+  /* ---- Capa de compatibilidad (nombres viejos → nuevos). Se borra en la limpieza. ---- */
+  --color-fondo: var(--marco);
+  --color-contenedor: var(--panel);
+  --color-letra: var(--tinta);
+  --borde-contenedor: 15px;
+  --fondo-blanco: #f5f5f5;
+  --fondo-blanco-contenedor: #cccccccc;
+  --fondo-blanco-color: #333333;
+  --tipografia-general: var(--fuente-texto);
+  --color-botones-carrito: var(--panel);
+  --color-botones-vp: #333333;
+  --color-botones-activos: #77777722;
+  --color-degradado-azul: #0d203c;
+  --color-degradado-azul-claro: #979797;
+}

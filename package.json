@@ -9,9 +9,12 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "contraste": "vitest run src/css/tokens.contraste.test.js"
   },
   "dependencies": {
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/unbounded": "^5.3.0",
     "html5-qrcode": "^2.3.8",
     "jspdf": "^3.0.3",
     "qrcode": "^1.5.4",

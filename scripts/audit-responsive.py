@@ -11,6 +11,7 @@ AUDIT_USER / AUDIT_PASS (usuario local de desarrollo). Genera
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -19,7 +20,8 @@ from playwright.sync_api import sync_playwright
 ROUTES = ["/", "/login", "/registro", "/registro-administrador", "/carrito", "/perfil",
           "/configuracion", "/calendario", "/favoritos", "/vista-previa", "/amigos",
           "/notificaciones", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
-          "/quienes-somos", "/politica-privacidad", "/404"]
+          "/quienes-somos", "/politica-privacidad", "/404", "/buscar?q=techno", "/evento/{evento}",
+          "/lugar/{lugar}", "/vista-administrador", "/login-admin", "/editar-perfil"]
 HEIGHTS = {375: 812, 768: 1024, 1280: 800}
 
 JS = """() => {
@@ -85,6 +87,16 @@ def main():
     routes = a.routes.split(",")
     out = Path(a.outdir)
     res = {}
+    # {evento}/{lugar} se resuelven con el primer elemento que devuelva el backend sembrado.
+    ids = {}
+    try:
+        import urllib.request
+        for clave, ruta in (("evento", "/api/publicaciones?size=1"), ("lugar", "/api/lugares?size=1")):
+            with urllib.request.urlopen(a.api_url + ruta, timeout=10) as r0:
+                ids[clave] = json.load(r0)["contenido"][0]["id"]
+    except Exception as e:  # sin backend sembrado esas rutas dan 404/estado vacio
+        print("aviso: no se pudieron resolver ids de evento/lugar:", e)
+    routes = [rt.format(**{"evento": ids.get("evento", "x"), "lugar": ids.get("lugar", "x")}) for rt in routes]
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context()
@@ -113,7 +125,7 @@ def main():
                     pg.wait_for_timeout(800)  # deja terminar las transiciones del tema
                     info = pg.evaluate(JS)
                     info["claro"] = pg.evaluate("document.body.classList.contains('claro')")
-                    name = (rt.strip("/") or "home").replace("/", "_")
+                    name = re.sub(r"[^A-Za-z0-9_-]", "_", rt.strip("/") or "home")[:60]
                     pg.screenshot(path=str(d / f"{name}.png"), full_page=False)
                     res[f"{tema}|{rt}@{w}"] = info
                 pg.close()

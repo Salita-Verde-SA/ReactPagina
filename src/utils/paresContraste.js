@@ -1,0 +1,38 @@
+/**
+ * Pares de contraste que tokens.css debe cumplir (design D6).
+ * Cada par: { texto, fondo, minimo, temas, sobre?, nota? }.
+ * - `texto` y `fondo` son nombres de tokens (`--tinta`) o colores literales.
+ * - `sobre`: si el fondo es translúcido (vidrio), se compone antes sobre este color de referencia.
+ *   Gris medio `#808080` para capas sobre la app; blanco (peor caso) para leyendas sobre fotos.
+ * - `minimo`: 4.5 para texto, 3 para límites de componentes y estados.
+ */
+
+const AMBOS = ['oscuro', 'claro']
+const SUPERFICIES = ['--marco', '--panel', '--elevado', '--elevado-hover']
+
+const textoSobreSuperficies = ['--tinta', '--tinta-suave', '--verde-texto', '--peligro-texto', '--aviso-texto'].flatMap(
+  (texto) => SUPERFICIES.map((fondo) => ({ texto, fondo, minimo: 4.5, temas: AMBOS })),
+)
+
+const limitesSobreSuperficies = ['--borde-control', '--foco'].flatMap((texto) =>
+  ['--marco', '--panel', '--elevado'].map((fondo) => ({ texto, fondo, minimo: 3, temas: AMBOS })),
+)
+
+export const PARES_CONTRASTE = [
+  ...textoSobreSuperficies,
+  ...limitesSobreSuperficies,
+  { texto: '--verde-tinta', fondo: '--verde', minimo: 4.5, temas: AMBOS, nota: 'icono/texto sobre el verde de marca' },
+  { texto: '--peligro-tinta', fondo: '--peligro', minimo: 4.5, temas: AMBOS, nota: 'botones de peligro' },
+  { texto: '--tinta', fondo: '--vidrio', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'texto sobre capas flotantes' },
+  { texto: '--tinta-suave', fondo: '--vidrio', sobre: '#808080', minimo: 4.5, temas: AMBOS },
+  { texto: '--tinta-sobre-foto', fondo: '--vidrio-foto', sobre: '#ffffff', minimo: 4.5, temas: AMBOS, nota: 'leyendas sobre fotos, peor caso' },
+  { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto', sobre: '#ffffff', minimo: 4.5, temas: AMBOS },
+  { texto: '--verde', fondo: '--panel', minimo: 3, temas: ['oscuro'], nota: 'tile/switch activo contra el panel' },
+  {
+    texto: '--verde-texto',
+    fondo: '--panel',
+    minimo: 3,
+    temas: ['claro'],
+    nota: 'en claro el verde de marca no llega a 3:1: el activo lleva anillo interior --verde-texto',
+  },
+]

@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLocalidad } from "../context/LocalidadContext";
-import "../css/variables-globales.css";
 import { construirUrl } from '../services/api';
 import { esMovil } from "../utils/breakpoints";
 import { esAdmin, esGerente } from "../utils/roles";

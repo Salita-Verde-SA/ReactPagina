@@ -1,4 +1,4 @@
-/** Breakpoints estándar del proyecto (px). Mantener sincronizados con variables-globales.css. */
+/** Breakpoints estándar del proyecto (px). Mantener sincronizados con src/css/tokens.css. */
 export const BREAKPOINTS = { sm: 480, md: 768, lg: 1024 }
 
 /** true si el ancho está por debajo del breakpoint de tablet (layout móvil). */

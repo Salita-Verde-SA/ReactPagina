@@ -2,10 +2,17 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 
-// Importa tus CSS globales aquí en el orden correcto
-import './css/variables-globales.css'; // Tus variables PRIMERO\
+// Tipografías autoalojadas (design D5): solo los pesos que se usan.
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/figtree/700.css';
+import '@fontsource/figtree/800.css';
+import '@fontsource/unbounded/800.css';
 
-// import './index.css'; // Si tienes un reset o estilos base AQUI
+// Tokens y base primero; el resto de las hojas se importan por componente/página.
+import './css/tokens.css';
+import './css/base.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
