@@ -5,8 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
 import ProfilePicModal from '../components/ProfilePicModal.jsx';
-import '../css/ProfileUser/ProfilePicModal.css';
-import '../css/ProfileUser/Perfil.css';
+import '../css/paginas/fotoPerfil.css';
+import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
 

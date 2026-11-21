@@ -12,7 +12,7 @@
   background: var(--elevado);
   overflow-wrap: anywhere;
 }
-.ui-lugar-detalle__filas a { color: var(--tinta); font-weight: 700; }
+.ui-lugar-detalle__filas a { display: inline-flex; align-items: center; min-height: 32px; color: var(--tinta); font-weight: 700; }
 .ui-lugar-detalle__mapa { justify-self: start; }
 
 .ui-lugar-detalle__horarios { display: grid; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; }

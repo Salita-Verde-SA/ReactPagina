@@ -1,0 +1,326 @@
+/* Migrado a tokens (rediseno-soft-ui). Sin colores literales ni overrides por tema. */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--panel);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modalContent {
+  background-color: var(--elevado);
+  color: var(--tinta);
+  border-radius: var(--border-radius-lg);
+  width: 90%;
+  max-width: 900px;
+  max-height: 85vh;
+  box-shadow: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.3s ease-out;
+  overflow: hidden;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modalCloseButton {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: var(--tinta-suave);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.modalCloseButton:hover {
+  color: var(--tinta);
+  transform: rotate(90deg);
+}
+
+.modalTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--separador);
+  text-align: center;
+}
+
+.modalBody {
+  display: flex;
+  padding: 0;
+  flex-grow: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modalSection {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.modalUploadSection {
+  flex: 1;
+  border-right: 1px solid var(--separador);
+  justify-content: center;
+}
+
+.uploadIcon {
+  font-size: 4rem;
+  color: var(--verde);
+  margin-bottom: 15px;
+}
+
+.modalUploadSection h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.modalUploadSection p {
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+  margin-bottom: 20px;
+}
+
+.uploadButton {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 50px;
+  background-color: var(--verde);
+  color: var(--panel);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.uploadButton:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.modalPredefinedSection {
+  flex: 1.5;
+  overflow-y: auto;
+  max-height: none;
+  padding-right: 10px;
+}
+
+.modalPredefinedSection h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.predefinedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+
+.predefinedPic {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 3px solid transparent;
+  margin: 0 auto;
+}
+
+.predefinedPic:hover {
+  transform: scale(1.1);
+  border-color: var(--verde);
+}
+
+@media (max-width: 768px) {
+.modalBody {
+  flex-direction: column;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.modalUploadSection {
+  border-right: none;
+  border-bottom: 1px solid var(--separador);
+  padding: 20px;
+}
+
+.modalPredefinedSection {
+  padding: 20px;
+  max-height: none;
+}
+
+.predefinedGrid {
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 15px;
+}
+
+.predefinedPic {
+  width: 80px;
+  height: 80px;
+}
+
+.cropperWrapper {
+  height: 300px;
+}
+
+.cropperActions {
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.cropperActions button {
+  width: 100%;
+}
+
+.cropperContainer {
+  max-height: none;
+  padding: 15px;
+}
+
+}
+
+.cropperContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.cropperWrapper {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background-color: var(--panel);
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cropperControls {
+  margin-top: 20px;
+  padding: 0 10px;
+  flex-shrink: 0;
+}
+
+.cropperControls label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--tinta);
+  font-size: 0.9rem;
+}
+
+.zoomSlider {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--separador);
+  -webkit-appearance: none;
+}
+
+.zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--verde);
+  cursor: pointer;
+}
+
+.zoomSlider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--verde);
+  cursor: pointer;
+  border: none;
+}
+
+.cropperActions {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-bottom: 10px;
+}
+
+.cancelButton {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 50px;
+  background-color: var(--elevado-hover);
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancelButton:hover {
+  background-color: var(--separador);
+}
+
+@media (max-width: 768px) {
+.cropperWrapper {
+  height: 250px;
+}
+
+.cropperActions {
+  flex-direction: column;
+}
+
+.cropperActions button {
+  width: 100%;
+}
+
+.cropperContainer {
+  max-height: none;
+  padding: 15px;
+}
+
+}
+

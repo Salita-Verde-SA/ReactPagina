@@ -4,7 +4,7 @@ import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
-import '../css/ProfileUser/Perfil.css'; // Este CSS ya tiene los estilos del admin-badge
+import '../css/paginas/perfil.css'; // Este CSS ya tiene los estilos del admin-badge
 import { apiFetch, construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
 

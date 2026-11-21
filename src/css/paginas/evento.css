@@ -13,7 +13,7 @@
 .ui-evento-detalle__datos { display: grid; gap: 4px; color: var(--tinta-suave); }
 .ui-evento-detalle__datos p { margin: 0; }
 .ui-evento-detalle__lugar { display: flex; align-items: center; gap: 6px; }
-.ui-evento-detalle__lugar a { color: var(--tinta); font-weight: 700; }
+.ui-evento-detalle__lugar a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); font-weight: 700; }
 .ui-evento-detalle__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .ui-evento-detalle__descripcion { display: grid; gap: 6px; }
 .ui-evento-detalle__descripcion p { margin: 0; color: var(--tinta-suave); line-height: 1.55; max-width: 70ch; overflow-wrap: anywhere; }

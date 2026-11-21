@@ -1,0 +1,520 @@
+/* Migrado a tokens (rediseno-soft-ui). Sin colores literales ni overrides por tema. */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-family-base);
+}
+
+body {
+  background-color: var(--panel);
+  color: var(--tinta);
+  min-height: 100vh;
+  transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
+}
+
+.profileLayout {
+  display: flex;
+  padding: var(--spacing-base);
+  gap: var(--spacing-base);
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.profileSidebar {
+  width: 22%;
+  min-width: 240px;
+  background-color: var(--elevado);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-base);
+  position: sticky;
+  top: 70px;
+  align-self: flex-start;
+  max-height: calc(100vh - (var(--spacing-base) * 2));
+  overflow-y: auto;
+  transition: background-color var(--transition-speed);
+}
+
+.sidebarTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--separador);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebarList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebarItem {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px 10px;
+  border-radius: var(--border-radius-md);
+  color: var(--tinta);
+  text-decoration: none;
+  transition: background-color var(--transition-speed);
+  font-weight: 500;
+}
+
+.sidebarItem:hover {
+  background-color: var(--elevado-hover);
+}
+
+.sidebarItem__image {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-circle);
+  object-fit: cover;
+}
+
+.sidebarItem__label {
+  font-size: 0.9rem;
+}
+
+.profileContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-base) * 2);
+  min-width: 0;
+}
+
+.profileHeader {
+  position: relative;
+  height: 300px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  background: var(--elevado);
+}
+
+.profileHeader__content {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 40px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.profileShareButton {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 8px 12px;
+  border-radius: var(--border-radius-md);
+  border: none;
+  background-color: var(--elevado-hover);
+  color: var(--tinta);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 2;
+  transition: all var(--transition-speed);
+}
+
+.profileShareButton:hover {
+  background-color: var(--separador);
+}
+
+.profileAvatar {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: var(--border-radius-circle);
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: hidden;
+  border: 4px solid var(--elevado);
+}
+
+.profileAvatar__image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profileAvatar__placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--elevado-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profileAvatar__placeholder i {
+  font-size: 5rem;
+  color: var(--tinta);
+}
+
+.profileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+.profileInfo__nameDisplay {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.nameDisplay__name {
+  font-size: clamp(2rem, 6vw, 5.5rem);
+  font-weight: 800;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameDisplay__editIcon {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--tinta-suave);
+  cursor: pointer;
+  transition: color var(--transition-speed);
+}
+
+.nameDisplay__editIcon:hover {
+  color: var(--tinta);
+}
+
+.profileInfo__editForm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.editForm__input {
+  padding: 10px 15px;
+  border-radius: 50px;
+  border: 1px solid var(--separador);
+  background-color: var(--elevado-hover);
+  color: var(--tinta);
+  font-size: 1.2rem;
+  font-weight: 600;
+  width: 280px;
+  max-width: 100%;
+}
+
+.editForm__button {
+  padding: 10px 20px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all var(--transition-speed);
+}
+
+.editForm__button--save {
+  background-color: var(--verde);
+  color: var(--panel);
+}
+
+.editForm__button--save:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.editForm__button--cancel {
+  background-color: var(--elevado-hover);
+  color: var(--tinta);
+}
+
+.editForm__button--cancel:hover {
+  background-color: var(--separador);
+}
+
+.profileStats {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.profileStats__item {
+  font-size: 1rem;
+  color: var(--tinta);
+}
+
+.profileStats__item strong {
+  font-weight: 700;
+  margin-right: 5px;
+}
+
+.profileStats__item--link {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.profileStats__item--link:hover {
+  color: var(--verde);
+  transform: translateY(-2px);
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: var(--spacing-base);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pinned__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--spacing-base);
+}
+
+.pinnedCard {
+  background: var(--elevado);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  transition: background-color var(--transition-speed);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.pinnedCard:hover {
+  background-color: var(--elevado-hover);
+}
+
+.pinnedCard__imageContainer {
+  position: relative;
+  width: 100%;
+  padding-top: 100%;
+}
+
+.pinnedCard__image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pinnedCard__info {
+  padding: 15px;
+}
+
+.pinnedCard__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tinta);
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinnedCard__type {
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+  font-weight: 500;
+}
+
+.profileActivity__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activityListCard {
+  background: var(--elevado);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-radius: var(--border-radius-md);
+  transition: background-color var(--transition-speed);
+  cursor: pointer;
+}
+
+.activityListCard:hover {
+  background-color: var(--elevado-hover);
+}
+
+.listCard__image {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: var(--border-radius-md);
+  flex-shrink: 0;
+}
+
+.listCard__info {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.listCard__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tinta);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listCard__type {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.listCard__options {
+  font-size: 1.1rem;
+  color: var(--tinta-suave);
+  padding: 5px;
+}
+
+@media (max-width: 1023px) {
+.profileLayout {
+  flex-direction: column;
+  padding: 10px;
+  gap: 15px;
+}
+
+.profileSidebar {
+  position: static;
+  width: 100%;
+  order: 2;
+  max-height: none;
+  top: auto;
+}
+
+.profileContent {
+  width: 100%;
+  order: 1;
+  gap: 20px;
+}
+
+.profileHeader {
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+  height: auto;
+  min-height: 250px;
+  align-items: center;
+  justify-content: center;
+}
+
+.profileHeader__content {
+  flex-direction: column;
+  text-align: center;
+  padding: 0;
+  gap: 15px;
+}
+
+.profileAvatar {
+  width: 150px;
+  height: 150px;
+  border-width: 5px;
+  margin-bottom: 0px;
+  margin-top: 10px;
+}
+
+.profileInfo {
+  align-items: center;
+}
+
+.nameDisplay__name {
+  font-size: 2.7rem;
+}
+
+.profileInfo__nameDisplay {
+  justify-content: center;
+}
+
+.profileStats {
+  justify-content: center;
+  gap: 15px;
+}
+
+.profileShareButton {
+  top: 15px;
+  right: 15px;
+}
+
+.profileStats {
+  justify-content: center;
+  gap: 20px;
+}
+
+.profileInfo__editForm {
+  flex-direction: column;
+  width: 100%;
+}
+
+.editForm__input {
+  width: 100%;
+}
+
+}
+
+@media (max-width: 1023px) {
+.profileLayout {
+  flex-direction: column;
+}
+
+.profileSidebar {
+  position: static;
+  width: 100%;
+  order: 2;
+}
+
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--elevado);
+  color: var(--tinta);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 8px;
+  box-shadow: none;
+}
+
+.admin-badge i {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 767px) {
+.profileStats__item {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+}
+

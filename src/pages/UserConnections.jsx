@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { UserService } from '../services/UserService';
 import { useAuth } from '../context/AuthContext';
-import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
+import '../css/paginas/amigos.css';
 import { apiFetch, construirUrl } from '../services/api';
 
 // Reutilizar el componente UserItem

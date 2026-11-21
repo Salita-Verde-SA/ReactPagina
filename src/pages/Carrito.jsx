@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import { ModalContext } from "../context/ModalContext";
 
-import "../css/Cart/carrito.css";
+import "../css/paginas/carrito.css";
 import { obtenerEvento } from "../services/eventosService";
 import * as carritoLocal from "../services/carritoLocal";
 import { urlPortada, formatearFechaEvento } from "../utils/imagenes";

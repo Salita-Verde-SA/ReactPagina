@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useContext } from 'react';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg, convertToJpg } from '../utils/imageUtils';
 import { ModalContext } from '../context/ModalContext'; // Importar para usar showModal
-import '../css/ProfileUser/ProfilePicModal.css';
+import '../css/paginas/fotoPerfil.css';
 
 function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
   const { showModal } = useContext(ModalContext);

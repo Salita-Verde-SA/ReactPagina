@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService';
-import '../css/ProfileUser/AmigosBusquedaySolicitudes.css';
+import '../css/paginas/amigos.css';
 import { apiFetch, construirUrl } from '../services/api';
 
 // Componente para un item de usuario en las listas
