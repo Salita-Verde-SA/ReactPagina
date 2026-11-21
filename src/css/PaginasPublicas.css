@@ -144,6 +144,11 @@ body.claro .filtros-busqueda select {
 }
 
 @media (max-width: 480px) {
+  .grilla-eventos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .pagina-publica {
     padding: 12px 12px 20px;
   }
