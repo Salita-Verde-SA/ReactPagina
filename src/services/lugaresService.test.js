@@ -11,6 +11,7 @@ import {
   misLugares,
   crearLugar,
   actualizarLugar,
+  subirComprobanteLugar,
 } from './lugaresService'
 
 beforeEach(() => {
@@ -45,5 +46,15 @@ describe('lugaresService', () => {
     await actualizarLugar('l1', { nombre: 'M' })
     expect(api.post).toHaveBeenCalledWith('/lugares', { nombre: 'N' })
     expect(api.put).toHaveBeenCalledWith('/lugares/l1', { nombre: 'M' })
+  })
+
+  it('subirComprobanteLugar envía el archivo como multipart en el campo archivo', async () => {
+    api.post.mockResolvedValue({})
+    const archivo = new File(['x'], 'boleta.pdf', { type: 'application/pdf' })
+    await subirComprobanteLugar('l1', archivo)
+    const [ruta, cuerpo] = api.post.mock.calls[0]
+    expect(ruta).toBe('/lugares/l1/comprobante-domicilio')
+    expect(cuerpo).toBeInstanceOf(FormData)
+    expect(cuerpo.get('archivo')).toBe(archivo)
   })
 })

@@ -1,572 +1,491 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
+import { useAuth } from '../context/AuthContext';
+import { LOCALIDADES } from '../context/LocalidadContext';
+import EstadoConsulta from '../components/EstadoConsulta';
+import { misEventos, eliminarEvento } from '../services/eventosService';
+import { misLugares, crearLugar, subirComprobanteLugar } from '../services/lugaresService';
+import { lugaresData, TIPOS_LUGAR } from '../utils/catalogos';
+import { formatearFechaEvento } from '../utils/imagenes';
 
 import '../css/AdminDeveloper/VistaAdmBoli.css';
-import { apiFetch } from '../services/api';
+
+const TAMANIO_PAGINA_EVENTOS = 50;
+
+const etiquetaTipo = (tipo) => lugaresData.find((l) => l.tipoLugar === tipo)?.alt || tipo;
 
 function VistaAdminBoliche() {
   const { showModal } = useContext(ModalContext);
+  const { usuario } = useAuth();
   const [seccionActiva, setSeccionActiva] = useState('estadisticas');
-  
   const [estadisticaVisible, setEstadisticaVisible] = useState('general');
 
-  // Estados para Configuración
-  const [nombreBoliche, setNombreBoliche] = useState('Nikki Club');
-  const [descripcionBoliche, setDescripcionBoliche] = useState('El mejor boliche de Mendoza.');
-  const [direccionBoliche, setDireccionBoliche] = useState('Av. San Martín 1234, Mendoza');
-  const [emailContacto, setEmailContacto] = useState('contacto@nikkiclub.com');
-  const [telefonoContacto, setTelefonoContacto] = useState('+54 261 456-7890');
-  const [emailAdmin, setEmailAdmin] = useState('admin@nikkiclub.com');
-  const [passwordActual, setPasswordActual] = useState('');
-  const [passwordNueva, setPasswordNueva] = useState('');
+  // Lugares del gerente (GET /lugares/mios)
+  const [lugares, setLugares] = useState([]);
+  const [cargandoLugares, setCargandoLugares] = useState(true);
+  const [errorLugares, setErrorLugares] = useState(null);
 
-  // --- MODIFICADO: Estados para Gestionar Lugares ---
-  const [nuevoNombreLugar, setNuevoNombreLugar] = useState(''); // <-- NUEVO
+  // Eventos del gerente (GET /publicaciones/mias, paginado)
+  const [eventos, setEventos] = useState([]);
+  const [paginaEventos, setPaginaEventos] = useState(0);
+  const [totalPaginasEventos, setTotalPaginasEventos] = useState(0);
+  const [cargandoEventos, setCargandoEventos] = useState(true);
+  const [errorEventos, setErrorEventos] = useState(null);
+
+  // Alta de lugar
+  const [nuevoNombreLugar, setNuevoNombreLugar] = useState('');
   const [nuevaDireccionLugar, setNuevaDireccionLugar] = useState('');
+  const [nuevoTipoLugar, setNuevoTipoLugar] = useState(TIPOS_LUGAR[1]);
+  const [nuevaLocalidadLugar, setNuevaLocalidadLugar] = useState(
+    () => (LOCALIDADES.some((l) => l.id === usuario?.localidad) ? usuario.localidad : LOCALIDADES[0].id)
+  );
   const [nuevoComprobanteLugar, setNuevoComprobanteLugar] = useState(null);
-  const [nuevoComprobanteLugarNombre, setNuevoComprobanteLugarNombre] = useState(null);
-  // --- FIN MODIFICADO ---
+  const [enviandoLugar, setEnviandoLugar] = useState(false);
 
-  // --- NUEVO: tipo de lugar en el alta ---
-  const [nuevoTipoLugar, setNuevoTipoLugar] = useState('Boliche');
+  const cargarLugares = useCallback(() => {
+    setCargandoLugares(true);
+    setErrorLugares(null);
+    return misLugares()
+      .then((datos) => setLugares(Array.isArray(datos) ? datos : []))
+      .catch((error) => setErrorLugares(error.message || 'No se pudieron cargar tus lugares.'))
+      .finally(() => setCargandoLugares(false));
+  }, []);
 
-  // Estados dinámicos para eventos y lugares
-  const [eventos, setEventos] = useState([
-    { id: 'evt-1', nombre: 'Fiesta Electrónica', lugar: 'Nikki Club', fecha: '18 Oct', vendidos: '350 / 400', ingresos: '$ 1,75M', estado: 'Activo' },
-    { id: 'evt-2', nombre: 'Noche Reggaetón', lugar: 'Estadio Geba', fecha: '25 Oct', vendidos: '280 / 350', ingresos: '$ 1,12M', estado: 'Desactivado' }
-  ]);
+  const cargarEventos = useCallback((pagina = 0) => {
+    setCargandoEventos(true);
+    setErrorEventos(null);
+    return misEventos({ page: pagina, size: TAMANIO_PAGINA_EVENTOS, incluirPasados: true })
+      .then((datos) => {
+        const items = datos?.contenido || [];
+        setEventos((previos) => (pagina === 0 ? items : [...previos, ...items]));
+        setPaginaEventos(datos?.pagina ?? pagina);
+        setTotalPaginasEventos(datos?.totalPaginas ?? 0);
+      })
+      .catch((error) => setErrorEventos(error.message || 'No se pudieron cargar tus eventos.'))
+      .finally(() => setCargandoEventos(false));
+  }, []);
 
-  // MODIFICADO: agregar "tipo" a cada lugar
-  const [lugares, setLugares] = useState([
-    { id: 'lugar-1', nombre: nombreBoliche, direccion: direccionBoliche, estado: 'Verificado', isPrincipal: true, tipo: 'Boliche' },
-    { id: 'lugar-2', nombre: 'Estadio Geba', direccion: 'Av. Corrientes 1234, CABA', estado: 'Verificado', isPrincipal: false, tipo: 'Estadio' },
-    { id: 'lugar-3', nombre: 'Salón XYZ', direccion: 'Calle Falsa 123, Avellaneda', estado: 'Pendiente', isPrincipal: false, tipo: 'Otro' }
-  ]);
+  useEffect(() => {
+    cargarLugares();
+    cargarEventos(0);
+  }, [cargarLugares, cargarEventos]);
 
-  // Arrays derivados (se actualizan solos cuando 'lugares' cambia)
-  const lugaresAprobados = lugares.filter(l => l.estado === 'Verificado');
-  const lugaresPendientes = lugares.filter(l => l.estado === 'Pendiente');
+  const lugaresAprobados = lugares.filter((l) => l.verificado);
+  const lugarPrincipal = lugaresAprobados[0] || lugares[0] || null;
 
-
-  // Manejador de navegación
   const handleNavClick = (seccion) => setSeccionActiva(seccion);
 
-  // Submit Configuración (sin cambios)
-  const handleConfigSubmit = (e) => {
-    e.preventDefault();
-    if (passwordActual && !passwordNueva) { showModal('Contraseña Nueva Requerida', 'Ingresa la nueva contraseña.', 'warning'); return; }
-    if (!passwordActual && passwordNueva) { showModal('Contraseña Actual Requerida', 'Ingresa tu contraseña actual.', 'warning'); return; }
-    if (passwordActual && passwordNueva && passwordNueva.length < 8) { showModal('Contraseña Débil', 'La nueva contraseña debe tener al menos 8 caracteres.', 'warning'); return; }
-    
-    showModal('Configuración Guardada', 'Los cambios han sido guardados.', 'success');
-  };
-
-  // Funcionalidad Eliminar Evento
-  const handleEliminarEvento = (eventoId, nombreEvento) => {
-      showModal('Confirmar Eliminación', `¿Eliminar "${nombreEvento}"?`, 'danger', () => { 
-          setEventos(prevEventos => prevEventos.filter(evento => evento.id !== eventoId));
-          console.log(`Eliminando evento: ${eventoId}`);
-          showModal('Evento Eliminado', `"${nombreEvento}" ha sido eliminado.`, 'info');
-      });
-  };
-
-  // Manejador para escanear QR
-  const handleEscanearQR = async () => {
-      let qrDataObtenida = null;
-      const isMobile = /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
-      if (isMobile) {
-          qrDataObtenida = prompt("Simulación Cámara Móvil:\n(En una app real se usaría la cámara)\nIngresa los datos del QR:");
-      } else {
-          qrDataObtenida = prompt("Escaner QR Escritorio:\nIngresa el código QR manualmente:");
+  const handleEliminarEvento = (evento) => {
+    showModal('Confirmar eliminación', `¿Eliminar "${evento.titulo}"?`, 'danger', async () => {
+      try {
+        await eliminarEvento(evento.id);
+        setEventos((previos) => previos.filter((e) => e.id !== evento.id));
+        showModal('Evento eliminado', `"${evento.titulo}" ha sido eliminado.`, 'info');
+      } catch (error) {
+        showModal('Error', error.message || 'No se pudo eliminar el evento.', 'error');
       }
-      if (!qrDataObtenida) {
-          showModal('Escaneo Cancelado', 'No se obtuvieron datos del QR.', 'info');
-          return;
-      }
-      console.log(`Validando QR: ${qrDataObtenida}`);
-      const esValido = Math.random() > 0.3;
-      const mensaje = esValido ? `Entrada válida. ¡Acceso permitido!` : `Entrada inválida o ya utilizada.`;
-      const tipoModal = esValido ? 'success' : 'error';
-      showModal(esValido ? 'Acceso Permitido' : 'Acceso Denegado', mensaje, tipoModal);
-  };
-
-  // --- MODIFICADO: Manejadores para el formulario de Lugar ---
-  const handleLugarFormChange = (e) => {
-      const { name, value } = e.target;
-      if (name === 'nombreLugar') {
-          setNuevoNombreLugar(value);
-      } else if (name === 'direccionLugar') {
-          setNuevaDireccionLugar(value);
-      } else if (name === 'tipoLugar') {
-          setNuevoTipoLugar(value);
-      }
+    });
   };
 
   const handleLugarFileChange = (e) => {
-      const file = e.target.files[0];
-      if (!file) { return; }
-      if (!file.type.startsWith("image/") && file.type !== 'application/pdf') {
-          showModal("Archivo Inválido", "Sube una imagen (JPG, PNG) o un PDF.", "error");
-          e.target.value = null; return;
-      }
-      setNuevoComprobanteLugar(file);
-      setNuevoComprobanteLugarNombre(file.name);
+    const file = e.target.files[0];
+    if (!file) { return; }
+    if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+      showModal('Archivo Inválido', 'Sube una imagen (JPG, PNG) o un PDF.', 'error');
+      e.target.value = null;
+      return;
+    }
+    setNuevoComprobanteLugar(file);
   };
 
   const handleLugarFormSubmit = async (e) => {
-      e.preventDefault();
-      
-      if (!nuevoNombreLugar || !nuevaDireccionLugar || !nuevoComprobanteLugar || !nuevoTipoLugar) {
-          showModal("Campos Incompletos", "Debes completar nombre, dirección, tipo y comprobante.", "warning");
-          return;
-      }
-      
-      try {
-          const response = await apiFetch('/lugares', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
-              body: JSON.stringify({
-                  administradorId: 'ID_DEL_ADMIN', // reemplazar por auth real
-                  nombre: nuevoNombreLugar,
-                  direccion: nuevaDireccionLugar,
-                  localidad: 'CAPITAL',
-                  esPrincipal: false,
-                  tipo: nuevoTipoLugar // --- NUEVO: tipo de lugar ---
-              })
-          });
+    e.preventDefault();
+    if (enviandoLugar) return;
 
-          if (!response.ok) throw new Error('Error al crear lugar');
-          const lugarCreado = await response.json();
-          console.log('Lugar creado con ID:', lugarCreado.id);
+    if (!nuevoNombreLugar.trim() || !nuevaDireccionLugar.trim() || !nuevoComprobanteLugar) {
+      showModal('Campos Incompletos', 'Debes completar nombre, dirección, tipo, localidad y comprobante.', 'warning');
+      return;
+    }
 
-          // Subir comprobante de domicilio
-          const formDataComprobante = new FormData();
-          formDataComprobante.append('archivo', nuevoComprobanteLugar);
-          
-          const uploadResponse = await apiFetch(
-              `/lugares/${lugarCreado.id}/comprobante-domicilio`,
-              {
-                  method: 'POST',
-                  body: formDataComprobante,
-                  credentials: 'include'
-              }
-          );
-
-          if (!uploadResponse.ok) {
-              console.error('Error al subir comprobante');
-          }
-
-          // Añadir al estado local con el tipo
-          setLugares(prevLugares => [...prevLugares, {
-              id: lugarCreado.id,
-              nombre: nuevoNombreLugar,
-              direccion: nuevaDireccionLugar,
-              estado: 'Pendiente',
-              isPrincipal: false,
-              tipo: nuevoTipoLugar
-          }]);
-
-          showModal("Solicitud Enviada", "El nuevo lugar ha sido enviado a verificación.", "success");
-          
-          // Limpiar formulario
-          setNuevoNombreLugar('');
-          setNuevaDireccionLugar('');
-          setNuevoComprobanteLugar(null);
-          setNuevoComprobanteLugarNombre(null);
-          document.getElementById('lugar-comprobante-input').value = null;
-
-      } catch (error) {
-          console.error('Error:', error);
-          showModal("Error", "No se pudo crear el lugar.", "error");
-      }
-  };
-  // --- FIN MODIFICADO ---
-  
-  // Manejador para click en tabla de lugares
-  const handleLugarClick = (lugarId) => {
-      const lugar = lugaresAprobados.find(l => l.id === lugarId); 
-      if (lugar) {
-          setEstadisticaVisible(lugar.id); 
-          setSeccionActiva('estadisticas');
-      }
-  };
-
-  // Manejadores de acciones para Lugares
-  const handleEditarLugar = (lugar) => {
-      showModal('Editar Lugar', `Simulando edición para "${lugar.nombre}".`, 'info');
-      console.log("Editando lugar:", lugar.id);
-  };
-
-  const handleEliminarLugar = (lugarId, nombreLugar) => {
-      const lugar = lugares.find(l => l.id === lugarId);
-      if (lugar && lugar.isPrincipal) { 
-          showModal('Acción no permitida', 'No puedes eliminar el lugar principal de tu cuenta.', 'error');
-          return;
-      }
-      
-      showModal('Confirmar Eliminación', `¿Eliminar/Rechazar el lugar "${nombreLugar}"?`, 'danger', () => {
-          setLugares(prevLugares => prevLugares.filter(l => l.id !== lugarId));
-          console.log(`Eliminando lugar: ${lugarId}`);
-          showModal('Lugar Eliminado', `"${nombreLugar}" ha sido eliminado.`, 'info');
+    setEnviandoLugar(true);
+    try {
+      const lugarCreado = await crearLugar({
+        nombre: nuevoNombreLugar.trim(),
+        direccion: nuevaDireccionLugar.trim(),
+        localidad: nuevaLocalidadLugar,
+        tipo: nuevoTipoLugar,
       });
-  };
 
-  // Componente interno para mostrar estadísticas
-  const EstadisticaContenido = ({ tipo }) => {
-      let statsData = { tickets: '0', ingresos: '$ 0', ocupacion: '0%' };
-      let nombreLugar = "General";
-
-      if (tipo === 'general') {
-          statsData = { tickets: '1,250', ingresos: '$ 5,8M', ocupacion: '85%' };
-          nombreLugar = "General";
-      } else {
-          const lugar = lugaresAprobados.find(l => l.id === tipo);
-          nombreLugar = lugar ? lugar.nombre : 'Desconocido';
-          if (tipo === 'lugar-1') { 
-              statsData = { tickets: '800', ingresos: '$ 3,2M', ocupacion: '90%' };
-          } else if (tipo === 'lugar-2') {
-              statsData = { tickets: '450', ingresos: '$ 2,6M', ocupacion: '80%' };
-          }
+      let comprobanteFallo = false;
+      try {
+        await subirComprobanteLugar(lugarCreado.id, nuevoComprobanteLugar);
+      } catch {
+        comprobanteFallo = true;
       }
 
-      return (
-          <div className="admin-panel__stats-content-wrapper">
-              <div className="admin-panel__stats-grid">
-                 <div className="admin-panel__stat-card"> 
-                    <div className="admin-panel__stat-card-icon" style={{ backgroundColor: '#2a9d8f' }}> <i className="fas fa-ticket-alt"></i> </div> 
-                    <div className="admin-panel__stat-card-info"> <span className="admin-panel__stat-card-value">{statsData.tickets}</span> <span className="admin-panel__stat-card-label">Tickets Vendidos</span> </div> 
-                 </div>
-                 <div className="admin-panel__stat-card"> 
-                    <div className="admin-panel__stat-card-icon" style={{ backgroundColor: '#e76f51' }}> <i className="fas fa-dollar-sign"></i> </div> 
-                    <div className="admin-panel__stat-card-info"> <span className="admin-panel__stat-card-value">{statsData.ingresos}</span> <span className="admin-panel__stat-card-label">Ingresos</span> </div> 
-                 </div>
-                 <div className="admin-panel__stat-card"> 
-                    <div className="admin-panel__stat-card-icon" style={{ backgroundColor: '#f4a261' }}> <i className="fas fa-users"></i> </div> 
-                    <div className="admin-panel__stat-card-info"> <span className="admin-panel__stat-card-value">{statsData.ocupacion}</span> <span className="admin-panel__stat-card-label">Ocupación Prom.</span> </div> 
-                 </div>
-              </div>
-              <div className="admin-panel__chart-container">
-                <h2><i className="fas fa-chart-bar"></i> Rendimiento de Ventas ({nombreLugar})</h2>
-                <img src="https://placehold.co/600x300/333333/ffffff?text=Gráfico+de+Ventas" alt="Gráfico" style={{ width: '100%', maxWidth: '600px', marginTop: '15px', borderRadius: '8px' }} />
-              </div>
-          </div>
-      );
+      setLugares((previos) => [
+        ...previos,
+        { ...lugarCreado, nombre: lugarCreado.nombre || nuevoNombreLugar.trim(), direccion: lugarCreado.direccion || nuevaDireccionLugar.trim(), tipo: lugarCreado.tipo || nuevoTipoLugar, verificado: false },
+      ]);
+
+      if (comprobanteFallo) {
+        showModal('Lugar creado', 'El lugar se creó pero no se pudo subir el comprobante. Volvé a intentarlo más tarde.', 'warning');
+      } else {
+        showModal('Solicitud Enviada', 'El nuevo lugar ha sido enviado a verificación.', 'success');
+      }
+
+      setNuevoNombreLugar('');
+      setNuevaDireccionLugar('');
+      setNuevoComprobanteLugar(null);
+      const inputArchivo = document.getElementById('lugar-comprobante-input');
+      if (inputArchivo) inputArchivo.value = '';
+    } catch (error) {
+      showModal('Error', error.message || 'No se pudo crear el lugar.', 'error');
+    } finally {
+      setEnviandoLugar(false);
+    }
   };
 
+  const handleLugarClick = (lugar) => {
+    if (lugar.verificado) {
+      setEstadisticaVisible(lugar.id);
+      setSeccionActiva('estadisticas');
+    }
+  };
+
+  const esPasado = (evento) => evento.fechaEvento && new Date(evento.fechaEvento) < new Date();
+
+  const renderEstadisticas = () => {
+    const lugarSel = lugaresAprobados.find((l) => l.id === estadisticaVisible);
+    const delLugar = lugarSel ? eventos.filter((e) => e.lugarId === lugarSel.id) : eventos;
+    const entradasOfrecidas = delLugar.reduce((total, e) => total + (e.entradasTotales || 0), 0);
+    const nombre = lugarSel ? lugarSel.nombre : 'General';
+    const tercera = lugarSel
+      ? { valor: lugarSel.capacidad ?? '—', etiqueta: 'Capacidad' }
+      : { valor: lugaresAprobados.length, etiqueta: 'Lugares verificados' };
+
+    return (
+      <div className="admin-panel__stats-content-wrapper">
+        <div className="admin-panel__stats-grid">
+          <div className="admin-panel__stat-card">
+            <div className="admin-panel__stat-card-icon" style={{ backgroundColor: '#2a9d8f' }}> <i className="fas fa-calendar-check"></i> </div>
+            <div className="admin-panel__stat-card-info"> <span className="admin-panel__stat-card-value">{delLugar.length}</span> <span className="admin-panel__stat-card-label">Eventos</span> </div>
+          </div>
+          <div className="admin-panel__stat-card">
+            <div className="admin-panel__stat-card-icon" style={{ backgroundColor: '#e76f51' }}> <i className="fas fa-ticket-alt"></i> </div>
+            <div className="admin-panel__stat-card-info"> <span className="admin-panel__stat-card-value">{entradasOfrecidas}</span> <span className="admin-panel__stat-card-label">Entradas ofrecidas</span> </div>
+          </div>
+          <div className="admin-panel__stat-card">
+            <div className="admin-panel__stat-card-icon" style={{ backgroundColor: '#f4a261' }}> <i className="fas fa-users"></i> </div>
+            <div className="admin-panel__stat-card-info"> <span className="admin-panel__stat-card-value">{tercera.valor}</span> <span className="admin-panel__stat-card-label">{tercera.etiqueta}</span> </div>
+          </div>
+        </div>
+        <div className="admin-panel__chart-container">
+          <h2><i className="fas fa-chart-bar"></i> Rendimiento de Ventas ({nombre})</h2>
+          <p className="admin-panel__empty-message">Próximamente: ventas e ingresos por evento.</p>
+        </div>
+      </div>
+    );
+  };
+
+  const navLink = (seccion, icono, texto) => (
+    <a
+      href="#"
+      className={`admin-panel__nav-link ${seccionActiva === seccion ? 'admin-panel__nav-link--active' : ''}`}
+      onClick={(e) => { e.preventDefault(); handleNavClick(seccion); }}
+    >
+      <i className={icono}></i> <span>{texto}</span>
+    </a>
+  );
 
   return (
     <div className="admin-panel">
-      {/* Sidebar (sin cambios) */}
       <div className="admin-panel__sidebar">
         <div className="admin-panel__profile">
-             <img src="https://placehold.co/100x100/2a2a2a/ffffff?text=Logo" alt="Logo" style={{ borderRadius: '50%', width: '80px', height: '80px' }} />
-             <h3>{nombreBoliche}</h3>
-             <p>{direccionBoliche}</p>
+          <div style={{ borderRadius: '50%', width: '80px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto' }}>
+            <i className="fas fa-store"></i>
+          </div>
+          <h3>{lugarPrincipal ? lugarPrincipal.nombre : 'Mi panel'}</h3>
+          <p>{lugarPrincipal ? lugarPrincipal.direccion : 'Todavía no cargaste ningún lugar'}</p>
         </div>
         <nav className="admin-panel__nav">
-          <a href="#" className={`admin-panel__nav-link ${seccionActiva === 'estadisticas' ? 'admin-panel__nav-link--active' : ''}`} onClick={(e) => { e.preventDefault(); handleNavClick('estadisticas'); }}> <i className="fas fa-chart-line"></i> <span>Estadísticas</span> </a>
-          <a href="#" className={`admin-panel__nav-link ${seccionActiva === 'eventos' ? 'admin-panel__nav-link--active' : ''}`} onClick={(e) => { e.preventDefault(); handleNavClick('eventos'); }}> <i className="fas fa-calendar-alt"></i> <span>Gestionar Eventos</span> </a>
-          <a href="#" className={`admin-panel__nav-link ${seccionActiva === 'escanear' ? 'admin-panel__nav-link--active' : ''}`} onClick={(e) => { e.preventDefault(); handleNavClick('escanear'); }}> <i className="fas fa-qrcode"></i> <span>Escanear Entradas</span> </a>
-          <a href="#" className={`admin-panel__nav-link ${seccionActiva === 'lugares' ? 'admin-panel__nav-link--active' : ''}`} onClick={(e) => { e.preventDefault(); handleNavClick('lugares'); }}> <i className="fas fa-map-marker-alt"></i> <span>Gestionar Lugares</span> </a>
-          <a href="#" className={`admin-panel__nav-link ${seccionActiva === 'configuracion' ? 'admin-panel__nav-link--active' : ''}`} onClick={(e) => { e.preventDefault(); handleNavClick('configuracion'); }}> <i className="fas fa-cog"></i> <span>Configuración</span> </a>
+          {navLink('estadisticas', 'fas fa-chart-line', 'Estadísticas')}
+          {navLink('eventos', 'fas fa-calendar-alt', 'Gestionar Eventos')}
+          {navLink('escanear', 'fas fa-qrcode', 'Escanear Entradas')}
+          {navLink('lugares', 'fas fa-map-marker-alt', 'Gestionar Lugares')}
+          {navLink('configuracion', 'fas fa-cog', 'Configuración')}
         </nav>
         <div className="admin-panel__sidebar-footer">
-           <Link to="/" className="admin-panel__return-link"> <i className="fas fa-sign-out-alt"></i> <span>Volver al Sitio</span> </Link>
+          <Link to="/" className="admin-panel__return-link"> <i className="fas fa-sign-out-alt"></i> <span>Volver al Sitio</span> </Link>
         </div>
       </div>
 
-      {/* Content */}
       <div className="admin-panel__content">
-        
-        {/* Sección Estadísticas (sin cambios) */}
+
+        {/* Estadísticas */}
         <section id="section-stats" className={`admin-panel__section ${seccionActiva === 'estadisticas' ? 'admin-panel__section--active' : ''}`}>
-           <div className="admin-panel__header">
-              <h1><i className="fas fa-chart-line"></i> Resumen de Estadísticas</h1>
-            </div>
-            <div className="admin-panel__tabs">
-                <button 
-                    className={`admin-panel__tab-button ${estadisticaVisible === 'general' ? 'admin-panel__tab-button--active' : ''}`}
-                    onClick={() => setEstadisticaVisible('general')}
-                >
-                    <i className="fas fa-globe-americas"></i> General
-                </button>
-                {lugaresAprobados.map(lugar => (
-                    <button
-                        key={lugar.id}
-                        className={`admin-panel__tab-button ${estadisticaVisible === lugar.id ? 'admin-panel__tab-button--active' : ''}`}
-                        onClick={() => setEstadisticaVisible(lugar.id)}
-                    >
-                        <i className="fas fa-map-marker-alt"></i> {lugar.nombre}
-                    </button>
-                ))}
-            </div>
-            <EstadisticaContenido tipo={estadisticaVisible} />
+          <div className="admin-panel__header">
+            <h1><i className="fas fa-chart-line"></i> Resumen de Estadísticas</h1>
+          </div>
+          <div className="admin-panel__tabs">
+            <button
+              className={`admin-panel__tab-button ${estadisticaVisible === 'general' ? 'admin-panel__tab-button--active' : ''}`}
+              onClick={() => setEstadisticaVisible('general')}
+            >
+              <i className="fas fa-globe-americas"></i> General
+            </button>
+            {lugaresAprobados.map((lugar) => (
+              <button
+                key={lugar.id}
+                className={`admin-panel__tab-button ${estadisticaVisible === lugar.id ? 'admin-panel__tab-button--active' : ''}`}
+                onClick={() => setEstadisticaVisible(lugar.id)}
+              >
+                <i className="fas fa-map-marker-alt"></i> {lugar.nombre}
+              </button>
+            ))}
+          </div>
+          {renderEstadisticas()}
         </section>
 
-
-        {/* Sección Eventos (sin cambios) */}
+        {/* Eventos */}
         <section id="section-events" className={`admin-panel__section ${seccionActiva === 'eventos' ? 'admin-panel__section--active' : ''}`}>
           <div className="admin-panel__header">
-              <h1> <i className="fas fa-calendar-alt"></i> Tus Eventos </h1>
-              <Link to="/crear-evento-boliche" className="admin-panel__btn admin-panel__btn--primary"> <i className="fas fa-plus"></i> Crear Nuevo Evento </Link>
-            </div>
-            
-            <div className="admin-panel__card-grid">
-              {eventos.map(evento => (
+            <h1> <i className="fas fa-calendar-alt"></i> Tus Eventos </h1>
+            <Link to="/crear-evento-boliche" className="admin-panel__btn admin-panel__btn--primary"> <i className="fas fa-plus"></i> Crear Nuevo Evento </Link>
+          </div>
+
+          <EstadoConsulta
+            cargando={cargandoEventos && eventos.length === 0}
+            error={errorEventos}
+            vacio={!cargandoEventos && !errorEventos && eventos.length === 0}
+            mensajeVacio="No tienes eventos activos."
+            onReintentar={() => cargarEventos(0)}
+            textoCarga="Cargando tus eventos…"
+          />
+
+          <div className="admin-panel__card-grid">
+            {eventos.map((evento) => {
+              const total = evento.entradasTotales || 0;
+              const vendidas = Math.max(0, total - (evento.entradasDisponibles || 0));
+              const pasado = esPasado(evento);
+              return (
                 <article className="admin-panel__card" key={evento.id}>
-                    <div className="card__header">
-                        <h3 className="card__title">{evento.nombre}</h3>
-                        <span className={`card__status ${evento.estado === 'Activo' ? 'card__status--active' : 'card__status--inactive'}`}>
-                            {evento.estado}
-                        </span>
+                  <div className="card__header">
+                    <h3 className="card__title">{evento.titulo}</h3>
+                    <span className={`card__status ${pasado ? 'card__status--inactive' : 'card__status--active'}`}>
+                      {pasado ? 'Pasado' : 'Activo'}
+                    </span>
+                  </div>
+                  <div className="card__body">
+                    <div className="card__info-item">
+                      <i className="fas fa-map-marker-alt"></i>
+                      <span>{evento.lugarNombre}</span>
                     </div>
-                    <div className="card__body">
-                        <div className="card__info-item">
-                            <i className="fas fa-map-marker-alt"></i>
-                            <span>{evento.lugar}</span>
-                        </div>
-                        <div className="card__info-item">
-                            <i className="fas fa-calendar"></i>
-                            <span>{evento.fecha}</span>
-                        </div>
-                        <div className="card__info-item">
-                            <i className="fas fa-ticket-alt"></i>
-                            <span>{evento.vendidos}</span>
-                        </div>
-                        <div className="card__info-item">
-                            <i className="fas fa-dollar-sign"></i>
-                            <span>{evento.ingresos}</span>
-                        </div>
+                    <div className="card__info-item">
+                      <i className="fas fa-calendar"></i>
+                      <span>{formatearFechaEvento(evento.fechaEvento, evento.horaEvento)}</span>
                     </div>
-                    <div className="card__actions">
-                        <Link to={`/editar-evento/${evento.id}`} className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar">
-                          <i className="fas fa-pencil-alt"></i>
-                        </Link> 
-                        <button 
-                          className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" 
-                          title="Eliminar" 
-                          onClick={() => handleEliminarEvento(evento.id, evento.nombre)}
-                        >
-                          <i className="fas fa-trash-alt"></i>
-                        </button> 
+                    <div className="card__info-item">
+                      <i className="fas fa-ticket-alt"></i>
+                      <span>{total > 0 ? `${vendidas} / ${total}` : 'Sin cupo definido'}</span>
                     </div>
+                  </div>
+                  <div className="card__actions">
+                    <Link to={`/editar-evento/${evento.id}`} className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar" aria-label="Editar">
+                      <i className="fas fa-pencil-alt"></i>
+                    </Link>
+                    <button
+                      className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete"
+                      title="Eliminar"
+                      aria-label="Eliminar"
+                      onClick={() => handleEliminarEvento(evento)}
+                    >
+                      <i className="fas fa-trash-alt"></i>
+                    </button>
+                  </div>
                 </article>
-              ))}
-              {eventos.length === 0 && (
-                  <p className="admin-panel__empty-message">No tienes eventos activos.</p>
-              )}
+              );
+            })}
+          </div>
+          {paginaEventos + 1 < totalPaginasEventos && (
+            <div className="admin-panel__form-actions">
+              <button
+                type="button"
+                className="admin-panel__btn admin-panel__btn--secondary"
+                disabled={cargandoEventos}
+                onClick={() => cargarEventos(paginaEventos + 1)}
+              >
+                Ver más eventos
+              </button>
             </div>
+          )}
         </section>
 
-        {/* Sección Escanear Entradas (sin cambios) */}
+        {/* Escanear entradas */}
         <section id="section-scan" className={`admin-panel__section ${seccionActiva === 'escanear' ? 'admin-panel__section--active' : ''}`}>
-            <div className="admin-panel__header">
-              <h1> <i className="fas fa-qrcode"></i> Validar Entradas (Escaner QR) </h1>
-            </div>
-            <div className="admin-panel__scan-container">
-                <p>
-                    { /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 768
-                        ? "Presiona el botón para usar la cámara y escanear el código QR de la entrada."
-                        : "Presiona el botón e ingresa manualmente el código QR de la entrada."
-                    }
-                </p>
-                <button
-                    onClick={handleEscanearQR}
-                    className="admin-panel__btn admin-panel__btn--primary admin-panel__btn--scan"
-                >
-                    { /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth < 768
-                       ? <><i className="fas fa-camera"></i> Escanear con Cámara</>
-                       : <><i className="fas fa-keyboard"></i> Ingresar Código QR</>
-                    }
-                </button>
-                 <div className="scan-results">
-                    {/* Aquí se mostraría el último resultado */}
-                 </div>
-            </div>
+          <div className="admin-panel__header">
+            <h1> <i className="fas fa-qrcode"></i> Validar Entradas (Escaner QR) </h1>
+          </div>
+          <div className="admin-panel__scan-container">
+            <p>Próximamente: validación de entradas con QR</p>
+            <button
+              type="button"
+              disabled
+              className="admin-panel__btn admin-panel__btn--primary admin-panel__btn--scan"
+            >
+              <i className="fas fa-camera"></i> Escanear entrada
+            </button>
+          </div>
         </section>
 
-        {/* --- SECCIÓN GESTIONAR LUGARES (MODIFICADA) --- */}
+        {/* Gestionar lugares */}
         <section id="section-places" className={`admin-panel__section ${seccionActiva === 'lugares' ? 'admin-panel__section--active' : ''}`}>
-            <div className="admin-panel__header">
-              <h1> <i className="fas fa-map-marker-alt"></i> Gestionar Lugares </h1>
-            </div>
+          <div className="admin-panel__header">
+            <h1> <i className="fas fa-map-marker-alt"></i> Gestionar Lugares </h1>
+          </div>
 
-            {/* Formulario para agregar nuevo lugar (MODIFICADO) */}
-            <form className="admin-panel__form" onSubmit={handleLugarFormSubmit}>
-              <div className="admin-panel__form-section">
-                <h2> <i className="fas fa-plus-circle"></i> Agregar Nuevo Lugar a Verificar </h2>
-                <p className="form-hint" style={{margin: '-20px 0 20px 0', fontSize: '0.9rem', color: 'var(--texto-secundario)'}}>
-                    Agrega un nuevo establecimiento. Será verificado antes de poder crear eventos en él.
+          <form className="admin-panel__form" onSubmit={handleLugarFormSubmit}>
+            <div className="admin-panel__form-section">
+              <h2> <i className="fas fa-plus-circle"></i> Agregar Nuevo Lugar a Verificar </h2>
+              <p className="form-hint" style={{ margin: '-20px 0 20px 0', fontSize: '0.9rem', color: 'var(--texto-secundario)' }}>
+                Agrega un nuevo establecimiento. Será verificado antes de poder crear eventos en él.
+              </p>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="lugar-nombre">Nombre del Lugar *</label>
+                <input
+                  type="text"
+                  id="lugar-nombre"
+                  placeholder="Ej: Salón El Sol"
+                  value={nuevoNombreLugar}
+                  onChange={(e) => setNuevoNombreLugar(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="lugar-direccion">Dirección Completa del Lugar *</label>
+                <input
+                  type="text"
+                  id="lugar-direccion"
+                  placeholder="Ej: Av. Siempreviva 742"
+                  value={nuevaDireccionLugar}
+                  onChange={(e) => setNuevaDireccionLugar(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="lugar-localidad">Localidad *</label>
+                <select
+                  id="lugar-localidad"
+                  value={nuevaLocalidadLugar}
+                  onChange={(e) => setNuevaLocalidadLugar(e.target.value)}
+                  required
+                >
+                  {LOCALIDADES.map((loc) => (
+                    <option key={loc.id} value={loc.id}>{loc.nombre}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="lugar-tipo">Tipo de Lugar *</label>
+                <select
+                  id="lugar-tipo"
+                  value={nuevoTipoLugar}
+                  onChange={(e) => setNuevoTipoLugar(e.target.value)}
+                  required
+                >
+                  {TIPOS_LUGAR.map((tipo) => (
+                    <option key={tipo} value={tipo}>{etiquetaTipo(tipo)}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="admin-panel__form-group">
+                <label htmlFor="lugar-comprobante-input" className="file-upload-button">
+                  <i className="fas fa-file-upload"></i>
+                  {nuevoComprobanteLugar ? 'Comprobante Cargado' : 'Subir Comprobante de Domicilio *'}
+                </label>
+                <input
+                  type="file"
+                  id="lugar-comprobante-input"
+                  name="comprobanteLugar"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={handleLugarFileChange}
+                  required
+                  style={{ display: 'none' }}
+                />
+                {nuevoComprobanteLugar && (
+                  <div className="file-name-preview">
+                    <i className="fas fa-file-alt"></i> {nuevoComprobanteLugar.name}
+                  </div>
+                )}
+                <p className="form-hint">
+                  Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
                 </p>
+              </div>
+              <div className="admin-panel__form-actions" style={{ borderTop: 'none', paddingTop: '10px' }}>
+                <button type="submit" className="admin-panel__btn admin-panel__btn--primary" disabled={enviandoLugar}>
+                  <i className="fas fa-paper-plane"></i> Enviar a Verificación
+                </button>
+              </div>
+            </div>
+          </form>
 
-                {/* --- CAMPO NOMBRE AÑADIDO --- */}
-                <div className="admin-panel__form-group">
-                  <label htmlFor="lugar-nombre">Nombre del Lugar *</label>
-                  <input
-                    type="text"
-                    id="lugar-nombre"
-                    name="nombreLugar" 
-                    placeholder="Ej: Salón El Sol"
-                    value={nuevoNombreLugar}
-                    onChange={handleLugarFormChange}
-                    required
-                  />
-                </div>
-                {/* --- FIN CAMPO NOMBRE --- */}
-
-                <div className="admin-panel__form-group">
-                  <label htmlFor="lugar-direccion">Dirección Completa del Lugar *</label>
-                  <input
-                    type="text"
-                    id="lugar-direccion"
-                    name="direccionLugar"
-                    placeholder="Ej: Av. Siempreviva 742, Springfield"
-                    value={nuevaDireccionLugar}
-                    onChange={handleLugarFormChange}
-                    required
-                  />
-                </div>
-
-                {/* --- NUEVO: Tipo de lugar --- */}
-                <div className="admin-panel__form-group">
-                  <label htmlFor="lugar-tipo">Tipo de Lugar *</label>
-                  <select
-                    id="lugar-tipo"
-                    name="tipoLugar"
-                    value={nuevoTipoLugar}
-                    onChange={handleLugarFormChange}
-                    required
-                  >
-                    <option value="Boliche">Boliche</option>
-                    <option value="Bar">Bar</option>
-                    <option value="Centro Cultural">Centro Cultural</option>
-                    <option value="Estadio">Estadio</option>
-                    <option value="Teatro">Teatro</option>
-                    <option value="Restaurante">Restaurante</option>
-                    <option value="Feria">Feria</option>
-                    <option value="Museo">Museo</option>
-                    <option value="Bodega">Bodega</option>
-                    <option value="Otro">Otro</option>
-                  </select>
-                </div>
-
-                <div className="admin-panel__form-group">
-                    <label htmlFor="lugar-comprobante-input" className="file-upload-button">
-                        <i className="fas fa-file-upload"></i> 
-                        {nuevoComprobanteLugarNombre ? 'Comprobante Cargado' : 'Subir Comprobante de Domicilio *'}
-                    </label>
-                    <input 
-                      type="file" 
-                      id="lugar-comprobante-input" 
-                      name="comprobanteLugar" 
-                      accept=".pdf,.jpg,.jpeg,.png" 
-                      onChange={handleLugarFileChange} 
-                      required 
-                      style={{ display: 'none' }}
-                    />
-                    {nuevoComprobanteLugarNombre && (
-                      <div className="file-name-preview">
-                        <i className="fas fa-file-alt"></i> {nuevoComprobanteLugarNombre}
+          <div className="admin-panel__form-section" style={{ marginTop: '2rem' }}>
+            <h2> <i className="fas fa-check-circle"></i> Lugares </h2>
+            <EstadoConsulta
+              cargando={cargandoLugares}
+              error={errorLugares}
+              vacio={!cargandoLugares && !errorLugares && lugares.length === 0}
+              mensajeVacio="No tienes lugares registrados."
+              onReintentar={cargarLugares}
+              textoCarga="Cargando tus lugares…"
+            />
+            <div className="admin-panel__card-grid">
+              {lugares.map((lugar) => (
+                <article
+                  key={lugar.id}
+                  className={`admin-panel__card ${lugar.verificado ? 'admin-panel__card--clickable' : ''}`}
+                  onClick={() => handleLugarClick(lugar)}
+                  title={lugar.verificado ? 'Ver estadísticas de este lugar' : 'Este lugar está pendiente de aprobación'}
+                >
+                  <div className="card__header">
+                    <h3 className="card__title">{lugar.nombre}</h3>
+                    <span className={`card__status ${lugar.verificado ? 'card__status--active' : 'card__status--pending'}`}>
+                      {lugar.verificado ? 'Verificado' : 'Pendiente'}
+                    </span>
+                  </div>
+                  <div className="card__body">
+                    <div className="card__info-item">
+                      <i className="fas fa-map-marker-alt"></i>
+                      <span>{lugar.direccion}</span>
+                    </div>
+                    {lugar.tipo && (
+                      <div className="card__info-item">
+                        <i className="fas fa-tag"></i>
+                        <span>{etiquetaTipo(lugar.tipo)}</span>
                       </div>
                     )}
-                     <p className="form-hint">
-                        Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
-                    </p>
-                </div>
-                <div className="admin-panel__form-actions" style={{borderTop: 'none', paddingTop: '10px'}}>
-                   <button type="submit" className="admin-panel__btn admin-panel__btn--primary">
-                      <i className="fas fa-paper-plane"></i> Enviar a Verificación
-                   </button>
-                </div>
-              </div>
-            </form>
-            
-            {/* Listado de Lugares (Leído desde 'lugares') */}
-            <div className="admin-panel__form-section" style={{marginTop: '2rem'}}>
-                 <h2> <i className="fas fa-check-circle"></i> Lugares </h2>
-                 <div className="admin-panel__card-grid">
-                    {lugares.map(lugar => (
-                        <article 
-                            key={lugar.id} 
-                            className={`admin-panel__card ${lugar.estado === 'Verificado' ? 'admin-panel__card--clickable' : ''}`}
-                            onClick={() => lugar.estado === 'Verificado' && handleLugarClick(lugar.id)}
-                            title={lugar.estado === 'Verificado' ? 'Ver estadísticas de este lugar' : 'Este lugar está pendiente de aprobación'}
-                        >
-                            <div className="card__header">
-                                <h3 className="card__title">{lugar.nombre} {lugar.isPrincipal ? '(Principal)' : ''}</h3>
-                                <span className={`card__status ${lugar.estado === 'Verificado' ? 'card__status--active' : 'card__status--pending'}`}>
-                                    {lugar.estado}
-                                </span>
-                            </div>
-                             <div className="card__body">
-                                <div className="card__info-item">
-                                    <i className="fas fa-map-marker-alt"></i>
-                                    <span>{lugar.direccion}</span>
-                                </div>
-                            </div>
-                            <div className="card__actions">
-                                {lugar.estado === 'Verificado' ? (
-                                    <>
-                                        <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--edit" title="Editar" onClick={(e) => { e.stopPropagation(); handleEditarLugar(lugar); }}>
-                                            <i className="fas fa-pencil-alt"></i>
-                                        </button>
-                                        <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Eliminar" onClick={(e) => { e.stopPropagation(); handleEliminarLugar(lugar.id, lugar.nombre); }}>
-                                            <i className="fas fa-trash-alt"></i>
-                                        </button>
-                                    </>
-                                ) : (
-                                    <button className="admin-panel__btn admin-panel__btn--icon admin-panel__btn--delete" title="Rechazar/Eliminar" onClick={(e) => { e.stopPropagation(); handleEliminarLugar(lugar.id, lugar.nombre); }}>
-                                        <i className="fas fa-trash-alt"></i>
-                                    </button>
-                                )}
-                            </div>
-                        </article>
-                    ))}
-                    {lugares.length === 0 && (
-                        <p className="admin-panel__empty-message">No tienes lugares registrados.</p>
-                    )}
-                 </div>
+                  </div>
+                </article>
+              ))}
             </div>
+          </div>
         </section>
 
-        {/* Sección Configuración (sin cambios) */}
+        {/* Configuración */}
         <section id="section-config" className={`admin-panel__section ${seccionActiva === 'configuracion' ? 'admin-panel__section--active' : ''}`}>
-            <div className="admin-panel__header"> <h1><i className="fas fa-cog"></i> Configuración</h1> </div>
-            <form className="admin-panel__form" onSubmit={handleConfigSubmit}>
-              <div className="admin-panel__form-section"> <h2>Perfil del Boliche</h2>
-                <div className="admin-panel__form-group"> 
-                  <label htmlFor="config-club-name">Nombre</label> 
-                  <input type="text" id="config-club-name" value={nombreBoliche} disabled /> 
-                </div>
-                <div className="admin-panel__form-group"> 
-                  <label htmlFor="config-club-description">Descripción</label> 
-                  <textarea id="config-club-description" value={descripcionBoliche} onChange={(e) => setDescripcionBoliche(e.target.value)} rows="3"></textarea> 
-                </div>
-                <div className="admin-panel__form-group"> 
-                  <label htmlFor="config-club-address">Dirección</label> 
-                  <input type="text" id="config-club-address" value={direccionBoliche} disabled /> 
-                </div>
-                <div className="admin-panel__form-group"> 
-                  <label htmlFor="config-club-logo">Logo</label> 
-                  <input type="file" id="config-club-logo" accept="image/*" /> 
-                </div>
-              </div>
-              <div className="admin-panel__form-section"> <h2>Contacto</h2>
-                 <div className="admin-panel__form-group"> <label htmlFor="config-contact-email">Email Público</label> <input type="email" id="config-contact-email" value={emailContacto} onChange={(e) => setEmailContacto(e.target.value)} /> </div>
-                 <div className="admin-panel__form-group"> <label htmlFor="config-contact-phone">Teléfono</label> <input type="tel" id="config-contact-phone" value={telefonoContacto} onChange={(e) => setTelefonoContacto(e.target.value)} /> </div>
-              </div>
-              <div className="admin-panel__form-section"> <h2>Seguridad</h2>
-                 <div className="admin-panel__form-group"> <label htmlFor="config-admin-email">Email Admin</label> <input type="email" id="config-admin-email" value={emailAdmin} onChange={(e) => setEmailAdmin(e.target.value)} /> </div>
-                 <div className="admin-panel__form-group"> <label htmlFor="config-admin-pass-current">Contraseña Actual</label> <input type="password" id="config-admin-pass-current" value={passwordActual} onChange={(e) => setPasswordActual(e.target.value)} placeholder="Dejar en blanco para no cambiar" /> </div>
-                 <div className="admin-panel__form-group"> <label htmlFor="config-admin-pass-new">Nueva Contraseña</label> <input type="password" id="config-admin-pass-new" value={passwordNueva} onChange={(e) => setPasswordNueva(e.target.value)} placeholder="Mínimo 8 caracteres" /> </div>
-              </div>
-              <div className="admin-panel__form-actions"> <button type="submit" className="admin-panel__btn admin-panel__btn--primary"> <i className="fas fa-save"></i> Guardar Cambios </button> </div>
-            </form>
+          <div className="admin-panel__header"> <h1><i className="fas fa-cog"></i> Configuración</h1> </div>
+          <p className="admin-panel__empty-message">
+            Próximamente: edición del perfil del boliche, contacto y seguridad desde este panel.
+          </p>
         </section>
-      </div> {/* Fin Content */}
-    </div> // Fin Admin Panel
+      </div>
+    </div>
   );
 }
 
