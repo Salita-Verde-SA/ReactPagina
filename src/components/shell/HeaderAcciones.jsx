@@ -11,7 +11,7 @@ function Avatar({ foto }) {
 
 /**
  * Acciones de la derecha del header. Escritorio: amigos, chat, carrito (solo con entradas), notificaciones y avatar con desplegable.
- * Móvil: chat, notificaciones y avatar que abre el menú móvil (el buscar vive en el lado izquierdo, en Header). Anónimo: "Ingresar".
+ * Móvil: solo notificaciones (buscar a la izquierda; chat, carrito y avatar en la barra inferior). Anónimo: "Ingresar".
  */
 function HeaderAcciones({
   movil,
@@ -36,7 +36,7 @@ function HeaderAcciones({
           <Icono nombre="amigos" />
         </Link>
       )}
-      {usuario && (
+      {!movil && usuario && (
         <Link to="/mensajes" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Mensajes" title="Mensajes" onClick={onCerrar}>
           <Icono nombre="chat" />
         </Link>
@@ -61,6 +61,7 @@ function HeaderAcciones({
         </Link>
       )}
       {usuario ? (
+        movil ? null : (
         <div className="ui-header__usuario">
           <button
             type="button"
@@ -89,6 +90,7 @@ function HeaderAcciones({
             />
           )}
         </div>
+        )
       ) : (
         <>
           <Link to="/login" className="ui-boton ui-boton--primario">

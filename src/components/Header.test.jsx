@@ -314,20 +314,23 @@ describe('Header minimalista: marca, chat y carrito', () => {
     expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Mis planes y carrito' })).toHaveAttribute('href', '/carrito')
   })
 
-  it('móvil: buscar a la izquierda, wordmark al centro y chat, campana y avatar a la derecha', () => {
+  it('móvil: buscar a la izquierda, wordmark al centro y solo la campana a la derecha; chat, carrito y perfil van en la barra inferior', () => {
     const { container } = renderHeader({ ancho: 375 })
+    const cabecera = container.querySelector('header')
     const buscar = screen.getByRole('button', { name: 'Buscar' })
     const marca = screen.getByRole('link', { name: 'Rumble, inicio' })
-    const chat = screen.getByRole('link', { name: 'Mensajes' })
     const campana = screen.getByRole('link', { name: 'Notificaciones' })
-    const avatar = container.querySelector('button#usuario')
     expect(siguiente(buscar, marca)).toBe(true)
-    expect(siguiente(marca, chat)).toBe(true)
-    expect(siguiente(chat, campana)).toBe(true)
-    expect(siguiente(campana, avatar)).toBe(true)
+    expect(siguiente(marca, campana)).toBe(true)
     expect(buscar.closest('.ui-header__acciones')).toBeNull()
-    expect(chat.closest('.ui-header__acciones')).not.toBeNull()
+    expect(campana.closest('.ui-header__acciones')).not.toBeNull()
+    expect(within(cabecera).queryByRole('link', { name: 'Mensajes' })).toBeNull()
+    expect(cabecera.querySelector('button#usuario')).toBeNull()
     expect(screen.queryByRole('link', { name: 'Amigos' })).not.toBeInTheDocument()
+    const barra = screen.getByRole('navigation', { name: 'Barra inferior' })
+    expect(within(barra).getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '/mensajes')
+    expect(within(barra).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')
+    expect(barra.querySelector('button#usuario')).not.toBeNull()
   })
 
   it('móvil anónimo: buscar, wordmark e "Ingresar"; sin chat ni campana', () => {
@@ -345,5 +348,81 @@ describe('Header minimalista: marca, chat y carrito', () => {
     const hijos = [...container.querySelector('header').children]
     expect(hijos).toHaveLength(3)
     expect(hijos[1]).toHaveClass('ui-header__marca')
+  })
+})
+
+describe('Header móvil: se oculta al bajar y barra inferior', () => {
+  afterEach(() => { window.scrollY = 0; localStorage.clear(); document.documentElement.style.removeProperty('--barra-inferior') })
+  const desplazar = (y) => { window.scrollY = y; fireEvent.scroll(window) }
+
+  it('al bajar el header gana ui-header--oculto y al subir reaparece; arriba del todo siempre visible', async () => {
+    const { container } = renderHeader({ ancho: 375 })
+    const cabecera = container.querySelector('header')
+    expect(cabecera).not.toHaveClass('ui-header--oculto')
+    desplazar(200)
+    await vi.waitFor(() => expect(cabecera).toHaveClass('ui-header--oculto'))
+    desplazar(120)
+    await vi.waitFor(() => expect(cabecera).not.toHaveClass('ui-header--oculto'))
+    desplazar(300)
+    await vi.waitFor(() => expect(cabecera).toHaveClass('ui-header--oculto'))
+    desplazar(0)
+    await vi.waitFor(() => expect(cabecera).not.toHaveClass('ui-header--oculto'))
+  })
+
+  it('con el buscador desplegado no se oculta', async () => {
+    const { container } = renderHeader({ ancho: 375 })
+    const cabecera = container.querySelector('header')
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    desplazar(300)
+    await new Promise((r) => setTimeout(r, 50))
+    expect(cabecera).not.toHaveClass('ui-header--oculto')
+  })
+
+  it('en escritorio nunca se oculta', async () => {
+    const { container } = renderHeader({ ancho: 1280 })
+    desplazar(300)
+    await new Promise((r) => setTimeout(r, 50))
+    expect(container.querySelector('header')).not.toHaveClass('ui-header--oculto')
+  })
+
+  it('la barra inferior solo existe en móvil con sesión', () => {
+    const { unmount } = renderHeader({ ancho: 1280 })
+    expect(screen.queryByRole('navigation', { name: 'Barra inferior' })).toBeNull()
+    unmount()
+    usuarioActual = null
+    renderHeader({ ancho: 375 })
+    expect(screen.queryByRole('navigation', { name: 'Barra inferior' })).toBeNull()
+  })
+
+  it('publica --barra-inferior mientras está montada (el FAB, los avisos y la página la usan) y la limpia al irse', () => {
+    const { unmount } = renderHeader({ ancho: 375 })
+    expect(document.documentElement.style.getPropertyValue('--barra-inferior')).toMatch(/56px/)
+    unmount()
+    expect(document.documentElement.style.getPropertyValue('--barra-inferior')).toBe('')
+  })
+
+  it('carrito de la barra: siempre presente; con ítems suma contador y aria-label con la cantidad', () => {
+    localStorage.setItem('carrito:v1', JSON.stringify([{ publicacionId: 1, tipoEntrada: 'A', cantidad: 2 }]))
+    renderHeader({ ancho: 375 })
+    const barra = screen.getByRole('navigation', { name: 'Barra inferior' })
+    const carrito = within(barra).getByRole('link', { name: 'Carrito, 2 entradas' })
+    expect(carrito.querySelector('.ui-contador')).toHaveTextContent('2')
+  })
+
+  it('marca la ruta activa con aria-current="page"', () => {
+    renderHeader({ ancho: 375, ruta: '/mensajes' })
+    const barra = screen.getByRole('navigation', { name: 'Barra inferior' })
+    expect(within(barra).getByRole('link', { name: 'Mensajes' })).toHaveAttribute('aria-current', 'page')
+    expect(within(barra).getByRole('link', { name: 'Carrito' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('el avatar de la barra abre el menú móvil y el header se queda visible', async () => {
+    const { container } = renderHeader({ ancho: 375 })
+    const avatar = container.querySelector('button#usuario')
+    desplazar(300)
+    await userEvent.click(avatar)
+    expect(screen.getByRole('dialog', { name: /menú/i })).toBeInTheDocument()
+    expect(avatar).toHaveAttribute('aria-expanded', 'true')
+    expect(container.querySelector('header')).not.toHaveClass('ui-header--oculto')
   })
 })

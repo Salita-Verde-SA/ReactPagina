@@ -8,10 +8,12 @@ import { useEsMovil } from "../hooks/useEsMovil";
 import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
 import { useDesplazado } from "../hooks/useDesplazado";
+import { useOcultarAlScroll } from "../hooks/useOcultarAlScroll";
 import Buscador from "./ui/Buscador";
 import Icono from "./ui/Icono";
 import BuscadorConHaz from "./ui/BuscadorConHaz";
 import HeaderAcciones from "./shell/HeaderAcciones";
+import BarraInferior from "./shell/BarraInferior";
 import MenuMovil from "./shell/MenuMovil";
 import SelectorLocalidad from "./shell/SelectorLocalidad";
 import "../css/shell/header.css";
@@ -29,6 +31,7 @@ function Header({ isDarkMode, toggleTheme }) {
   const [params] = useSearchParams();
   const movil = useEsMovil();
   const desplazado = useDesplazado();
+  const bajando = useOcultarAlScroll();
   const foto = useFotoPerfil(usuario);
   const cantidadCarrito = useCantidadCarrito();
 
@@ -49,6 +52,8 @@ function Header({ isDarkMode, toggleTheme }) {
   const campoMovilRef = useRef(null);
 
   const abierto = menuUsuario || menuMovil;
+  // Móvil: el header se esconde al bajar y vuelve al subir; nunca con un menú o el buscador abiertos.
+  const oculto = movil && bajando && !menuMovil && !buscarAbierto;
 
   const cerrarTodo = useCallback((devolverFoco = false) => {
     setMenuUsuario(false);
@@ -135,7 +140,7 @@ function Header({ isDarkMode, toggleTheme }) {
 
   return (
     <>
-      <header className={`ui-header${desplazado ? "" : " ui-header--arriba"}`}>
+      <header className={`ui-header${desplazado ? "" : " ui-header--arriba"}${oculto ? " ui-header--oculto" : ""}`}>
         {movil && (
           <div className="ui-header__izq">
             {!enBusqueda && (
@@ -182,6 +187,17 @@ function Header({ isDarkMode, toggleTheme }) {
           onLogout={cerrarSesion}
         />
       </header>
+
+      {movil && autenticado && usuario && (
+        <BarraInferior
+          foto={foto}
+          cantidadCarrito={cantidadCarrito}
+          menuAbierto={menuMovil}
+          onAlternarMenu={alternarMenu}
+          botonUsuarioRef={botonUsuarioRef}
+          onCerrar={() => cerrarTodo()}
+        />
+      )}
 
       {movil && buscarAbierto && !enBusqueda && (
         <div className="ui-header__buscar ui-vidrio">

@@ -132,7 +132,7 @@
   .ui-fab {
     position: fixed;
     right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + var(--barra-inferior, env(safe-area-inset-bottom, 0px)));
     z-index: var(--z-barra);
     display: grid;
     place-items: center;
