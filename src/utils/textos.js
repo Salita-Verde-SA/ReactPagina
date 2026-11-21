@@ -1,0 +1,61 @@
+/**
+ * Textos centralizados de estados y feedback (voseo, oración, siempre accionables: qué pasó + qué hacer).
+ *
+ * Regla de tono: la onda nocturna vive SOLO en los estados de error y de borde listados abajo.
+ * Todo lo demás (vacíos informativos, formularios, ajustes, Próximamente, cuenta, seguridad, pagos,
+ * administrador, gerente) usa copy simple y amable, sin chistes. Los errores no piden perdón.
+ */
+export const TEXTOS = {
+  // --- Con humor (lista cerrada) ---
+  error404: {
+    titulo: 'Error 404',
+    texto: 'Esta página no existe. La borraron o estás de joda y no te diste cuenta.',
+    accion: 'Volver al inicio',
+    accionSecundaria: 'Buscar eventos',
+  },
+  error403: {
+    titulo: 'Error 403',
+    texto: 'Esta zona es VIP y no estás en la lista.',
+    accion: 'Volver al inicio',
+  },
+  carritoVacio: {
+    texto: 'Tu carrito está más vacío que un boliche a las 22.',
+    accion: 'Buscar eventos',
+  },
+  sinEventos: {
+    texto: 'Hoy está tranqui por acá. Probá con otra fecha o localidad.',
+    accion: 'Limpiar filtros',
+  },
+  errorServidor: {
+    texto: 'Se cortó la música: no pudimos conectar con el servidor.',
+    accion: 'Reintentar',
+  },
+  sinConexion: {
+    texto: 'Sin señal, como en el baño del boliche. Revisá tu conexión.',
+    accion: 'Reintentar',
+  },
+  sesionVencida: {
+    texto: 'Se terminó la noche. Iniciá sesión de nuevo para seguir.',
+    accion: 'Iniciar sesión',
+  },
+  sinAmigos: {
+    texto: 'Todavía no seguís a nadie. La noche es mejor acompañado.',
+    accion: 'Buscar amigos',
+  },
+  errorInesperado: {
+    texto: 'Algo se rompió en la pista. Recargá la página.',
+    accion: 'Recargar',
+  },
+  sesionCerrada: 'Nos vemos en la próxima salida.',
+  cargaLarga: 'Calentando la previa…',
+
+  // --- Simples ---
+  favoritosVacio: {
+    texto: 'Acá van a estar los eventos que marques como favoritos.',
+    accion: 'Explorar eventos',
+  },
+  notificacionesVacio: { texto: 'No tenés notificaciones por ahora. Cuando pase algo, te avisamos.' },
+  busquedaVacia: { texto: 'No encontramos nada con eso. Probá con otro nombre o género.' },
+  carga: 'Cargando…',
+  eventoGuardado: 'Evento guardado.',
+}

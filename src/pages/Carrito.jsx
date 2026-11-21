@@ -1,6 +1,14 @@
-import React, { useState, useMemo, useEffect, useContext } from "react";
-import { Link } from "react-router-dom";
-import { ModalContext } from "../context/ModalContext";
+import { useState, useMemo, useEffect } from "react";
+import CabeceraPagina from "../components/ui/CabeceraPagina";
+import Pasos from "../components/ui/Pasos";
+import Cantidad from "../components/ui/Cantidad";
+import Campo from "../components/ui/Campo";
+import Boton from "../components/ui/Boton";
+import BotonCircular from "../components/ui/BotonCircular";
+import EstadoVacio from "../components/ui/EstadoVacio";
+import Esqueleto from "../components/ui/Esqueleto";
+import Icono from "../components/ui/Icono";
+import { TEXTOS } from "../utils/textos";
 
 import "../css/paginas/carrito.css";
 import { obtenerEvento } from "../services/eventosService";
@@ -14,14 +22,14 @@ const formatearPrecio = (valor) =>
 const textoPrecio = (precio) =>
   precio === null ? "No disponible" : precio === 0 ? "Gratis" : formatearPrecio(precio);
 
+const SECCIONES = ["orden", "envio", "confirmacion"];
+
 const slug = (texto) => texto.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 // --- Componente Principal del Carrito ---
 // El carrito vive en el navegador (carritoLocal) hasta que la Fase 4 lo mueva al servidor.
 // Los datos de cada evento (título, fecha, precios) se consultan por id a la API.
 function Carrito() {
-  const { showModal } = useContext(ModalContext);
-
   // Estado para la sección activa
   const [seccionActiva, setSeccionActiva] = useState("orden"); // 'orden', 'envio', 'confirmacion'
 
@@ -29,6 +37,9 @@ function Carrito() {
   const [items, setItems] = useState(() => carritoLocal.leer());
   // Detalle de cada evento por id: undefined = cargando, null = no disponible
   const [detalles, setDetalles] = useState({});
+
+  // Errores de validación del envío (por campo)
+  const [erroresEnvio, setErroresEnvio] = useState({});
 
   // Estado para el formulario de envío y regalos
   const [envioData, setEnvioData] = useState({
@@ -200,330 +211,245 @@ function Carrito() {
     });
   };
 
-  // Manejador para el botón "Siguiente"
+  // Manejador para el botón "Siguiente": valida el envío antes de avanzar
   const goToNextSection = (nextSectionId) => {
     if (seccionActiva === "envio") {
-      if (!envioData.correoPrincipal) {
-        showModal(
-          "Correo Requerido",
-          "Por favor, ingresa tu correo electrónico para recibir las entradas.",
-          "warning"
-        );
-        return;
-      }
+      const errores = {};
+      if (!envioData.correoPrincipal) errores["correo-principal"] = "Ingresá tu correo para recibir las entradas.";
       for (const ticketId in envioData.regalos) {
         if (!envioData.regalos[ticketId].correo) {
-          const entrada = resumenCompra.entradasParaEnvio.find((e) => e.id === ticketId);
-          showModal(
-            "Correo de Regalo Requerido",
-            `Por favor, ingresa el correo para la entrada ${entrada ? entrada.texto : ticketId}.`,
-            "warning"
-          );
-          return;
+          errores[`correo-${ticketId}`] = "Ingresá el correo de quien recibe esta entrada.";
         }
       }
+      setErroresEnvio(errores);
+      if (Object.keys(errores).length > 0) return;
     }
     setSeccionActiva(nextSectionId);
   };
 
   // --- RENDERIZADO ---
   // El pago queda deshabilitado hasta la Fase 4 (carrito y pagos en el servidor).
-  const secciones = [
-    { id: "orden", texto: "Orden" },
-    { id: "envio", texto: "Envío" },
-    { id: "confirmacion", texto: "Confirmación" },
-    { id: "pago", texto: "Pago" },
-  ];
+  const pasos = ["Orden", "Envío", "Confirmación", "Pago"];
+  const indicePaso = Math.max(0, SECCIONES.indexOf(seccionActiva));
+  const hayEntradas = resumenCompra.cantidadTotal > 0;
 
-  return (
-    <>
-      <div className="contenedor-principal">
-        <div className="contenedor-botones">
-          <div className="nav-buttons">
-            {secciones.map((sec) => (
-              <button
-                key={sec.id}
-                className={`button ${seccionActiva === sec.id ? "activo" : ""}`}
-                disabled={
-                  sec.id === "pago" ||
-                  (sec.id !== "orden" && !resumenCompra.canProceed)
-                }
-                onClick={() => setSeccionActiva(sec.id)}
-              >
-                <span className="contenido-button">
-                  {sec.texto}
-                  {sec.id === "pago" && (
-                    <>
-                      {" "}
-                      <small className="nav-proximamente">Próximamente</small>
-                    </>
-                  )}
+  const resumen = (
+    <aside className="carrito-resumen" id="resumenFactura" aria-labelledby="titulo-resumen">
+      <h2 id="titulo-resumen">Resumen de compra</h2>
+      <div id="detalleFacturaEventos" className="carrito-resumen__eventos">
+        {resumenCompra.detalleEventos.map((evento) => (
+          <div className="carrito-resumen__evento" key={evento.id}>
+            <p className="carrito-resumen__nombre">{evento.nombre}</p>
+            {evento.entradas.map((e) => (
+              <p className="carrito-resumen__linea" key={e.id}>
+                <span>
+                  {e.cantidad} × {e.tipo}
                 </span>
-              </button>
+                <span>{formatearPrecio(e.subtotal)}</span>
+              </p>
             ))}
           </div>
-        </div>
+        ))}
+      </div>
+      <p className="carrito-resumen__linea">
+        <span>Cantidad total</span>
+        <span id="cantidadTotal">{resumenCompra.cantidadTotal}</span>
+      </p>
+      <p className="carrito-resumen__linea carrito-resumen__total">
+        <span>Total a pagar</span>
+        <span id="totalFactura">{formatearPrecio(resumenCompra.total)}</span>
+      </p>
+    </aside>
+  );
 
-        {/* --- SECCIÓN 1: ORDEN --- */}
-        <section
-          id="orden"
-          className={`seccion ${seccionActiva !== "orden" ? "oculto" : ""}`}
-        >
-          <div id="carrito" className="contenedor-dinamico">
-            <div className="contenedor-carrito">
-              <h2 className="titulo-carrito">Carrito</h2>
+  return (
+    <div className="ui-pagina carrito">
+      <CabeceraPagina titulo="Carrito" />
+      <Pasos pasos={pasos} actual={indicePaso} />
 
-              {cargando && (
-                <div className="carrito-vacio-mensaje" role="status">
-                  Cargando carrito…
-                </div>
-              )}
+      {/* --- SECCIÓN 1: ORDEN --- */}
+      <section id="orden" hidden={seccionActiva !== "orden"}>
+        {cargando && <Esqueleto variante="tarjeta" lineas={2} etiqueta="Cargando carrito…" />}
 
-              {!cargando && eventos.length === 0 && (
-                <div className="carrito-vacio-mensaje">
-                  <i className="bi bi-cart-x"></i> Tu carrito está vacío.{" "}
-                  <Link to="/">Explorar eventos</Link>
-                </div>
-              )}
+        {!cargando && eventos.length === 0 && (
+          <EstadoVacio
+            icono="carrito-vacio"
+            texto={TEXTOS.carritoVacio.texto}
+            accion={{ texto: TEXTOS.carritoVacio.accion, to: "/buscar" }}
+          />
+        )}
 
+        {!cargando && eventos.length > 0 && (
+          <div className="carrito-grilla">
+            <div className="carrito-items">
               {eventos.map((evento) =>
                 evento.disponible ? (
-                  <div className="box-event" key={evento.id}>
-                    <div className="tarjeta-evento">
-                      <img src={evento.img} alt={evento.nombre} className="img-event" />
-                      <div className="informacion-event">
-                        <h2 className="description-event name-event">{evento.nombre}</h2>
-                        <h4 className="description-event">{evento.fecha}</h4>
-                        <h4 className="description-event">{evento.horario}</h4>
+                  <article className="carrito-item" key={evento.id}>
+                    <div className="carrito-item__cabecera">
+                      <img src={evento.img} alt={evento.nombre} className="carrito-item__foto" />
+                      <div className="carrito-item__info">
+                        <h3>{evento.nombre}</h3>
+                        <p>{evento.fecha}</p>
+                        {evento.horario && <p>{evento.horario}</p>}
                       </div>
                     </div>
-                    <div className="seleccion-tickets">
+                    <div className="carrito-item__tipos">
                       {evento.tipos.map((tipo) => (
-                        <div className="opciones-tickets" key={tipo.id}>
-                          <div className="tipo-ticket" data-precio={tipo.precio ?? 0}>
-                            <h4 className="tipo-ticket">
-                              {tipo.nombre}{" "}
-                              <span className="precio-entrada">- {textoPrecio(tipo.precio)}</span>
-                            </h4>
+                        <div className="carrito-tipo" key={tipo.id}>
+                          <div className="carrito-tipo__texto">
+                            <span className="carrito-tipo__nombre">{tipo.nombre}</span>
+                            <span className="carrito-tipo__precio">{textoPrecio(tipo.precio)}</span>
                           </div>
-                          <div className="cantidad-ticket">
-                            <span>Cantidad:</span>
-                            <div className="contador">
-                              <button
-                                className="menos"
-                                onClick={() => cambiarCantidad(evento.id, tipo.nombre, -1)}
-                              >
-                                -
-                              </button>
-                              <span className="valor">{tipo.cantidad}</span>
-                              <button
-                                className="mas"
-                                onClick={() => cambiarCantidad(evento.id, tipo.nombre, 1)}
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
+                          <Cantidad
+                            valor={tipo.cantidad}
+                            min={0}
+                            max={99}
+                            etiqueta={tipo.nombre}
+                            onCambio={(nueva) => cambiarCantidad(evento.id, tipo.nombre, nueva - tipo.cantidad)}
+                          />
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </article>
                 ) : (
-                  <div className="box-event" key={evento.id}>
-                    <div className="informacion-event">
-                      <h4 className="description-event">Este evento ya no está disponible.</h4>
-                      <button type="button" className="boton-siguiente" onClick={() => quitarEvento(evento.id)}>
-                        Quitar del carrito
-                      </button>
-                    </div>
-                  </div>
+                  <article className="carrito-item carrito-item--agotado" key={evento.id}>
+                    <p>Este evento ya no está disponible.</p>
+                    <Boton variante="secundario" onClick={() => quitarEvento(evento.id)}>
+                      Quitar del carrito
+                    </Boton>
+                  </article>
                 )
               )}
-
-              {/* Resumen y Botón Siguiente (solo si hay entradas válidas) */}
-              {resumenCompra.cantidadTotal > 0 && (
-                <>
-                  <div className="resumen-factura" id="resumenFactura">
-                    <h3>Resumen de compra</h3>
-                    <div id="detalleFacturaEventos">
-                      {resumenCompra.detalleEventos.map((evento) => (
-                        <div className="evento-factura" key={evento.id}>
-                          <p className="nombre-evento">
-                            <strong>{evento.nombre}</strong>
-                          </p>
-                          {evento.entradas.map((e) => (
-                            <React.Fragment key={e.id}>
-                              <p className="tipo-entrada">Tipo: {e.tipo}</p>
-                              <p className="cantidad-entrada">Cantidad: {e.cantidad}</p>
-                              <p className="subtotal-entrada">
-                                Subtotal: {formatearPrecio(e.subtotal)}
-                              </p>
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                    <p>
-                      <strong>Cantidad total:</strong>{" "}
-                      <span id="cantidadTotal">{resumenCompra.cantidadTotal}</span>
-                    </p>
-                    <p>
-                      <strong>Total a pagar:</strong>{" "}
-                      <span id="totalFactura">{formatearPrecio(resumenCompra.total)}</span>
-                    </p>
-                  </div>
-
-                  <div className="contenedor-boton-siguiente">
-                    <button
-                      className="boton-siguiente pagar"
-                      onClick={() => goToNextSection("envio")}
-                      disabled={!resumenCompra.canProceed}
-                    >
-                      Siguiente <i className="bi bi-arrow-right"></i>
-                    </button>
-                  </div>
-                </>
-              )}
             </div>
-          </div>
-        </section>
 
-        {/* --- SECCIÓN 2: ENVÍO --- */}
-        <section
-          id="envio"
-          className={`seccion ${seccionActiva !== "envio" ? "oculto" : ""}`}
-        >
-          <div className="contenedor-envio">
-            <h2 className="titulo-envio">Datos de Envío de Entradas</h2>
-            {/* El form ahora llama a goToNextSection en lugar de submit directo */}
-            <form
-              id="form-envio"
-              onSubmit={(e) => {
-                e.preventDefault();
-                goToNextSection("confirmacion");
-              }}
-            >
-              <div className="campo">
-                <label htmlFor="correo-principal">Tu correo electrónico:</label>
-                <input
-                  type="email"
-                  id="correo-principal"
-                  name="correo-principal"
-                  value={envioData.correoPrincipal}
-                  onChange={handleEnvioChange}
-                  required
-                />
+            {hayEntradas && (
+              <div className="carrito-lateral">
+                {resumen}
+                <Boton variante="primario" onClick={() => goToNextSection("envio")} disabled={!resumenCompra.canProceed}>
+                  Siguiente <Icono nombre="siguiente" />
+                </Boton>
               </div>
-              <div id="tarjetas-entradas" className="campo">
-                {resumenCompra.entradasParaEnvio.map((entrada) => {
-                  const isRegalo = !!envioData.regalos[entrada.id];
-                  return (
-                    <div
-                      className="tarjeta-regalo"
-                      id={entrada.id}
-                      key={entrada.id}
-                    >
-                      <p>
-                        <strong>{entrada.texto}</strong>
-                      </p>
-                      <button
-                        type="button"
-                        className={`boton-regalo ${isRegalo ? "activo" : ""}`}
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* --- SECCIÓN 2: ENVÍO --- */}
+      <section id="envio" hidden={seccionActiva !== "envio"}>
+        <div className="carrito-formulario">
+          <h2>Datos de envío de entradas</h2>
+          <form
+            id="form-envio"
+            className="ui-formulario"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              goToNextSection("confirmacion");
+            }}
+          >
+            <Campo
+              etiqueta="Tu correo electrónico"
+              type="email"
+              id="correo-principal"
+              name="correo-principal"
+              autoComplete="email"
+              value={envioData.correoPrincipal}
+              onChange={handleEnvioChange}
+              error={erroresEnvio["correo-principal"]}
+              required
+            />
+            <div id="tarjetas-entradas" className="carrito-entradas">
+              {resumenCompra.entradasParaEnvio.map((entrada) => {
+                const isRegalo = !!envioData.regalos[entrada.id];
+                return (
+                  <div className="carrito-regalo" id={entrada.id} key={entrada.id}>
+                    <div className="carrito-regalo__fila">
+                      <p>{entrada.texto}</p>
+                      <BotonCircular
+                        etiqueta={isRegalo ? "Cancelar regalo" : "Enviar como regalo"}
+                        icono={isRegalo ? "cerrar" : "regalo"}
+                        tamanio="sm"
+                        aria-pressed={isRegalo}
                         onClick={() => toggleRegalo(entrada.id)}
-                      >
-                        {/* Usando Bootstrap Icons */}
-                        <i
-                          className={`bi ${
-                            isRegalo ? "bi-x-lg" : "bi-gift-fill"
-                          }`}
-                        ></i>
-                      </button>
-                      <div
-                        className={`campos-extra ${!isRegalo ? "oculto" : ""}`}
-                      >
-                        <label>Correo destinatario:</label>
-                        <input
+                      />
+                    </div>
+                    {isRegalo && (
+                      <div className="carrito-regalo__extra">
+                        <Campo
+                          etiqueta="Correo destinatario"
                           type="email"
                           name={`correo-${entrada.id}`}
-                          value={
-                            isRegalo
-                              ? envioData.regalos[entrada.id]?.correo ?? ""
-                              : ""
-                          } // Safely access correo
+                          value={envioData.regalos[entrada.id]?.correo ?? ""}
                           onChange={handleEnvioChange}
-                          required={isRegalo} // Solo requerido si es regalo
+                          error={erroresEnvio[`correo-${entrada.id}`]}
+                          required
                         />
-                        <label>Mensaje personalizado:</label>
-                        <textarea
+                        <Campo
+                          etiqueta="Mensaje personalizado"
+                          as="textarea"
                           name={`mensaje-${entrada.id}`}
                           rows="2"
                           placeholder="¡Disfrutá el evento!"
-                          value={
-                            isRegalo
-                              ? envioData.regalos[entrada.id]?.mensaje ?? ""
-                              : ""
-                          } // Safely access mensaje
+                          value={envioData.regalos[entrada.id]?.mensaje ?? ""}
                           onChange={handleEnvioChange}
-                        ></textarea>
+                        />
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {/* Botón es de tipo submit */}
-              <button type="submit" className="button-enviar">
-                Continuar a Confirmación <i className="bi bi-arrow-right"></i>
-              </button>
-            </form>
-          </div>
-        </section>
-
-        {/* --- SECCIÓN 3: CONFIRMACIÓN --- */}
-        <section
-          id="confirmacion"
-          className={`seccion ${seccionActiva !== "confirmacion" ? "oculto" : ""}`}
-        >
-          <div className="contenedor-confirmacion">
-            <h2>Revisión final</h2>
-            <div id="resumen-confirmacion">
-              {resumenCompra.entradasResumen.length > 0 ? (
-                resumenCompra.entradasResumen.map((entrada) => (
-                  <div key={entrada.id}>
-                    <p>
-                      <strong>Evento:</strong> {entrada.evento}
-                    </p>
-                    <p>
-                      <strong>Tipo:</strong> {entrada.tipo}
-                    </p>
-                    <p>
-                      <strong>Cantidad:</strong> {entrada.cantidad}
-                    </p>
-                    <p>
-                      <strong>Subtotal:</strong>{" "}
-                      {formatearPrecio(entrada.precio * entrada.cantidad)}
-                    </p>
-                    <hr />
+                    )}
                   </div>
-                ))
-              ) : (
-                <p>No hay entradas seleccionadas para confirmar.</p>
-              )}
-              {resumenCompra.entradasResumen.length > 0 && (
-                <div className="pago-total">
-                  <p>
-                    <strong>Total a pagar:</strong> {formatearPrecio(resumenCompra.total)}
-                  </p>
-                </div>
-              )}
+                );
+              })}
             </div>
-            {/* Pagos próximamente (Fase 4): sin integración de pago ni claves en el código */}
-            <button id="boton-confirmar" className="pagar" disabled>
-              Pagos próximamente
-            </button>
+            <div className="carrito-acciones">
+              <Boton variante="fantasma" onClick={() => setSeccionActiva("orden")}>
+                <Icono nombre="volver" /> Volver
+              </Boton>
+              <Boton variante="primario" type="submit">
+                Continuar a Confirmación <Icono nombre="siguiente" />
+              </Boton>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* --- SECCIÓN 3: CONFIRMACIÓN --- */}
+      <section id="confirmacion" hidden={seccionActiva !== "confirmacion"}>
+        <div className="carrito-formulario">
+          <h2>Revisión final</h2>
+          <div id="resumen-confirmacion" className="carrito-revision">
+            {resumenCompra.entradasResumen.length > 0 ? (
+              resumenCompra.entradasResumen.map((entrada) => (
+                <div className="carrito-revision__fila" key={entrada.id}>
+                  <div>
+                    <strong>{entrada.evento}</strong>
+                    <span>
+                      {entrada.cantidad} × {entrada.tipo}
+                    </span>
+                  </div>
+                  <span>{formatearPrecio(entrada.precio * entrada.cantidad)}</span>
+                </div>
+              ))
+            ) : (
+              <p>No hay entradas seleccionadas para confirmar.</p>
+            )}
+            {resumenCompra.entradasResumen.length > 0 && (
+              <p className="carrito-revision__total">
+                <span>Total a pagar</span>
+                <span>{formatearPrecio(resumenCompra.total)}</span>
+              </p>
+            )}
           </div>
-        </section>
-      </div>
-    </>
+          {/* Pagos próximamente (Fase 4): sin integración de pago ni claves en el código */}
+          <div className="carrito-acciones">
+            <Boton variante="fantasma" onClick={() => setSeccionActiva("envio")}>
+              <Icono nombre="volver" /> Volver
+            </Boton>
+            <Boton variante="primario" id="boton-confirmar" disabled>
+              Pagos próximamente
+            </Boton>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 

@@ -10,7 +10,6 @@ import { clasesIconoCdn } from './utils/iconosCdn'
 const PENDIENTES = [
   'components/ProfilePicModal.jsx',
   'pages/AmigosBusquedaySolicitudes.jsx',
-  'pages/Carrito.jsx',
   'pages/CrearEventoBoliche.jsx',
   'pages/IniciarSesion.jsx',
   'pages/IniciarSesionAdmin.jsx',

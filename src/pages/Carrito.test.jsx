@@ -57,7 +57,7 @@ describe('Carrito: ítems reales del carrito local', () => {
     renderCarrito()
     expect(await screen.findByRole('heading', { name: 'Noche Techno' })).toBeInTheDocument()
     expect(obtenerEvento).toHaveBeenCalledWith('abc', expect.anything())
-    const fila = screen.getByText(/VIP/, { selector: 'h4.tipo-ticket' }).closest('.opciones-tickets')
+    const fila = screen.getByText('VIP', { selector: '.carrito-tipo__nombre' }).closest('.carrito-tipo')
     expect(within(fila).getByText('2')).toBeInTheDocument()
     expect(fila.textContent).toMatch(/32\.000/)
     expect(screen.queryByText(/SANTIAGO MOTORIZADO|SELECTRO/i)).toBeNull()
@@ -81,7 +81,7 @@ describe('Carrito: ítems reales del carrito local', () => {
 
   it('carrito vacío: muestra el mensaje y no consulta eventos', async () => {
     renderCarrito()
-    expect(await screen.findByText(/Tu carrito está vacío/)).toBeInTheDocument()
+    expect(await screen.findByText(/Tu carrito está más vacío que un boliche a las 22/)).toBeInTheDocument()
     expect(obtenerEvento).not.toHaveBeenCalled()
   })
 
@@ -90,7 +90,7 @@ describe('Carrito: ítems reales del carrito local', () => {
       throw new Error('bloqueado')
     })
     renderCarrito()
-    expect(await screen.findByText(/Tu carrito está vacío/)).toBeInTheDocument()
+    expect(await screen.findByText(/Tu carrito está más vacío que un boliche a las 22/)).toBeInTheDocument()
   })
 
   it('un evento que ya no existe se marca como no disponible y se puede quitar', async () => {
@@ -99,7 +99,7 @@ describe('Carrito: ítems reales del carrito local', () => {
     expect(await screen.findByText(/ya no está disponible/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Quitar/ }))
     expect(leer()).toEqual([])
-    expect(await screen.findByText(/Tu carrito está vacío/)).toBeInTheDocument()
+    expect(await screen.findByText(/Tu carrito está más vacío que un boliche a las 22/)).toBeInTheDocument()
   })
 })
 
@@ -108,23 +108,23 @@ describe('Carrito: cantidades', () => {
     agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
     renderCarrito()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    await userEvent.click(screen.getByRole('button', { name: '+' }))
+    await userEvent.click(screen.getByRole('button', { name: /Aumentar/ }))
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 2 }])
-    await userEvent.click(screen.getByRole('button', { name: '-' }))
+    await userEvent.click(screen.getByRole('button', { name: /Disminuir/ }))
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 }])
-    await userEvent.click(screen.getByRole('button', { name: '-' }))
+    await userEvent.click(screen.getByRole('button', { name: /Disminuir/ }))
     expect(leer()).toEqual([])
   })
 })
 
 describe('Carrito: pago próximamente', () => {
-  it('el paso de pago está deshabilitado con "Próximamente"', async () => {
+  it('el paso de pago figura como pendiente y no es navegable', async () => {
     agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
     renderCarrito()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    const pago = screen.getByRole('button', { name: /^Pago Próximamente$/ })
-    expect(pago).toBeDisabled()
-    expect(pago.textContent).toMatch(/Próximamente/)
+    const pago = screen.getByText('Pago', { selector: '.ui-pasos__etiqueta' }).closest('li')
+    expect(pago).toHaveClass('ui-pasos__item--pendiente')
+    expect(within(pago).queryByRole('button')).toBeNull()
   })
 
   it('en la confirmación el botón de pagar está deshabilitado y avisa que los pagos llegan pronto', async () => {
@@ -147,5 +147,62 @@ describe('Carrito: pago próximamente', () => {
     expect(apiFetch).not.toHaveBeenCalled()
     expect(document.getElementById('mp-sdk')).toBeNull()
     expect(document.getElementById('cardPaymentBrick_container')).toBeNull()
+  })
+})
+
+describe('Carrito: pasos y estados del sistema', () => {
+  it('tiene un único h1 "Carrito" y los pasos Orden, Envío, Confirmación y Pago', async () => {
+    agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
+    renderCarrito()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Carrito')
+    const pasos = [...document.querySelectorAll('.ui-pasos__etiqueta')].map((n) => n.textContent)
+    expect(pasos).toEqual(['Orden', 'Envío', 'Confirmación', 'Pago'])
+  })
+
+  it('al avanzar a Envío, ese paso es el actual y Orden queda completado', async () => {
+    agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
+    renderCarrito()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(screen.getByText('Orden', { selector: '.ui-pasos__etiqueta' }).closest('li')).toHaveAttribute('aria-current', 'step')
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }))
+    const envio = screen.getByText('Envío', { selector: '.ui-pasos__etiqueta' }).closest('li')
+    expect(envio).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByText('Orden', { selector: '.ui-pasos__etiqueta' }).closest('li')).toHaveTextContent(/completado/i)
+  })
+
+  it('carrito vacío: estado vacío con un único enlace a /buscar', async () => {
+    renderCarrito()
+    await screen.findByText(/más vacío que un boliche a las 22/)
+    const enlace = screen.getByRole('link', { name: 'Buscar eventos' })
+    expect(enlace).toHaveAttribute('href', '/buscar')
+    expect(document.querySelectorAll('.ui-estado-vacio a')).toHaveLength(1)
+  })
+
+  it('mientras carga muestra un esqueleto anunciado', async () => {
+    obtenerEvento.mockImplementation(() => new Promise(() => {}))
+    agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
+    renderCarrito()
+    expect(await screen.findByRole('status', { name: /Cargando carrito/ })).toBeInTheDocument()
+  })
+
+  it('las imágenes de los eventos tienen alt', async () => {
+    agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
+    renderCarrito()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    for (const img of document.querySelectorAll('img')) expect(img).toHaveAttribute('alt')
+    expect(screen.getByRole('img', { name: 'Noche Techno' })).toBeInTheDocument()
+  })
+
+  it('el correo del envío es obligatorio: sin correo no avanza y marca el campo', async () => {
+    agregar({ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 })
+    renderCarrito()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }))
+    document.getElementById('correo-principal').removeAttribute('required')
+    await userEvent.click(screen.getByRole('button', { name: /Continuar a Confirmación/ }))
+    expect(document.getElementById('correo-principal')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('Envío', { selector: '.ui-pasos__etiqueta' }).closest('li')).toHaveAttribute('aria-current', 'step')
   })
 })
