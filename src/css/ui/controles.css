@@ -284,3 +284,7 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 .ui-archivo__caja:has(input:focus-visible) .ui-archivo__zona { outline: 2px solid var(--foco); outline-offset: 2px; }
 .ui-archivo__vista { max-width: 100%; max-height: 140px; border-radius: var(--radio-foto); object-fit: contain; }
 .ui-archivo__ayuda { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+
+/* Íconos dentro de botones de texto: 16 px, trazo compensado y separación de 6 px */
+.ui-boton { gap: 6px; }
+.ui-boton .ui-icono { width: 16px; height: 16px; stroke-width: 2.2; flex: none; }
