@@ -6,10 +6,16 @@
 .ui-seccion { padding: 26px 16px 0; }
 .ui-seccion-cabecera {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
+}
+.ui-seccion-cabecera__textos { min-width: 0; }
+.ui-seccion-cabecera__sub {
+  margin: 2px 0 0;
+  color: var(--tinta-suave);
+  font: 500 14px/1.4 var(--fuente-texto);
 }
 .ui-seccion-cabecera h2 {
   margin: 0;

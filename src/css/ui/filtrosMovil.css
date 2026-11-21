@@ -63,7 +63,34 @@
 }
 
 /* Accesos rápidos de fecha arriba del carril de escritorio */
-.ui-rail__rapidos { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px 12px; }
+/* Control segmentado: pista hundida a lo ancho del carril; el segmento activo se enciende igual que un mosaico */
+.ui-rail__rapidos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 4px 16px;
+  padding: 4px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--panel);
+  box-shadow: var(--hundido);
+}
+.ui-rail__rapidos .ui-chip {
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tinta-suave);
+}
+.ui-rail__rapidos .ui-chip:hover { color: var(--tinta); }
+.ui-rail__rapidos .ui-chip__led { display: none; }
+.ui-rail__rapidos .ui-chip[aria-pressed="true"] {
+  background: var(--verde);
+  color: var(--verde-tinta);
+  box-shadow: var(--glow);
+}
 
 /* ---------- Hoja inferior ---------- */
 .ui-hoja__fondo {

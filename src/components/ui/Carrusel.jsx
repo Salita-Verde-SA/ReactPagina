@@ -8,7 +8,7 @@ import SeccionCabecera from './SeccionCabecera'
  * Las flechas (solo escritorio con puntero fino, ver CSS) desplazan el ancho visible; se deshabilitan en los
  * extremos con `aria-disabled` y no aparecen si no hay desborde. La rueda y el trackpad usan el scroll nativo.
  */
-function Carrusel({ titulo, to, className = '', children }) {
+function Carrusel({ titulo, subtitulo, to, className = '', children }) {
   const ref = useRef(null)
   const reducido = usePrefiereMenosMovimiento()
   const [estado, setEstado] = useState({ desborde: false, alInicio: true, alFinal: true })
@@ -59,7 +59,7 @@ function Carrusel({ titulo, to, className = '', children }) {
 
   return (
     <section className="ui-seccion">
-      <SeccionCabecera titulo={titulo} to={to} acciones={flechas || null} />
+      <SeccionCabecera titulo={titulo} subtitulo={subtitulo} to={to} acciones={flechas || null} />
       <div ref={ref} className={`ui-carrusel ${className}`.trim()} onScroll={medir}>
         {children}
       </div>

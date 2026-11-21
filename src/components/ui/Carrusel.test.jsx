@@ -112,3 +112,14 @@ describe('Carrusel', () => {
     expect(Element.prototype.scrollBy).toHaveBeenCalled()
   })
 })
+
+describe('Carrusel — subtítulo', () => {
+  it('pasa el subtítulo a la cabecera de la sección', () => {
+    render(
+      <MemoryRouter>
+        <Carrusel titulo="Recomendados" subtitulo="Elegidos para vos"><div>a</div></Carrusel>
+      </MemoryRouter>
+    )
+    expect(screen.getByText('Elegidos para vos')).toHaveClass('ui-seccion-cabecera__sub')
+  })
+})

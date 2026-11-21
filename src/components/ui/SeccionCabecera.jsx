@@ -1,10 +1,15 @@
+import { useId } from 'react'
 import { Link } from 'react-router-dom'
 
-/** Título de sección (h2, 800) con enlace "Mostrar todo" solo si hay destino. */
-function SeccionCabecera({ titulo, to, textoEnlace = 'Mostrar todo', id, acciones }) {
+/** Título de sección (h2, 800) con subtítulo opcional y enlace "Mostrar todo" solo si hay destino. */
+function SeccionCabecera({ titulo, subtitulo, to, textoEnlace = 'Mostrar todo', id, acciones }) {
+  const subId = useId()
   return (
     <div className="ui-seccion-cabecera">
-      <h2 id={id}>{titulo}</h2>
+      <div className="ui-seccion-cabecera__textos">
+        <h2 id={id} aria-describedby={subtitulo ? subId : undefined}>{titulo}</h2>
+        {subtitulo && <p id={subId} className="ui-seccion-cabecera__sub">{subtitulo}</p>}
+      </div>
       {(acciones || to) && (
         <div className="ui-seccion-cabecera__acciones">
           {acciones}

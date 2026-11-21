@@ -241,7 +241,7 @@ function IniciarPrincipal() {
             </section>
 
             <section className="ui-seccion">
-                <SeccionCabecera titulo="Destacados" to="/buscar" />
+                <SeccionCabecera titulo="Destacados" subtitulo="Lo que más se está moviendo esta semana" to="/buscar" />
                 <EstadoConsulta {...propsEstado(destacados)}>
                     {hayFiltros && (
                         <Boton variante="secundario" onClick={limpiarFiltros}>Limpiar filtros</Boton>
@@ -256,7 +256,7 @@ function IniciarPrincipal() {
                 )}
             </section>
 
-            <Carrusel titulo="Recomendados" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
+            <Carrusel titulo="Recomendados" subtitulo="Tus eventos favoritos juntos para que puedas disfrutarlos" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
                 <EstadoConsulta {...propsEstado(recomendados)} />
                 {itemsDe(recomendados).map((evento) => (
                     <EventoCard key={evento.id} evento={evento} variante="horizontal" />
@@ -265,7 +265,7 @@ function IniciarPrincipal() {
 
             {/* Sin datos de asistencia hasta la Fase 6: en desarrollo se previsualiza con datos de demo (src/dev); si no, estado vacío honesto */}
             {autenticado && (
-                <Carrusel titulo="Algunos de tus amigos irán">
+                <Carrusel titulo="Algunos de tus amigos irán" subtitulo="Ir con amigos lo hace más inolvidable">
                     {amigosDemo.length > 0 ? (
                         amigosDemo.map(({ evento, amigos }) => (
                             <div key={evento.id} data-demo="true" className="ui-demo-celda">
@@ -281,7 +281,7 @@ function IniciarPrincipal() {
             )}
 
             <section className="ui-seccion">
-                <SeccionCabecera titulo="Los más likeados" to="/buscar?orden=likes" />
+                <SeccionCabecera titulo="Los más likeados" subtitulo="Los eventos que más les gustan a todos" to="/buscar?orden=likes" />
                 <EstadoConsulta {...propsEstado(likeados)} />
                 {itemsDe(likeados).length > 0 && (
                     <div className="ui-bloques">
@@ -293,7 +293,7 @@ function IniciarPrincipal() {
             </section>
 
             {lugares.length > 0 && (
-                <Carrusel titulo="Lugares populares" className="ui-lugares">
+                <Carrusel titulo="Lugares populares" subtitulo="Los lugares que más se eligen en tu zona" className="ui-lugares">
                     {lugares.map((lugar) => {
                         const logo = urlImagen(lugar.logo);
                         const tipo = lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label;

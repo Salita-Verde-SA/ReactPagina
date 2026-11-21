@@ -34,6 +34,20 @@ describe('SeccionCabecera', () => {
     rerender(<MemoryRouter><SeccionCabecera titulo="Destacados" /></MemoryRouter>)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
+
+  it('muestra el subtítulo debajo del título y lo asocia al encabezado', () => {
+    enRouter(<SeccionCabecera titulo="Recomendados" subtitulo="Planes para esta semana" id="rec" />)
+    const sub = screen.getByText('Planes para esta semana')
+    expect(sub.tagName).toBe('P')
+    expect(sub).toHaveClass('ui-seccion-cabecera__sub')
+    expect(screen.getByRole('heading', { level: 2, name: 'Recomendados' })).toHaveAttribute('aria-describedby', sub.id)
+  })
+
+  it('sin subtítulo no renderiza párrafo ni aria-describedby', () => {
+    const { container } = enRouter(<SeccionCabecera titulo="Destacados" />)
+    expect(container.querySelector('.ui-seccion-cabecera__sub')).toBeNull()
+    expect(screen.getByRole('heading', { level: 2 })).not.toHaveAttribute('aria-describedby')
+  })
 })
 
 describe('ChipFecha', () => {
