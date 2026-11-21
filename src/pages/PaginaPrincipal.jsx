@@ -236,10 +236,9 @@ function IniciarPrincipal() {
                             <SelectorLocalidad
                                 value={localidadActual.id}
                                 localidades={localidades}
-                                onChange={(e) => {
-                                    cambiarLocalidad(e.target.value);
-                                    setEligiendoLocalidad(false);
-                                }}
+                                abrirAlMontar
+                                onCerrar={() => setEligiendoLocalidad(false)}
+                                onChange={(id) => cambiarLocalidad(id)}
                             />
                         )}
                     </div>

@@ -22,6 +22,7 @@ export const ICONOS = {
   ],
   campana: [t('path', { d: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z' }), t('path', { d: 'M10 20a2 2 0 0 0 4 0' })],
   chevron: [t('path', { d: 'm9 6 6 6-6 6' })],
+  check: [t('path', { d: 'm5 12.5 4.5 4.5L19 7.5' })],
   mas: [t('path', { d: 'M12 5v14M5 12h14' })],
   play: [t('path', { d: 'M8 5v14l11-7z', fill: 'currentColor' })],
   // Salir esta noche: persona caminando sobre la calle bajo una luna creciente.

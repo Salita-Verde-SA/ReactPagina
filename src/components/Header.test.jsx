@@ -64,7 +64,7 @@ describe('Header >= 768 px', () => {
     expect(logo).toHaveAttribute('href', '/')
     await userEvent.click(logo)
     expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/)
-    expect(screen.getByRole('combobox', { name: /localidad/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^localidad: capital/i })).toHaveAttribute('aria-haspopup', 'listbox')
     expect(screen.getAllByRole('search')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Buscar' })).not.toBeInTheDocument()
   })
@@ -86,7 +86,8 @@ describe('Header >= 768 px', () => {
 
   it('cambiar la localidad llama a cambiarLocalidad con el valor elegido', async () => {
     renderHeader()
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: /localidad/i }), 'MAIPU')
+    await userEvent.click(screen.getByRole('button', { name: /^localidad:/i }))
+    await userEvent.click(screen.getByRole('option', { name: 'Maipú' }))
     expect(cambiarLocalidad).toHaveBeenCalledWith('MAIPU')
   })
 
@@ -171,7 +172,7 @@ describe('Header < 768 px', () => {
     const menu = await abrirMenu(container)
     expect(avatar).toHaveAttribute('aria-expanded', 'true')
     expect(document.body.style.overflow).toBe('hidden')
-    expect(within(menu).getByRole('combobox', { name: /localidad/i })).toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: /^localidad:/i })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')
     expect(within(menu).getByRole('link', { name: 'Amigos' })).toHaveAttribute('href', '/amigos')
     expect(within(menu).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/')
@@ -180,7 +181,8 @@ describe('Header < 768 px', () => {
   it('cambiar la localidad en el menú llama al mismo handler', async () => {
     const { container } = renderHeader({ ancho: 375 })
     const menu = await abrirMenu(container)
-    await userEvent.selectOptions(within(menu).getByRole('combobox'), 'MAIPU')
+    await userEvent.click(within(menu).getByRole('button', { name: /^localidad:/i }))
+    await userEvent.click(screen.getByRole('option', { name: 'Maipú' }))
     expect(cambiarLocalidad).toHaveBeenCalledWith('MAIPU')
   })
 

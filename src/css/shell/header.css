@@ -56,30 +56,31 @@
   text-align: center;
 }
 
-/* Píldora de localidad */
+/* Píldora de localidad (disparador del desplegable; el panel está en css/ui/desplegable.css) */
+.ui-localidad-envoltorio { display: inline-flex; }
 .ui-localidad {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px 0 14px;
+  padding: 0 10px 0 14px;
   border: 1px solid var(--borde-control);
   border-radius: var(--radio-pildora);
   background: var(--elevado);
   color: var(--tinta);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
   box-shadow: var(--relieve-sm);
 }
-.ui-localidad select {
-  align-self: stretch;
-  min-width: 0;
-  padding: 0 4px 0 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.ui-localidad:active { box-shadow: var(--hundido); }
+.ui-localidad__flecha {
+  width: 16px;
+  height: 16px;
+  transform: rotate(90deg);
+  transition: transform 0.2s ease;
 }
-.ui-localidad select option { background: var(--elevado); color: var(--tinta); }
+.ui-localidad[aria-expanded="true"] .ui-localidad__flecha { transform: rotate(-90deg); }
 
 /* Avatar */
 .ui-header__usuario { position: relative; }

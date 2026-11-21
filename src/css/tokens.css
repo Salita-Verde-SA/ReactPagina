@@ -67,6 +67,12 @@
   /* Header: más translúcido para que el contenido que pasa por debajo se vea desenfocado */
   --vidrio-header: rgba(10, 10, 10, 0.62);
   --blur-header: blur(18px) saturate(150%);
+  /* Menús y listas flotantes (avatar, localidad): vidrio con desenfoque fuerte */
+  --vidrio-menu: rgba(8, 8, 8, 0.86);
+  --borde-menu: rgba(255, 255, 255, 0.14);
+  --blur-menu: blur(28px) saturate(160%);
+  --vidrio-menu-solido: #1a1a1a;
+  --sombra-flotante: 0 18px 48px rgba(0, 0, 0, 0.45);
 
   /* Halos de color difuminados detrás de los paneles (verde de marca y violeta frío, muy bajos) */
   --halo-verde-pico: rgba(42, 212, 106, 0.1);
@@ -159,6 +165,10 @@ body.claro {
   --velo: rgba(18, 20, 28, 0.45);
   --vidrio-barra: rgba(237, 240, 245, 0.84);
   --vidrio-header: rgba(237, 240, 245, 0.64);
+  --vidrio-menu: rgba(244, 245, 249, 0.9);
+  --borde-menu: rgba(255, 255, 255, 0.85);
+  --vidrio-menu-solido: #f2f2f5;
+  --sombra-flotante: 0 18px 44px rgba(40, 44, 70, 0.22);
 
   --halo-verde-pico: rgba(42, 212, 106, 0.1);
   --halo-frio-pico: rgba(120, 110, 255, 0.08);

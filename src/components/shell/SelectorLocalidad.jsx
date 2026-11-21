@@ -1,18 +1,240 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useEsMovil } from '../../hooks/useEsMovil'
+import { calcularPosicion, filtrarOpciones, indicePorLetra, moverIndice } from '../../utils/desplegable'
 import Icono from '../ui/Icono'
 
-/** Selector de localidad en píldora (barra de escritorio y menú móvil). */
-function SelectorLocalidad({ value, localidades, onChange, className = '' }) {
+const UMBRAL_FILTRO = 8
+
+/**
+ * Selector de localidad: disparador en píldora + listbox accesible de vidrio.
+ * El panel va en un portal (el backdrop-filter del header impediría desenfocar el contenido que queda debajo)
+ * y se posiciona con `position: fixed` junto al disparador. Bajo 768 px se muestra como hoja inferior con velo.
+ * `onChange` recibe el id de la localidad elegida. `abrirAlMontar` + `onCerrar` sirven al selector del banner.
+ */
+function SelectorLocalidad({ value, localidades, onChange, className = '', abrirAlMontar = false, onCerrar }) {
+  const [abierto, setAbierto] = useState(abrirAlMontar)
+  const [consulta, setConsulta] = useState('')
+  const [activo, setActivo] = useState(0)
+  const [posicion, setPosicion] = useState(null)
+  const movil = useEsMovil()
+  const idLista = useId()
+  const disparadorRef = useRef(null)
+  const panelRef = useRef(null)
+  const listaRef = useRef(null)
+  const campoRef = useRef(null)
+
+  const conFiltro = localidades.length > UMBRAL_FILTRO
+  const visibles = useMemo(() => filtrarOpciones(localidades, consulta), [localidades, consulta])
+  const actual = localidades.find((l) => l.id === value)
+  const idOpcion = (i) => `${idLista}-op-${i}`
+  const idActivo = visibles[activo] ? idOpcion(activo) : undefined
+
+  const cerrar = useCallback(
+    (devolverFoco = true) => {
+      setAbierto(false)
+      setConsulta('')
+      if (devolverFoco) disparadorRef.current?.focus()
+      onCerrar?.()
+    },
+    [onCerrar],
+  )
+
+  const abrir = () => {
+    const i = localidades.findIndex((l) => l.id === value)
+    setConsulta('')
+    setActivo(Math.max(0, i))
+    setAbierto(true)
+  }
+
+  const elegir = (opcion) => {
+    if (!opcion) return
+    onChange(opcion.id)
+    cerrar()
+  }
+
+  // Posición junto al disparador (escritorio); se recalcula al redimensionar o desplazar.
+  const medir = useCallback(() => {
+    const ancla = disparadorRef.current?.getBoundingClientRect()
+    const panel = panelRef.current
+    if (!ancla || !panel) return
+    setPosicion(
+      calcularPosicion(
+        ancla,
+        { alto: panel.scrollHeight, ancho: panel.offsetWidth },
+        { ancho: window.innerWidth, alto: window.innerHeight },
+      ),
+    )
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!abierto || movil) return undefined
+    medir()
+    window.addEventListener('resize', medir)
+    window.addEventListener('scroll', medir, true)
+    return () => {
+      window.removeEventListener('resize', medir)
+      window.removeEventListener('scroll', medir, true)
+    }
+  }, [abierto, movil, medir, visibles.length])
+
+  // Foco al abrir: campo de búsqueda si existe; si no, la propia lista.
+  useEffect(() => {
+    if (!abierto) return
+    ;(campoRef.current ?? listaRef.current)?.focus({ preventScroll: true })
+  }, [abierto])
+
+  // Clic fuera cierra (sin devolver el foco: el clic ya lo movió).
+  useEffect(() => {
+    if (!abierto) return undefined
+    const alPulsar = (e) => {
+      if (panelRef.current?.contains(e.target) || disparadorRef.current?.contains(e.target)) return
+      cerrar(false)
+    }
+    document.addEventListener('mousedown', alPulsar)
+    return () => document.removeEventListener('mousedown', alPulsar)
+  }, [abierto, cerrar])
+
+  // La opción activa siempre visible dentro del scroll interno.
+  useEffect(() => {
+    if (!abierto || !idActivo) return
+    document.getElementById(idActivo)?.scrollIntoView?.({ block: 'nearest' })
+  }, [abierto, idActivo])
+
+  const alTeclear = (e) => {
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        setActivo((i) => moverIndice(i, 1, visibles.length))
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        setActivo((i) => moverIndice(i, -1, visibles.length))
+        break
+      case 'Home':
+        if (conFiltro && e.target === campoRef.current) return
+        e.preventDefault()
+        setActivo(visibles.length ? 0 : -1)
+        break
+      case 'End':
+        if (conFiltro && e.target === campoRef.current) return
+        e.preventDefault()
+        setActivo(visibles.length - 1)
+        break
+      case 'Enter':
+        e.preventDefault()
+        elegir(visibles[activo])
+        break
+      case ' ':
+        if (conFiltro) return
+        e.preventDefault()
+        elegir(visibles[activo])
+        break
+      case 'Escape':
+        e.preventDefault()
+        e.stopPropagation()
+        cerrar()
+        break
+      case 'Tab':
+        cerrar()
+        break
+      default:
+        if (!conFiltro && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const i = indicePorLetra(visibles, e.key, activo)
+          if (i >= 0) setActivo(i)
+        }
+    }
+  }
+
+  const alTeclearDisparador = (e) => {
+    if (!abierto && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault()
+      abrir()
+    }
+  }
+
+  const estilo = movil || !posicion ? undefined : posicion
+  const panel = (
+    <>
+      {movil && <div className="ui-desplegable__velo" onMouseDown={() => cerrar(false)} />}
+      <div
+        ref={panelRef}
+        className={`ui-desplegable ui-desplegable--vidrio${movil ? ' ui-desplegable--hoja' : ''}${posicion?.arriba && !movil ? ' ui-desplegable--arriba' : ''}`}
+        style={estilo}
+        onKeyDown={alTeclear}
+      >
+        {movil && <span className="ui-desplegable__asa" aria-hidden="true" />}
+        {conFiltro && (
+          <input
+            ref={campoRef}
+            type="search"
+            role="combobox"
+            className="ui-desplegable__buscar"
+            placeholder="Buscar localidad…"
+            aria-label="Buscar localidad"
+            aria-expanded="true"
+            aria-controls={idLista}
+            aria-activedescendant={idActivo}
+            autoComplete="off"
+            value={consulta}
+            onChange={(e) => {
+              setConsulta(e.target.value)
+              setActivo(0)
+            }}
+          />
+        )}
+        <ul
+          ref={listaRef}
+          id={idLista}
+          role="listbox"
+          aria-label="Localidades"
+          tabIndex={-1}
+          aria-activedescendant={conFiltro ? undefined : idActivo}
+          className="ui-desplegable__lista"
+        >
+          {visibles.map((l, i) => {
+            const seleccionada = l.id === value
+            return (
+              <li
+                key={l.id}
+                id={idOpcion(i)}
+                role="option"
+                aria-selected={seleccionada}
+                className={`ui-desplegable__opcion${i === activo ? ' is-activa' : ''}${seleccionada ? ' is-seleccionada' : ''}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseMove={() => i !== activo && setActivo(i)}
+                onClick={() => elegir(l)}
+              >
+                <span>{l.nombre}</span>
+                {seleccionada && <Icono nombre="check" />}
+              </li>
+            )
+          })}
+        </ul>
+        {visibles.length === 0 && <p className="ui-desplegable__vacio">Sin resultados</p>}
+      </div>
+    </>
+  )
+
   return (
-    <label className={`ui-localidad ${className}`.trim()}>
-      <Icono nombre="pin" />
-      <select aria-label="Localidad" value={value} onChange={onChange}>
-        {localidades.map((localidad) => (
-          <option key={localidad.id} value={localidad.id}>
-            {localidad.nombre}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className={`ui-localidad-envoltorio ${className}`.trim()}>
+      <button
+        ref={disparadorRef}
+        type="button"
+        className="ui-localidad"
+        aria-label={`Localidad: ${actual?.nombre ?? ''}`.trim()}
+        aria-haspopup="listbox"
+        aria-expanded={abierto}
+        aria-controls={abierto ? idLista : undefined}
+        onClick={() => (abierto ? cerrar() : abrir())}
+        onKeyDown={alTeclearDisparador}
+      >
+        <Icono nombre="pin" />
+        <span className="ui-localidad__nombre">{actual?.nombre ?? ''}</span>
+        <Icono nombre="chevron" className="ui-localidad__flecha" />
+      </button>
+      {abierto && createPortal(panel, document.body)}
+    </div>
   )
 }
 

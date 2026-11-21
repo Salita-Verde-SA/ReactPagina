@@ -49,6 +49,12 @@ export const PARES_CONTRASTE = [
   ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
     ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--panel-vidrio-fuerte', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'filtros y planes' })),
   ),
+  // Menús flotantes (avatar y localidad): peor caso = foto blanca debajo (oscuro) o negra (claro)
+  ...['--tinta', '--peligro-texto', '--verde-texto'].flatMap((texto) => [
+    { texto, fondo: '--vidrio-menu', sobre: '#ffffff', minimo: 4.5, temas: ['oscuro'], nota: 'menú de vidrio sobre foto blanca' },
+    { texto, fondo: '--vidrio-menu', sobre: '#000000', minimo: 4.5, temas: ['claro'], nota: 'menú de vidrio sobre foto negra' },
+  ]),
+  { texto: '--tinta', fondo: '--vidrio-menu-solido', minimo: 4.5, temas: AMBOS, nota: 'fallback sin transparencia' },
   { texto: '--tinta', fondo: '--vidrio-header', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header sobre contenido de brillo medio' },
   { texto: '--tinta-sobre-foto', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS, nota: 'fallback sin transparencia' },
   { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS },

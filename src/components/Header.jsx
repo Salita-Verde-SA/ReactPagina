@@ -123,7 +123,7 @@ function Header({ isDarkMode, toggleTheme }) {
   const localidad = {
     value: localidadSeleccionada,
     localidades,
-    onChange: (e) => cambiarLocalidad(e.target.value),
+    onChange: (id) => cambiarLocalidad(id),
   };
 
   return (

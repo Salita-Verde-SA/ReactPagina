@@ -86,7 +86,7 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.ui-banner__chapa .ui-localidad { margin-top: 8px; }
+.ui-banner__chapa .ui-localidad-envoltorio { margin-top: 8px; }
 
 /* ---------- Tarjetas de evento ---------- */
 .ui-evento { display: block; min-width: 0; color: var(--tinta); text-decoration: none; }

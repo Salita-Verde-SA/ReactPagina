@@ -16,6 +16,7 @@ import './css/base.css';
 import './css/ui/controles.css';
 import './css/ui/superficies.css';
 import './css/ui/vidrio.css';
+import './css/ui/desplegable.css';
 import './css/ui/filtrosMovil.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
