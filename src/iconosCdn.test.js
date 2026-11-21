@@ -14,7 +14,6 @@ const PENDIENTES = [
   'pages/PoliticaPrivacidadContenido.jsx',
   'pages/PoliticadeServicio.jsx',
   'pages/QuienesSomos.jsx',
-  'pages/VistaAdministrador.jsx',
 ]
 
 const raiz = fileURLToPath(new URL('.', import.meta.url))

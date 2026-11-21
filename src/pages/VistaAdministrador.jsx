@@ -1,26 +1,32 @@
 import { useEffect, useState, useContext, useCallback } from 'react';
-import { Link } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 import EstadoConsulta from '../components/EstadoConsulta';
 import { lugaresPendientes, verificarLugar } from '../services/lugaresService';
 import { lugaresData } from '../utils/catalogos';
 import { LOCALIDADES } from '../context/LocalidadContext';
+import CabeceraPagina from '../components/ui/CabeceraPagina';
+import Segmentado from '../components/ui/Segmentado';
+import SeccionCabecera from '../components/ui/SeccionCabecera';
+import Boton from '../components/ui/Boton';
+import Insignia from '../components/ui/Insignia';
+import Icono from '../components/ui/Icono';
+import EstadoVacio from '../components/ui/EstadoVacio';
 
 import '../css/paginas/admin.css';
 
 const SECCIONES = [
-  { id: 'pendientes', icono: 'fas fa-hourglass-half', texto: 'Lugares Pendientes' },
-  { id: 'users', icono: 'fas fa-users-cog', texto: 'Gestionar Usuarios' },
-  { id: 'lugares', icono: 'fas fa-check-circle', texto: 'Lugares Aprobados' },
-  { id: 'stats', icono: 'fas fa-chart-line', texto: 'Estadísticas' },
-  { id: 'settings', icono: 'fas fa-sliders-h', texto: 'Configuración' },
+  { valor: 'pendientes', etiqueta: 'Pendientes' },
+  { valor: 'users', etiqueta: 'Usuarios' },
+  { valor: 'lugares', etiqueta: 'Aprobados' },
+  { valor: 'stats', etiqueta: 'Estadísticas' },
+  { valor: 'settings', etiqueta: 'Configuración' },
 ];
 
 const PROXIMAMENTE = {
-  users: { titulo: 'Gestión de Usuarios', icono: 'fas fa-users-cog', texto: 'Próximamente: buscar, bloquear y administrar usuarios.' },
-  lugares: { titulo: 'Lugares Aprobados', icono: 'fas fa-check-circle', texto: 'Próximamente: listado y gestión de los lugares ya verificados.' },
-  stats: { titulo: 'Estadísticas Generales', icono: 'fas fa-chart-line', texto: 'Próximamente: métricas de la plataforma.' },
-  settings: { titulo: 'Configuración del Sitio', icono: 'fas fa-sliders-h', texto: 'Próximamente: ajustes generales de la plataforma.' },
+  users: { titulo: 'Gestión de usuarios', icono: 'amigos', texto: 'Próximamente: buscar, bloquear y administrar usuarios.' },
+  lugares: { titulo: 'Lugares aprobados', icono: 'ok', texto: 'Próximamente: listado y gestión de los lugares ya verificados.' },
+  stats: { titulo: 'Estadísticas generales', icono: 'grafico', texto: 'Próximamente: métricas de la plataforma.' },
+  settings: { titulo: 'Configuración del sitio', icono: 'ajustes', texto: 'Próximamente: ajustes generales de la plataforma.' },
 };
 
 const etiquetaTipo = (tipo) => lugaresData.find((l) => l.tipoLugar === tipo)?.alt || tipo;
@@ -69,116 +75,83 @@ const VistaAdministrador = () => {
     }
   };
 
-  const claseSeccion = (id) => `general-admin__section ${seccionActiva === id ? 'general-admin__section--active' : ''}`;
+  const seccion = (id) => ({
+    id: `section-${id}`,
+    hidden: seccionActiva !== id,
+    className: `admin-seccion general-admin__section ${seccionActiva === id ? 'general-admin__section--active' : ''}`,
+  });
 
   return (
-    <div className="general-admin">
-      <aside className="general-admin__sidebar">
-        <div className="general-admin__profile">
-          <h3>Admin General</h3>
-          <p>Control Total del Sitio</p>
-        </div>
-        <nav className="general-admin__nav">
-          {SECCIONES.map((seccion) => (
-            <a
-              key={seccion.id}
-              href="#"
-              className={`general-admin__nav-link ${seccionActiva === seccion.id ? 'general-admin__nav-link--active' : ''}`}
-              onClick={(e) => { e.preventDefault(); setSeccionActiva(seccion.id); }}
-            >
-              <i className={seccion.icono}></i>
-              <span>{seccion.texto}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="general-admin__sidebar-footer">
-          <Link to="/" className="general-admin__return-link">
-            <i className="fas fa-sign-out-alt"></i>
-            <span>Volver al Sitio</span>
-          </Link>
-        </div>
-      </aside>
+    <div className="ui-pagina admin">
+      <CabeceraPagina
+        titulo="Administración general"
+        subtitulo="Control total del sitio."
+        volverA="/"
+        volverTexto="Volver al sitio"
+      />
+      <Segmentado etiqueta="Secciones de administración" opciones={SECCIONES} valor={seccionActiva} onCambio={setSeccionActiva} />
 
-      <main className="general-admin__content">
+      {/* Lugares pendientes de verificación */}
+      <section {...seccion('pendientes')}>
+        <SeccionCabecera titulo="Lugares pendientes de verificación" subtitulo="Revisá los datos antes de aprobar cada lugar." />
 
-        {/* Lugares pendientes de verificación */}
-        <section id="section-pendientes" className={claseSeccion('pendientes')}>
-          <div className="general-admin__header">
-            <h1><i className="fas fa-hourglass-half"></i> Lugares Pendientes de Verificación</h1>
-          </div>
+        <EstadoConsulta
+          cargando={cargando && lugares.length === 0}
+          error={error}
+          vacio={!cargando && !error && lugares.length === 0}
+          mensajeVacio="No hay lugares pendientes de verificación."
+          onReintentar={() => cargar(0)}
+          textoCarga="Cargando lugares pendientes…"
+        />
 
-          <EstadoConsulta
-            cargando={cargando && lugares.length === 0}
-            error={error}
-            vacio={!cargando && !error && lugares.length === 0}
-            mensajeVacio="No hay lugares pendientes de verificación."
-            onReintentar={() => cargar(0)}
-            textoCarga="Cargando lugares pendientes…"
-          />
-
-          <div className="general-admin__card-grid">
-            {lugares.map((lugar) => (
-              <article className="general-admin__card" key={lugar.id}>
-                <div className="card__header">
-                  <h3 className="card__title">{lugar.nombre}</h3>
-                  <span className="card__status card__status--pending">{etiquetaTipo(lugar.tipo)}</span>
-                </div>
-                <div className="card__body">
-                  <div className="card__info-item">
-                    <i className="fas fa-map-marker-alt"></i>
-                    <span>{lugar.direccion}{lugar.localidad ? `, ${etiquetaLocalidad(lugar.localidad)}` : ''}</span>
+        <ul className="admin-lista">
+          {lugares.map((lugar) => (
+            <li key={lugar.id}>
+              <article className="admin-fila">
+                <div className="admin-fila__info">
+                  <div className="admin-fila__titulo">
+                    <h3>{lugar.nombre}</h3>
+                    <Insignia>{etiquetaTipo(lugar.tipo)}</Insignia>
                   </div>
+                  <p>
+                    <Icono nombre="pin" />
+                    <span>{lugar.direccion}{lugar.localidad ? `, ${etiquetaLocalidad(lugar.localidad)}` : ''}</span>
+                  </p>
                   {lugar.email && (
-                    <div className="card__info-item">
-                      <i className="fas fa-envelope"></i>
+                    <p>
+                      <Icono nombre="correo" />
                       <a href={`mailto:${lugar.email}`}>{lugar.email}</a>
-                    </div>
+                    </p>
                   )}
                   {lugar.telefono && (
-                    <div className="card__info-item">
-                      <i className="fas fa-phone"></i>
+                    <p>
+                      <Icono nombre="telefono" />
                       <a href={`tel:${lugar.telefono}`}>{lugar.telefono}</a>
-                    </div>
+                    </p>
                   )}
                 </div>
-                <div className="card__actions">
-                  <button
-                    className="general-admin__btn general-admin__btn--approve"
-                    title="Verificar"
-                    disabled={verificando === lugar.id}
-                    onClick={() => handleVerificar(lugar)}
-                  >
-                    <i className="fas fa-check"></i> Verificar
-                  </button>
-                </div>
+                <Boton variante="secundario" disabled={verificando === lugar.id} onClick={() => handleVerificar(lugar)}>
+                  <Icono nombre="check" /> Verificar
+                </Boton>
               </article>
-            ))}
-          </div>
+            </li>
+          ))}
+        </ul>
 
-          {pagina + 1 < totalPaginas && (
-            <div className="general-admin__header">
-              <button
-                type="button"
-                className="general-admin__btn general-admin__btn--secondary"
-                disabled={cargando}
-                onClick={() => cargar(pagina + 1)}
-              >
-                Ver más
-              </button>
-            </div>
-          )}
+        {pagina + 1 < totalPaginas && (
+          <Boton variante="secundario" disabled={cargando} onClick={() => cargar(pagina + 1)}>
+            Ver más
+          </Boton>
+        )}
+      </section>
+
+      {/* Secciones todavía sin funcionalidad */}
+      {Object.entries(PROXIMAMENTE).map(([id, datos]) => (
+        <section key={id} {...seccion(id)}>
+          <SeccionCabecera titulo={datos.titulo} />
+          <EstadoVacio icono={datos.icono} insignia={<Insignia>Próximamente</Insignia>} texto={datos.texto} />
         </section>
-
-        {/* Secciones todavía sin funcionalidad */}
-        {Object.entries(PROXIMAMENTE).map(([id, datos]) => (
-          <section key={id} id={`section-${id}`} className={claseSeccion(id)}>
-            <div className="general-admin__header">
-              <h1><i className={datos.icono}></i> {datos.titulo}</h1>
-            </div>
-            <p className="admin-panel__empty-message">{datos.texto}</p>
-          </section>
-        ))}
-      </main>
+      ))}
     </div>
   );
 };

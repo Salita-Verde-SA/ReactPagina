@@ -78,8 +78,8 @@ describe('VistaAdministrador', () => {
     const user = userEvent.setup()
     renderPanel()
     await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
-    for (const nombre of [/Gestionar Usuarios/, /Estadísticas/, /Configuración/]) {
-      await user.click(screen.getByRole('link', { name: nombre }))
+    for (const nombre of ['Usuarios', 'Estadísticas', 'Configuración']) {
+      await user.click(screen.getByRole('tab', { name: nombre }))
     }
     expect(screen.getAllByText(/Próximamente/).length).toBeGreaterThanOrEqual(3)
     expect(screen.queryByText(/Juan Pérez|María González|Carlos Boliche/)).not.toBeInTheDocument()
@@ -90,8 +90,42 @@ describe('VistaAdministrador', () => {
     renderPanel()
     await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
     expect(document.getElementById('section-pendientes')).toHaveClass('general-admin__section--active')
-    await user.click(screen.getByRole('link', { name: /Estadísticas/ }))
+    await user.click(screen.getByRole('tab', { name: 'Estadísticas' }))
     expect(document.getElementById('section-stats')).toHaveClass('general-admin__section--active')
     expect(document.getElementById('section-pendientes')).not.toHaveClass('general-admin__section--active')
+  })
+})
+
+describe('VistaAdministrador: sistema de diseño', () => {
+  it('tiene un único h1 y las secciones como pestañas con Pendientes seleccionada', async () => {
+    renderPanel()
+    await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    const tabs = screen.getByRole('tablist', { name: 'Secciones de administración' })
+    expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Pendientes', 'Usuarios', 'Aprobados', 'Estadísticas', 'Configuración',
+    ])
+    expect(within(tabs).getByRole('tab', { name: 'Pendientes' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('cada solicitud es una fila con insignia de tipo, contacto enlazado y botón secundario Verificar', async () => {
+    renderPanel()
+    const tarjeta = (await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })).closest('article')
+    expect(within(tarjeta).getByRole('link', { name: 'p1@mail.com' })).toHaveAttribute('href', 'mailto:p1@mail.com')
+    expect(within(tarjeta).getByRole('button', { name: /Verificar/ })).toHaveClass('ui-boton--secundario')
+    expect(tarjeta.querySelector('.ui-insignia')).not.toBeNull()
+    expect(document.querySelector('i[class*="fa"]')).toBeNull()
+  })
+
+  it('"Ver más" pide la página siguiente y agrega los lugares', async () => {
+    lugaresPendientes
+      .mockResolvedValueOnce(pagina([pendiente('p1', 'Bar Uno')], 0, 2))
+      .mockResolvedValueOnce(pagina([pendiente('p3', 'Bar Tres')], 1, 2))
+    const user = userEvent.setup()
+    renderPanel()
+    await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
+    await user.click(screen.getByRole('button', { name: 'Ver más' }))
+    expect(await screen.findByRole('heading', { name: 'Bar Tres', level: 3 })).toBeInTheDocument()
+    expect(lugaresPendientes).toHaveBeenLastCalledWith(1)
   })
 })
