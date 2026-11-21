@@ -30,4 +30,45 @@ describe('Modal', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1)
     expect(onClose).toHaveBeenCalledTimes(2)
   })
+
+  it('es un diálogo modal etiquetado por su título', () => {
+    render(<Modal isOpen onClose={() => {}} title="Aviso" message="Guardado" />)
+    const dialogo = screen.getByRole('dialog', { name: 'Aviso' })
+    expect(dialogo).toHaveAttribute('aria-modal', 'true')
+  })
+
+  it('Escape cierra el modal', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<Modal isOpen onClose={onClose} title="Aviso" message="Guardado" />)
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('mueve el foco al diálogo, lo atrapa con Tab y lo devuelve al cerrar', async () => {
+    const user = userEvent.setup()
+    function Pagina({ abierto }) {
+      return (
+        <>
+          <button>Abrir</button>
+          <Modal isOpen={abierto} onClose={() => {}} type="confirm" message="¿Seguro?" onConfirm={() => {}} />
+        </>
+      )
+    }
+    const { rerender } = render(<Pagina abierto={false} />)
+    const abrir = screen.getByRole('button', { name: 'Abrir' })
+    abrir.focus()
+    rerender(<Pagina abierto />)
+    const dialogo = screen.getByRole('dialog')
+    expect(dialogo).toContainElement(document.activeElement)
+    const confirmar = screen.getByRole('button', { name: 'Confirmar' })
+    confirmar.focus()
+    await user.tab()
+    expect(dialogo).toContainElement(document.activeElement)
+    expect(document.activeElement).not.toBe(confirmar)
+    await user.tab({ shift: true })
+    expect(document.activeElement).toBe(confirmar)
+    rerender(<Pagina abierto={false} />)
+    expect(abrir).toHaveFocus()
+  })
 })

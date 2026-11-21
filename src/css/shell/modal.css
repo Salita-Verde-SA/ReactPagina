@@ -1,0 +1,32 @@
+/* Modal de vidrio (capa flotante). */
+.ui-modal__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--velo);
+}
+.ui-modal {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 450px;
+  padding: 20px;
+  border-radius: var(--radio-panel);
+  color: var(--tinta);
+  animation: ui-modal-entrar var(--dur) ease-out;
+}
+@keyframes ui-modal-entrar { from { transform: translateY(8px); opacity: 0; } }
+.ui-modal__cerrar { position: absolute; top: 8px; right: 8px; }
+.ui-modal__cabecera { display: flex; align-items: center; gap: 12px; padding-right: 44px; }
+.ui-modal__cabecera h2 { margin: 0; font-size: 20px; font-weight: var(--peso-titulo); letter-spacing: var(--tracking-titulo); }
+.ui-modal__icono { display: grid; place-items: center; flex: none; color: var(--tinta); }
+.ui-modal__icono .ui-icono { width: 28px; height: 28px; }
+.ui-modal__icono--ok { color: var(--verde-texto); }
+.ui-modal__icono--peligro { color: var(--peligro-texto); }
+.ui-modal__icono--aviso { color: var(--aviso-texto); }
+.ui-modal__mensaje { margin: 0; color: var(--tinta-suave); line-height: 1.5; }
+.ui-modal__acciones { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 4px; }

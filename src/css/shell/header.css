@@ -1,0 +1,180 @@
+/* Header sobre el marco: marca, centro (inicio + buscador + localidad), acciones y menús (design D9). */
+.ui-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--alto-header);
+  padding: 0 12px 0 16px;
+  background: var(--marco);
+}
+/* Con scroll el header pasa a vidrio (solo borde inferior). */
+.ui-header.ui-vidrio { border-width: 0 0 1px; }
+
+.ui-header__marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  min-height: 44px;
+  color: var(--tinta);
+  font: var(--peso-titulo) 18px/1 var(--fuente-marca);
+  text-decoration: none;
+}
+.ui-header__marca img { width: 30px; height: 30px; }
+
+.ui-header__centro {
+  display: flex;
+  align-items: center;
+  flex: 0 1 680px;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 auto;
+}
+.ui-header__centro .ui-buscador { flex: 1; }
+
+.ui-header__acciones { display: flex; align-items: center; gap: 4px; }
+.ui-header__acciones .ui-circular { text-decoration: none; }
+
+.ui-contador {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radio-pildora);
+  background: var(--verde);
+  color: var(--verde-tinta);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Píldora de localidad */
+.ui-localidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  color: var(--tinta);
+  box-shadow: var(--relieve-sm);
+}
+.ui-localidad select {
+  min-width: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ui-localidad select option { background: var(--elevado); color: var(--tinta); }
+
+/* Avatar */
+.ui-header__usuario { position: relative; }
+.ui-header__avatar {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 4px solid var(--elevado);
+  border-radius: 50%;
+  background: var(--elevado);
+  cursor: pointer;
+  overflow: hidden;
+}
+.ui-avatar { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ui-avatar--vacio { background: var(--elevado-hover); }
+
+/* Desplegable de usuario (escritorio) */
+.ui-menu-usuario {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--z-menu);
+  display: grid;
+  min-width: 240px;
+  padding: 8px;
+  border-radius: var(--radio-control);
+}
+.ui-menu-usuario a,
+.ui-menu-usuario button[role="menuitem"],
+.ui-menu-movil nav a,
+.ui-menu-movil__salir {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--tinta);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ui-menu-usuario a:hover,
+.ui-menu-usuario button[role="menuitem"]:hover,
+.ui-menu-movil nav a:hover { background: var(--elevado-hover); }
+.ui-menu-usuario button[role="menuitem"] { color: var(--peligro-texto); }
+.ui-menu-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+
+/* Buscador desplegable (móvil) */
+.ui-header__buscar {
+  position: sticky;
+  top: var(--alto-header);
+  z-index: calc(var(--z-header) - 1);
+  padding: 8px 12px;
+  border-width: 0 0 1px;
+}
+
+/* Menú móvil */
+.ui-menu-movil__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  background: var(--velo);
+}
+.ui-menu-movil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, 88vw);
+  padding: 12px;
+  border-width: 0 0 0 1px;
+  border-radius: var(--radio-panel) 0 0 var(--radio-panel);
+  overflow-y: auto;
+  animation: ui-menu-entrar var(--dur) ease-out;
+}
+@keyframes ui-menu-entrar { from { transform: translateX(24px); opacity: 0; } }
+.ui-menu-movil__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-menu-movil nav { display: grid; gap: 2px; }
+.ui-menu-movil nav a { min-height: 48px; font-size: 16px; }
+.ui-menu-movil__salir { min-height: 48px; margin-top: auto; color: var(--peligro-texto); font-size: 16px; }
+
+@media (min-width: 768px) {
+  .ui-header { gap: 16px; }
+  .ui-header__marca { margin-right: 0; }
+  .ui-localidad { min-height: 40px; }
+}
+@media (min-width: 1024px) {
+  .ui-header { padding: 0 16px 0 20px; }
+}

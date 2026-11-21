@@ -1,0 +1,68 @@
+/* Marco de paneles (design D9): el scroll es el del documento; el lateral es sticky. */
+.ui-marco {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+  padding: 0 8px 8px;
+}
+.ui-principal {
+  min-width: 0;
+  min-height: calc(100vh - var(--alto-header) - 8px);
+  /* clip (no hidden): recorta a las esquinas sin crear un contenedor de scroll, así el sticky interno funciona */
+  overflow: clip;
+}
+
+/* Lateral "Tus planes" */
+.ui-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 10px;
+}
+.ui-lateral__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+}
+.ui-lateral__titulo h2 { margin: 0; font-size: 16px; font-weight: var(--peso-titulo); }
+.ui-lateral .ui-fila-accion { margin: 0 6px; }
+.ui-boton--chico { min-height: 36px; padding: 0 14px; }
+
+.ui-plan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--radio-foto);
+  color: var(--tinta);
+  text-decoration: none;
+}
+.ui-plan:hover { background: var(--elevado-hover); }
+.ui-plan img { width: 48px; height: 48px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
+.ui-plan > span { display: grid; min-width: 0; }
+.ui-plan strong { font-weight: 600; }
+.ui-plan > span > span { color: var(--tinta-suave); font-size: 13px; }
+.ui-plan--activo {
+  margin: 0 6px;
+  border-radius: var(--radio-control);
+  background: var(--panel);
+  box-shadow: var(--relieve-sm), var(--filo);
+}
+.ui-plan--activo > span > span { color: var(--verde-texto); font-weight: 700; }
+
+@media (min-width: 1024px) {
+  .ui-marco { grid-template-columns: var(--ancho-lateral) minmax(0, 1fr); }
+  .ui-lateral {
+    position: sticky;
+    top: var(--alto-header);
+    max-height: calc(100vh - var(--alto-header) - 8px);
+    overflow-y: auto;
+  }
+}
+
+/* Marco de autenticación */
+.ui-marco-auth { display: grid; gap: 8px; padding: 8px; min-height: 100vh; align-content: start; }
+.ui-marco-auth__marca { margin: 8px 8px 0; }
+.ui-marco-auth__panel { min-height: 0; }

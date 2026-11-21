@@ -3,7 +3,6 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Outlet,
   Navigate,
   useParams,
   useSearchParams,
@@ -19,12 +18,10 @@ import AdminRoute from "./components/rutas/AdminRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LocalidadProvider } from './context/LocalidadContext';
 
-import Header from "./components/Header";
-import Footer from "./components/Footer";
+import Marco from "./components/shell/Marco";
+import MarcoAutenticacion from "./components/shell/MarcoAutenticacion";
 
 
-import "./css/Header/header.css";
-import "./css/Footer/footer.css";
 import "./css/components/Modal.css";
  
 
@@ -122,24 +119,17 @@ const RedirigirAEvento = () => {
 
 const AppLayout = () => {
   const { isDarkMode, toggleTheme } = useThemeManager();
-  const { usuario } = useAuth();
 
   return (
     <ModalProvider>
-      <Header
-        isDarkMode={isDarkMode}
-        toggleTheme={toggleTheme}
-        usuario={usuario}
-      />
-      <Outlet />
-      <Footer isDarkMode={isDarkMode} />
+      <Marco isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
     </ModalProvider>
   );
 };
 
 // Páginas sin header (login, registro, creación de evento): si ya hay sesión se respeta ?redirect=
 const AuthLayout = () => {
-  const { isDarkMode } = useThemeManager();
+  useThemeManager();
   const { autenticado } = useAuth();
   const [searchParams] = useSearchParams();
 
@@ -149,8 +139,7 @@ const AuthLayout = () => {
 
   return (
     <ModalProvider>
-      <Outlet />
-      <Footer isDarkMode={isDarkMode} />
+      <MarcoAutenticacion />
     </ModalProvider>
   );
 };

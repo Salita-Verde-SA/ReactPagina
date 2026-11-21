@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 let usuarioActual
@@ -19,12 +20,14 @@ vi.mock('../context/LocalidadContext', () => ({
 
 import Header from './Header'
 
-function enlacesA(ruta) {
+async function enlacesA(ruta) {
   const { container } = render(
     <MemoryRouter>
       <Header isDarkMode={true} toggleTheme={vi.fn()} />
     </MemoryRouter>
   )
+  await userEvent.click(container.querySelector('button#usuario'))
+  expect(screen.getByRole('menu')).toBeInTheDocument()
   return container.ownerDocument.querySelectorAll(`a[href="${ruta}"]`)
 }
 
@@ -33,24 +36,24 @@ describe('Header: accesos por rol', () => {
     usuarioActual = { id: 'u1', localidad: 'CAPITAL', fotoPerfil: '', roles: ['USER'] }
   })
 
-  it('un gerente ve el link al panel del boliche', () => {
+  it('un gerente ve el link al panel del boliche', async () => {
     usuarioActual.roles = ['USER', 'GERENTE']
-    expect(enlacesA('/vista-admin-boliche').length).toBeGreaterThan(0)
+    expect((await enlacesA('/vista-admin-boliche')).length).toBeGreaterThan(0)
   })
 
-  it('un usuario común no ve el link al panel del boliche ni al de la plataforma', () => {
-    expect(enlacesA('/vista-admin-boliche')).toHaveLength(0)
+  it('un usuario común no ve el link al panel del boliche ni al de la plataforma', async () => {
+    expect(await enlacesA('/vista-admin-boliche')).toHaveLength(0)
     expect(document.querySelectorAll('a[href="/vista-administrador"]')).toHaveLength(0)
   })
 
-  it('el campo legacy admin: true no da acceso', () => {
+  it('el campo legacy admin: true no da acceso', async () => {
     usuarioActual = { ...usuarioActual, admin: true, administradorId: 'a1' }
-    expect(enlacesA('/vista-admin-boliche')).toHaveLength(0)
+    expect(await enlacesA('/vista-admin-boliche')).toHaveLength(0)
   })
 
-  it('un ADMIN ve el link al panel de la plataforma y no el del boliche', () => {
+  it('un ADMIN ve el link al panel de la plataforma y no el del boliche', async () => {
     usuarioActual.roles = ['USER', 'ADMIN']
-    expect(enlacesA('/vista-administrador').length).toBeGreaterThan(0)
+    expect((await enlacesA('/vista-administrador')).length).toBeGreaterThan(0)
     expect(document.querySelectorAll('a[href="/vista-admin-boliche"]')).toHaveLength(0)
   })
 })

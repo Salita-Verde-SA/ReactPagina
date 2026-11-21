@@ -1,0 +1,26 @@
+.ui-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  margin-top: 48px;
+  padding: 24px 16px 8px;
+  border-top: 1px solid var(--separador);
+  color: var(--tinta-suave);
+  font-size: 14px;
+}
+.ui-pie > div { display: grid; align-content: start; min-width: 160px; }
+.ui-pie h2 { margin: 0 0 4px; color: var(--tinta); font-size: 14px; font-weight: var(--peso-titulo); }
+.ui-pie a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+.ui-pie a:hover { color: var(--tinta); text-decoration: underline; }
+@media (min-width: 768px) {
+  .ui-pie a { min-height: 32px; }
+}
+@media (min-width: 1024px) {
+  .ui-pie { padding-left: 24px; padding-right: 24px; }
+}

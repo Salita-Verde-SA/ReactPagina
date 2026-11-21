@@ -29,6 +29,10 @@ export const ICONOS = {
   sol: [t('circle', { cx: 12, cy: 12, r: 4 }), t('path', { d: 'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' })],
   luna: [t('path', { d: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z' })],
   corazon: [t('path', { d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' })],
+  ok: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'm8 12.5 2.8 2.8L16 9.5' })],
+  alerta: [t('path', { d: 'M12 4 2.5 20h19z' }), t('path', { d: 'M12 10v4.5M12 17.5v.01' })],
+  info: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'M12 11v6M12 7.5v.01' })],
+  error: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'm9 9 6 6M15 9l-6 6' })],
   todo: [
     t('rect', { x: 4, y: 4, width: 7, height: 7, rx: 2 }),
     t('rect', { x: 13, y: 4, width: 7, height: 7, rx: 2 }),
