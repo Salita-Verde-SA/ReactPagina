@@ -76,12 +76,10 @@
     max-height: calc(100vh - var(--alto-header) - var(--hueco-marco) * 2);
     overflow-y: auto;
     padding: 18px 12px;
-    /* rueda independiente del documento, sin barra nativa y con desvanecidos suaves arriba y abajo */
+    /* rueda independiente del documento, sin barra nativa; bordes nítidos (sin desvanecido) */
     overscroll-behavior: contain;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--marco) 14px, var(--marco) calc(100% - 28px), transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, var(--marco) 14px, var(--marco) calc(100% - 28px), transparent 100%);
   }
   .ui-rail:not(:empty)::-webkit-scrollbar { display: none; }
   .ui-marco { grid-template-columns: minmax(0, 1fr); }
