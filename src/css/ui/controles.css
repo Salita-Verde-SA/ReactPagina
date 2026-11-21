@@ -141,32 +141,54 @@
 .ui-circular--plano:active { box-shadow: none; }
 .ui-circular--primario { background: var(--verde); color: var(--verde-tinta); box-shadow: var(--glow); }
 
-/* ---------- Buscador (píldora hundida) ---------- */
+/* ---------- Buscador: tarjeta en relieve + campo hundido + mini botón circular a la derecha ---------- */
 .ui-buscador {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 48px;
+  gap: 6px;
+  height: 52px;
   min-width: 0;
   margin: 0;
-  padding: 0 18px;
+  padding: 4px;
   border: 1px solid var(--borde-control);
   border-radius: var(--radio-pildora);
   background: var(--elevado);
   color: var(--tinta-suave);
-  box-shadow: var(--hundido);
+  box-shadow: var(--relieve-sm), var(--filo);
 }
 .ui-buscador input {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0;
+  padding: 0 16px;
   border: 0;
-  background: transparent;
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  box-shadow: var(--hundido);
   color: var(--tinta);
+  font-size: 14px;
+  caret-color: var(--verde);
 }
 .ui-buscador input::placeholder { color: var(--tinta-suave); opacity: 1; }
 .ui-buscador input::-webkit-search-cancel-button { filter: grayscale(1); }
+.ui-buscador__enviar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm), var(--filo);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.ui-buscador__enviar:hover { background: var(--elevado-hover); }
+.ui-buscador__enviar:active { box-shadow: var(--hundido); }
+.ui-buscador__enviar:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.ui-buscador__enviar .ui-icono { width: 20px; height: 20px; }
 
 /* ---------- Campo de formulario ---------- */
 .ui-campo-grupo { display: grid; gap: 6px; min-width: 0; }
@@ -253,7 +275,7 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 /* ---------- Envoltorios de efectos (border-beam): el recorte y el glow viven en el envoltorio ---------- */
 .ui-haz-buscador { flex: 1; min-width: 0; }
 .ui-haz { border-radius: var(--radio-pildora); }
-.ui-haz .ui-buscador { box-shadow: var(--hundido); }
+.ui-haz .ui-buscador { box-shadow: var(--relieve-sm), var(--filo); }
 .ui-haz--cta { width: fit-content; box-shadow: var(--glow); }
 .ui-haz--cta .ui-boton { box-shadow: none; }
 @media (max-width: 479px) {

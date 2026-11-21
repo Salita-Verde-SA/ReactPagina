@@ -2,7 +2,8 @@ import { useId, useState } from 'react'
 import Icono from './Icono'
 
 /**
- * Buscador en píldora hundida: `<form role="search">` + label oculto + `<input type="search">`.
+ * Buscador: tarjeta con relieve que contiene el campo hundido y, a la derecha, un mini botón circular en relieve que
+ * envía (`<form role="search">` + label oculto + `<input type="search">`).
  * `onEnviar(texto)` recibe el texto recortado y no se llama con vacío. Con `valor` es controlado.
  */
 function Buscador({
@@ -35,11 +36,13 @@ function Buscador({
 
   return (
     <form ref={formRef} role="search" className={`ui-buscador ${className}`.trim()} onSubmit={enviar} {...resto}>
-      <Icono nombre="buscar" />
       <label htmlFor={id} className="solo-lectores">
         {etiqueta}
       </label>
       <input id={id} ref={inputRef} type="search" value={texto} onChange={cambiar} placeholder={placeholder} autoComplete="off" {...inputProps} />
+      <button type="submit" className="ui-buscador__enviar" aria-label="Enviar búsqueda">
+        <Icono nombre="buscar" />
+      </button>
     </form>
   )
 }

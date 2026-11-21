@@ -225,8 +225,9 @@
 }
 @media (min-width: 1024px) {
   .ui-header { padding: 0 clamp(16px, 2vw, 32px); }
-  .ui-header .ui-buscador { height: 38px; padding: 0 14px; font-size: 14px; }
-  .ui-header .ui-buscador .ui-icono { width: 18px; height: 18px; }
+  .ui-header .ui-buscador { height: 40px; padding: 3px; font-size: 14px; }
+  .ui-header .ui-buscador__enviar { width: 32px; height: 32px; }
+  .ui-header .ui-buscador__enviar .ui-icono { width: 16px; height: 16px; }
   .ui-header .ui-localidad { min-height: 38px; }
   .ui-header__marca { font-size: 17px; }
   .ui-header__marca img { width: 26px; height: 26px; }

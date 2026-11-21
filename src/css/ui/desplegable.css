@@ -83,6 +83,7 @@
   background: transparent;
   color: var(--tinta);
   font-size: 14px;
+  caret-color: var(--verde);
 }
 .ui-desplegable__buscar::placeholder { color: var(--tinta-suave); opacity: 1; }
 .ui-desplegable__buscar::-webkit-search-cancel-button { filter: grayscale(1); }
@@ -106,8 +107,9 @@
 .ui-desplegable__busqueda--caja {
   width: 100%;
   border-color: var(--borde-control);
-  border-radius: 10px;
+  border-radius: var(--radio-pildora);
   background: var(--elevado);
+  box-shadow: var(--hundido);
   transition: none;
 }
 .ui-desplegable__busqueda--caja > .ui-icono { flex: none; width: 16px; height: 16px; margin: 0 8px 0 10px; color: var(--tinta-suave); }
