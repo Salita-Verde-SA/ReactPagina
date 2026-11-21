@@ -183,7 +183,10 @@
 .ui-rail__cabecera .ui-rail__rapidos {
   gap: 2px;
   margin: 0;
-  padding: 2px;
+  padding: 1px;
+  /* contorno fino: línea sutil sin sombra hundida */
+  border-color: var(--borde-vidrio);
+  box-shadow: none;
 }
 .ui-rail__cabecera .ui-rail__titulo { font-size: 15px; }
 .ui-rail__cabecera .ui-rail__rapidos { flex: none; grid-template-columns: auto auto; }
