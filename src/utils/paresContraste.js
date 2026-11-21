@@ -29,10 +29,20 @@ export const PARES_CONTRASTE = [
   { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto', sobre: '#ffffff', minimo: 4.5, temas: AMBOS },
   // Halos de color difuminados (fondo del marco y de los paneles): el texto suave debe seguir legible en su punto más intenso.
   ...['--halo-verde-pico', '--halo-frio-pico'].flatMap((fondo) =>
-    ['--panel', '--marco'].map((sobre) => ({ texto: '--tinta-suave', fondo, sobre, minimo: 4.5, temas: ['oscuro'], nota: 'texto suave sobre el halo' })),
+    ['--panel', '--marco'].map((sobre) => ({ texto: '--tinta-suave', fondo, sobre, minimo: 4.5, temas: AMBOS, nota: 'texto suave sobre el halo' })),
   ),
-  { texto: '--tinta-suave', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: ['oscuro'], nota: 'header y barra de filtros (constantes)' },
-  { texto: '--tinta', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: ['oscuro'] },
+  // Resplandor del marco: el contenido móvil queda directamente sobre él (texto blanco y suave en su punto más intenso)
+  ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((fondo) =>
+    ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo, sobre: '--marco', minimo: 4.5, temas: AMBOS, nota: 'texto directo sobre el resplandor' })),
+  ),
+  // Tarjeta de vidrio liviano sobre el resplandor en su punto más intenso (verde y violeta)
+  ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
+    ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--vidrio-tarjeta', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'tarjeta de vidrio sobre el resplandor' })),
+  ),
+  { texto: '--tinta-sobre-foto', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS, nota: 'fallback sin transparencia' },
+  { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS },
+  { texto: '--tinta-suave', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header y barra de filtros (constantes)' },
+  { texto: '--tinta', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS },
   { texto: '--verde', fondo: '--panel', minimo: 3, temas: ['oscuro'], nota: 'tile/switch activo contra el panel' },
   {
     texto: '--verde-texto',

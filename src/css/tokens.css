@@ -47,7 +47,12 @@
   --vidrio-foto: rgba(18, 18, 18, 0.72);
   --borde-vidrio-foto: rgba(255, 255, 255, 0.14);
   --blur-vidrio: blur(16px) saturate(150%);
+  /* Tarjetas horizontales del móvil: vidrio liviano para que el resplandor se asome */
+  --vidrio-tarjeta: rgba(18, 18, 18, 0.4);
+  --borde-tarjeta: rgba(255, 255, 255, 0.08);
+  --blur-tarjeta: blur(10px);
   --vidrio-solido: #1a1a1a;
+  --vidrio-foto-solido: #1a1a1a;
   --velo: rgba(0, 0, 0, 0.6);
   /* Header y barra de filtros: mismo tratamiento siempre (no cambian al hacer scroll) */
   --vidrio-barra: rgba(10, 10, 10, 0.82);
@@ -55,8 +60,11 @@
   /* Halos de color difuminados detrás de los paneles (verde de marca y violeta frío, muy bajos) */
   --halo-verde-pico: rgba(42, 212, 106, 0.1);
   --halo-frio-pico: rgba(120, 110, 255, 0.1);
-  --halo-marco: radial-gradient(70rem 44rem at 6% -8%, rgba(42, 212, 106, 0.16), transparent 62%),
-    radial-gradient(62rem 46rem at 104% 12%, rgba(120, 110, 255, 0.13), transparent 62%);
+  /* Resplandor fijo detrás de todo: verde arriba a la izquierda (junto al header) y violeta abajo a la derecha */
+  --halo-marco-verde-pico: rgba(42, 212, 106, 0.3);
+  --halo-marco-frio-pico: rgba(124, 92, 255, 0.28);
+  --halo-marco: radial-gradient(130vmin 95vmin at 0% 0%, var(--halo-marco-verde-pico), transparent 72%),
+    radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
 
@@ -93,18 +101,53 @@
   --bp-md: 768px;
   --bp-lg: 1024px;
 
-  /* ---- Capa de compatibilidad (nombres viejos → nuevos). Se borra en la limpieza. ---- */
-  --color-fondo: var(--marco);
-  --color-contenedor: var(--panel);
-  --color-letra: var(--tinta);
-  --borde-contenedor: 15px;
-  --fondo-blanco: #f5f5f5;
-  --fondo-blanco-contenedor: #cccccccc;
-  --fondo-blanco-color: #333333;
-  --tipografia-general: var(--fuente-texto);
-  --color-botones-carrito: var(--panel);
-  --color-botones-vp: #333333;
-  --color-botones-activos: #77777722;
-  --color-degradado-azul: #0d203c;
-  --color-degradado-azul-claro: #979797;
+}
+
+/*
+ * Tema claro. Los tokens derivados (relieves, halos) se redeclaran aquí: un var() se resuelve donde se
+ * declara, así que los de :root no verían los --luz/--sombra claros.
+ */
+body.claro {
+  --marco: #dfe2ea;
+  --panel: #edf0f5;
+  --elevado: #edf0f5;
+  --elevado-hover: #dadae0;
+
+  --tinta: #121212;
+  --tinta-suave: #55555f;
+  --verde-texto: #0b6b32;
+  --peligro-texto: #b42318;
+  --aviso-texto: #7a4f00;
+
+  --foco: #0b6b32;
+  --borde-control: #6e7280;
+  --separador: rgba(18, 18, 18, 0.1);
+
+  --luz: #ffffff;
+  --sombra: #c7cad6;
+  --relieve: 6px 6px 14px var(--sombra), -5px -5px 12px var(--luz);
+  --relieve-sm: 4px 4px 9px var(--sombra), -3px -3px 8px var(--luz);
+  --hundido: inset 3px 3px 7px var(--sombra), inset -2px -2px 6px var(--luz);
+  --glow: 0 8px 22px rgba(42, 212, 106, 0.45), inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+  --filo: inset 1px 1px 0 rgba(255, 255, 255, 0.9);
+  /* el verde de marca no llega a 3:1 sobre el panel claro: el activo suma un anillo interior */
+  --anillo-activo: inset 0 0 0 1.5px var(--verde-texto);
+
+  --vidrio: rgba(242, 242, 245, 0.72);
+  --borde-vidrio: rgba(255, 255, 255, 0.7);
+  --vidrio-tarjeta: rgba(255, 255, 255, 0.5);
+  --borde-tarjeta: rgba(18, 18, 18, 0.08);
+  --vidrio-solido: #f2f2f5;
+  --vidrio-foto-solido: #1a1a1a;
+  --velo: rgba(18, 20, 28, 0.45);
+  --vidrio-barra: rgba(237, 240, 245, 0.84);
+
+  --halo-verde-pico: rgba(42, 212, 106, 0.1);
+  --halo-frio-pico: rgba(120, 110, 255, 0.08);
+  --halo-marco-verde-pico: rgba(42, 212, 106, 0.16);
+  --halo-marco-frio-pico: rgba(124, 92, 255, 0.12);
+  --halo-marco: radial-gradient(130vmin 95vmin at 0% 0%, var(--halo-marco-verde-pico), transparent 72%),
+    radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
+  --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
+    radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
 }
