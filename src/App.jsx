@@ -56,6 +56,7 @@ import Localidades from './pages/Localidades';
 import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
+import Solicitudes from "./pages/Solicitudes";
 import UserProfile from "./pages/UserProfile"; 
 import QuienesSomos from "./pages/QuienesSomos";
 import PoliticadeServicio from "./pages/PoliticadeServicio";
@@ -192,6 +193,7 @@ function App() {
               <Route path="/conexiones/busqueda" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
               <Route path="/conexiones/seguidores" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
               <Route path="/conexiones/seguidos" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
+              <Route path="/solicitudes" element={<ProtectedRoute><Solicitudes /></ProtectedRoute>} />
               <Route path="/notificaciones" element={<ProtectedRoute><Notificaciones /></ProtectedRoute>} />
 
               {/* Gerente */}

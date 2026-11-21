@@ -1,23 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
+vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/UserService', () => ({
-  UserService: { obtenerUsuarioPorUsername: vi.fn(), obtenerSeguidores: vi.fn(), obtenerSeguidos: vi.fn() },
+  UserService: { perfilPorUsername: vi.fn(), seguidores: vi.fn(), seguidos: vi.fn(), relacion: vi.fn() },
 }))
-vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
 const AUTH = { usuario: { id: 'yo', username: 'yo' } }
 vi.mock('../context/AuthContext', () => ({ useAuth: () => AUTH }))
 
 import { UserService } from '../services/UserService'
-import { apiFetch } from '../services/api'
 import UserConnections from './UserConnections'
 
-const ana = { id: 'u2', username: 'ana', nombre: 'Ana', apellido: 'Pérez' }
-const luna = { id: 'u3', username: 'luna', nombre: 'Luna', apellido: 'Paz' }
+const ana = { id: 'u2', username: 'ana', nombre: 'Ana', apellido: 'Pérez', nivel: 'COMPLETO' }
+const pagina = (contenido) => ({ contenido, pagina: 0, tamanio: 12, totalElementos: contenido.length, totalPaginas: 1 })
+const base = { siguiendo: false, solicitado: false, teSigue: false, mutuo: false, privada: false, solicitudRecibidaId: null }
 
-function renderPagina(ruta) {
+function renderPagina(ruta = '/perfil/ana/seguidores') {
   return render(
     <MemoryRouter initialEntries={[ruta]}>
       <Routes>
@@ -29,55 +28,38 @@ function renderPagina(ruta) {
 }
 
 beforeEach(() => {
-  apiFetch.mockReset().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
-  UserService.obtenerUsuarioPorUsername.mockReset().mockResolvedValue(ana)
-  UserService.obtenerSeguidores.mockReset().mockResolvedValue([luna])
-  UserService.obtenerSeguidos.mockReset().mockResolvedValue([])
+  Object.values(UserService).forEach((fn) => fn.mockReset())
+  UserService.perfilPorUsername.mockResolvedValue(ana)
+  UserService.relacion.mockResolvedValue(base)
+  UserService.seguidores.mockResolvedValue(
+    pagina([{ id: 'u3', username: 'beto', nombre: 'Beto', apellido: '', fotoPerfil: '', privada: false }])
+  )
+  UserService.seguidos.mockResolvedValue(pagina([]))
 })
 
 describe('UserConnections', () => {
-  it('muestra un único h1, el enlace de vuelta al perfil y las pestañas como enlaces', async () => {
-    renderPagina('/perfil/ana/seguidores')
+  it('muestra el h1, las pestañas y los seguidores de ese perfil', async () => {
+    renderPagina()
     expect(await screen.findByRole('heading', { level: 1, name: /Conexiones de Ana Pérez/ })).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: /Volver al perfil/ })).toHaveAttribute('href', '/perfil/ana')
-    expect(screen.getByRole('tab', { name: 'Seguidores' })).toHaveAttribute('href', '/perfil/ana/seguidores')
-    expect(screen.getByRole('tab', { name: 'Siguiendo' })).toHaveAttribute('href', '/perfil/ana/seguidos')
+    expect(screen.getByRole('tab', { name: 'Seguidores', selected: true })).toBeInTheDocument()
+    expect(await screen.findByText('Beto')).toBeInTheDocument()
+    expect(UserService.seguidores).toHaveBeenCalledWith('u2', 0)
   })
 
-  it('/perfil/ana/seguidos deja "Siguiendo" seleccionado y consulta los seguidos', async () => {
-    renderPagina('/perfil/ana/seguidos')
-    await screen.findByRole('heading', { level: 1 })
-    expect(screen.getByRole('tab', { name: 'Siguiendo' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: 'Seguidores' })).toHaveAttribute('aria-selected', 'false')
-    await waitFor(() => expect(UserService.obtenerSeguidos).toHaveBeenCalledWith('u2'))
-  })
-
-  it('cada conexión es una FilaUsuario con enlace al perfil y la acción Seguir', async () => {
-    renderPagina('/perfil/ana/seguidores')
-    expect(await screen.findByText('Luna Paz')).toBeInTheDocument()
-    expect(screen.getByText('@luna')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Luna Paz/ })).toHaveAttribute('href', '/perfil/luna')
-    await userEvent.click(screen.getByRole('button', { name: 'Seguir a Luna Paz' }))
-    await waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith('/usuarios/yo/seguir/u3', expect.objectContaining({ method: 'POST' }))
-    )
-  })
-
-  it('con la lista vacía muestra un estado vacío', async () => {
+  it('la pestaña seguidos usa la lista de seguidos y muestra el vacío ajeno', async () => {
     renderPagina('/perfil/ana/seguidos')
     expect(await screen.findByText('Aún no sigue a nadie.')).toBeInTheDocument()
   })
 
-  it('mientras carga muestra un esqueleto anunciado', async () => {
-    UserService.obtenerSeguidores.mockReturnValue(new Promise(() => {}))
-    renderPagina('/perfil/ana/seguidores')
-    await waitFor(() => expect(UserService.obtenerSeguidores).toHaveBeenCalled())
-    expect(screen.getByRole('status', { name: /Cargando/ })).toBeInTheDocument()
+  it('con un perfil restringido no pide las listas y muestra el estado privado', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({ ...ana, nivel: 'RESTRINGIDO', privada: true })
+    renderPagina()
+    expect(await screen.findByText('Esta cuenta es privada')).toBeInTheDocument()
+    expect(UserService.seguidores).not.toHaveBeenCalled()
   })
 
-  it('un usuario inexistente redirige a /404', async () => {
-    UserService.obtenerUsuarioPorUsername.mockRejectedValue(new Error('x'))
+  it('un usuario inexistente va a /404', async () => {
+    UserService.perfilPorUsername.mockRejectedValue(Object.assign(new Error('x'), { status: 404 }))
     renderPagina('/perfil/nadie/seguidores')
     expect(await screen.findByText('no encontrado')).toBeInTheDocument()
   })

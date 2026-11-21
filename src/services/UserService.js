@@ -190,4 +190,9 @@ export class UserService {
   static bloqueados(page = 0) {
     return api.get(`/usuarios/me/bloqueados${consulta({ page })}`)
   }
+
+  /** Búsqueda por prefijo de username o nombre (mínimo 2 caracteres): página de `UsuarioTarjetaResponse`. */
+  static buscar(q, page = 0) {
+    return api.get(`/usuarios/buscar${consulta({ q, page })}`)
+  }
 }
