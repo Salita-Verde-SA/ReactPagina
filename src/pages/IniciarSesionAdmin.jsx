@@ -49,6 +49,7 @@ function IniciarSesionAdmin() {
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
                 <Campo
                     etiqueta="Usuario"
+                    icono="usuario"
                     type="text"
                     autoComplete="username"
                     value={username}

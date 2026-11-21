@@ -31,8 +31,11 @@ img { max-width: 100%; }
    virtual ya indica el foco). Se señala con el filo (--tinta-suave) y el cursor verde; con ratón/teclado físico
    (hover + puntero fino) se conserva el anillo. El borde --tinta-suave cumple 3:1 sobre el fondo (paresContraste). */
 .ui-buscador--linea:has(input:focus-visible) { outline: none; border-color: var(--tinta-suave); }
+/* Mismo criterio en los campos de las páginas de autenticación (hundidos, como el buscador). */
+.ui-auth .ui-campo:focus-visible { outline: none; border-color: var(--tinta-suave); }
 @media (hover: hover) and (pointer: fine) {
   .ui-buscador--linea:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .ui-auth .ui-campo:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 }
 
 .solo-lectores {

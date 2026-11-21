@@ -3,11 +3,12 @@ import Campo from './Campo'
 import BotonCircular from './BotonCircular'
 
 /** Campo de contraseña con botón de mostrar/ocultar (`BotonCircular` con aria-pressed). */
-function CampoContrasena({ ...props }) {
+function CampoContrasena({ icono = 'candado', ...props }) {
   const [visible, setVisible] = useState(false)
   return (
     <Campo
       {...props}
+      icono={icono}
       type={visible ? 'text' : 'password'}
       accion={
         <BotonCircular

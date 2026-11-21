@@ -104,4 +104,14 @@ describe('Cantidad', () => {
     rerender(<Cantidad valor={3} min={0} max={3} onCambio={() => {}} />)
     expect(screen.getByRole('button', { name: /aumentar/i })).toBeDisabled()
   })
+
+  describe('Campo con ícono', () => {
+    it('pone el ícono decorativo a la izquierda y marca el campo; sin ícono no hay envoltorio', () => {
+      const { container, rerender } = render(<Campo etiqueta="Usuario" icono="usuario" />)
+      expect(screen.getByLabelText('Usuario')).toHaveClass('ui-campo--con-icono')
+      expect(container.querySelector('.ui-campo-envoltorio__icono')).not.toBeNull()
+      rerender(<Campo etiqueta="Usuario" />)
+      expect(container.querySelector('.ui-campo-envoltorio')).toBeNull()
+    })
+  })
 })

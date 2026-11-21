@@ -1,18 +1,8 @@
 /* Autenticación: solo layout del panel. Campo, CampoContrasena, Boton y Pasos vienen de css/ui. */
-.ui-auth { position: relative; z-index: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 24px 16px 32px; display: grid; gap: 20px; }
+.ui-auth { width: 100%; max-width: 440px; margin: 0 auto; padding: 24px 16px 32px; display: grid; gap: 20px; }
 .ui-auth--ancha { max-width: 560px; }
-.ui-auth__disco {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 0 16px;
-  border-radius: 50%;
-  background: var(--elevado);
-  box-shadow: var(--relieve), var(--filo);
-}
-.ui-auth__logo { display: block; width: 44px; height: 44px; object-fit: contain; }
-.ui-auth__cabecera h1 { margin: 0; font: var(--peso-titulo) 32px/1.1 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
+.ui-auth__logo { display: block; width: 60px; height: 60px; margin: 0 0 12px; object-fit: contain; }
+.ui-auth__cabecera h1 { margin: 0; font: var(--peso-titulo) 28px/1.15 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
 .ui-auth__cabecera p { margin: 6px 0 0; color: var(--tinta-suave); }
 .ui-auth__formulario { display: grid; gap: 16px; }
 .ui-auth__formulario .ui-boton { width: 100%; }
@@ -34,31 +24,8 @@
 @media (max-width: 479px) { .ui-auth__par { grid-template-columns: 1fr; } }
 .ui-auth a { display: inline-flex; align-items: center; min-height: 32px; }
 
-/* Escena: recorta las formas decorativas (nunca desbordan el documento) */
-.ui-auth-escena { position: relative; overflow: hidden; isolation: isolate; }
-.ui-auth-deco {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  z-index: 0;
-  width: min(100%, 760px);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-/* Relieve y huecos solo con sombras de los tokens, del color de la superficie */
-.ui-auth-deco__forma { position: absolute; display: grid; place-items: center; border-radius: 50%; background: var(--elevado); }
-.ui-auth-deco__forma--anillo { top: -110px; right: -100px; width: 300px; height: 300px; box-shadow: var(--relieve), var(--filo); animation: ui-auth-flotar 16s ease-in-out infinite alternate; }
-.ui-auth-deco__forma--hueco { position: relative; width: 210px; height: 210px; box-shadow: var(--hundido); }
-.ui-auth-deco__forma--disco { position: relative; width: 120px; height: 120px; box-shadow: var(--relieve-sm), var(--filo); }
-.ui-auth-deco__forma--lateral { top: 300px; right: -60px; width: 150px; height: 150px; box-shadow: var(--relieve), var(--filo); }
-.ui-auth-deco__forma--hundido { bottom: 40px; left: -70px; width: 170px; height: 170px; box-shadow: var(--hundido); }
-@keyframes ui-auth-flotar { to { transform: translateY(12px); } }
-@media (prefers-reduced-motion: reduce) {
-  .ui-auth-deco__forma--anillo { animation: none; }
-}
-
-/* Campos en píldora hundida; acción principal en píldora con relieve (verde sólido: marca y contraste AA) */
-.ui-auth .ui-campo { min-height: 48px; padding: 0 18px; border-radius: var(--radio-pildora); }
-.ui-auth .ui-campo--con-accion { padding-right: 48px; }
-.ui-auth .ui-boton--primario { min-height: 52px; border-radius: var(--radio-pildora); box-shadow: var(--filo), var(--glow); }
+/* Campos como el buscador: hundidos, filo, radio de control (--radio-control) y 16 px (sin zoom en iOS); el foco se
+   resuelve en base.css (filo más fuerte en táctil, anillo solo con puntero fino). La acción principal sigue en
+   verde con el mismo radio que los campos: una píldora sobre campos de esquinas rectas desentona. */
+.ui-auth .ui-campo { min-height: 46px; font-size: 16px; }
+.ui-auth .ui-boton--primario { min-height: 48px; border-radius: var(--radio-control); }

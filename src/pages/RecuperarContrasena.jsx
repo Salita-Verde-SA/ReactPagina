@@ -52,6 +52,7 @@ function RecuperarContrasena() {
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
                 <Campo
                     etiqueta="Correo electrónico"
+                    icono="correo"
                     type="email"
                     autoComplete="email"
                     value={email}

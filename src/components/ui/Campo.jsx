@@ -1,7 +1,8 @@
 import { useId } from 'react'
+import Icono from './Icono'
 
-/** Campo de formulario con label asociado, error accesible y soporte de input, select y textarea. `accion` es un nodo opcional dentro del campo (p. ej. mostrar contraseña). */
-function Campo({ etiqueta, error, as = 'input', id, className = '', accion, children, ...resto }) {
+/** Campo de formulario con label asociado, error accesible y soporte de input, select y textarea. `accion` es un nodo opcional dentro del campo a la derecha (p. ej. mostrar contraseña); `icono` (nombre de `Icono`) pone un ícono decorativo apagado a la izquierda. */
+function Campo({ etiqueta, error, as = 'input', id, className = '', accion, icono, children, ...resto }) {
   const Elemento = as
   const generado = useId()
   const idCampo = id ?? generado
@@ -15,7 +16,7 @@ function Campo({ etiqueta, error, as = 'input', id, className = '', accion, chil
         const campo = (
           <Elemento
             id={idCampo}
-            className={accion ? 'ui-campo ui-campo--con-accion' : 'ui-campo'}
+            className={`ui-campo${accion ? ' ui-campo--con-accion' : ''}${icono ? ' ui-campo--con-icono' : ''}`}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? idError : undefined}
             {...resto}
@@ -23,10 +24,11 @@ function Campo({ etiqueta, error, as = 'input', id, className = '', accion, chil
             {children}
           </Elemento>
         )
-        return accion ? (
+        return accion || icono ? (
           <div className="ui-campo-envoltorio">
+            {icono && <Icono nombre={icono} className="ui-campo-envoltorio__icono" />}
             {campo}
-            <span className="ui-campo-envoltorio__accion">{accion}</span>
+            {accion && <span className="ui-campo-envoltorio__accion">{accion}</span>}
           </div>
         ) : (
           campo

@@ -252,6 +252,8 @@
 select.ui-campo { appearance: auto; }
 .ui-campo-envoltorio { position: relative; display: grid; }
 .ui-campo--con-accion { padding-right: 52px; }
+.ui-campo--con-icono { padding-left: 42px; }
+.ui-campo-envoltorio__icono { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; margin-top: -9px; color: var(--tinta-suave); pointer-events: none; }
 .ui-campo-envoltorio__accion { position: absolute; top: 0; right: 4px; bottom: 0; display: flex; align-items: center; }
 textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 .ui-campo::placeholder { color: var(--tinta-suave); opacity: 1; }
