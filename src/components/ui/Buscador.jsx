@@ -13,6 +13,8 @@ function Buscador({
   placeholder = '¿A dónde querés ir hoy?',
   className = '',
   inputRef,
+  formRef,
+  inputProps,
   ...resto
 }) {
   const id = useId()
@@ -32,12 +34,12 @@ function Buscador({
   }
 
   return (
-    <form role="search" className={`ui-buscador ${className}`.trim()} onSubmit={enviar} {...resto}>
+    <form ref={formRef} role="search" className={`ui-buscador ${className}`.trim()} onSubmit={enviar} {...resto}>
       <Icono nombre="buscar" />
       <label htmlFor={id} className="solo-lectores">
         {etiqueta}
       </label>
-      <input id={id} ref={inputRef} type="search" value={texto} onChange={cambiar} placeholder={placeholder} autoComplete="off" />
+      <input id={id} ref={inputRef} type="search" value={texto} onChange={cambiar} placeholder={placeholder} autoComplete="off" {...inputProps} />
     </form>
   )
 }

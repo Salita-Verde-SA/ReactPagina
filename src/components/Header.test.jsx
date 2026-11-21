@@ -90,14 +90,14 @@ describe('Header >= 768 px', () => {
 
   it('enviar "techno" navega a /buscar?q=techno; codifica y recorta', async () => {
     renderHeader()
-    const campo = screen.getByRole('searchbox')
+    const campo = screen.getByRole('combobox')
     await userEvent.type(campo, '  rock & roll {Enter}')
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/buscar?q=rock+%26+roll')
   })
 
   it('un texto vacío o solo con espacios no navega', async () => {
     renderHeader()
-    const campo = screen.getByRole('searchbox')
+    const campo = screen.getByRole('combobox')
     await userEvent.type(campo, '{Enter}')
     await userEvent.type(campo, '   {Enter}')
     expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/)
@@ -176,7 +176,7 @@ describe('Header < 768 px', () => {
     renderHeader({ ancho: 375 })
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
-    const campo = screen.getByRole('searchbox')
+    const campo = screen.getByRole('combobox')
     expect(campo).toHaveFocus()
     await userEvent.type(campo, 'techno{Enter}')
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/buscar?q=techno')
@@ -263,7 +263,7 @@ describe('Header < 768 px', () => {
 describe('Header: búsqueda sincronizada con ?q= en /buscar (>= 768 px)', () => {
   it('muestra la consulta actual en el campo del header', () => {
     renderHeader({ ruta: '/buscar?q=rock' })
-    expect(screen.getByRole('searchbox')).toHaveValue('rock')
+    expect(screen.getByRole('combobox')).toHaveValue('rock')
   })
 })
 

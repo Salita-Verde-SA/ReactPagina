@@ -9,7 +9,7 @@ import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
 import { useDesplazado } from "../hooks/useDesplazado";
 import { useOcultarAlScroll } from "../hooks/useOcultarAlScroll";
-import Buscador from "./ui/Buscador";
+import BuscadorUniversal from "./ui/BuscadorUniversal";
 import Icono from "./ui/Icono";
 import BuscadorConHaz from "./ui/BuscadorConHaz";
 import HeaderAcciones from "./shell/HeaderAcciones";
@@ -112,7 +112,7 @@ function Header({ isDarkMode, toggleTheme }) {
   }, [usuario, cargandoLocalidad]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const buscar = (q) => {
-    navigate(`/buscar?${new URLSearchParams({ q }).toString()}`);
+    navigate(`/buscar?${new URLSearchParams({ q, tipo: "todo" }).toString()}`);
     setBuscarAbierto(false);
   };
 
@@ -167,7 +167,7 @@ function Header({ isDarkMode, toggleTheme }) {
 
         {!movil && (
           <div className="ui-header__centro">
-            <BuscadorConHaz valor={texto} onCambio={setTexto} onEnviar={buscar} etiqueta="Buscar eventos o lugares" />
+            <BuscadorConHaz universal valor={texto} onCambio={setTexto} onEnviar={buscar} etiqueta="Buscar personas, lugares o eventos" />
             <SelectorLocalidad {...localidad} />
           </div>
         )}
@@ -201,7 +201,15 @@ function Header({ isDarkMode, toggleTheme }) {
 
       {movil && buscarAbierto && !enBusqueda && (
         <div className="ui-header__buscar ui-vidrio">
-          <Buscador inputRef={campoMovilRef} onEnviar={buscar} etiqueta="Buscar eventos o lugares" />
+          <BuscadorUniversal
+            inputRef={campoMovilRef}
+            valor={texto}
+            onCambio={setTexto}
+            onEnviar={buscar}
+            onSeleccion={() => setBuscarAbierto(false)}
+            etiqueta="Buscar personas, lugares o eventos"
+            placeholder="Personas, lugares o eventos"
+          />
         </div>
       )}
 
