@@ -1,6 +1,11 @@
 import { api } from './api'
 import { armarQuery } from './eventosService'
 
+/** Lugares activos (página pública; `size` opcional). */
+export function listarLugares(params = {}, opciones) {
+  return api.get(`/lugares${armarQuery(params)}`, opciones)
+}
+
 export function obtenerLugar(id, opciones) {
   return api.get(`/lugares/${encodeURIComponent(id)}`, opciones)
 }

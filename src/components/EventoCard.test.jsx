@@ -12,44 +12,64 @@ const evento = {
   fechaEvento: '2026-12-05T22:00:00',
   horaEvento: '22:00',
   imagenPortada: '/img/Generos/TECHNO.jpg',
+  lugarNombre: 'Nikki Club',
   likes: 42,
 }
 
 function renderCard(props) {
   return render(
     <MemoryRouter>
-      <EventoCard evento={{ ...evento, ...props }} />
+      <EventoCard evento={{ ...evento, ...props }} variante={props?.variante} amigos={props?.amigos} />
     </MemoryRouter>
   )
 }
 
-describe('EventoCard', () => {
-  it('enlaza a /evento/:id y muestra título, fecha formateada y likes', () => {
+describe('EventoCard (variante bloque, por defecto)', () => {
+  it('enlaza a /evento/:id y muestra título, lugar, chip de fecha y likes', () => {
     const { container } = renderCard()
     const enlace = screen.getByRole('link')
     expect(enlace).toHaveAttribute('href', '/evento/e1')
-    expect(enlace).toHaveClass('tarjeta-recomendado')
-    expect(screen.getByText(/Noche Techno/)).toBeInTheDocument()
-    expect(container.querySelector('.informacion').textContent).toMatch(/5 de diciembre/)
-    expect(container.querySelector('.Contador-de-likes').textContent).toContain('42')
+    expect(enlace).toHaveClass('ui-evento', 'ui-evento--bloque')
+    expect(screen.getByText('Noche Techno')).toBeInTheDocument()
+    expect(screen.getByText('Nikki Club')).toBeInTheDocument()
+    expect(screen.getByText('Sáb 05/12')).toHaveClass('ui-chip-fecha')
+    expect(container.querySelector('.ui-evento__likes').textContent).toContain('42')
   })
 
   it('usa la portada estática o la de la API según el valor', () => {
     const { container, unmount } = renderCard()
-    expect(container.querySelector('img.foto-event')).toHaveAttribute('src', '/img/Generos/TECHNO.jpg')
+    expect(container.querySelector('img')).toHaveAttribute('src', '/img/Generos/TECHNO.jpg')
     unmount()
     const otra = renderCard({ imagenPortada: 'portadas/x.png' })
-    expect(otra.container.querySelector('img.foto-event')).toHaveAttribute('src', '/api/publicaciones/e1/portada')
+    expect(otra.container.querySelector('img')).toHaveAttribute('src', '/api/publicaciones/e1/portada')
   })
 
   it('usa el placeholder sin portada y omite likes si no vienen', () => {
     const { container } = renderCard({ imagenPortada: '', likes: undefined })
-    expect(container.querySelector('img.foto-event').getAttribute('src')).toMatch(/^\/img\//)
-    expect(container.querySelector('.Contador-de-likes')).toBeNull()
+    expect(container.querySelector('img').getAttribute('src')).toMatch(/^\/img\//)
+    expect(container.querySelector('.ui-evento__likes')).toBeNull()
   })
 
-  it('no renderiza avatares si no se pasan amigos', () => {
-    const { container } = renderCard()
+  it('omite el lugar si no viene y no renderiza avatares sin amigos', () => {
+    const { container } = renderCard({ lugarNombre: undefined, likes: undefined })
+    expect(container.querySelector('.ui-evento__meta')).toBeNull()
     expect(container.querySelector('.Amigos-que-asistiran')).toBeNull()
+  })
+})
+
+describe('EventoCard (variante horizontal)', () => {
+  it('mantiene enlace, título y lugar y muestra la fecha corta junto al lugar', () => {
+    const { container } = renderCard({ variante: 'horizontal' })
+    const enlace = screen.getByRole('link')
+    expect(enlace).toHaveAttribute('href', '/evento/e1')
+    expect(enlace).toHaveClass('ui-evento--horizontal')
+    expect(screen.getByText('Noche Techno')).toBeInTheDocument()
+    expect(container.querySelector('.ui-evento__meta').textContent).toBe('Sáb 05/12 · Nikki Club')
+  })
+
+  it('muestra avatares de amigos cuando se pasan', () => {
+    const amigos = [{ id: 'a1', src: '/img/a.png', alt: 'Ana' }]
+    const { container } = renderCard({ variante: 'horizontal', amigos })
+    expect(container.querySelector('.Amigos-que-asistiran img')).toHaveAttribute('alt', 'Ana')
   })
 })

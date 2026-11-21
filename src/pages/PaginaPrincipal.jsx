@@ -1,63 +1,69 @@
-import { useState, useRef, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLocalidad } from '../context/LocalidadContext';
 import { useChatbotScript } from '../hooks/useChatbotScript';
 import { useEventos } from '../hooks/useEventos';
+import { listarLugares } from '../services/lugaresService';
 import EventoCard from '../components/EventoCard';
 import EstadoConsulta from '../components/EstadoConsulta';
-import { generosData, lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos';
-import { formatearFechaEvento } from '../utils/imagenes';
-import '../css/Iniciar2-0.css'; // Mantenemos el CSS
+import SelectorLocalidad from '../components/shell/SelectorLocalidad';
+import Boton from '../components/ui/Boton';
+import Chip from '../components/ui/Chip';
+import IconTile from '../components/ui/IconTile';
+import Icono from '../components/ui/Icono';
+import SeccionCabecera from '../components/ui/SeccionCabecera';
+import { lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos';
+import { formatearFechaEvento, urlImagen } from '../utils/imagenes';
+import '../css/paginas/inicio.css';
 
 const MENSAJE_SIN_RESULTADOS = 'No hay eventos para los filtros seleccionados.';
 const MENSAJE_SIN_EVENTOS = 'Todavía no hay eventos próximos.';
 
-// --- Componente Principal de la Página ---
+/** Fecha local como `YYYY-MM-DD` (formato de los filtros `desde`/`hasta` de /buscar). */
+function fechaIsoLocal(fecha) {
+    const dd = String(fecha.getDate()).padStart(2, '0');
+    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Lugares para la fila de círculos; si la consulta falla la sección simplemente no aparece. */
+function useLugaresPopulares() {
+    const [lugares, setLugares] = useState([]);
+    useEffect(() => {
+        let vigente = true;
+        Promise.resolve()
+            .then(() => listarLugares({ size: 12 }))
+            .then((pagina) => vigente && setLugares(pagina?.contenido ?? []))
+            .catch(() => {});
+        return () => {
+            vigente = false;
+        };
+    }, []);
+    return lugares;
+}
 
 function IniciarPrincipal() {
-    const { localidadActual } = useLocalidad();
+    const { localidadActual, localidades, cambiarLocalidad } = useLocalidad();
     const { autenticado } = useAuth();
+    const lugares = useLugaresPopulares();
 
-    // --- ESTADOS PARA FILTROS ---
-    const [selectedLugar, setSelectedLugar] = useState('todos'); // ID del lugar seleccionado ('todos', 'bares', 'boliches', etc.)
-    const [selectedSubtipo, setSelectedSubtipo] = useState('todos'); // ID del subtipo seleccionado ('todos', 'techno', 'cerveceria', etc.)
-    const [leftSidebarTitle, setLeftSidebarTitle] = useState('Géneros'); // Título dinámico para barra izquierda
-    const [leftSidebarData, setLeftSidebarData] = useState(generosData); // Datos dinámicos para barra izquierda
+    // --- FILTROS: tipo de lugar ('todos' o id de lugaresData) y género/subtipo ('todos' o id) ---
+    const [selectedLugar, setSelectedLugar] = useState('todos');
+    const [selectedSubtipo, setSelectedSubtipo] = useState('todos');
+    const [eligiendoLocalidad, setEligiendoLocalidad] = useState(false);
 
-    // --- ESTADOS PARA ACORDEÓN (sin cambios) ---
-    const [openAccordion, setOpenAccordion] = useState(null);
-    const generosPanelRef = useRef(null);
-    const tiposPanelRef = useRef(null);
-    const toggleAccordion = (panel) => setOpenAccordion(openAccordion === panel ? null : panel);
-    const getPanelStyle = (panelName, ref) => ({
-        maxHeight: openAccordion === panelName ? (ref.current?.scrollHeight + 'px') : '0px'
-    });
-    // --- Fin Acordeón ---
-
-    // --- MANEJADORES DE SELECCIÓN ---
-    const handleLugarSelect = (lugarId, lugarLabel) => {
-        // Si se hace clic en el mismo lugar, se deselecciona (vuelve a 'todos')
-        const newLugarId = selectedLugar === lugarId ? 'todos' : lugarId;
-        setSelectedLugar(newLugarId);
-        setSelectedSubtipo('todos'); // Resetear subtipo al cambiar de lugar
-
-        // Actualizar datos y título de la barra izquierda
-        setLeftSidebarData(subtiposPorLugar[newLugarId] || subtiposPorLugar['todos']);
-        setLeftSidebarTitle(newLugarId === 'todos' ? 'Géneros' : lugarLabel); // Cambia el título
-
-        // Cerrar acordeones si están abiertos
-        setOpenAccordion(null);
+    const handleLugarSelect = (lugarId) => {
+        // Tocar el tipo activo lo deselecciona (vuelve a "Todo")
+        setSelectedLugar(selectedLugar === lugarId ? 'todos' : lugarId);
+        setSelectedSubtipo('todos');
     };
-
     const handleSubtipoSelect = (subtipoId) => {
-        // Si se hace clic en el mismo subtipo, se deselecciona (vuelve a 'todos')
-        const newSubtipoId = selectedSubtipo === subtipoId ? 'todos' : subtipoId;
-        setSelectedSubtipo(newSubtipoId);
-        // Cerrar acordeones si están abiertos
-        setOpenAccordion(null);
+        setSelectedSubtipo(selectedSubtipo === subtipoId ? 'todos' : subtipoId);
     };
     useChatbotScript();
+
+    const generos = selectedLugar === 'todos' ? [] : subtiposPorLugar[selectedLugar] ?? [];
 
     // --- CONSULTAS AL SERVIDOR (D11) ---
     // Los filtros de la barra (tipo de lugar y género/subtipo) se envían al servidor.
@@ -89,203 +95,150 @@ function IniciarPrincipal() {
         onReintentar: consulta.reintentar,
     });
 
-    const limpiarFiltros = () => handleLugarSelect('todos', 'Géneros');
-    const fechaHoy = formatearFechaEvento(new Date());
+    const limpiarFiltros = () => {
+        setSelectedLugar('todos');
+        setSelectedSubtipo('todos');
+    };
 
-    // --- RENDERIZADO ---
+    // La fecha se calcula en cada render para reflejar el día real.
+    const hoy = new Date();
+    const fechaHoy = formatearFechaEvento(hoy);
+    const hoyIso = fechaIsoLocal(hoy);
+    const enlaceHoy = `/buscar?${new URLSearchParams({ localidad: localidadActual.id, desde: hoyIso, hasta: hoyIso }).toString()}`;
+
     return (
         <>
-            {/* --- Acordeones Móviles (ACTUALIZADOS) --- */}
-            
-            <div className="filtros-moviles">
-                {/* Acordeón Derecha (Lugares) */}
-                <div className="acordeon-contenedor">
-                    <button
-                        className={`acordeon-trigger ${openAccordion === 'lugares' ? 'active' : ''}`}
-                        onClick={() => toggleAccordion('lugares')}
-                    >
-                        {selectedLugar === 'todos' ? 'Lugares' : lugaresData.find(l => l.id === selectedLugar)?.label}
-                        <i className="bi bi-chevron-down"></i>
-                    </button>
-                    <div ref={tiposPanelRef} className="acordeon-panel" style={getPanelStyle('lugares', tiposPanelRef)}>
-                        <div className="acordeon-contenido">
-                            {/* Botón para deseleccionar */}
-                            <button
-                                onClick={() => handleLugarSelect('todos', 'Géneros')} // Pasa 'todos' y el título por defecto
-                                className={`elemento-barra-lateral-derecha ${selectedLugar === 'todos' ? 'filtro-activo' : ''}`} // Clase para indicar activo
-                                style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer' }} // Estilo base botón
-                            >
-                                <span id="mostrarTodos" style={{ fontWeight: selectedLugar === 'todos' ? 'bold' : 'normal' }}><i className="bi bi-grip-vertical"></i> Mostrar Todos </span>
-                            </button>
-                            {lugaresData.map((item) => (
-                                // Usamos button en lugar de Link para manejar el clic
-                                <button
-                                    key={item.id}
-                                    onClick={() => handleLugarSelect(item.id, item.label)}
-                                    className={`elemento-barra-lateral-derecha ${selectedLugar === item.id ? 'filtro-activo' : ''}`} // Clase para indicar activo
-                                    style={{ background: 'none', border: 'none', width: '100%', padding: 0, textAlign: 'left', cursor: 'pointer' }} // Estilo base botón
-                                >
-                                    <img src={item.img} alt={item.alt} />
-                                    <span>{item.label}</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Acordeón Izquierda (Géneros/Subtipos) */}
-                <div className="acordeon-contenedor">
-                    <button
-                        className={`acordeon-trigger ${openAccordion === 'subtipos' ? 'active' : ''}`}
-                        onClick={() => toggleAccordion('subtipos')}
-                    >
-                        {selectedSubtipo === 'todos' ? leftSidebarTitle : leftSidebarData.find(s => s.id === selectedSubtipo)?.label}
-                        <i className="bi bi-chevron-down"></i>
-                    </button>
-                    <div ref={generosPanelRef} className="acordeon-panel" style={getPanelStyle('subtipos', generosPanelRef)}>
-                        <div className="acordeon-contenido">
-                            {/* Botón para deseleccionar */}
-                            <button
-                                onClick={() => handleSubtipoSelect('todos')}
-                                className={`elemento-barra-lateral ${selectedSubtipo === 'todos' ? 'filtro-activo' : ''}`}
-                                style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer' }}
-                            >
-                                <span id="mostrarTodos" style={{ fontWeight: selectedSubtipo === 'todos' ? 'bold' : 'normal' }}><i className="bi bi-grip-vertical"></i> Mostrar Todos </span>
-                            </button>
-                            {leftSidebarData.map((item) => (
-                                // Usamos button en lugar de Link
-                                <button
-                                    key={item.id}
-                                    onClick={() => handleSubtipoSelect(item.id)}
-                                    className={`elemento-barra-lateral ${selectedSubtipo === item.id ? 'filtro-activo' : ''}`}
-                                    style={{ background: 'none', border: 'none', width: '100%', padding: 0, textAlign: 'left', cursor: 'pointer' }}
-                                >
-                                    <img src={item.img} alt={item.alt} />
-                                    <span>{item.label}</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="contenedor-principal-fondo">
-                {/* --- Barra Lateral Izquierda (Desktop - ACTUALIZADA) --- */}
-                <div className="barra-lateral-izquierda">
-                    <h4 className="titulo-barra-lateral">{leftSidebarTitle}</h4>
-                    {/* Botón para deseleccionar */}
-                    <button
-                        onClick={() => handleSubtipoSelect('todos')}
-                        className={`elemento-barra-lateral ${selectedSubtipo === 'todos' ? 'filtro-activo' : ''}`}
-                        style={{ background: 'none', border: 'none', width: '100%', padding: '10px 12px', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                    >
-                        
-                        <span id="mostrarTodos" style={{ fontWeight: selectedSubtipo === 'todos' ? 'bold' : 'normal', color: 'var(--color-letra)' }}><i className="bi bi-grip-vertical"></i> Mostrar Todos </span>
-                    </button>
-                    {leftSidebarData.map((item) => (
-                        // Usamos button en lugar de Link
-                        <button
-                            key={item.id}
-                            onClick={() => handleSubtipoSelect(item.id)}
-                            className={`elemento-barra-lateral ${selectedSubtipo === item.id ? 'filtro-activo' : ''}`} // Clase para indicar activo
-                            style={{ background: 'none', border: 'none', width: '100%', padding: 0, textAlign: 'left', cursor: 'pointer' }} // Estilo base botón
-                        >
-                            <img src={item.img} alt={item.alt} />
-                            <span>{item.label}</span>
-                        </button>
-                    ))}
-                </div>
-
-                {/* --- Contenido Principal (ACTUALIZADO con eventos filtrados) --- */}
-                <div className="contenido-principal">
-                    <Link to="/buscar" className="banner">
-                        <h2>{localidadActual.nombre}</h2>
-                        <p>{fechaHoy}</p>
-                    </Link>
-
-                    {/* Sección Eventos Destacados */}
-                    <EstadoConsulta {...propsEstado(destacados)}>
-                        {hayFiltros && (
-                            <button type="button" onClick={limpiarFiltros}>Limpiar filtros</button>
-                        )}
-                    </EstadoConsulta>
-                    {itemsDe(destacados).length > 0 && (
-                        <div className="eventos-destacados">
-                            {itemsDe(destacados).map(evento => (
-                                <EventoCard key={evento.id} evento={evento} />
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Sección Recomendados */}
-                    <div className="secciones">
-                        <h6>Tus eventos favoritos juntos para que puedas disfrutarlos</h6>
-                        <h2>Recomendados</h2>
-                        <EstadoConsulta {...propsEstado(recomendados)} />
-                        {itemsDe(recomendados).length > 0 && (
-                            <div className="eventos-recomendados">
-                                {itemsDe(recomendados).map(evento => (
-                                    <EventoCard key={evento.id} evento={evento} />
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Sección Amigos: sin datos de asistencia hasta la Fase 6, solo estado vacío honesto */}
-                    {autenticado && (
-                        <div className="secciones">
-                            <h6>Ir con amigos lo hace mas inolvidable</h6>
-                            <h2>Algunos de tus amigos irán…</h2>
-                            <div className="eventos-recomendados"> {/* Usa la misma clase para carrusel */}
-                                <p className="estado-consulta">
-                                    Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
-                                </p>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Sección Likeados */}
-                    <div className="secciones">
-                        <h6>Los eventos que mas les gustan a todos...</h6>
-                        <h2>Los mas likeados</h2>
-                        <EstadoConsulta {...propsEstado(likeados)} />
-                        {itemsDe(likeados).length > 0 && (
-                            <div className="eventos-likeados-grid">
-                                {itemsDe(likeados).map(evento => (
-                                    <EventoCard key={evento.id} evento={evento} />
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* --- Barra Lateral Derecha (Desktop - ACTUALIZADA) --- */}
-                <div className="barra-lateral-derecha">
-                    <h4 className="titulo-barra-lateral">Lugares</h4>
-                    {/* Botón para deseleccionar */}
-                    <button
-                        onClick={() => handleLugarSelect('todos', 'Géneros')} // Pasa 'todos' y el título por defecto
-                        className={`elemento-barra-lateral-derecha ${selectedLugar === 'todos' ? 'filtro-activo' : ''}`}
-                        style={{ background: 'none', border: 'none', width: '100%', padding: '8px 10px', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                    >
-                        {/* Placeholder para imagen */}
-                        
-                        <span id="mostrarTodos" style={{ fontWeight: selectedLugar === 'todos' ? 'bold' : 'normal', color: 'var(--color-letra)' }}><i className="bi bi-grip-vertical"></i> Mostrar Todos </span>
-                    </button>
+            <div className="ui-filtros ui-vidrio">
+                <div className="ui-filtros__tipos" role="group" aria-label="Filtrar por tipo de lugar">
+                    <IconTile icono="todo" etiqueta="Todo" activo={selectedLugar === 'todos'} onClick={limpiarFiltros} />
                     {lugaresData.map((item) => (
-                        // Usamos button en lugar de Link
-                        <button
+                        <IconTile
                             key={item.id}
-                            onClick={() => handleLugarSelect(item.id, item.label)}
-                            className={`elemento-barra-lateral-derecha ${selectedLugar === item.id ? 'filtro-activo' : ''}`} // Clase para indicar activo
-                            style={{ background: 'none', border: 'none', width: '100%', padding: 0, textAlign: 'left', cursor: 'pointer' }} // Estilo base botón
-                        >
-                            <img src={item.img} alt={item.alt} />
-                            <span>{item.label}</span>
-                        </button>
+                            icono={item.tipoLugar}
+                            etiqueta={item.label}
+                            activo={selectedLugar === item.id}
+                            onClick={() => handleLugarSelect(item.id)}
+                        />
                     ))}
                 </div>
+                {generos.length > 0 && (
+                    <div className="ui-filtros__generos" role="group" aria-label="Filtrar por género">
+                        {generos.map((genero) => (
+                            <Chip
+                                key={genero.id}
+                                etiqueta={genero.label}
+                                activo={selectedSubtipo === genero.id}
+                                onClick={() => handleSubtipoSelect(genero.id)}
+                            />
+                        ))}
+                    </div>
+                )}
             </div>
+
+            <section className="ui-banner" aria-label="Esta noche">
+                <img src="/img/img-eventos/fiesta.jpg" alt="" />
+                <div className="ui-banner__chapa ui-vidrio-foto">
+                    <div>
+                        <h1>
+                            Esta noche en{' '}
+                            <button
+                                type="button"
+                                className="ui-banner__localidad"
+                                aria-label={`Cambiar localidad (${localidadActual.nombre})`}
+                                aria-expanded={eligiendoLocalidad}
+                                onClick={() => setEligiendoLocalidad((v) => !v)}
+                            >
+                                {localidadActual.nombre}
+                            </button>
+                        </h1>
+                        <p>{fechaHoy}</p>
+                        {eligiendoLocalidad && (
+                            <SelectorLocalidad
+                                value={localidadActual.id}
+                                localidades={localidades}
+                                onChange={(e) => {
+                                    cambiarLocalidad(e.target.value);
+                                    setEligiendoLocalidad(false);
+                                }}
+                            />
+                        )}
+                    </div>
+                    <Link to={enlaceHoy} className="ui-circular ui-circular--primario" aria-label="Ver eventos de esta noche">
+                        <Icono nombre="play" />
+                    </Link>
+                </div>
+            </section>
+
+            <section className="ui-seccion">
+                <SeccionCabecera titulo="Destacados" to="/buscar" />
+                <EstadoConsulta {...propsEstado(destacados)}>
+                    {hayFiltros && (
+                        <Boton variante="secundario" onClick={limpiarFiltros}>Limpiar filtros</Boton>
+                    )}
+                </EstadoConsulta>
+                {itemsDe(destacados).length > 0 && (
+                    <div className="ui-bloques">
+                        {itemsDe(destacados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} />
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            <section className="ui-seccion">
+                <SeccionCabecera titulo="Recomendados" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`} />
+                <EstadoConsulta {...propsEstado(recomendados)} />
+                {itemsDe(recomendados).length > 0 && (
+                    <div className="ui-carrusel">
+                        {itemsDe(recomendados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} variante="horizontal" />
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            {/* Sin datos de asistencia hasta la Fase 6: solo estado vacío honesto */}
+            {autenticado && (
+                <section className="ui-seccion">
+                    <SeccionCabecera titulo="Algunos de tus amigos irán" />
+                    <div className="ui-carrusel">
+                        <p className="estado-consulta">
+                            Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
+                        </p>
+                    </div>
+                </section>
+            )}
+
+            <section className="ui-seccion">
+                <SeccionCabecera titulo="Los más likeados" to="/buscar?orden=likes" />
+                <EstadoConsulta {...propsEstado(likeados)} />
+                {itemsDe(likeados).length > 0 && (
+                    <div className="ui-bloques">
+                        {itemsDe(likeados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} />
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            {lugares.length > 0 && (
+                <section className="ui-seccion">
+                    <SeccionCabecera titulo="Lugares populares" />
+                    <div className="ui-carrusel ui-lugares">
+                        {lugares.map((lugar) => {
+                            const logo = urlImagen(lugar.logo);
+                            const tipo = lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label;
+                            return (
+                                <Link key={lugar.id} to={`/lugar/${lugar.id}`} className="ui-lugar">
+                                    <span className="ui-lugar__foto">{logo && <img src={logo} alt="" />}</span>
+                                    <h3>{lugar.nombre}</h3>
+                                    {tipo && <p>{tipo}</p>}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
         </>
     );
 }

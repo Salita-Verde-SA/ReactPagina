@@ -1,0 +1,135 @@
+/* Inicio: barra de filtros de vidrio, banner, tarjetas de evento y lugares. Solo tokens (design D10). */
+
+/* ---------- Barra de filtros fija ---------- */
+.ui-filtros {
+  position: sticky;
+  top: var(--alto-header);
+  z-index: var(--z-barra);
+  border-width: 0 0 1px;
+  padding: 14px 8px 0 16px;
+}
+.ui-filtros__tipos,
+.ui-filtros__generos {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* El relieve de los tiles y chips se proyecta hacia abajo: se reserva espacio para que el scroll horizontal no lo recorte. */
+.ui-filtros__tipos { padding: 4px 8px 16px 0; }
+.ui-filtros__generos { padding: 0 8px 16px 4px; gap: 10px; }
+
+/* ---------- Banner ---------- */
+.ui-banner {
+  position: relative;
+  height: 200px;
+  margin: 8px 16px 0;
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
+  background: var(--elevado);
+}
+.ui-banner > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-banner__chapa {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 400px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.ui-banner__chapa h1 {
+  margin: 0;
+  font: var(--peso-titulo) 22px/1.1 var(--fuente-texto);
+  letter-spacing: var(--tracking-titulo);
+}
+.ui-banner__chapa p { margin: 4px 0 0; color: var(--tinta-sobre-foto-suave); font-size: 14px; }
+.ui-banner__localidad {
+  display: inline-block;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.ui-banner__chapa .ui-localidad { margin-top: 8px; }
+
+/* ---------- Tarjetas de evento ---------- */
+.ui-evento { display: block; min-width: 0; color: var(--tinta); text-decoration: none; }
+.ui-evento h3 { margin: 0; font: 600 15px/1.3 var(--fuente-texto); }
+.ui-evento__meta { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+
+.ui-evento--bloque h3 { margin-top: 8px; }
+.ui-evento--bloque .ui-evento__meta { display: flex; justify-content: space-between; gap: 8px; }
+.ui-evento__foto {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radio-foto);
+  overflow: hidden;
+  background: var(--elevado);
+}
+.ui-evento__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-evento__likes { display: inline-flex; align-items: center; flex: none; gap: 4px; font-size: 13px; }
+.ui-evento__likes .ui-icono { width: 14px; height: 14px; }
+
+.ui-evento--horizontal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 300px;
+  padding: 8px;
+}
+.ui-evento--horizontal img { width: 64px; height: 64px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
+.ui-evento--horizontal .ui-evento__meta { font-size: 13px; }
+
+/* Avatares de amigos que asistirán */
+.Amigos-que-asistiran { display: flex; align-items: center; margin-top: 6px; }
+.Amigos-que-asistiran img {
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+  border: 2px solid var(--elevado);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.Amigos-que-asistiran img:first-child { margin-left: 0; }
+.circulo-amigos-adicionales {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+  border: 2px solid var(--elevado);
+  border-radius: 50%;
+  background: var(--elevado-hover);
+  color: var(--tinta);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Lugares populares (círculos) ---------- */
+.ui-lugares { gap: 12px; }
+.ui-lugar { width: 132px; color: var(--tinta); text-decoration: none; }
+.ui-lugar__foto { display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--elevado); }
+.ui-lugar__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-lugar h3 { margin: 8px 0 0; font: 600 15px/1.3 var(--fuente-texto); }
+.ui-lugar p { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+
+@media (min-width: 768px) {
+  .ui-banner { height: 260px; }
+  .ui-banner__chapa h1 { font-size: 30px; }
+}
+@media (min-width: 1024px) {
+  .ui-filtros { padding-left: 24px; padding-right: 16px; }
+  .ui-banner { margin: 8px 24px 0; }
+  .ui-lugar { width: 160px; }
+}

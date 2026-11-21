@@ -5,10 +5,12 @@ import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/eventosService', () => ({ buscarEventos: vi.fn() }))
+vi.mock('../services/lugaresService', () => ({ listarLugares: vi.fn() }))
 vi.mock('../hooks/useChatbotScript', () => ({ useChatbotScript: vi.fn() }))
 
 let autenticado = false
 let localidadId = 'CAPITAL'
+const cambiarLocalidad = vi.fn()
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1' } : null }),
 }))
@@ -16,14 +18,20 @@ vi.mock('../context/LocalidadContext', () => ({
   useLocalidad: () => ({
     localidadSeleccionada: localidadId,
     localidadActual: { id: localidadId, nombre: localidadId === 'MAIPU' ? 'Maipú' : 'Capital' },
+    localidades: [
+      { id: 'CAPITAL', nombre: 'Capital' },
+      { id: 'MAIPU', nombre: 'Maipú' },
+    ],
+    cambiarLocalidad,
   }),
 }))
 
 import { buscarEventos } from '../services/eventosService'
+import { listarLugares } from '../services/lugaresService'
 import PaginaPrincipal from './PaginaPrincipal'
 
 const pagina = (items) => ({ contenido: items, pagina: 0, tamanio: 10, totalElementos: items.length, totalPaginas: 1 })
-const evento = (id, titulo, extra = {}) => ({ id, titulo, fechaEvento: '2026-12-05T22:00:00', imagenPortada: '', likes: 3, ...extra })
+const evento = (id, titulo, extra = {}) => ({ id, titulo, fechaEvento: '2026-12-05T22:00:00', imagenPortada: '', likes: 3, lugarNombre: 'Sala Uno', ...extra })
 const PAGINA_VACIA = pagina([])
 
 function respuestaPorOrden() {
@@ -43,9 +51,13 @@ function renderPagina() {
 }
 
 const ultimasLlamadas = () => buscarEventos.mock.calls.map(([filtros]) => filtros)
+const barraTipos = () => screen.getByRole('group', { name: 'Filtrar por tipo de lugar' })
 
 beforeEach(() => {
   buscarEventos.mockReset()
+  cambiarLocalidad.mockReset()
+  listarLugares.mockReset()
+  listarLugares.mockResolvedValue(pagina([{ id: 'lg1', nombre: 'Nikki Club', tipo: 'BOLICHE', logo: '/img/LugaresCont/BOLICHE.jpg' }]))
   autenticado = false
   localidadId = 'CAPITAL'
 })
@@ -84,47 +96,78 @@ describe('PaginaPrincipal: consultas (D11)', () => {
     expect(await screen.findByRole('link', { name: /Likeado Uno/ })).toHaveAttribute('href', '/evento/l1')
   })
 
-  it('conserva la estructura de carrusel y grillas', async () => {
+  it('destacados y más likeados van en bloques 2x2; recomendados en carrusel de tarjetas horizontales', async () => {
     respuestaPorOrden()
     const { container } = renderPagina()
     await screen.findByText(/Destacado Uno/)
     await screen.findByText(/Likeado Uno/)
-    expect(container.querySelector('.eventos-destacados .tarjeta-recomendado')).not.toBeNull()
-    expect(container.querySelector('.eventos-recomendados .tarjeta-recomendado')).not.toBeNull()
-    expect(container.querySelector('.eventos-likeados-grid .tarjeta-recomendado')).not.toBeNull()
+    await screen.findByText(/Recomendado Uno/)
+    expect(container.querySelectorAll('.ui-bloques .ui-evento--bloque')).toHaveLength(2)
+    expect(container.querySelector('.ui-carrusel .ui-evento--horizontal')).not.toBeNull()
+  })
+
+  it('cada sección tiene su cabecera h2 y Destacados enlaza a /buscar', async () => {
+    autenticado = true
+    respuestaPorOrden()
+    renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    for (const titulo of ['Destacados', 'Recomendados', 'Los más likeados', 'Algunos de tus amigos irán']) {
+      expect(screen.getByRole('heading', { level: 2, name: titulo })).toBeInTheDocument()
+    }
+    expect(screen.getAllByRole('link', { name: /mostrar todo/i })[0]).toHaveAttribute('href', '/buscar')
   })
 })
 
 describe('PaginaPrincipal: filtros del servidor', () => {
-  it('elegir "Boliches" agrega tipoLugar=BOLICHE y elegir un género agrega genero', async () => {
+  it('"Todo" está activo por defecto y no hay fila de géneros ni barras laterales', async () => {
+    respuestaPorOrden()
+    renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    expect(within(barraTipos()).getByRole('button', { name: 'Todo' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('group', { name: 'Filtrar por género' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Géneros' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Lugares' })).not.toBeInTheDocument()
+  })
+
+  it('hay un tile por cada tipo de lugar del catálogo', async () => {
+    respuestaPorOrden()
+    renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    expect(within(barraTipos()).getAllByRole('button')).toHaveLength(17)
+  })
+
+  it('elegir "Boliches" agrega tipoLugar=BOLICHE, muestra los géneros y elegir uno agrega genero', async () => {
     respuestaPorOrden()
     renderPagina()
     await screen.findByText(/Destacado Uno/)
     buscarEventos.mockClear()
-    await userEvent.click(screen.getAllByRole('button', { name: /Boliches/ })[0])
+    await userEvent.click(within(barraTipos()).getByRole('button', { name: 'Boliches' }))
+    expect(within(barraTipos()).getByRole('button', { name: 'Boliches' })).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(ultimasLlamadas().every((f) => f.tipoLugar === 'BOLICHE')).toBe(true))
     expect(ultimasLlamadas()).toHaveLength(3)
 
     buscarEventos.mockClear()
-    await userEvent.click(screen.getAllByRole('button', { name: /Techno/ })[0])
+    const generos = screen.getByRole('group', { name: 'Filtrar por género' })
+    await userEvent.click(within(generos).getByRole('button', { name: 'Techno' }))
+    expect(within(generos).getByRole('button', { name: 'Techno' })).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(ultimasLlamadas().every((f) => f.tipoLugar === 'BOLICHE' && f.genero === 'techno')).toBe(true))
     expect(ultimasLlamadas()).toHaveLength(3)
   })
 
-  it('"Mostrar todos" quita tipoLugar y genero', async () => {
+  it('"Todo" quita tipoLugar y genero y oculta la fila de géneros', async () => {
     respuestaPorOrden()
     renderPagina()
     await screen.findByText(/Destacado Uno/)
-    await userEvent.click(screen.getAllByRole('button', { name: /Boliches/ })[0])
-    await userEvent.click(screen.getAllByRole('button', { name: /Techno/ })[0])
+    await userEvent.click(within(barraTipos()).getByRole('button', { name: 'Boliches' }))
+    await userEvent.click(within(screen.getByRole('group', { name: 'Filtrar por género' })).getByRole('button', { name: 'Techno' }))
     buscarEventos.mockClear()
-    const derecha = document.querySelector('.barra-lateral-derecha')
-    await userEvent.click(within(derecha).getByRole('button', { name: /Mostrar Todos/ }))
+    await userEvent.click(within(barraTipos()).getByRole('button', { name: 'Todo' }))
     await waitFor(() => expect(ultimasLlamadas()).toHaveLength(3))
     ultimasLlamadas().forEach((f) => {
       expect(f).not.toHaveProperty('tipoLugar')
       expect(f).not.toHaveProperty('genero')
     })
+    expect(screen.queryByRole('group', { name: 'Filtrar por género' })).not.toBeInTheDocument()
   })
 })
 
@@ -146,7 +189,7 @@ describe('PaginaPrincipal: estados', () => {
   it('con filtros activos y página vacía muestra que no hay eventos para esos filtros', async () => {
     buscarEventos.mockResolvedValue(PAGINA_VACIA)
     renderPagina()
-    await userEvent.click(screen.getAllByRole('button', { name: /Boliches/ })[0])
+    await userEvent.click(within(barraTipos()).getByRole('button', { name: 'Boliches' }))
     const mensajes = await screen.findAllByText(/No hay eventos para los filtros seleccionados/)
     expect(mensajes.length).toBeGreaterThan(0)
   })
@@ -167,7 +210,7 @@ describe('PaginaPrincipal: estados', () => {
 })
 
 describe('PaginaPrincipal: amigos', () => {
-  const seccionAmigos = () => screen.queryByText(/Algunos de tus amigos/)?.closest('.secciones')
+  const seccionAmigos = () => screen.queryByText('Algunos de tus amigos irán')?.closest('section')
 
   it('anónimo: la sección no se muestra', async () => {
     respuestaPorOrden()
@@ -189,16 +232,35 @@ describe('PaginaPrincipal: amigos', () => {
   })
 })
 
+describe('PaginaPrincipal: lugares populares', () => {
+  it('muestra los lugares como círculos enlazados a /lugar/:id', async () => {
+    respuestaPorOrden()
+    renderPagina()
+    const enlace = await screen.findByRole('link', { name: /Nikki Club/ })
+    expect(enlace).toHaveAttribute('href', '/lugar/lg1')
+    expect(screen.getByRole('heading', { level: 2, name: 'Lugares populares' })).toBeInTheDocument()
+  })
+
+  it('si la consulta de lugares falla, la sección no se muestra y el resto funciona', async () => {
+    listarLugares.mockRejectedValue(new Error('caído'))
+    respuestaPorOrden()
+    renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    expect(screen.queryByRole('heading', { name: 'Lugares populares' })).not.toBeInTheDocument()
+  })
+})
+
 describe('PaginaPrincipal: banner', () => {
-  it('muestra la localidad y la fecha real de hoy', async () => {
+  it('muestra "Esta noche en {localidad}" con la fecha real de hoy y un botón que lleva a /buscar de hoy', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 10, 20, 12, 0, 0))
     respuestaPorOrden()
     const { container } = renderPagina()
-    const banner = container.querySelector('.banner')
-    expect(banner.textContent).toContain('Capital')
+    const banner = container.querySelector('.ui-banner')
+    expect(banner.querySelector('h1').textContent).toBe('Esta noche en Capital')
     expect(banner.textContent).toMatch(/viernes,? 20 de noviembre/i)
-    expect(banner.textContent).not.toMatch(/Agosto/)
+    const play = within(banner).getByRole('link', { name: /ver eventos de esta noche/i })
+    expect(play).toHaveAttribute('href', '/buscar?localidad=CAPITAL&desde=2026-11-20&hasta=2026-11-20')
     await waitFor(() => expect(buscarEventos).toHaveBeenCalled())
   })
 
@@ -208,9 +270,20 @@ describe('PaginaPrincipal: banner', () => {
     vi.setSystemTime(new Date(2026, 11, 25, 12, 0, 0))
     respuestaPorOrden()
     const { container } = renderPagina()
-    const banner = container.querySelector('.banner')
-    expect(banner.textContent).toContain('Maipú')
+    const banner = container.querySelector('.ui-banner')
+    expect(banner.querySelector('h1').textContent).toBe('Esta noche en Maipú')
     expect(banner.textContent).toMatch(/25 de diciembre/i)
+    await waitFor(() => expect(buscarEventos).toHaveBeenCalled())
+  })
+
+  it('la localidad es un botón que abre el selector y cambiarla llama a cambiarLocalidad', async () => {
+    respuestaPorOrden()
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: /cambiar localidad/i }))
+    const selector = screen.getByRole('combobox', { name: /localidad/i })
+    await userEvent.selectOptions(selector, 'MAIPU')
+    expect(cambiarLocalidad).toHaveBeenCalledWith('MAIPU')
+    expect(screen.queryByRole('combobox', { name: /localidad/i })).not.toBeInTheDocument()
     await waitFor(() => expect(buscarEventos).toHaveBeenCalled())
   })
 })

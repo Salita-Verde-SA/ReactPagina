@@ -14,6 +14,12 @@ export function urlPortada(publicacion) {
   return construirUrl(`/publicaciones/${publicacion.id}/portada`)
 }
 
+/** Imagen de lugar o usuario: solo rutas del sitio o URLs http(s); `null` si no es válida. */
+export function urlImagen(valor) {
+  if (typeof valor !== 'string' || !valor.trim()) return null
+  return valor.startsWith('/') || /^https?:\/\//i.test(valor) ? encodeURI(valor) : null
+}
+
 /** "sábado, 5 de diciembre" (+ " · 23:30" si hay hora). Vacío si la fecha no es válida. */
 export function formatearFechaEvento(fechaIso, hora) {
   if (!fechaIso) return ''

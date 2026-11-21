@@ -4,7 +4,7 @@ vi.mock('../services/api', () => ({
   construirUrl: (ruta) => `/api${ruta}`,
 }))
 
-import { urlPortada, PLACEHOLDER_PORTADA, formatearFechaEvento } from './imagenes'
+import { urlPortada, PLACEHOLDER_PORTADA, formatearFechaEvento, urlImagen } from './imagenes'
 
 describe('urlPortada', () => {
   it('rutas /img/ son estáticas y se codifican (espacios)', () => {
@@ -38,5 +38,18 @@ describe('formatearFechaEvento', () => {
   it('devuelve cadena vacía para valores vacíos o inválidos', () => {
     expect(formatearFechaEvento(null)).toBe('')
     expect(formatearFechaEvento('no-es-fecha')).toBe('')
+  })
+})
+
+describe('urlImagen', () => {
+  it('acepta rutas del sitio y URLs http(s), codificando espacios', () => {
+    expect(urlImagen('/img/Lugares/Nikki Club.jpg')).toBe('/img/Lugares/Nikki%20Club.jpg')
+    expect(urlImagen('https://cdn.test/a.png')).toBe('https://cdn.test/a.png')
+  })
+  it('rechaza vacío, no-string y esquemas peligrosos', () => {
+    expect(urlImagen('')).toBeNull()
+    expect(urlImagen(null)).toBeNull()
+    expect(urlImagen('javascript:alert(1)')).toBeNull()
+    expect(urlImagen('logo.png')).toBeNull()
   })
 })

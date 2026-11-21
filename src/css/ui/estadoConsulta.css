@@ -1,0 +1,19 @@
+/* Mensajes de carga, vacío y error de las listas de eventos */
+.estado-consulta {
+  grid-column: 1 / -1;
+  max-width: 100%;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--tinta-suave);
+}
+.estado-consulta p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.estado-consulta button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--verde);
+  color: var(--verde-tinta);
+  font-weight: 700;
+  cursor: pointer;
+}

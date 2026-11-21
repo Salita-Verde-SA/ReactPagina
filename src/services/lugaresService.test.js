@@ -7,6 +7,7 @@ vi.mock('./api', () => ({
 import { api } from './api'
 import {
   obtenerLugar,
+  listarLugares,
   proximosEventosDeLugar,
   misLugares,
   crearLugar,
@@ -72,5 +73,13 @@ describe('lugaresService', () => {
     api.patch.mockResolvedValue({ id: 'l1', verificado: true })
     expect(await verificarLugar('l1')).toEqual({ id: 'l1', verificado: true })
     expect(api.patch).toHaveBeenCalledWith('/lugares/l1/verificar')
+  })
+
+  it('listarLugares pide /lugares con el tamaño indicado y omite vacíos', async () => {
+    api.get.mockResolvedValue({ contenido: [] })
+    await listarLugares({ size: 12 })
+    expect(api.get).toHaveBeenCalledWith('/lugares?size=12', undefined)
+    await listarLugares()
+    expect(api.get).toHaveBeenLastCalledWith('/lugares', undefined)
   })
 })

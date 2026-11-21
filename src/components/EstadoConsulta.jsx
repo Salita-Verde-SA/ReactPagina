@@ -1,4 +1,4 @@
-import '../css/components/EstadoConsulta.css'
+import '../css/ui/estadoConsulta.css'
 
 /**
  * Estado de una consulta de lista: cargando, error (con "Reintentar") o vacío.
