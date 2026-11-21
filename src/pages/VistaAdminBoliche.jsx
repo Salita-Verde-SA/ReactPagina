@@ -348,7 +348,7 @@ function VistaAdminBoliche() {
           <form className="admin-panel__form" onSubmit={handleLugarFormSubmit}>
             <div className="admin-panel__form-section">
               <h2> <i className="fas fa-plus-circle"></i> Agregar Nuevo Lugar a Verificar </h2>
-              <p className="form-hint" style={{ margin: '-20px 0 20px 0', fontSize: '0.9rem', color: 'var(--texto-secundario)' }}>
+              <p className="form-hint" style={{ margin: '-20px 0 20px 0', fontSize: '0.9rem', color: 'var(--tinta-suave)' }}>
                 Agrega un nuevo establecimiento. Será verificado antes de poder crear eventos en él.
               </p>
 

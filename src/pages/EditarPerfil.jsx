@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import '../css/ProfileUser/settingsUser.css'; // Reutilizamos el CSS
+import '../css/paginas/configuracion.css'; // Reutilizamos el CSS
 import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService';

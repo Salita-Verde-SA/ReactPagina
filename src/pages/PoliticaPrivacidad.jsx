@@ -1,7 +1,7 @@
 import React from 'react';
 // Importa Link de react-router-dom
 import { Link } from 'react-router-dom';
-import '../css/ProfileUser/settingsUser.css';
+import '../css/paginas/configuracion.css';
 
 function PoliticaPrivacidad() {
   // Ya no necesitamos la URL externa

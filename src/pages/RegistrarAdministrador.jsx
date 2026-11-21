@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import "../css/Login-and-Register/RegistrarAdministrador.css";
+import "../css/paginas/registroAdmin.css";
 import { ModalContext } from "../context/ModalContext";
 import { apiFetch } from '../services/api';
 
@@ -644,24 +644,6 @@ function RegistrarAdministrador() {
   return (
     <>
       <div className="fondo">
-        <header className="login-header" id="headernone">
-          {/* ... (header sin cambios) ... */}
-          <div className="inicio-cuenta-header">
-            <Link to="/">
-              <img
-                className="logo-inicio-header"
-                src="/img/paletaenverde.png"
-                alt="Logo paleta"
-              />
-            </Link>
-            <Link to="/login">
-              <button className="login-btn white-btn">Iniciar sesión</button>
-            </Link>
-            <Link to="/registro">
-              <button className="register-btn dark-btn">Registrarse</button>
-            </Link>
-          </div>
-        </header>
 
         <div className="inicio inicio-multistep">
           <img

@@ -27,7 +27,7 @@
 .modalContent {
   background-color: var(--elevado);
   color: var(--tinta);
-  border-radius: var(--border-radius-lg);
+  border-radius: 12px;
   width: 90%;
   max-width: 900px;
   max-height: 85vh;

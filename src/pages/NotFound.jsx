@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import '../css/NotFound.css'; // Sigue usando el mismo nombre de archivo CSS
+import '../css/paginas/notFound.css'; // Sigue usando el mismo nombre de archivo CSS
 
 function NotFound() {
   return (

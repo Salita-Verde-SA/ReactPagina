@@ -22,7 +22,6 @@ import Marco from "./components/shell/Marco";
 import MarcoAutenticacion from "./components/shell/MarcoAutenticacion";
 
 
-import "./css/components/Modal.css";
  
 
 // Importa tus páginas...

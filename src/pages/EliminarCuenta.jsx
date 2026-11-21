@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import '../css/ProfileUser/settingsUser.css';
+import '../css/paginas/configuracion.css';
 import { ModalContext } from '../context/ModalContext';
 
 function EliminarCuenta() {

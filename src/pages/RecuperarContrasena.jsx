@@ -2,7 +2,7 @@ import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 // ¡Importante! Reutilizamos el mismo CSS de IniciarSesion
-import '../css/Login-and-Register/IniciarSesion.css'; 
+import '../css/paginas/auth.css'; 
 
 function RecuperarContrasena() {
     const [email, setEmail] = useState('');
@@ -34,23 +34,6 @@ function RecuperarContrasena() {
     return (
         <>
             <div className="fondo">
-                <header className="login-header" id="headernone">
-                    <div className="inicio-cuenta-header">
-                        <Link to="/">
-                            <img
-                                className="logo-inicio-header"
-                                src="/img/paletaenverde.png"
-                                alt="Logo paleta"
-                            />
-                        </Link>
-                        <Link to="/login">
-                            <button className="login-btn white-btn">Iniciar sesión</button>
-                        </Link>
-                        <Link to="/registro">
-                            <button className="register-btn dark-btn">Registrarse</button>
-                        </Link>
-                    </div>
-                </header>
 
                 <div className="inicio">
                     <img

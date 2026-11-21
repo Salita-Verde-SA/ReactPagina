@@ -2,7 +2,7 @@ import React, { useState, useContext } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { rutaRedireccionSegura } from '../utils/redireccion';
 import { useAuth } from '../context/AuthContext';
-import '../css/Login-and-Register/IniciarSesion.css';
+import '../css/paginas/auth.css';
 import { ModalContext } from '../context/ModalContext'; 
 
 function IniciarSesion() {
@@ -46,25 +46,6 @@ function IniciarSesion() {
     return (
         <>
             <div className="fondo">
-
-                <header className="login-header" id="headernone">
-                    
-                    <div className="inicio-cuenta-header">
-                        <Link to="/">
-                            <img
-                                className="logo-inicio-header"
-                                src="/img/paletaenverde.png"
-                                alt="Logo paleta"
-                            />
-                        </Link>
-                        <Link to="/login">
-                            <button className="login-btn white-btn">Iniciar sesión</button>
-                        </Link>
-                        <Link to="/registro">
-                            <button className="register-btn dark-btn">Registrarse</button>
-                        </Link>
-                    </div>
-                </header>
 
                 <div className="inicio">
                     <img
@@ -114,6 +95,7 @@ function IniciarSesion() {
                             {cargando ? 'Iniciando...' : 'Iniciar sesión'}
                         </button>
                     </form>
+                    <p className="auth-alterno">¿No tenés cuenta? <Link to="/registro">Creá una</Link></p>
                 </div>
             </div>
         </>

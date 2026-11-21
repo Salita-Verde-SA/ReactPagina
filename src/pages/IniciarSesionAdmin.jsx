@@ -5,7 +5,7 @@ import { ModalContext } from '../context/ModalContext';
 
 
 // --- 2. Importamos el MISMO CSS de IniciarSesion ---
-import '../css/Login-and-Register/IniciarSesion.css'; 
+import '../css/paginas/auth.css'; 
 
 function IniciarSesionAdmin() {
     const [username, setUsername] = useState('');
@@ -41,25 +41,6 @@ function IniciarSesionAdmin() {
     return (
         <>
             <div className="fondo">
-
-                <header className="login-header" id="headernone">
-                    {/* Mantenemos el header estándar para navegación */}
-                    <div className="inicio-cuenta-header">
-                        <Link to="/">
-                            <img
-                                className="logo-inicio-header"
-                                src="/img/paletaenverde.png"
-                                alt="Logo paleta"
-                            />
-                        </Link>
-                        <Link to="/login">
-                            <button className="login-btn white-btn">Iniciar sesión</button>
-                        </Link>
-                        <Link to="/registro">
-                            <button className="register-btn dark-btn">Registrarse</button>
-                        </Link>
-                    </div>
-                </header>
 
                 {/* --- 4. Usamos el mismo layout de 2 columnas --- */}
                 <div className="login-wrapper-flex">

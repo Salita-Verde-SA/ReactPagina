@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Importamos los CSS existentes para reutilizar los estilos
-import '../css/ProfileUser/PoliticaPrivacidad.css';
-import '../css/ProfileUser/settingsUser.css';
+import '../css/paginas/politicas.css';
+import '../css/paginas/configuracion.css';
 
 function PoliticaDevolucion() {
   return (

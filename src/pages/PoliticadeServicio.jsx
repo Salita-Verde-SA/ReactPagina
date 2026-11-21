@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Reutilizamos los mismos estilos de la página de política de privacidad
-import '../css/ProfileUser/PoliticaPrivacidad.css';
-import '../css/ProfileUser/settingsUser.css';
+import '../css/paginas/politicas.css';
+import '../css/paginas/configuracion.css';
 
 function PoliticadeServicio() {
   return (

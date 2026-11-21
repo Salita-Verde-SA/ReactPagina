@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Importa el nuevo CSS
-import '../css/ProfileUser/PoliticaPrivacidad.css';
+import '../css/paginas/politicas.css';
 
 function PoliticaPrivacidadContenido() {
   return (

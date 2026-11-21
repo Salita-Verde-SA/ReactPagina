@@ -211,7 +211,7 @@ function UserProfile() {
               </Link>
             ))
           ) : (
-            <p style={{ padding: '10px', fontSize: '0.9em', color: 'var(--color-secondary-text)'}}>Aún no tiene lugares favoritos.</p>
+            <p style={{ padding: '10px', fontSize: '0.9em', color: 'var(--tinta-suave)'}}>Aún no tiene lugares favoritos.</p>
           )}
         </div>
       </nav>
@@ -274,8 +274,8 @@ function UserProfile() {
                         fontWeight: '700',
                         fontSize: '0.9rem',
                         marginTop: '10px',
-                        backgroundColor: isFollowing ? '#555' : 'var(--color-accent)',
-                        color: isFollowing ? '#fff' : 'var(--color-background, #121212)',
+                        backgroundColor: isFollowing ? 'var(--elevado-hover)' : 'var(--verde)',
+                        color: isFollowing ? 'var(--tinta)' : 'var(--verde-tinta)',
                         transition: 'all 0.3s ease'
                     }}
                 >
@@ -325,7 +325,7 @@ function UserProfile() {
                 ))}
             </div>
            ) : (
-             <p style={{ padding: '10px 0', color: 'var(--color-secondary-text)'}}>No tiene actividad fijada.</p>
+             <p style={{ padding: '10px 0', color: 'var(--tinta-suave)'}}>No tiene actividad fijada.</p>
            )}
         </section>
 
@@ -348,7 +348,7 @@ function UserProfile() {
                 ))}
             </div>
           ) : (
-            <p style={{ padding: '10px 0', color: 'var(--color-secondary-text)'}}>No tiene actividad reciente.</p>
+            <p style={{ padding: '10px 0', color: 'var(--tinta-suave)'}}>No tiene actividad reciente.</p>
           )}
         </section>
 

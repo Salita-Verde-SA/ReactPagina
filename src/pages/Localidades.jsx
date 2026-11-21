@@ -1,6 +1,6 @@
 import { useLocalidad } from '../context/LocalidadContext';
 import { useNavigate } from 'react-router-dom';
-import '../css/ProfileUser/settingsUser.css';
+import '../css/paginas/configuracion.css';
 
 function Localidades() {
   const { localidadSeleccionada, localidades, cambiarLocalidad } = useLocalidad();
@@ -16,7 +16,7 @@ function Localidades() {
     <div className="contenedor-principal-fondo settings-page">
       <div className="settings-container">
         <h2>Selecciona tu Localidad</h2>
-        <p style={{ marginBottom: '20px', color: 'var(--text-secondary)' }}>
+        <p style={{ marginBottom: '20px', color: 'var(--tinta-suave)' }}>
           Los eventos se filtrarán según la localidad seleccionada
         </p>
 
@@ -34,12 +34,12 @@ function Localidades() {
               style={{
                 padding: '20px',
                 border: localidadSeleccionada === localidad.id 
-                  ? '2px solid var(--primary-color)' 
-                  : '2px solid var(--border-color)',
+                  ? '2px solid var(--verde)' 
+                  : '2px solid var(--borde-control)',
                 borderRadius: '8px',
                 background: localidadSeleccionada === localidad.id 
-                  ? 'var(--primary-color-light)' 
-                  : 'var(--card-bg)',
+                  ? 'var(--elevado-hover)' 
+                  : 'var(--elevado)',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease',
                 textAlign: 'center'

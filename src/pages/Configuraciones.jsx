@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom'; // Usamos Link para la navegación interna
 
 // Asegúrate de importar el CSS correspondiente
-import '../css/ProfileUser/settingsUser.css'; // Ajusta la ruta si es necesario
+import '../css/paginas/configuracion.css'; // Ajusta la ruta si es necesario
 // Los CSS de Header y Footer se asume que están en el layout principal
 
 function Configuraciones() {

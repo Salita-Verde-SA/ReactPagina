@@ -10,7 +10,7 @@
   display: flex;
   gap: 30px;
   background-color: var(--panel);
-  border-radius: var(--borde-contenedor, 20px);
+  border-radius: 15px;
   padding: 30px 30px;
   flex-grow: 1;
   max-width: 1000px;

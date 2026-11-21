@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import '../css/ProfileUser/settingsUser.css'
-import '../css/components/Proximamente.css'
+import '../css/paginas/configuracion.css'
+import '../css/paginas/proximamente.css'
 
 /**
  * Estado "Próximamente" para páginas cuya funcionalidad aún no existe.

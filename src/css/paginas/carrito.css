@@ -5,13 +5,13 @@
   align-items: flex-start;
   gap: 20px;
   padding: 20px;
-  font-family: var(--tipografia-general);
+  font-family: var(--fuente-texto);
 }
 
 .contenedor-botones {
   width: 24%;
   background-color: var(--panel);
-  border-radius: var(--borde-contenedor, 15px);
+  border-radius: 15px;
   margin: 0;
   padding: 20px;
   position: sticky;
@@ -71,7 +71,7 @@
 .seccion {
   flex: 1;
   background-color: var(--panel);
-  border-radius: var(--borde-contenedor, 15px);
+  border-radius: 15px;
   padding: 25px;
   min-height: 400px;
   transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
@@ -236,7 +236,7 @@
   margin-top: 30px;
   padding: 20px;
   background-color: var(--velo);
-  border-radius: var(--borde-contenedor, 15px);
+  border-radius: 15px;
   color: var(--tinta);
   transition: all 0.5s ease-in-out;
   border: 1px solid var(--separador);
@@ -379,7 +379,7 @@
 
 .metodo-pago-btn.activo {
   background-color: var(--verde);
-  color: var(--tinta);
+  color: var(--verde-tinta);
   box-shadow: none;
 }
 
@@ -584,7 +584,7 @@
 #resumen-confirmacion {
   background-color: var(--velo);
   padding: 20px;
-  border-radius: var(--borde-contenedor, 15px);
+  border-radius: 15px;
   box-shadow: none;
   border: 1px solid var(--separador);
 }

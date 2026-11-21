@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Importamos el CSS de PoliticaPrivacidad para reutilizar todos sus estilos
-import '../css/ProfileUser/PoliticaPrivacidad.css';
+import '../css/paginas/politicas.css';
 // También puedes necesitar settingsUser.css si PoliticaPrivacidad.css no lo importa
-import '../css/ProfileUser/settingsUser.css';
+import '../css/paginas/configuracion.css';
 
 function QuienesSomos() {
   return (

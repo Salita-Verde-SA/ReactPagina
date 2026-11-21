@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las localidades
 // import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
-import "../css/Login-and-Register/Registrarse.css";
+import "../css/paginas/registro.css";
 import { ModalContext } from "../context/ModalContext"; 
 // Al reactivar la subida de foto (bloque comentado abajo): import { apiFetch } from '../services/api';
 
@@ -343,30 +343,6 @@ function Registrarse() {
   return (
     <>
       <div className="fondo">
-        <header className="login-header" id="headernone">
-          <div className="inicio-cuenta-header">
-            <Link to="/">
-              {" "}
-              <img
-                className="logo-inicio-header"
-                src="/img/paletaenverde.png"
-                alt="Logo paleta"
-              />{" "}
-            </Link>
-            <Link to="/login">
-              {" "}
-              <button className="login-btn white-btn">
-                Iniciar sesión
-              </button>{" "}
-            </Link>
-            <Link to="/registro">
-              {" "}
-              <button className="register-btn dark-btn">
-                Registrarse
-              </button>{" "}
-            </Link>
-          </div>
-        </header>
 
         <div className="inicio inicio-multistep">
           {" "}
