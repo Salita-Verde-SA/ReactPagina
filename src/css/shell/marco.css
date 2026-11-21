@@ -75,7 +75,7 @@
     top: calc(var(--alto-header) + var(--hueco-marco));
     max-height: calc(100vh - var(--alto-header) - var(--hueco-marco) * 2);
     overflow-y: auto;
-    padding: 18px 12px;
+    padding: 16px 10px;
     /* rueda independiente del documento, sin barra nativa; bordes nítidos (sin desvanecido) */
     overscroll-behavior: contain;
     scroll-behavior: smooth;
@@ -83,14 +83,14 @@
   }
   .ui-rail:not(:empty)::-webkit-scrollbar { display: none; }
   .ui-marco { grid-template-columns: minmax(0, 1fr); }
-  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: 256px minmax(0, 1fr); }
+  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: var(--ancho-rail) minmax(0, 1fr); }
   /* con carril el contenido queda más angosto: 4 columnas de bloques */
   .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* >= 1280 px: "Tus planes" pasa a la columna derecha */
 @media (min-width: 1280px) {
   .ui-marco { grid-template-columns: minmax(0, 1fr) var(--ancho-lateral); }
-  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: 256px minmax(0, 1fr) var(--ancho-lateral); }
+  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: var(--ancho-rail) minmax(0, 1fr) var(--ancho-lateral); }
 }
 @media (min-width: 1536px) {
   .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -143,4 +143,14 @@
   .ui-marco .ui-principal,
   .ui-marco .ui-lateral,
   .ui-marco .ui-rail { background-color: var(--panel); }
+}
+
+/* "Tus planes" angosto (216 px en PC): filas de acción y planes compactos */
+@media (min-width: 1024px) {
+  .ui-lateral { padding: 16px 8px; gap: 10px; }
+  .ui-lateral .ui-fila-accion { margin: 0 2px; padding: 12px 10px 12px 12px; gap: 8px; }
+  .ui-lateral .ui-fila-accion__texto strong { font-size: 14px; line-height: 1.25; }
+  .ui-lateral .ui-fila-accion__texto span { font-size: 12px; line-height: 1.35; }
+  .ui-lateral .ui-fila-accion__ir { width: 32px; height: 32px; }
+  .ui-lateral .ui-fila-accion__ir .ui-icono { width: 16px; height: 16px; }
 }

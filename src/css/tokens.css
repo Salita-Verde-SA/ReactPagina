@@ -174,3 +174,12 @@ body.claro {
 @media (max-width: 767px) {
   :root { --alto-header: 56px; }
 }
+
+/* PC: header y columnas laterales más finos */
+@media (min-width: 1024px) {
+  :root {
+    --alto-header: 60px;
+    --ancho-rail: 216px;
+    --ancho-lateral: 216px;
+  }
+}
