@@ -69,7 +69,8 @@
   text-align: center;
 }
 
-/* Píldora de localidad (disparador del desplegable; el panel está en css/ui/desplegable.css). Misma familia que .ui-buscador. */
+/* Selector de localidad: tecla en relieve (esquinas 12 px) con el pin en un círculo hundido.
+   Se distingue a propósito del buscador, que es una píldora hundida con borde. Panel en css/ui/desplegable.css. */
 .ui-localidad-envoltorio { display: inline-flex; min-width: 0; }
 .ui-localidad {
   display: inline-flex;
@@ -77,23 +78,35 @@
   gap: 8px;
   max-width: 240px;
   min-height: 44px;
-  padding: 0 12px 0 14px;
-  border: 1px solid var(--borde-control);
-  border-radius: var(--radio-pildora);
-  background: var(--elevado);
+  padding: 0 12px 0 5px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: 12px;
+  background: var(--panel);
   color: var(--tinta);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: var(--hundido);
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--relieve-sm), var(--filo);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.ui-localidad > .ui-icono:first-child { flex: none; width: 18px; height: 18px; color: var(--tinta-suave); }
+.ui-localidad__pin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--hundido);
+  color: var(--tinta);
+}
+.ui-localidad__pin .ui-icono { width: 16px; height: 16px; }
 .ui-localidad__nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ui-localidad:hover { background: var(--elevado-hover); border-color: var(--tinta-suave); }
+.ui-localidad:hover { background: var(--elevado); }
 .ui-localidad:active,
-.ui-localidad[aria-expanded="true"] { background: var(--elevado); border-color: var(--tinta-suave); box-shadow: var(--hundido); }
+.ui-localidad[aria-expanded="true"] { background: var(--panel); box-shadow: var(--hundido); }
+.ui-localidad[aria-expanded="true"] .ui-localidad__pin { box-shadow: none; background: var(--elevado-hover); }
 .ui-localidad__flecha {
   flex: none;
   width: 16px;

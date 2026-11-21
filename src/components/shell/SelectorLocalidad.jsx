@@ -359,7 +359,7 @@ function SelectorLocalidad({ value, localidades, onChange, className = '', abrir
         onClick={() => (abierto ? cerrar() : abrir())}
         onKeyDown={alTeclearDisparador}
       >
-        <Icono nombre="pin" />
+        <span className="ui-localidad__pin" aria-hidden="true"><Icono nombre="pin" /></span>
         <span className="ui-localidad__nombre">{actual?.nombre ?? ''}</span>
         <Icono nombre="chevron" className="ui-localidad__flecha" />
       </button>
