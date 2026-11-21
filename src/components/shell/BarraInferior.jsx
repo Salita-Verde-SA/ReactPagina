@@ -11,10 +11,11 @@ function Avatar({ foto }) {
 }
 
 /**
- * Barra inferior fija del celular (< 768 px, con sesión): chat, carrito y perfil. El carrito siempre está
+ * Barra inferior fija del celular (< 768 px, con sesión): buscar, chat, carrito y perfil (4 columnas iguales).
+ * Buscar abre el campo dentro del header (`buscando` = activo). El carrito siempre está
  * (con contador si hay entradas); el avatar abre el menú móvil. No se oculta al desplazarse.
  */
-function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, botonUsuarioRef, onCerrar }) {
+function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, botonUsuarioRef, onCerrar, buscando, onBuscar, buscarRef }) {
   useEffect(() => {
     const raiz = document.documentElement
     raiz.style.setProperty('--barra-inferior', ALTO)
@@ -24,6 +25,16 @@ function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, bot
   const clase = ({ isActive }) => `ui-barra-inferior__item${isActive ? ' ui-barra-inferior__item--activo' : ''}`
   return (
     <nav className="ui-barra-inferior" aria-label="Barra inferior">
+      <button
+        type="button"
+        ref={buscarRef}
+        className={`ui-barra-inferior__item${buscando ? ' ui-barra-inferior__item--activo' : ''}`}
+        aria-label="Buscar"
+        aria-expanded={buscando}
+        onClick={onBuscar}
+      >
+        <Icono nombre="buscar" />
+      </button>
       <NavLink to="/mensajes" className={clase} aria-label="Mensajes" onClick={onCerrar}>
         <Icono nombre="chat" />
       </NavLink>

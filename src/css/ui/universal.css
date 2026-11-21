@@ -13,6 +13,13 @@
   animation: ui-desplegable-entrar 0.16s ease-out;
 }
 .ui-universal::-webkit-scrollbar { display: none; }
+/* Móvil: panel de vidrio a todo el ancho, pegado bajo el header */
+.ui-universal--completo {
+  max-height: min(70dvh, calc(100dvh - var(--alto-header) - var(--barra-inferior, 0px)));
+  border-width: 0 0 1px;
+  border-radius: 0 0 16px 16px;
+  animation-name: ui-desplegable-entrar;
+}
 .ui-universal__lista, .ui-universal__grupo { display: grid; gap: 2px; }
 .ui-universal__lista { gap: 8px; }
 .ui-universal__titulo {

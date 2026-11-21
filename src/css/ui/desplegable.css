@@ -55,7 +55,7 @@
 .ui-desplegable--hoja .is-buscando .ui-desplegable__busqueda {
   width: 100%;
   border-color: var(--borde-control);
-  border-radius: 10px;
+  border-radius: var(--radio-campo);
   background: var(--elevado);
 }
 .ui-desplegable__lupa {
@@ -107,7 +107,7 @@
 .ui-desplegable__busqueda--caja {
   width: 100%;
   border-color: var(--borde-control);
-  border-radius: var(--radio-pildora);
+  border-radius: var(--radio-campo);
   background: var(--elevado);
   box-shadow: var(--hundido);
   transition: none;

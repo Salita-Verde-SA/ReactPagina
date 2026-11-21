@@ -14,9 +14,10 @@ import '../../css/ui/social.css'
  * "Aceptar" / "Eliminar" además del botón de seguir.
  *
  * - `relacionInicial`: la relación que ya trae el perfil; sin ella se consulta `GET /usuarios/{id}/relacion`.
+ * - `mostrarRespuesta`: con `false` nunca muestra Aceptar/Eliminar (p. ej. en avisos de "nuevo seguidor" o "aceptó tu solicitud").
  * - `onDeltaSeguidores(delta)`: cuánto cambió el contador de seguidores del otro (para ajustar la pantalla).
  */
-function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, className = '' }) {
+function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, mostrarRespuesta = true, className = '' }) {
   const confirmar = useConfirmar()
   const { avisar } = useToast()
   const { relacion, cargando, deltaSeguidores, seguir, dejarDeSeguir, aceptar, rechazar } = useRelacion(usuarioId, {
@@ -53,7 +54,7 @@ function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, 
 
   return (
     <div className={`ui-seguir-grupo ${className}`.trim()}>
-      {estado.puedeResponder && estado.estado !== 'cargando' && (
+      {mostrarRespuesta && estado.puedeResponder && estado.estado !== 'cargando' && (
         <>
           <Boton variante="primario" aria-label={`Aceptar solicitud de ${nombre}`} onClick={aceptar}>
             Aceptar

@@ -86,18 +86,46 @@ describe('Notificaciones', () => {
     expect(screen.getAllByText('ahora')).toHaveLength(3)
   })
 
-  it('ofrece el botón de seguir en nuevo seguidor y solicitud aceptada, no en solicitud recibida', async () => {
-    notificacionesService.listar.mockResolvedValue(
-      pagina([notif('1', 'NUEVO_SEGUIDOR'), notif('2', 'SOLICITUD_ACEPTADA'), notif('3', 'SOLICITUD_RECIBIDA')])
-    )
+  it('nuevo seguidor y solicitud aceptada solo muestran el botón de seguir, aunque esa persona tenga una solicitud pendiente mía', async () => {
+    UserService.relacion.mockResolvedValue({ ...base, solicitudRecibidaId: 'sol-9' })
+    notificacionesService.listar.mockResolvedValue(pagina([notif('1', 'NUEVO_SEGUIDOR'), notif('2', 'SOLICITUD_ACEPTADA')]))
     renderPagina()
     expect(await screen.findByRole('button', { name: 'Seguir también a Actor1' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Seguir también a Actor2' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Actor3/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Aceptar solicitud/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Eliminar solicitud/ })).not.toBeInTheDocument()
+  })
+
+  it('solicitud aceptada con el estado Siguiendo / Solicitado muestra solo ese botón', async () => {
+    UserService.relacion.mockImplementation(async (id) =>
+      id === '1' ? { ...base, siguiendo: true, solicitudRecibidaId: 'x' } : { ...base, solicitado: true, solicitudRecibidaId: 'y' }
+    )
+    notificacionesService.listar.mockResolvedValue(pagina([notif('1', 'SOLICITUD_ACEPTADA'), notif('2', 'NUEVO_SEGUIDOR')]))
+    renderPagina()
+    expect(await screen.findByRole('button', { name: /Siguiendo a Actor1|Dejar de seguir a Actor1/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Solicitado|Cancelar solicitud/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Aceptar solicitud|Eliminar solicitud/ })).not.toBeInTheDocument()
+  })
+
+  it('"quiere seguirte" con solicitud pendiente sí ofrece Aceptar y Eliminar', async () => {
+    UserService.relacion.mockResolvedValue({ ...base, teSigue: false, solicitudRecibidaId: 'sol-3' })
+    notificacionesService.listar.mockResolvedValue(pagina([notif('3', 'SOLICITUD_RECIBIDA')]))
+    renderPagina()
+    expect(await screen.findByRole('button', { name: 'Aceptar solicitud de Actor3' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Eliminar solicitud de Actor3' })).toBeInTheDocument()
+  })
+
+  it('"quiere seguirte" ya respondida (sin solicitud pendiente) no ofrece Aceptar ni Eliminar', async () => {
+    UserService.relacion.mockResolvedValue({ ...base, solicitudRecibidaId: null })
+    notificacionesService.listar.mockResolvedValue(pagina([notif('3', 'SOLICITUD_RECIBIDA')]))
+    renderPagina()
+    expect(await screen.findByRole('button', { name: /Seguir/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Aceptar solicitud|Eliminar solicitud/ })).not.toBeInTheDocument()
   })
 
   it('las acciones van en su propio bloque (debajo del texto en angosto) y el avatar está en toda fila', async () => {
     notificacionesService.listar.mockResolvedValue(pagina([notif('1', 'NUEVO_SEGUIDOR'), notif('3', 'SOLICITUD_RECIBIDA')]))
+    UserService.relacion.mockResolvedValue({ ...base, solicitudRecibidaId: 'sol-3' })
     const { container } = renderPagina()
     await screen.findByRole('button', { name: 'Seguir también a Actor1' })
     const filas = container.querySelectorAll('.notificacion')
@@ -107,7 +135,7 @@ describe('Notificaciones', () => {
     const acciones = conAcciones.querySelector('.notificacion__acciones')
     expect(acciones).not.toBeNull()
     expect(conAcciones.querySelector('.notificacion__id').contains(acciones)).toBe(false)
-    expect(filas[1].querySelector('.notificacion__acciones')).toBeNull()
+    expect(filas[1].querySelector('.notificacion__acciones')).not.toBeNull()
     filas.forEach((fila) => expect(fila.querySelector('.notificacion__id .ui-avatar')).not.toBeNull())
   })
 

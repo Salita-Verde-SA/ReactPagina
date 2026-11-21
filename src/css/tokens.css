@@ -91,6 +91,8 @@
   --radio-tarjeta: 8px;
   --radio-panel: 10px;
   --radio-control: 14px;
+  /* Campo interior de un control con borde de 3-4 px: concéntrico con --radio-control (14 - 4) */
+  --radio-campo: 10px;
   --radio-tile: 18px;
   --radio-pildora: 999px;
 

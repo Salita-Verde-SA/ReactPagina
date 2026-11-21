@@ -247,9 +247,10 @@ describe('Header < 768 px', () => {
     expect(menu.querySelector('a[href="/localidades"]')).toBeNull()
   })
 
-  it('en /buscar el botón "Buscar" del header se oculta (manda el campo de la página)', () => {
-    renderHeader({ ancho: 375, ruta: '/buscar?q=rock' })
-    expect(screen.queryByRole('button', { name: 'Buscar' })).not.toBeInTheDocument()
+  it('en /buscar el header no despliega su propio campo (manda el campo de la página)', () => {
+    const { container } = renderHeader({ ancho: 375, ruta: '/buscar?q=rock' })
+    expect(container.querySelector('.ui-header__buscador-movil')).toBeNull()
+    expect(within(container.querySelector('header')).queryByRole('button', { name: 'Buscar' })).not.toBeInTheDocument()
   })
 
   it('anónimo: botón "Ingresar" y sin menú', () => {
@@ -314,20 +315,19 @@ describe('Header minimalista: marca, chat y carrito', () => {
     expect(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Mis planes y carrito' })).toHaveAttribute('href', '/carrito')
   })
 
-  it('móvil: buscar a la izquierda, wordmark al centro y solo la campana a la derecha; chat, carrito y perfil van en la barra inferior', () => {
+  it('móvil: wordmark al centro y solo la campana a la derecha; buscar, chat, carrito y perfil van en la barra inferior', () => {
     const { container } = renderHeader({ ancho: 375 })
     const cabecera = container.querySelector('header')
-    const buscar = screen.getByRole('button', { name: 'Buscar' })
     const marca = screen.getByRole('link', { name: 'Rumble, inicio' })
     const campana = screen.getByRole('link', { name: 'Notificaciones' })
-    expect(siguiente(buscar, marca)).toBe(true)
     expect(siguiente(marca, campana)).toBe(true)
-    expect(buscar.closest('.ui-header__acciones')).toBeNull()
+    expect(within(cabecera).queryByRole('button', { name: 'Buscar' })).toBeNull()
     expect(campana.closest('.ui-header__acciones')).not.toBeNull()
     expect(within(cabecera).queryByRole('link', { name: 'Mensajes' })).toBeNull()
     expect(cabecera.querySelector('button#usuario')).toBeNull()
     expect(screen.queryByRole('link', { name: 'Amigos' })).not.toBeInTheDocument()
     const barra = screen.getByRole('navigation', { name: 'Barra inferior' })
+    expect(within(barra).getByRole('button', { name: 'Buscar' })).toBeInTheDocument()
     expect(within(barra).getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '/mensajes')
     expect(within(barra).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')
     expect(barra.querySelector('button#usuario')).not.toBeNull()
@@ -342,9 +342,9 @@ describe('Header minimalista: marca, chat y carrito', () => {
     expect(screen.queryByRole('link', { name: 'Notificaciones' })).not.toBeInTheDocument()
   })
 
-  it('móvil en /buscar: no hay botón Buscar pero el wordmark sigue en su columna central', () => {
+  it('móvil en /buscar: el header no tiene lupa y el wordmark sigue en su columna central', () => {
     const { container } = renderHeader({ ancho: 375, ruta: '/buscar?q=x' })
-    expect(screen.queryByRole('button', { name: 'Buscar' })).not.toBeInTheDocument()
+    expect(within(container.querySelector('header')).queryByRole('button', { name: 'Buscar' })).not.toBeInTheDocument()
     const hijos = [...container.querySelector('header').children]
     expect(hijos).toHaveLength(3)
     expect(hijos[1]).toHaveClass('ui-header__marca')

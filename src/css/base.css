@@ -27,6 +27,14 @@ img { max-width: 100%; }
 .ui-haz :focus-visible,
 .ui-buscador input:focus-visible { outline: none; }
 
+/* Excepción documentada: el campo en línea del header móvil no muestra el anillo verde --foco en táctil (el teclado
+   virtual ya indica el foco). Se señala con el filo (--tinta-suave) y el cursor verde; con ratón/teclado físico
+   (hover + puntero fino) se conserva el anillo. El borde --tinta-suave cumple 3:1 sobre el fondo (paresContraste). */
+.ui-buscador--linea:has(input:focus-visible) { outline: none; border-color: var(--tinta-suave); }
+@media (hover: hover) and (pointer: fine) {
+  .ui-buscador--linea:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }
+}
+
 .solo-lectores {
   position: absolute;
   width: 1px;

@@ -16,8 +16,9 @@ const MARGEN = 12
  * unificada (debounce y abort en `useBusquedaUniversal`) y muestra Personas, Lugares y Eventos en un menú de
  * vidrio. Flechas recorren todas las filas (y "Ver todos"), Enter abre la activa (sin activa envía el texto),
  * Escape cierra y el clic fuera también. `onSeleccion` avisa al contenedor (p. ej. cerrar el buscador móvil).
+ * Con `anclaPanelRef` (el header en móvil) el panel ocupa todo el ancho de la ventana justo debajo de ese elemento.
  */
-function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, inputRef, etiqueta, ...resto }) {
+function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, inputRef, etiqueta, anclaPanelRef, ...resto }) {
   const navigate = useNavigate()
   const id = useId()
   const idLista = `${id}-lista`
@@ -47,12 +48,17 @@ function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, inputRef, e
   }, [consulta])
 
   const medir = useCallback(() => {
+    const ancla = anclaPanelRef?.current?.getBoundingClientRect()
+    if (ancla) {
+      setPosicion({ top: ancla.bottom, left: 0, width: window.innerWidth })
+      return
+    }
     const caja = formRef.current?.getBoundingClientRect()
     if (!caja) return
     const ancho = Math.min(Math.max(caja.width, ANCHO_MINIMO_PANEL), window.innerWidth - MARGEN * 2)
     const left = Math.max(MARGEN, Math.min(caja.left, window.innerWidth - ancho - MARGEN))
     setPosicion({ top: caja.bottom + 8, left, width: ancho })
-  }, [])
+  }, [anclaPanelRef])
 
   useLayoutEffect(() => {
     if (!abierto) return undefined
@@ -126,7 +132,7 @@ function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, inputRef, e
   const panel = abierto && posicion && (
     <div
       ref={panelRef}
-      className="ui-universal ui-vidrio-menu"
+      className={`ui-universal ui-vidrio-menu${anclaPanelRef ? ' ui-universal--completo' : ''}`}
       style={posicion}
       onMouseDown={(e) => e.preventDefault()}
     >

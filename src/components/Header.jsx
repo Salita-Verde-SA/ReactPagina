@@ -9,6 +9,7 @@ import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
 import { useDesplazado } from "../hooks/useDesplazado";
 import { useOcultarAlScroll } from "../hooks/useOcultarAlScroll";
+import { usePrefiereMenosMovimiento } from "../hooks/usePrefiereMenosMovimiento";
 import BuscadorUniversal from "./ui/BuscadorUniversal";
 import Icono from "./ui/Icono";
 import BuscadorConHaz from "./ui/BuscadorConHaz";
@@ -32,6 +33,7 @@ function Header({ isDarkMode, toggleTheme }) {
   const movil = useEsMovil();
   const desplazado = useDesplazado();
   const bajando = useOcultarAlScroll();
+  const reducido = usePrefiereMenosMovimiento();
   const foto = useFotoPerfil(usuario);
   const cantidadCarrito = useCantidadCarrito();
 
@@ -50,10 +52,20 @@ function Header({ isDarkMode, toggleTheme }) {
   const botonUsuarioRef = useRef(null);
   const menuUsuarioRef = useRef(null);
   const campoMovilRef = useRef(null);
+  const lupaRef = useRef(null);
+  const focoALupa = useRef(false);
+  const cabeceraRef = useRef(null);
 
-  const abierto = menuUsuario || menuMovil;
+  const abierto = menuUsuario || menuMovil || buscarAbierto;
+  const buscando = movil && buscarAbierto && !enBusqueda;
   // Móvil: el header se esconde al bajar y vuelve al subir; nunca con un menú o el buscador abiertos.
   const oculto = movil && bajando && !menuMovil && !buscarAbierto;
+
+  const cerrarBuscador = useCallback((devolverFoco = true) => {
+    setBuscarAbierto(false);
+    // El foco se devuelve tras el render: mientras está expandido la lupa está oculta (visibility) y no puede recibirlo.
+    focoALupa.current = devolverFoco;
+  }, []);
 
   const cerrarTodo = useCallback((devolverFoco = false) => {
     setMenuUsuario(false);
@@ -80,7 +92,10 @@ function Header({ isDarkMode, toggleTheme }) {
   useEffect(() => {
     if (!abierto) return undefined;
     const alTeclear = (e) => {
-      if (e.key === "Escape") cerrarTodo(true);
+      if (e.key !== "Escape") return;
+      // Con el buscador móvil expandido (y sin menú), Escape lo colapsa y el foco vuelve a la lupa.
+      if (buscarAbierto && !menuMovil && !menuUsuario) cerrarBuscador();
+      else cerrarTodo(true);
     };
     const alPulsar = (e) => {
       if (!menuUsuario) return;
@@ -93,7 +108,7 @@ function Header({ isDarkMode, toggleTheme }) {
       document.removeEventListener("keydown", alTeclear);
       document.removeEventListener("mousedown", alPulsar);
     };
-  }, [abierto, menuUsuario, cerrarTodo]);
+  }, [abierto, menuUsuario, menuMovil, buscarAbierto, cerrarTodo, cerrarBuscador]);
 
   // Cambiar de ruta cierra el buscador desplegable.
   useEffect(() => {
@@ -102,6 +117,10 @@ function Header({ isDarkMode, toggleTheme }) {
 
   useEffect(() => {
     if (buscarAbierto) campoMovilRef.current?.focus();
+    else if (focoALupa.current) {
+      focoALupa.current = false;
+      lupaRef.current?.focus();
+    }
   }, [buscarAbierto]);
 
   // Actualizar localidad cuando cambie el usuario autenticado
@@ -123,6 +142,20 @@ function Header({ isDarkMode, toggleTheme }) {
     navigate("/login");
   };
 
+  // Buscar (barra inferior): abre/cierra el campo del header; en /buscar manda el campo de la página, que se enfoca.
+  const alternarBuscar = () => {
+    if (enBusqueda) {
+      const campo = [...document.querySelectorAll('input[type="search"]')].find((i) => !i.closest("header"));
+      campo?.focus();
+      return;
+    }
+    if (buscarAbierto) cerrarBuscador(false);
+    else {
+      setBuscarAbierto(true);
+      setMenuMovil(false);
+    }
+  };
+
   const alternarMenu = () => {
     if (movil) {
       setMenuMovil((v) => !v);
@@ -140,19 +173,21 @@ function Header({ isDarkMode, toggleTheme }) {
 
   return (
     <>
-      <header className={`ui-header${desplazado ? "" : " ui-header--arriba"}${oculto ? " ui-header--oculto" : ""}`}>
+      <header
+        ref={cabeceraRef}
+        className={`ui-header${desplazado ? "" : " ui-header--arriba"}${oculto ? " ui-header--oculto" : ""}${buscando ? " ui-header--buscando" : ""}${reducido ? " ui-header--sin-movimiento" : ""}`}
+      >
         {movil && (
           <div className="ui-header__izq">
-            {!enBusqueda && (
+            {/* Con sesión la lupa vive en la barra inferior; sin sesión (no hay barra) queda aquí */}
+            {!autenticado && !enBusqueda && (
               <button
                 type="button"
+                ref={lupaRef}
                 className="ui-circular ui-circular--sm ui-circular--plano"
                 aria-label="Buscar"
-                aria-expanded={buscarAbierto}
-                onClick={() => {
-                  setBuscarAbierto((v) => !v);
-                  setMenuMovil(false);
-                }}
+                aria-expanded={buscando}
+                onClick={alternarBuscar}
               >
                 <Icono nombre="buscar" />
               </button>
@@ -186,6 +221,26 @@ function Header({ isDarkMode, toggleTheme }) {
           onCerrar={() => cerrarTodo()}
           onLogout={cerrarSesion}
         />
+
+        {movil && !enBusqueda && (
+          <div className="ui-header__buscador-movil" aria-hidden={!buscando} inert={!buscando}>
+            <BuscadorUniversal
+              inputRef={campoMovilRef}
+              valor={texto}
+              onCambio={setTexto}
+              onEnviar={buscar}
+              onSeleccion={() => setBuscarAbierto(false)}
+              variante="linea"
+              limpiable
+              anclaPanelRef={cabeceraRef}
+              etiqueta="Buscar personas, lugares o eventos"
+              placeholder="Personas, lugares o eventos"
+            />
+            <button type="button" className="ui-header__cancelar" onClick={() => cerrarBuscador()}>
+              Cancelar
+            </button>
+          </div>
+        )}
       </header>
 
       {movil && autenticado && usuario && (
@@ -196,21 +251,10 @@ function Header({ isDarkMode, toggleTheme }) {
           onAlternarMenu={alternarMenu}
           botonUsuarioRef={botonUsuarioRef}
           onCerrar={() => cerrarTodo()}
+          buscando={buscando}
+          onBuscar={alternarBuscar}
+          buscarRef={lupaRef}
         />
-      )}
-
-      {movil && buscarAbierto && !enBusqueda && (
-        <div className="ui-header__buscar ui-vidrio">
-          <BuscadorUniversal
-            inputRef={campoMovilRef}
-            valor={texto}
-            onCambio={setTexto}
-            onEnviar={buscar}
-            onSeleccion={() => setBuscarAbierto(false)}
-            etiqueta="Buscar personas, lugares o eventos"
-            placeholder="Personas, lugares o eventos"
-          />
-        </div>
       )}
 
       {movil && menuMovil && autenticado && usuario && (

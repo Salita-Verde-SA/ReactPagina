@@ -70,8 +70,8 @@
   text-align: center;
 }
 
-/* Selector de localidad: tecla en relieve (esquinas 12 px) con el pin en un círculo hundido.
-   Se distingue a propósito del buscador, que es una píldora hundida con borde. Panel en css/ui/desplegable.css. */
+/* Selector de localidad: tecla en relieve (esquinas --radio-control, las mismas que el buscador) con el pin en un círculo hundido.
+   Panel en css/ui/desplegable.css. */
 .ui-localidad-envoltorio { display: inline-flex; min-width: 0; }
 .ui-localidad {
   display: inline-flex;
@@ -81,7 +81,7 @@
   min-height: 44px;
   padding: 0 12px 0 5px;
   border: 1px solid var(--borde-vidrio);
-  border-radius: 12px;
+  border-radius: var(--radio-control);
   background: var(--panel);
   color: var(--tinta);
   font-size: 14px;
@@ -181,15 +181,6 @@
   font-weight: 600;
 }
 
-/* Buscador desplegable (móvil) */
-.ui-header__buscar {
-  position: sticky;
-  top: var(--alto-header);
-  z-index: calc(var(--z-header) - 1);
-  padding: 8px 12px;
-  border-width: 0 0 1px;
-}
-
 /* Menú móvil */
 .ui-menu-movil__fondo {
   position: fixed;
@@ -239,9 +230,11 @@
 /* Celular: header fino (48 px) manteniendo áreas táctiles de 44 px */
 @media (max-width: 767px) {
   /* Buscar | marca | acciones: la marca queda centrada de verdad (1fr auto 1fr), sin depender de los lados */
-  .ui-header { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; padding: 0 8px; }
+  /* overflow: clip — lo que se desliza fuera (marca, campana) nunca genera scroll horizontal; alto fijo = --alto-header */
+  .ui-header { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; padding: 0 8px; overflow: clip; }
   .ui-header__izq { display: flex; align-items: center; justify-self: start; }
-  .ui-header__marca { justify-self: center; margin: 0; font-size: 18px; }
+  .ui-header__marca { grid-column: 2; justify-self: center; margin: 0; font-size: 18px; }
+  .ui-header__acciones { grid-column: 3; }
   .ui-header__acciones { justify-self: end; margin-left: 0; gap: 0; }
   .ui-header .ui-boton { padding: 0 16px; font-size: 14px; }
 }
@@ -265,7 +258,7 @@
     bottom: 0;
     z-index: var(--z-header);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     height: var(--barra-inferior, 52px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--vidrio-header);
@@ -305,3 +298,71 @@
   /* La página no queda tapada por la barra */
   body { padding-bottom: var(--barra-inferior, 0px); }
 }
+
+/* Buscador móvil en línea: la barra entra desde la izquierda dentro del header y la lupa, la marca y la campana
+   salen hacia la derecha. Solo transform/opacity (+ visibility sin animar el layout); 220 ms ease-out. */
+.ui-header__buscador-movil { display: none; }
+@media (max-width: 767px) {
+  .ui-header__buscador-movil {
+    position: absolute;
+    box-sizing: border-box;
+    min-width: 0;
+    inset: 0 8px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-48px);
+    transition: transform 0.22s ease-out, opacity 0.22s ease-out, visibility 0s linear 0.22s;
+  }
+  .ui-header__buscador-movil .ui-buscador { flex: 1; min-width: 0; }
+  .ui-header__cancelar {
+    flex: none;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ui-header__cancelar:hover { color: var(--verde-texto); }
+
+  .ui-header__izq,
+  .ui-header__marca,
+  .ui-header__acciones {
+    transition: transform 0.22s ease-out, opacity 0.22s ease-out, visibility 0s;
+  }
+  .ui-header--buscando .ui-header__buscador-movil {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .ui-header--buscando .ui-header__izq,
+  .ui-header--buscando .ui-header__marca,
+  .ui-header--buscando .ui-header__acciones {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(48px);
+    pointer-events: none;
+    transition: transform 0.22s ease-out, opacity 0.22s ease-out, visibility 0s linear 0.22s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-header__buscador-movil,
+  .ui-header__izq,
+  .ui-header__marca,
+  .ui-header__acciones,
+  .ui-header--buscando .ui-header__izq,
+  .ui-header--buscando .ui-header__marca,
+  .ui-header--buscando .ui-header__acciones { transition: none; }
+}
+/* Misma anulación por clase (el header la lleva cuando el sistema pide menos movimiento) */
+.ui-header--sin-movimiento .ui-header__buscador-movil,
+.ui-header--sin-movimiento .ui-header__izq,
+.ui-header--sin-movimiento .ui-header__marca,
+.ui-header--sin-movimiento .ui-header__acciones { transition: none !important; }
