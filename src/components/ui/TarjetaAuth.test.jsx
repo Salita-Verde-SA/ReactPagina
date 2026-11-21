@@ -24,3 +24,14 @@ describe('TarjetaAuth', () => {
     expect(container.querySelectorAll('img.ui-auth__logo')).toHaveLength(1)
   })
 })
+
+describe('TarjetaAuth — soloLogo', () => {
+  it('muestra solo el logo centrado y mantiene el h1 para lectores de pantalla', () => {
+    const { container } = render(<TarjetaAuth soloLogo titulo="Iniciar sesión" subtitulo="Hola">x</TarjetaAuth>)
+    expect(container.querySelector('.ui-auth__cabecera--logo')).not.toBeNull()
+    const h1 = container.querySelector('h1')
+    expect(h1).toHaveTextContent('Iniciar sesión')
+    expect(h1).toHaveClass('solo-lectores')
+    expect(container.querySelector('.ui-auth__cabecera p')).toBeNull()
+  })
+})

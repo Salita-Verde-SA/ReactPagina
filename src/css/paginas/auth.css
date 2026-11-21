@@ -30,3 +30,8 @@
    verde con el mismo radio que los campos: una píldora sobre campos de esquinas rectas desentona. */
 .ui-auth .ui-campo:not(.ui-campo--flotante) { min-height: 46px; font-size: 16px; }
 .ui-auth .ui-boton--primario:not(.ui-boton--salida) { min-height: 48px; border-radius: var(--radio-control); }
+
+/* Login con solo logo: paleta centrada arriba, sin título visible */
+.ui-auth__cabecera--logo { display: grid; justify-items: center; }
+.ui-auth__cabecera--logo .ui-auth__logo { width: 72px; height: 72px; margin: 0; filter: var(--glow-logo); }
+.ui-auth__enlace--centro { justify-self: center; }

@@ -57,8 +57,8 @@ function IniciarSesion() {
 
     return (
         <TarjetaAuth
+            soloLogo
             titulo="Iniciar sesión"
-            subtitulo="¡Hola de nuevo! Te estábamos esperando."
             pie={<>¿No tenés cuenta? <Link to="/registro">Creá una</Link></>}
         >
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
@@ -80,7 +80,6 @@ function IniciarSesion() {
                     onChange={(e) => setPassword(e.target.value)}
                     error={errores.password}
                 />
-                <Link to="/recuperar-contrasena" className="ui-auth__enlace">Olvidé mi contraseña</Link>
                 <Boton variante="primario" className="ui-boton--salida" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
                     <span className="ui-boton__texto">
                         {cargando && <Spinner decorativo tamanio="sm" />}
@@ -88,6 +87,7 @@ function IniciarSesion() {
                     </span>
                     <span className="ui-boton__disco" aria-hidden="true"><Icono nombre="chevron" /></span>
                 </Boton>
+                <Link to="/recuperar-contrasena" className="ui-auth__enlace ui-auth__enlace--centro">Olvidé mi contraseña</Link>
             </form>
         </TarjetaAuth>
     );
