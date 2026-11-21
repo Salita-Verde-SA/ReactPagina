@@ -59,3 +59,10 @@ body::before {
   background: var(--halo-marco);
   pointer-events: none;
 }
+
+/* Escritorio: fondo negro liso (sin resplandor); los paneles mantienen su estilo */
+@media (min-width: 1024px) {
+  body::before {
+    display: none;
+  }
+}
