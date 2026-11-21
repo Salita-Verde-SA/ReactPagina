@@ -4,9 +4,12 @@ import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService
 import { LOCALIDADES } from '../context/LocalidadContext'
 import EventoCard from '../components/EventoCard'
 import EstadoConsulta from '../components/EstadoConsulta'
+import Boton from '../components/ui/Boton'
+import Insignia from '../components/ui/Insignia'
+import SeccionCabecera from '../components/ui/SeccionCabecera'
 import { lugaresData } from '../utils/catalogos'
-import '../css/PaginasPublicas.css'
-import '../css/PaginaLugar.css'
+import '../css/ui/pagina.css'
+import '../css/paginas/lugar.css'
 
 const EVENTOS_INICIALES = { items: [], pagina: -1, totalPaginas: 0, cargando: true, error: null }
 
@@ -90,24 +93,20 @@ function PaginaLugar() {
 
   if (cargando || error) {
     return (
-      <main className="pagina-publica">
-        <div className="pagina-publica__panel">
-          <EstadoConsulta cargando={cargando} error={error} onReintentar={() => setIntento((n) => n + 1)} textoCarga="Cargando lugar…" />
-        </div>
-      </main>
+      <div className="ui-pagina">
+        <EstadoConsulta cargando={cargando} error={error} onReintentar={() => setIntento((n) => n + 1)} textoCarga="Cargando lugar…" />
+      </div>
     )
   }
 
   if (noEncontrado || !lugar) {
     return (
-      <main className="pagina-publica">
-        <div className="pagina-publica__panel">
-          <div className="estado-consulta">
-            <p>Lugar no encontrado</p>
-            <Link to="/">Volver al inicio</Link>
-          </div>
+      <div className="ui-pagina">
+        <div className="estado-consulta">
+          <p>Lugar no encontrado</p>
+          <Boton to="/" variante="secundario">Volver al inicio</Boton>
         </div>
-      </main>
+      </div>
     )
   }
 
@@ -121,83 +120,71 @@ function PaginaLugar() {
   const hayMas = eventos.pagina + 1 < eventos.totalPaginas
 
   return (
-    <main className="pagina-publica pagina-lugar">
-      <div className="pagina-publica__panel lugar-cabecera">
-        {logo && <img className="lugar-logo" src={logo} alt={`Logo de ${lugar.nombre}`} />}
-        <div className="lugar-datos">
+    <div className="ui-pagina ui-lugar-detalle">
+      <header className="ui-lugar-detalle__cabecera">
+        {logo && <img className="ui-lugar-detalle__logo" src={logo} alt={`Logo de ${lugar.nombre}`} />}
+        <div>
           <h1>{lugar.nombre}</h1>
-          <p className="pagina-publica__sub">
-            {[tipo, localidad].filter(Boolean).join(' · ')}
-          </p>
-          {lugar.descripcion && <p className="lugar-descripcion">{lugar.descripcion}</p>}
-          <ul className="lugar-detalles">
-            {lugar.direccion && (
-              <li>
-                <i className="bi bi-geo-alt"></i> {lugar.direccion}
-              </li>
-            )}
-            {lugar.capacidad > 0 && (
-              <li>
-                <i className="bi bi-people"></i> Capacidad: {lugar.capacidad} personas
-              </li>
-            )}
-            {telefono && (
-              <li>
-                <i className="bi bi-telephone"></i>{' '}
-                <a href={`tel:${telefono.replace(/[^\d+]/g, '')}`}>{telefono}</a>
-              </li>
-            )}
-            {lugar.email?.trim() && (
-              <li>
-                <i className="bi bi-envelope"></i> <a href={`mailto:${lugar.email.trim()}`}>{lugar.email.trim()}</a>
-              </li>
-            )}
-            {lugar.sitioWeb?.trim() && (
-              <li>
-                <i className="bi bi-globe"></i>{' '}
-                <a href={lugar.sitioWeb.trim()} target="_blank" rel="noopener noreferrer">
-                  {lugar.sitioWeb.trim()}
-                </a>
-              </li>
-            )}
-          </ul>
-          {mapa && (
-            <a className="boton-publico lugar-mapa" href={mapa} target="_blank" rel="noopener noreferrer">
-              <i className="bi bi-map"></i>&nbsp;Ver en el mapa
-            </a>
-          )}
+          <p className="ui-lugar-detalle__sub">{[tipo, localidad].filter(Boolean).join(' · ')}</p>
+          {lugar.verificado && <Insignia variante="verificado">Lugar verificado</Insignia>}
         </div>
-      </div>
+      </header>
 
-      {(horarios.length > 0 || fotos.length > 0) && (
-        <div className="pagina-publica__panel lugar-extra">
-          {horarios.length > 0 && (
-            <section>
-              <h2>Horarios</h2>
-              <ul className="lugar-horarios" aria-label="Horarios">
-                {horarios.map((h) => (
-                  <li key={`${h.dia}-${h.apertura}`}>
-                    <strong>{h.dia}</strong> {h.apertura} – {h.cierre}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {fotos.length > 0 && (
-            <section>
-              <h2>Fotos</h2>
-              <div className="lugar-fotos">
-                {fotos.map((src, i) => (
-                  <img key={src} src={src} alt={`Foto ${i + 1} de ${lugar.nombre}`} />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+      {lugar.descripcion && <p className="ui-lugar-detalle__descripcion">{lugar.descripcion}</p>}
+
+      <ul className="ui-lugar-detalle__filas">
+        {lugar.direccion && <li>{lugar.direccion}</li>}
+        {lugar.capacidad > 0 && <li>Capacidad: {lugar.capacidad} personas</li>}
+        {telefono && (
+          <li>
+            <a href={`tel:${telefono.replace(/[^\d+]/g, '')}`}>{telefono}</a>
+          </li>
+        )}
+        {lugar.email?.trim() && (
+          <li>
+            <a href={`mailto:${lugar.email.trim()}`}>{lugar.email.trim()}</a>
+          </li>
+        )}
+        {lugar.sitioWeb?.trim() && (
+          <li>
+            <a href={lugar.sitioWeb.trim()} target="_blank" rel="noopener noreferrer">
+              {lugar.sitioWeb.trim()}
+            </a>
+          </li>
+        )}
+      </ul>
+      {mapa && (
+        <a className="ui-boton ui-boton--secundario ui-lugar-detalle__mapa" href={mapa} target="_blank" rel="noopener noreferrer">
+          Ver en el mapa
+        </a>
       )}
 
-      <div className="pagina-publica__panel">
-        <h2>Próximos eventos</h2>
+      {horarios.length > 0 && (
+        <section>
+          <SeccionCabecera titulo="Horarios" />
+          <ul className="ui-lugar-detalle__horarios" aria-label="Horarios">
+            {horarios.map((h) => (
+              <li key={`${h.dia}-${h.apertura}`}>
+                <strong>{h.dia}</strong> <span>{h.apertura} – {h.cierre}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {fotos.length > 0 && (
+        <section>
+          <SeccionCabecera titulo="Fotos" />
+          <div className="ui-lugar-detalle__fotos">
+            {fotos.map((src, i) => (
+              <img key={src} src={src} alt={`Foto ${i + 1} de ${lugar.nombre}`} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <SeccionCabecera titulo="Próximos eventos" />
         <EstadoConsulta
           cargando={eventos.cargando && eventos.items.length === 0}
           error={eventos.error}
@@ -206,24 +193,24 @@ function PaginaLugar() {
           onReintentar={reintentarEventos}
         />
         {eventos.items.length > 0 && (
-          <div className="grilla-eventos">
+          <div className="ui-grilla-eventos">
             {eventos.items.map((evento) => (
               <EventoCard key={evento.id} evento={evento} />
             ))}
           </div>
         )}
         {eventos.items.length > 0 && eventos.error && (
-          <p className="pagina-publica__sub" role="alert">{eventos.error}</p>
+          <p className="ui-lugar-detalle__sub" role="alert">{eventos.error}</p>
         )}
         {hayMas && eventos.items.length > 0 && (
-          <div className="paginacion-publica">
-            <button type="button" className="boton-publico boton-publico--secundario" onClick={verMas} disabled={eventos.cargando}>
+          <div className="ui-paginacion">
+            <Boton onClick={verMas} disabled={eventos.cargando}>
               Ver más
-            </button>
+            </Boton>
           </div>
         )}
-      </div>
-    </main>
+      </section>
+    </div>
   )
 }
 

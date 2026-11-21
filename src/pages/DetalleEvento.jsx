@@ -7,9 +7,16 @@ import { obtenerLugar } from '../services/lugaresService'
 import { agregar } from '../services/carritoLocal'
 import { useEventos } from '../hooks/useEventos'
 import EstadoConsulta from '../components/EstadoConsulta'
+import EventoCard from '../components/EventoCard'
+import Boton from '../components/ui/Boton'
+import Cantidad from '../components/ui/Cantidad'
+import ChipFecha from '../components/ui/ChipFecha'
+import Icono from '../components/ui/Icono'
+import SeccionCabecera from '../components/ui/SeccionCabecera'
 import { urlPortada, formatearFechaEvento } from '../utils/imagenes'
 
-import '../css/ProfileUser/VistaPrevia.css'
+import '../css/ui/pagina.css'
+import '../css/paginas/evento.css'
 
 const MAX_ENTRADAS = 10
 
@@ -40,22 +47,14 @@ function MasEventos({ evento }) {
   const otros = (datos?.contenido ?? []).filter((e) => e.id !== evento.id).slice(0, 4)
   if (otros.length === 0) return null
   return (
-    <div className="recommendedEvents">
-      <h2 className="sectionTitle">Más eventos</h2>
-      <div className="eventGrid">
+    <section className="ui-evento-detalle__mas">
+      <SeccionCabecera titulo="Más eventos" />
+      <div className="ui-grilla-eventos">
         {otros.map((otro) => (
-          <Link key={otro.id} to={`/evento/${otro.id}`} className="eventCard">
-            <div className="eventCard__imageContainer">
-              <img src={urlPortada(otro)} alt={otro.titulo} className="eventCard__image" />
-            </div>
-            <div className="eventCard__info">
-              <h4 className="eventCard__title">{otro.titulo}</h4>
-              <p className="eventCard__type">{otro.genero}</p>
-            </div>
-          </Link>
+          <EventoCard key={otro.id} evento={otro} />
         ))}
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -106,7 +105,7 @@ function DetalleEvento() {
 
   if (cargando || error) {
     return (
-      <div className="eventPageLayout">
+      <div className="ui-pagina">
         <EstadoConsulta cargando={cargando} error={error} onReintentar={reintentar} textoCarga="Cargando evento…" />
       </div>
     )
@@ -114,10 +113,10 @@ function DetalleEvento() {
 
   if (noEncontrado || !evento) {
     return (
-      <div className="eventPageLayout">
+      <div className="ui-pagina">
         <div className="estado-consulta">
           <p>Evento no encontrado</p>
-          <Link to="/">Volver al inicio</Link>
+          <Boton to="/" variante="secundario">Volver al inicio</Boton>
         </div>
       </div>
     )
@@ -129,9 +128,6 @@ function DetalleEvento() {
   const totalPrice = seleccionada ? seleccionada.precio * quantity : 0
   const mapa = urlMapa(evento, lugar)
   const nombreLugar = lugar?.nombre || evento.lugarNombre
-
-  const handleDecrement = () => setQuantity((q) => Math.max(1, q - 1))
-  const handleIncrement = () => setQuantity((q) => Math.min(MAX_ENTRADAS, q + 1))
 
   const handleShare = () => {
     navigator.clipboard
@@ -156,82 +152,76 @@ function DetalleEvento() {
   }
 
   return (
-    <div className="eventPageLayout">
-      <div className="eventDetailsHeader">
-        <div className="eventImageContainer">
-          <img src={urlPortada(evento)} alt={evento.titulo} className="eventBannerImage" />
+    <div className="ui-pagina ui-evento-detalle">
+      <div className="ui-evento-detalle__cabecera">
+        <div className="ui-evento-detalle__foto">
+          <img src={urlPortada(evento)} alt={evento.titulo} />
+          <ChipFecha fecha={evento.fechaEvento} />
         </div>
 
-        <div className="eventInfoContainer">
-          <div className="eventActionButtons">
-            <button className="actionButton" onClick={handleShare}>
-              Compartir <i className="fa-solid fa-share-nodes"></i>
-            </button>
-          </div>
-
+        <div className="ui-evento-detalle__info">
           <h1>{evento.titulo}</h1>
 
-          <div className="eventTimeInfo">
-            <p><strong>{formatearFechaEvento(evento.fechaEvento)}</strong></p>
-            {evento.horaEvento && <p><strong>Horario: {evento.horaEvento}hs</strong></p>}
-            {evento.verificacionEdad && evento.edadMinima > 0 && <p><strong>Edad mínima: +{evento.edadMinima}</strong></p>}
+          <div className="ui-evento-detalle__datos">
+            <p>{formatearFechaEvento(evento.fechaEvento)}</p>
+            {evento.horaEvento && <p>Horario: {evento.horaEvento}hs</p>}
+            {evento.verificacionEdad && evento.edadMinima > 0 && <p>Edad mínima: +{evento.edadMinima}</p>}
+            {nombreLugar && (
+              <p className="ui-evento-detalle__lugar">
+                <Icono nombre="pin" />
+                {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
+              </p>
+            )}
           </div>
 
-          {nombreLugar && (
-            <p className="eventVenue">
-              <i className="fa-solid fa-location-dot"></i>{' '}
-              {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
-            </p>
-          )}
-
-          {mapa && (
-            <a className="locationButton" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación en el mapa">
-              <i className="fa-solid fa-location-dot"></i> Ver ubicación
-            </a>
-          )}
-
-          <div className="eventDescription">
-            <p><strong>Descripción:</strong></p>
-            <p>{evento.contenido}</p>
+          <div className="ui-evento-detalle__acciones">
+            <Boton onClick={handleShare}>Compartir</Boton>
+            {mapa && (
+              <a className="ui-boton ui-boton--secundario" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación en el mapa">
+                Ver ubicación
+              </a>
+            )}
           </div>
 
-          <div className="ticketSelection">
-            <h3>Seleccione los tickets</h3>
+          {evento.contenido && (
+            <div className="ui-evento-detalle__descripcion">
+              <h2>Descripción</h2>
+              <p>{evento.contenido}</p>
+            </div>
+          )}
 
-            <div className="ticketOptions">
-              <div className="ticketTypeSelector">
-                {opciones.map((ticket) => (
-                  <button
-                    key={ticket.nombre}
-                    className={`ticketOptionButton ${tipoElegido === ticket.nombre ? 'active' : ''}`}
-                    onClick={() => setTipoElegido(ticket.nombre)}
-                  >
-                    <span className="ticketName">{ticket.nombre}</span>
-                    <span className="ticketPrice">{gratis ? 'Gratis' : formatCurrency(ticket.precio)}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="ticketQuantity">
-                <span>Cantidad:</span>
-                <div className="quantityCounter">
-                  <button className="counterButton" onClick={handleDecrement} disabled={quantity <= 1}>-</button>
-                  <span className="counterValue">{quantity}</span>
-                  <button className="counterButton" onClick={handleIncrement} disabled={quantity >= MAX_ENTRADAS}>+</button>
-                </div>
-              </div>
+          <section className="ui-entradas" aria-labelledby="titulo-entradas">
+            <h2 id="titulo-entradas">Seleccioná tus entradas</h2>
+            <div className="ui-entradas__tipos">
+              {opciones.map((ticket) => (
+                <button
+                  key={ticket.nombre}
+                  type="button"
+                  className="ui-entrada"
+                  aria-pressed={tipoElegido === ticket.nombre}
+                  onClick={() => setTipoElegido(ticket.nombre)}
+                >
+                  <span className="ui-entrada__nombre">{ticket.nombre}</span>
+                  <span className="ui-entrada__precio">{gratis ? 'Gratis' : formatCurrency(ticket.precio)}</span>
+                </button>
+              ))}
             </div>
 
-            <div className="cartActions">
-              <div className="totalPriceContainer">
-                <span className="totalLabel">Total:</span>
-                <span className="totalAmount">{gratis ? 'Gratis' : formatCurrency(totalPrice)}</span>
-              </div>
-              <button className="addToCartButton" onClick={handleAddToCart} disabled={!seleccionada}>
-                <i className="fa-solid fa-cart-shopping"></i> Agregar al carrito
+            <div className="ui-entradas__cantidad">
+              <span>Cantidad</span>
+              <Cantidad valor={quantity} min={1} max={MAX_ENTRADAS} onCambio={setQuantity} etiqueta="entradas" />
+            </div>
+
+            <div className="ui-entradas__pie">
+              <p className="ui-entradas__total">
+                <span>Total</span>
+                <strong>{gratis ? 'Gratis' : formatCurrency(totalPrice)}</strong>
+              </p>
+              <button type="button" className="ui-boton ui-boton--primario ui-boton--brillo ui-entradas__cta" onClick={handleAddToCart} disabled={!seleccionada}>
+                Agregar al carrito
               </button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 

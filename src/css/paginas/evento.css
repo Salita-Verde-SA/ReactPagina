@@ -1,0 +1,59 @@
+/* /evento/:id: foto plana, datos, tipos de entrada como filas y CTA de compra. */
+.ui-evento-detalle__cabecera { display: grid; gap: 20px; }
+.ui-evento-detalle__foto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radio-panel);
+  overflow: hidden;
+  background: var(--elevado);
+}
+.ui-evento-detalle__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-evento-detalle__info { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.ui-evento-detalle__info h1 { overflow-wrap: anywhere; }
+.ui-evento-detalle__datos { display: grid; gap: 4px; color: var(--tinta-suave); }
+.ui-evento-detalle__datos p { margin: 0; }
+.ui-evento-detalle__lugar { display: flex; align-items: center; gap: 6px; }
+.ui-evento-detalle__lugar a { color: var(--tinta); font-weight: 700; }
+.ui-evento-detalle__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-evento-detalle__descripcion { display: grid; gap: 6px; }
+.ui-evento-detalle__descripcion p { margin: 0; color: var(--tinta-suave); line-height: 1.55; max-width: 70ch; overflow-wrap: anywhere; }
+
+/* Entradas */
+.ui-entradas { display: grid; gap: 14px; padding: 16px; border-radius: var(--radio-panel); background: var(--elevado); }
+.ui-entradas__tipos { display: grid; gap: 8px; }
+.ui-entrada {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--elevado-hover);
+  color: var(--tinta);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.ui-entrada[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--panel);
+  box-shadow: var(--hundido);
+  color: var(--verde-texto);
+}
+.ui-entrada__precio { font-weight: 600; color: var(--tinta-suave); }
+.ui-entrada[aria-pressed="true"] .ui-entrada__precio { color: var(--verde-texto); }
+.ui-entradas__cantidad { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.ui-entradas__pie { display: grid; gap: 12px; }
+.ui-entradas__total { display: flex; align-items: baseline; justify-content: space-between; margin: 0; }
+.ui-entradas__total strong { font: var(--peso-titulo) 24px/1 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
+.ui-entradas__cta { width: 100%; }
+
+.ui-evento-detalle__mas { display: grid; gap: 4px; }
+
+@media (min-width: 768px) {
+  .ui-evento-detalle__cabecera { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
+  .ui-evento-detalle__foto { aspect-ratio: 1; position: sticky; top: calc(var(--alto-header) + 16px); align-self: start; }
+  .ui-entradas__cta { width: fit-content; justify-self: end; }
+}

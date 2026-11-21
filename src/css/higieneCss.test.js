@@ -6,7 +6,7 @@ import { join, relative, sep } from 'node:path'
 import { coloresLiterales, tieneRoot, tieneOutlineNulo, tieneSelectorClaro } from '../utils/higieneCss'
 
 // Crece grupo a grupo; al final pasa a todos los .css de src/ (tarea 11.1).
-const ARCHIVOS_MIGRADOS = ['tokens.css', 'base.css', 'ui/*', 'shell/*', 'paginas/inicio.css']
+const ARCHIVOS_MIGRADOS = ['tokens.css', 'base.css', 'ui/*', 'shell/*', 'paginas/*']
 // Archivos donde está permitido lo que la regla prohíbe en el resto.
 const EXENTO_COLOR = ['tokens.css']
 const EXENTO_ROOT = ['tokens.css']

@@ -1,0 +1,23 @@
+/* /lugar/:id: cabecera con logo circular, datos en filas, horarios, fotos y eventos. */
+.ui-lugar-detalle__cabecera { display: flex; align-items: center; gap: 16px; }
+.ui-lugar-detalle__cabecera > div { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.ui-lugar-detalle__logo { width: 96px; height: 96px; flex: none; border-radius: 50%; object-fit: cover; background: var(--elevado); }
+.ui-lugar-detalle__sub { margin: 0; color: var(--tinta-suave); }
+.ui-lugar-detalle__descripcion { margin: 0; max-width: 70ch; color: var(--tinta-suave); line-height: 1.55; overflow-wrap: anywhere; }
+
+.ui-lugar-detalle__filas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-lugar-detalle__filas li {
+  padding: 12px 16px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+  overflow-wrap: anywhere;
+}
+.ui-lugar-detalle__filas a { color: var(--tinta); font-weight: 700; }
+.ui-lugar-detalle__mapa { justify-self: start; }
+
+.ui-lugar-detalle__horarios { display: grid; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.ui-lugar-detalle__horarios li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--separador); }
+.ui-lugar-detalle__horarios span { color: var(--tinta-suave); }
+
+.ui-lugar-detalle__fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.ui-lugar-detalle__fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radio-foto); object-fit: cover; }

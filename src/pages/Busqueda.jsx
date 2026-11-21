@@ -6,7 +6,11 @@ import EventoCard from '../components/EventoCard'
 import EstadoConsulta from '../components/EstadoConsulta'
 import { lugaresData, todosLosGeneros } from '../utils/catalogos'
 import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda'
-import '../css/PaginasPublicas.css'
+import Boton from '../components/ui/Boton'
+import Buscador from '../components/ui/Buscador'
+import Campo from '../components/ui/Campo'
+import '../css/ui/pagina.css'
+import '../css/paginas/busqueda.css'
 
 const TAMANIO_PAGINA = 12
 const TODAS_LAS_LOCALIDADES = 'TODAS'
@@ -56,71 +60,64 @@ function Busqueda() {
   const cambia = (clave) => (evento) => aplicar({ [clave]: evento.target.value })
 
   return (
-    <main className="pagina-publica pagina-busqueda">
-      <div className="pagina-publica__panel">
-        <h1>Buscar eventos</h1>
-        <form className="filtros-busqueda" onSubmit={alEnviar} aria-label="Filtros de búsqueda">
-          <label className="filtros-busqueda__campo filtros-busqueda__campo--texto" htmlFor="filtro-q">
-            Texto
-            <input id="filtro-q" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Evento, lugar, género…" />
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-tipo">
-            Tipo de lugar
-            <select id="filtro-tipo" value={filtros.tipoLugar ?? ''} onChange={cambia('tipoLugar')}>
-              <option value="">Todos</option>
-              {lugaresData.map((lugar) => (
-                <option key={lugar.tipoLugar} value={lugar.tipoLugar}>{lugar.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-genero">
-            Género
-            <select id="filtro-genero" value={filtros.genero ?? ''} onChange={cambia('genero')}>
-              <option value="">Todos</option>
-              {generos.map((genero) => (
-                <option key={genero.id} value={genero.id}>{genero.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-localidad">
-            Localidad
-            <select id="filtro-localidad" value={localidadElegida} onChange={cambia('localidad')}>
-              <option value={TODAS_LAS_LOCALIDADES}>Todas</option>
-              {localidades.map((loc) => (
-                <option key={loc.id} value={loc.id}>{loc.nombre}</option>
-              ))}
-            </select>
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-desde">
-            Desde
-            <input id="filtro-desde" type="date" value={filtros.desde ?? ''} onChange={cambia('desde')} />
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-hasta">
-            Hasta
-            <input id="filtro-hasta" type="date" value={filtros.hasta ?? ''} onChange={cambia('hasta')} />
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-precio">
-            Precio máximo
-            <input id="filtro-precio" type="number" min="0" step="100" inputMode="numeric" value={precio} onChange={(e) => setPrecio(e.target.value)} placeholder="Sin límite" />
-          </label>
-          <label className="filtros-busqueda__campo" htmlFor="filtro-orden">
-            Ordenar por
-            <select id="filtro-orden" value={filtros.orden ?? ''} onChange={cambia('orden')}>
-              {ORDENES.map((orden) => (
-                <option key={orden.valor} value={orden.valor}>{orden.etiqueta}</option>
-              ))}
-            </select>
-          </label>
-          <div className="filtros-busqueda__acciones">
-            <button type="submit" className="boton-publico">Buscar</button>
-            <button type="button" className="boton-publico boton-publico--secundario" onClick={limpiar}>Limpiar filtros</button>
-          </div>
-        </form>
-      </div>
+    <div className="ui-pagina ui-busqueda">
+      <h1>Buscar eventos</h1>
 
-      <div className="pagina-publica__panel">
+      {/* Campo grande solo en móvil: desde 768 px manda el buscador del header (design D12) */}
+      <Buscador
+        etiqueta="Texto"
+        placeholder="Evento, lugar, género…"
+        valor={texto}
+        onCambio={setTexto}
+        onEnviar={(q) => aplicar({ q, precioMax: precio })}
+        className="ui-busqueda__buscador"
+      />
+
+      <form className="ui-busqueda__filtros ui-panel" onSubmit={alEnviar} aria-label="Filtros de búsqueda">
+        <Campo etiqueta="Tipo de lugar" as="select" value={filtros.tipoLugar ?? ''} onChange={cambia('tipoLugar')}>
+          <option value="">Todos</option>
+          {lugaresData.map((lugar) => (
+            <option key={lugar.tipoLugar} value={lugar.tipoLugar}>{lugar.label}</option>
+          ))}
+        </Campo>
+        <Campo etiqueta="Género" as="select" value={filtros.genero ?? ''} onChange={cambia('genero')}>
+          <option value="">Todos</option>
+          {generos.map((genero) => (
+            <option key={genero.id} value={genero.id}>{genero.label}</option>
+          ))}
+        </Campo>
+        <Campo etiqueta="Localidad" as="select" value={localidadElegida} onChange={cambia('localidad')}>
+          <option value={TODAS_LAS_LOCALIDADES}>Todas</option>
+          {localidades.map((loc) => (
+            <option key={loc.id} value={loc.id}>{loc.nombre}</option>
+          ))}
+        </Campo>
+        <Campo etiqueta="Desde" type="date" value={filtros.desde ?? ''} onChange={cambia('desde')} />
+        <Campo etiqueta="Hasta" type="date" value={filtros.hasta ?? ''} onChange={cambia('hasta')} />
+        <Campo
+          etiqueta="Precio máximo"
+          type="number"
+          min="0"
+          step="100"
+          inputMode="numeric"
+          value={precio}
+          onChange={(e) => setPrecio(e.target.value)}
+          placeholder="Sin límite"
+        />
+        <Campo etiqueta="Ordenar por" as="select" value={filtros.orden ?? ''} onChange={cambia('orden')}>
+          {ORDENES.map((orden) => (
+            <option key={orden.valor} value={orden.valor}>{orden.etiqueta}</option>
+          ))}
+        </Campo>
+        <div className="ui-busqueda__acciones">
+          <Boton type="submit" variante="primario">Buscar</Boton>
+          <Boton variante="secundario" onClick={limpiar}>Limpiar filtros</Boton>
+        </div>
+      </form>
+
+      <section aria-label="Resultados">
         {!cargando && !error && datos && datos.totalElementos > 0 && (
-          <p className="resumen-resultados pagina-publica__sub" aria-live="polite">
+          <p className="ui-busqueda__resumen" aria-live="polite">
             {datos.totalElementos} {datos.totalElementos === 1 ? 'resultado' : 'resultados'}
           </p>
         )}
@@ -133,24 +130,24 @@ function Busqueda() {
         />
         {!cargando && !error && eventos.length > 0 && (
           <>
-            <div className="grilla-eventos">
+            <div className="ui-grilla-eventos">
               {eventos.map((evento) => (
                 <EventoCard key={evento.id} evento={evento} />
               ))}
             </div>
-            <nav className="paginacion-publica" aria-label="Paginación de resultados">
-              <button type="button" className="boton-publico boton-publico--secundario" disabled={paginaActual <= 0} onClick={() => irAPagina(paginaActual - 1)}>
+            <nav className="ui-paginacion" aria-label="Paginación de resultados">
+              <Boton disabled={paginaActual <= 0} onClick={() => irAPagina(paginaActual - 1)}>
                 Anterior
-              </button>
+              </Boton>
               <span>Página {paginaActual + 1} de {Math.max(totalPaginas, 1)}</span>
-              <button type="button" className="boton-publico boton-publico--secundario" disabled={paginaActual + 1 >= totalPaginas} onClick={() => irAPagina(paginaActual + 1)}>
+              <Boton disabled={paginaActual + 1 >= totalPaginas} onClick={() => irAPagina(paginaActual + 1)}>
                 Siguiente
-              </button>
+              </Boton>
             </nav>
           </>
         )}
-      </div>
-    </main>
+      </section>
+    </div>
   )
 }
 

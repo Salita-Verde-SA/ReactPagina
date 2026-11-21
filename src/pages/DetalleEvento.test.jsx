@@ -176,7 +176,7 @@ describe('DetalleEvento: agregar al carrito', () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
     await userEvent.click(screen.getByRole('button', { name: /VIP/ }))
-    await userEvent.click(screen.getByRole('button', { name: '+' }))
+    await userEvent.click(screen.getByRole('button', { name: /aumentar/i }))
     await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 2 }])
     expect(showModal).toHaveBeenCalledWith(expect.stringMatching(/Agregado/), expect.stringContaining('Noche Techno'), 'success')
@@ -197,5 +197,23 @@ describe('DetalleEvento: agregar al carrito', () => {
     await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/login?redirect=/evento/abc')
     expect(leer()).toEqual([])
+  })
+})
+
+describe('DetalleEvento: presentación', () => {
+  it('muestra la fecha corta sobre la foto y los tipos de entrada como opciones con aria-pressed', async () => {
+    const { container } = renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(container.querySelector('.ui-chip-fecha')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /General/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /VIP/ })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('la cantidad se limita al mínimo 1 y no baja de ahí', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(screen.getByRole('button', { name: /disminuir/i })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: /aumentar/i }))
+    expect(screen.getByRole('button', { name: /disminuir/i })).toBeEnabled()
   })
 })

@@ -176,3 +176,19 @@ describe('PaginaLugar: próximos eventos', () => {
     expect(await screen.findByRole('link', { name: /Evento a/ })).toBeInTheDocument()
   })
 })
+
+describe('PaginaLugar: insignia de verificado', () => {
+  it('un lugar verificado muestra la insignia "Lugar verificado"', async () => {
+    obtenerLugar.mockResolvedValue(lugar({ verificado: true }))
+    renderLugar()
+    await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
+    expect(screen.getByText('Lugar verificado')).toBeInTheDocument()
+  })
+
+  it('un lugar no verificado no muestra insignia', async () => {
+    obtenerLugar.mockResolvedValue(lugar({ verificado: false }))
+    renderLugar()
+    await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
+    expect(screen.queryByText('Lugar verificado')).not.toBeInTheDocument()
+  })
+})

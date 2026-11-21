@@ -1,0 +1,37 @@
+/* Contenedor y patrones compartidos de las páginas internas dentro del panel principal. */
+.ui-pagina {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 8px;
+}
+.ui-pagina h1 {
+  margin: 0;
+  font: var(--peso-titulo) 28px/1.15 var(--fuente-texto);
+  letter-spacing: var(--tracking-titulo);
+}
+.ui-pagina h2 { margin: 0; font: var(--peso-titulo) 20px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
+
+/* Grilla de resultados (buscar, lugar, más eventos) */
+.ui-grilla-eventos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px 12px;
+}
+.ui-paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--tinta-suave);
+}
+
+@media (min-width: 768px) {
+  .ui-pagina { padding: 24px 24px 8px; }
+  .ui-grilla-eventos { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}
