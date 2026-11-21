@@ -90,9 +90,6 @@ function Registrarse() {
       const resultado = await register(datosRegistro);
 
       if (resultado.exito && resultado.usuario) {
-        const usuarioId = resultado.usuario.id;
-        console.log('Usuario registrado con ID:', usuarioId);
-
         // Si hay foto de perfil, subirla DESPUÉS del registro exitoso - DESACTIVADO
         /*
         if (formData.profilePic && usuarioId) {

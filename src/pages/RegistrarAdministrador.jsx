@@ -70,13 +70,6 @@ function RegistrarAdministrador() {
   // const { registerAdmin } = useAuth(); 
   const navigate = useNavigate();
 
-  // (Simulación de registerAdmin si no existe en el contexto)
-   const registerAdmin = async (datos) => {
-     console.log("Datos de registro (simulado):", datos);
-     await new Promise(resolve => setTimeout(resolve, 1000));
-     return { exito: true, usuario: { id: 'simulado123' } };
-   };
-
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
 
@@ -196,8 +189,6 @@ function RegistrarAdministrador() {
       if (resultado.exito && resultado.usuario) {
         const adminId = resultado.usuario.administradorId;
         const lugarId = resultado.usuario.lugarPrincipalId;
-        console.log('Admin registrado con ID:', adminId);
-        console.log('Lugar principal creado con ID:', lugarId);
 
         // SEGUNDO: Subir documentos del administrador
         const uploadTasks = [];
@@ -259,8 +250,6 @@ function RegistrarAdministrador() {
             if (!result.res.ok) {
               console.error(`Error al subir ${result.type}`);
               uploadError = true;
-            } else {
-              console.log(`✓ ${result.type} subido correctamente`);
             }
           });
 

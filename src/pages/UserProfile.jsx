@@ -62,7 +62,6 @@ function UserProfile() {
     const cargarPerfilUsuario = async () => {
       setIsLoading(true);
       setError(null);
-      console.log(`Cargando perfil para username: ${username}`);
 
       try {
         // Try to get real user data from API by username
@@ -123,7 +122,6 @@ function UserProfile() {
     if (!currentUser || !profileData) return;
 
     const action = isFollowing ? 'Dejar de seguir' : 'Seguir';
-    console.log(`${action} a ${profileData.displayName}`);
 
     try {
       const endpoint = isFollowing ? 'dejar-seguir' : 'seguir';
@@ -206,8 +204,8 @@ function UserProfile() {
         </h5>
         <div className="sidebarList">
           {profileData.favoritePlaces.length > 0 ? (
-            profileData.favoritePlaces.map((lugar, index) => (
-              <Link to={lugar.link} key={index} className="sidebarItem">
+            profileData.favoritePlaces.map((lugar) => (
+              <Link to={lugar.link} key={lugar.link} className="sidebarItem">
                 <img src={lugar.img} alt={lugar.alt} className="sidebarItem__image" />
                 <span className="sidebarItem__label">{lugar.label}</span>
               </Link>

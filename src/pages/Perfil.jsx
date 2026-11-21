@@ -224,8 +224,8 @@ function Perfil() {
           <i className="bi bi-geo-alt-fill"></i> Tus Lugares Favoritos
         </h5>
         <div className="sidebarList">
-          {favoritePlaces.map((lugar, index) => (
-            <Link to={lugar.link} key={index} className="sidebarItem">
+          {favoritePlaces.map((lugar) => (
+            <Link to={lugar.link} key={lugar.link} className="sidebarItem">
               <img src={lugar.img} alt={lugar.alt} className="sidebarItem__image" />
               <span className="sidebarItem__label">{lugar.label}</span>
             </Link>
