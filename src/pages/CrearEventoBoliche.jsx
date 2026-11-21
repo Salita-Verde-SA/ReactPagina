@@ -1,11 +1,39 @@
-import React, { useState, useContext, useEffect, useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useState, useContext, useEffect, useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
+import CabeceraPagina from '../components/ui/CabeceraPagina';
+import SeccionCabecera from '../components/ui/SeccionCabecera';
+import Campo from '../components/ui/Campo';
+import CampoArchivo from '../components/ui/CampoArchivo';
+import Switch from '../components/ui/Switch';
+import Boton from '../components/ui/Boton';
+import BotonCircular from '../components/ui/BotonCircular';
+import EstadoVacio from '../components/ui/EstadoVacio';
+import Icono from '../components/ui/Icono';
+import Spinner from '../components/ui/Spinner';
 import '../css/paginas/crearEvento.css';
 import { obtenerEvento, crearEvento, actualizarEvento, subirPortada } from '../services/eventosService';
 import { misLugares } from '../services/lugaresService';
 import { formularioVacio, tipoEntradaVacio, publicacionDesdeForm, formDesdePublicacion, generosParaTipoLugar } from '../utils/formularioEvento';
 import { urlPortada } from '../utils/imagenes';
+
+/** Fila con un interruptor: etiqueta, estado en texto y `Switch` (traduce al handleChange de checkbox). */
+function FilaSwitch({ name, etiqueta, texto, marcado, onCambio, deshabilitado }) {
+  return (
+    <div className="evento-switch">
+      <div>
+        <strong>{etiqueta}</strong>
+        <span>{texto}</span>
+      </div>
+      <Switch
+        etiqueta={etiqueta}
+        marcado={marcado}
+        disabled={deshabilitado}
+        onCambio={(valor) => onCambio({ target: { name, type: 'checkbox', checked: valor } })}
+      />
+    </div>
+  );
+}
 
 function CrearEventoBoliche() {
   const { showModal } = useContext(ModalContext);
@@ -253,271 +281,253 @@ function CrearEventoBoliche() {
 
   if (modoEdicion && cargandoEvento) {
     return (
-      <div className="crear-evento-page-container">
-        <p role="status">Cargando evento…</p>
+      <div className="ui-pagina ui-pagina--estrecha">
+        <Spinner etiqueta="Cargando evento…" mostrarEtiqueta />
       </div>
     );
   }
 
   if (modoEdicion && errorEvento) {
     return (
-      <div className="crear-evento-page-container">
-        <div className="admin-panel__header">
-          <h1><i className="fas fa-exclamation-circle"></i> Editar evento</h1>
+      <div className="ui-pagina ui-pagina--estrecha">
+        <CabeceraPagina titulo="Editar evento" />
+        <div role="alert">
+          <EstadoVacio
+            icono="alerta"
+            texto={errorEvento}
+            accion={{ texto: 'Volver al panel', to: '/vista-admin-boliche', variante: 'secundario' }}
+          />
         </div>
-        <p role="alert">{errorEvento}</p>
-        <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary">
-          <i className="fas fa-arrow-left"></i> Volver al panel
-        </Link>
       </div>
     );
   }
 
+  const cupoPorCategoria = formData.tiposEntrada.some((t) => t.cupo !== '' && parseInt(t.cupo, 10) > 0);
+
   return (
-    <div className="crear-evento-page-container">
-      <div className="admin-panel__header">
-        <h1>
-          <i className={modoEdicion ? 'fas fa-edit' : 'fas fa-plus-circle'}></i>{' '}
-          {modoEdicion ? 'Editar evento' : 'Crear Nuevo Evento'}
-        </h1>
-        <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary">
-          <i className="fas fa-arrow-left"></i> Cancelar
-        </Link>
-      </div>
+    <div className="ui-pagina ui-pagina--estrecha crear-evento">
+      <CabeceraPagina
+        titulo={modoEdicion ? 'Editar evento' : 'Crear evento'}
+        volverA="/vista-admin-boliche"
+        volverTexto="Volver al panel"
+      />
 
-      <form className="crear-evento-form" onSubmit={handleSubmit}>
-        <div className="form-grid-layout">
-          {/* Columna Izquierda */}
-          <div className="form-column">
-            
-            {/* Tarjeta: Información Básica (MODIFICADA) */}
-            <div className="form-card">
-              <h2><i className="fas fa-info-circle"></i> Información Básica</h2>
-                <div className="admin-panel__form-group">
-                <label htmlFor="titulo">Título del Evento *</label>
-                <input type="text" id="titulo" name="titulo" value={formData.titulo} onChange={handleChange} required />
-              </div>
-              <div className="admin-panel__form-group">
-                <label htmlFor="descripcion">Descripción *</label>
-                <textarea id="descripcion" name="descripcion" value={formData.descripcion} onChange={handleChange} rows="5" required></textarea>
-              </div>
+      <form className="evento-form" onSubmit={handleSubmit}>
+        <section className="evento-seccion" aria-labelledby="evento-basico">
+          <SeccionCabecera id="evento-basico" titulo="Información básica" />
+          <Campo etiqueta="Título del evento *" id="titulo" name="titulo" value={formData.titulo} onChange={handleChange} required />
+          <Campo etiqueta="Descripción *" id="descripcion" name="descripcion" as="textarea" rows="5" value={formData.descripcion} onChange={handleChange} required />
+          <Campo etiqueta="Lugar del evento *" id="idLugarSeleccionado" name="idLugarSeleccionado" as="select" value={formData.idLugarSeleccionado} onChange={handleChange} required>
+            <option value="">Seleccioná un lugar verificado...</option>
+            {lugaresDisponibles.map((lugar) => (
+              <option key={lugar.id} value={lugar.id}>
+                {lugar.nombre} ({lugar.direccion})
+              </option>
+            ))}
+          </Campo>
+          {!cargandoLugares && lugaresDisponibles.length === 0 && (
+            <p className="evento-ayuda" role="alert">
+              No tenés ningún lugar verificado todavía. Agregá tu lugar desde el panel y esperá su verificación para poder publicar eventos.
+            </p>
+          )}
+          <p className="evento-ayuda">Si no ves tu lugar, andá a «Lugares» en el panel para agregarlo y verificarlo.</p>
+          <Campo etiqueta="Fecha y hora *" id="fechaEvento" name="fechaEvento" type="datetime-local" value={formData.fechaEvento} onChange={handleChange} required />
+        </section>
 
-              {/* --- CAMPO DE LUGAR AÑADIDO --- */}
-              <div className="admin-panel__form-group">
-                <label htmlFor="idLugarSeleccionado">Lugar del Evento *</label>
-                <select id="idLugarSeleccionado" name="idLugarSeleccionado" value={formData.idLugarSeleccionado} onChange={handleChange} required>
-                    <option value="">Selecciona un lugar verificado...</option>
-                    {lugaresDisponibles.map(lugar => (
-                        <option key={lugar.id} value={lugar.id}>
-                            {lugar.nombre} ({lugar.direccion})
-                        </option>
-                    ))}
-                </select>
-                {!cargandoLugares && lugaresDisponibles.length === 0 && (
-                  <p className="form-hint" role="alert">
-                    No tenés ningún lugar verificado todavía. Agregá tu lugar desde el panel y esperá su verificación para poder publicar eventos.
-                  </p>
-                )}
-                <p className="form-hint">
-                    Si no ves tu lugar, ve a "Gestionar Lugares" para agregarlo y verificarlo.
-                </p>
-              </div>
-              {/* --- FIN CAMPO DE LUGAR --- */}
+        <section className="evento-seccion" aria-labelledby="evento-genero">
+          <SeccionCabecera id="evento-genero" titulo="Género" />
+          <Campo
+            etiqueta="Género del evento *"
+            id="tipoEvento"
+            name="tipoEvento"
+            as="select"
+            value={formData.tipoEvento}
+            onChange={handleChange}
+            required
+            disabled={!formData.idLugarSeleccionado}
+          >
+            <option value="">{formData.idLugarSeleccionado ? 'Seleccioná un género...' : 'Seleccioná primero un lugar...'}</option>
+            {(formData.idLugarSeleccionado ? generosPermitidos : []).map((g) => (
+              <option key={g.id} value={g.id}>{g.label}</option>
+            ))}
+          </Campo>
+          {lugarActual?.tipo && <p className="evento-ayuda">Géneros permitidos para: {lugarActual.tipo}</p>}
+        </section>
 
-              <div className="admin-panel__form-group">
-                <label htmlFor="fechaEvento">Fecha y Hora *</label>
-                <input type="datetime-local" id="fechaEvento" name="fechaEvento" value={formData.fechaEvento} onChange={handleChange} required />
-              </div>
-            </div>
+        <section className="evento-seccion" aria-labelledby="evento-entradas">
+          <SeccionCabecera id="evento-entradas" titulo="Entradas y acceso" />
+          <FilaSwitch
+            name="cobraEntrada"
+            etiqueta="¿Cobrar entrada?"
+            texto={formData.cobraEntrada ? 'Sí' : 'No (gratis)'}
+            marcado={formData.cobraEntrada}
+            onCambio={handleChange}
+          />
 
-            {/* Tarjeta: Género (REEMPLAZA "Categoría") */}
-            <div className="form-card">
-              <h2><i className="fas fa-music"></i> Género</h2>
-              <div className="admin-panel__form-group">
-                <label htmlFor="tipoEvento">Género del Evento *</label>
-                <select
-                  id="tipoEvento"
-                  name="tipoEvento"
-                  value={formData.tipoEvento}
-                  onChange={handleChange}
-                  required
-                  disabled={!formData.idLugarSeleccionado}
-                  title={!formData.idLugarSeleccionado ? 'Seleccione primero un lugar verificado' : ''}
-                >
-                  <option value="">
-                    {formData.idLugarSeleccionado ? 'Selecciona un género...' : 'Selecciona primero un lugar...'}
-                  </option>
-                  {(formData.idLugarSeleccionado ? generosPermitidos : []).map(g => (
-                    <option key={g.id} value={g.id}>{g.label}</option>
-                  ))}
-                </select>
-                {lugarActual?.tipo && (
-                  <p className="form-hint">Géneros permitidos para: {lugarActual.tipo}</p>
-                )}
-              </div>
-            </div>
-
-             {/* Tarjeta: Multimedia y Extras (sin cambios) */}
-            <div className="form-card">
-              <h2><i className="fas fa-image"></i> Multimedia y Extras</h2>
-                <div className="admin-panel__form-group">
-                <label htmlFor="fotoEventoInput">Foto del Evento (Poster){modoEdicion ? '' : ' *'}</label>
-                <label htmlFor="fotoEventoInput" className="file-upload-button">
-                    <i className="fas fa-upload"></i> {formData.fotoEvento ? formData.fotoEvento.name : '   Seleccionar Imagen'}
-                </label>
-                <input type="file" id="fotoEventoInput" name="fotoEvento" accept="image/*" onChange={handleChange} required={!modoEdicion} style={{ display: 'none' }}/>
-                {(formData.fotoPreview || portadaActual) && (
-                  <div className="image-preview-container">
-                    <img src={formData.fotoPreview || portadaActual} alt="Vista previa" className="image-preview" />
+          {formData.cobraEntrada && (
+            <>
+              <div className="evento-tipos">
+                <p className="ui-campo-etiqueta">Categorías de entrada *</p>
+                {formData.tiposEntrada.map((tipo, index) => (
+                  <div key={tipo.id} className="evento-tipo">
+                    <Campo etiqueta="Nombre" placeholder="Ej: VIP" value={tipo.nombre} onChange={(e) => handleTipoEntradaChange(index, 'nombre', e.target.value)} required />
+                    <Campo etiqueta="Precio (ARS)" type="number" value={tipo.precio} onChange={(e) => handleTipoEntradaChange(index, 'precio', e.target.value)} min="0.01" step="0.01" required />
+                    <Campo etiqueta="Cupo (opcional)" type="number" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" />
+                    <BotonCircular
+                      etiqueta={`Eliminar categoría ${index + 1}`}
+                      icono="papelera"
+                      tamanio="sm"
+                      onClick={() => removeTipoEntrada(index)}
+                      disabled={formData.tiposEntrada.length <= 1}
+                    />
                   </div>
-                )}
+                ))}
+                <Boton variante="secundario" onClick={addTipoEntrada}>
+                  <Icono nombre="mas" /> Añadir categoría
+                </Boton>
               </div>
-              <div className="admin-panel__form-group">
-                <label htmlFor="contactoPublico">Contacto Público (Consultas) *</label>
-                <input 
-                    type="text" id="contactoPublico" name="contactoPublico" 
-                    value={formData.contactoPublico} onChange={handleChange} 
-                    placeholder="Email o N° de WhatsApp para asistentes" required 
-                />
-              </div>
-              <div className="admin-panel__form-group inline-group">
-                <label htmlFor="esAccesible">¿Lugar accesible?</label>
-                <label className="switch">
-                    <input type="checkbox" id="esAccesible" name="esAccesible" checked={formData.esAccesible} onChange={handleChange} />
-                    <span className="slider round"></span>
-                </label>
-                <span>{formData.esAccesible ? 'Sí, es accesible' : 'No / No informado'}</span>
-              </div>
-                <hr className="card-divider"/>
-              <div className="admin-panel__form-group inline-group">
-                <label htmlFor="tieneColaboradores">¿Colaboradores?</label>
-                <label className="switch">
-                  <input type="checkbox" id="tieneColaboradores" name="tieneColaboradores" checked={formData.tieneColaboradores} onChange={handleChange} />
-                  <span className="slider round"></span>
-                </label>
-                <span>{formData.tieneColaboradores ? 'Sí' : 'No'}</span>
-              </div>
-              {formData.tieneColaboradores && (
-                <div className="admin-panel__form-group">
-                  <label htmlFor="colaboradoresTexto">Nombres:</label>
-                  <input type="text" id="colaboradoresTexto" name="colaboradoresTexto" value={formData.colaboradoresTexto} onChange={handleChange} placeholder="Ej: DJ Invitado, Marca Sponsor" />
-                </div>
-              )}
+              <Campo
+                etiqueta="Cupo total general"
+                id="entradasTotales"
+                name="entradasTotales"
+                type="number"
+                min="0"
+                placeholder="Calculado o manual"
+                value={formData.entradasTotales}
+                onChange={handleChange}
+                readOnly={cupoPorCategoria}
+              />
+              <FilaSwitch
+                name="aceptaMercadoPago"
+                etiqueta="Aceptar Mercado Pago"
+                texto={formData.aceptaMercadoPago ? 'Activado' : 'Desactivado'}
+                marcado={formData.aceptaMercadoPago}
+                onCambio={handleChange}
+              />
+              <FilaSwitch
+                name="generaQrUnico"
+                etiqueta="Generar QR único por entrada"
+                texto={formData.generaQrUnico ? 'Activado' : 'Desactivado'}
+                marcado={formData.generaQrUnico}
+                onCambio={handleChange}
+                deshabilitado={!formData.cobraEntrada}
+              />
+              <p className="evento-ayuda">Si lo activás, cada entrada vendida tiene un código QR diferente para validación.</p>
+            </>
+          )}
+
+          {!formData.cobraEntrada && (
+            <>
+              <Campo
+                etiqueta="Cupo total (opcional, 0 = ilimitado)"
+                id="entradasTotales"
+                name="entradasTotales"
+                type="number"
+                min="0"
+                placeholder="Ej: 500"
+                value={formData.entradasTotales}
+                onChange={handleChange}
+              />
+              <p className="evento-ayuda">Dejalo en 0 o vacío para «ilimitado» (por orden de llegada).</p>
+            </>
+          )}
+
+          <FilaSwitch
+            name="verificacionEdad"
+            etiqueta="¿Verificar edad?"
+            texto={formData.verificacionEdad ? 'Sí' : 'No'}
+            marcado={formData.verificacionEdad}
+            onCambio={handleChange}
+          />
+          {formData.verificacionEdad && (
+            <Campo etiqueta="Edad mínima *" id="edadMinima" name="edadMinima" type="number" min="1" placeholder="Ej: 18" value={formData.edadMinima} onChange={handleChange} required />
+          )}
+        </section>
+
+        <section className="evento-seccion" aria-labelledby="evento-multimedia">
+          <SeccionCabecera id="evento-multimedia" titulo="Imagen y contacto" />
+          <CampoArchivo
+            etiqueta={`Foto del evento (póster)${modoEdicion ? '' : ' *'}`}
+            icono="imagen"
+            textoAccion="Seleccionar imagen"
+            nombreArchivo={formData.fotoEvento ? formData.fotoEvento.name : undefined}
+            id="fotoEventoInput"
+            name="fotoEvento"
+            accept="image/*"
+            onChange={handleChange}
+            required={!modoEdicion}
+          />
+          {(formData.fotoPreview || portadaActual) && (
+            <div className="evento-vista">
+              <img src={formData.fotoPreview || portadaActual} alt="Vista previa de la portada del evento" />
             </div>
-          </div> {/* Fin Columna Izquierda */}
+          )}
+          <Campo
+            etiqueta="Contacto público (consultas) *"
+            id="contactoPublico"
+            name="contactoPublico"
+            placeholder="Email o WhatsApp para asistentes"
+            value={formData.contactoPublico}
+            onChange={handleChange}
+            required
+          />
+          <FilaSwitch
+            name="esAccesible"
+            etiqueta="¿Lugar accesible?"
+            texto={formData.esAccesible ? 'Sí, es accesible' : 'No / no informado'}
+            marcado={formData.esAccesible}
+            onCambio={handleChange}
+          />
+          <FilaSwitch
+            name="tieneColaboradores"
+            etiqueta="¿Colaboradores?"
+            texto={formData.tieneColaboradores ? 'Sí' : 'No'}
+            marcado={formData.tieneColaboradores}
+            onCambio={handleChange}
+          />
+          {formData.tieneColaboradores && (
+            <Campo
+              etiqueta="Nombres de los colaboradores"
+              id="colaboradoresTexto"
+              name="colaboradoresTexto"
+              placeholder="Ej: DJ invitado, marca sponsor"
+              value={formData.colaboradoresTexto}
+              onChange={handleChange}
+            />
+          )}
+        </section>
 
-          {/* Columna Derecha */}
-          <div className="form-column">
-            {/* Tarjeta: Entradas y Acceso (MODIFICADA) */}
-            <div className="form-card">
-              <h2><i className="fas fa-ticket-alt"></i> Entradas y Acceso</h2>
-              {/* Checkbox "Cobrar Entrada" (sin cambios) */}
-              <div className="admin-panel__form-group inline-group">
-                <label htmlFor="cobraEntrada">¿Cobrar Entrada?</label>
-                <label className="switch">
-                  <input type="checkbox" id="cobraEntrada" name="cobraEntrada" checked={formData.cobraEntrada} onChange={handleChange} />
-                  <span className="slider round"></span>
-                </label>
-                <span>{formData.cobraEntrada ? 'Sí' : 'No (Gratis)'}</span>
-              </div>
+        <section className="evento-seccion" aria-labelledby="evento-lugar">
+          <SeccionCabecera id="evento-lugar" titulo="Datos del lugar" />
+          <Campo
+            etiqueta="Capacidad máxima habilitada *"
+            id="capacidadMaximaHabilitada"
+            name="capacidadMaximaHabilitada"
+            type="number"
+            min="1"
+            placeholder="Capacidad legal del lugar"
+            value={formData.capacidadMaximaHabilitada}
+            onChange={handleChange}
+            required
+          />
+          <p className="evento-ayuda">El cupo total de entradas no puede superar este número.</p>
+          <Campo
+            etiqueta="Link de Google Maps (opcional)"
+            id="linkUbicacion"
+            name="linkUbicacion"
+            placeholder="https://maps.app.goo.gl/..."
+            value={formData.linkUbicacion}
+            onChange={handleChange}
+          />
+        </section>
 
-              {/* Lógica de Entradas Pagas (sin cambios) */}
-               {formData.cobraEntrada && (
-                 <div className="tipos-entrada-section">
-                   <label className="tipos-entrada-label">Categorías de Entrada *</label>
-                   {formData.tiposEntrada.map((tipo, index) => (
-                     <div key={tipo.id} className="tipo-entrada-item">
-                       <input type="text" placeholder="Nombre (Ej: VIP)" value={tipo.nombre} onChange={(e) => handleTipoEntradaChange(index, 'nombre', e.target.value)} required />
-                       <input type="number" placeholder="Precio (ARS)" value={tipo.precio} onChange={(e) => handleTipoEntradaChange(index, 'precio', e.target.value)} min="0.01" step="0.01" required />
-                       <input type="number" placeholder="Cupo (Opc.)" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" /> 
-                       <button type="button" className="remove-tipo-btn" onClick={() => removeTipoEntrada(index)} disabled={formData.tiposEntrada.length <= 1} title="Eliminar categoría"> <i className="fas fa-trash-alt"></i> </button>
-                     </div>
-                   ))}
-                   <button type="button" className="add-tipo-btn" onClick={addTipoEntrada}> <i className="fas fa-plus"></i> Añadir Categoría </button>
-                   <hr className="card-divider"/>
-                   <div className="admin-panel__form-group">
-                       <label htmlFor="entradasTotales"> Cupo Total General </label>
-                       <input type="number" id="entradasTotales" name="entradasTotales" value={formData.entradasTotales} onChange={handleChange} min="0" placeholder="Calculado o Manual"
-                           readOnly={formData.tiposEntrada.some(t => t.cupo !== '' && parseInt(t.cupo, 10) > 0)}
-                           title={formData.tiposEntrada.some(t => t.cupo !== '' && parseInt(t.cupo, 10) > 0) ? "Calculado de categorías" : "Ingrese cupo total"} />
-                   </div>
-                   <div className="admin-panel__form-group inline-group">
-                       <label htmlFor="aceptaMercadoPago">Aceptar Mercado Pago:</label>
-                       <label className="switch"> <input type="checkbox" id="aceptaMercadoPago" name="aceptaMercadoPago" checked={formData.aceptaMercadoPago} onChange={handleChange} /> <span className="slider round"></span> </label>
-                       <span>{formData.aceptaMercadoPago ? 'Activado' : 'Desactivado'}</span>
-                   </div>
-                   <hr className="card-divider"/>
-                   <div className="admin-panel__form-group inline-group">
-                       <label htmlFor="generaQrUnico">Generar QR único por entrada:</label>
-                       <label className="switch">
-                           <input type="checkbox" id="generaQrUnico" name="generaQrUnico" checked={formData.generaQrUnico} onChange={handleChange} disabled={!formData.cobraEntrada} />
-                           <span className="slider round"></span>
-                       </label>
-                       <span>{formData.generaQrUnico ? 'Activado' : 'Desactivado'}</span>
-                   </div>
-                    <p className="form-hint" style={{ marginTop: '-10px', marginBottom: '15px' }}>
-                        Si activas esto, cada entrada vendida tendrá un código QR diferente para validación.
-                    </p>
-                 </div>
-               )}
-
-              {/* Lógica de Entradas Gratis (sin cambios) */}
-               {!formData.cobraEntrada && (
-                   <div className="admin-panel__form-group">
-                       <label htmlFor="entradasTotales">Cupo Total (Opcional, 0 = ilimitado)</label>
-                       <input type="number" id="entradasTotales" name="entradasTotales" value={formData.entradasTotales} onChange={handleChange} min="0" placeholder="Ej: 500" />
-                        <p className="form-hint">Dejar en 0 o vacío para "ilimitado" (por orden de llegada).</p>
-                   </div>
-               )}
-
-              <hr className="card-divider"/>
-              {/* Verificación de Edad (sin cambios) */}
-              <div className="admin-panel__form-group inline-group">
-                <label htmlFor="verificacionEdad">¿Verificar Edad?</label>
-                <label className="switch"> <input type="checkbox" id="verificacionEdad" name="verificacionEdad" checked={formData.verificacionEdad} onChange={handleChange} /> <span className="slider round"></span> </label>
-                <span>{formData.verificacionEdad ? 'Sí' : 'No'}</span>
-              </div>
-              {formData.verificacionEdad && (
-                <div className="admin-panel__form-group">
-                  <label htmlFor="edadMinima">Edad Mínima *</label>
-                  <input type="number" id="edadMinima" name="edadMinima" value={formData.edadMinima} onChange={handleChange} min="1" placeholder="Ej: 18" required={formData.verificacionEdad} />
-                </div>
-              )}
-            </div> 
-
-            {/* --- TARJETA DE VERIFICACIÓN ELIMINADA --- */}
-            {/* Ya no es necesario, se valida al crear el lugar */}
-
-             {/* Tarjeta: Datos del Lugar (MODIFICADA) */}
-             <div className="form-card">
-                 <h2><i className="fas fa-shield-alt"></i> Datos del Lugar</h2>
-                 <div className="admin-panel__form-group">
-                   <label htmlFor="capacidadMaximaHabilitada">Capacidad Máxima Habilitada *</label>
-                   <input 
-                       type="number" id="capacidadMaximaHabilitada" name="capacidadMaximaHabilitada" 
-                       value={formData.capacidadMaximaHabilitada} onChange={handleChange} 
-                       placeholder="Capacidad legal del lugar" min="1" required 
-                   />
-                    <p className="form-hint">
-                        El cupo total de entradas no podrá superar este número.
-                    </p>
-                 </div>
-                 <div className="admin-panel__form-group">
-                   <label htmlFor="linkUbicacion">Link Google Maps (Opcional)</label>
-                   <input 
-                       type="text" id="linkUbicacion" name="linkUbicacion" 
-                       value={formData.linkUbicacion} onChange={handleChange} 
-                       placeholder="https://maps.app.goo.gl/..." 
-                   />
-                 </div>
-             </div>
-          </div> {/* Fin Columna Derecha */}
-        </div> {/* Fin del form-grid-layout */}
-
-        {/* --- Acciones (sin cambios) --- */}
-        <div className="admin-panel__form-actions">
-           <button type="submit" className="admin-panel__btn admin-panel__btn--primary" disabled={guardando}> <i className="fas fa-save"></i> {modoEdicion ? 'Guardar cambios' : 'Crear Evento'} </button>
-           <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary"> <i className="fas fa-times"></i> Cancelar </Link>
+        <div className="evento-acciones">
+          <Boton variante="primario" type="submit" disabled={guardando} aria-busy={guardando || undefined}>
+            {guardando ? <Spinner decorativo tamanio="sm" /> : <Icono nombre="guardar" />} {modoEdicion ? 'Guardar cambios' : 'Crear evento'}
+          </Boton>
+          <Boton variante="secundario" to="/vista-admin-boliche">
+            Cancelar
+          </Boton>
         </div>
       </form>
     </div>

@@ -45,7 +45,7 @@ function renderPanel() {
 const lugaresSeccion = () => within(document.getElementById('section-places'))
 
 async function irA(user, nombre) {
-  await user.click(screen.getByRole('link', { name: nombre }))
+  await user.click(screen.getByRole('tab', { name: nombre }))
 }
 
 let promptSpy
@@ -65,7 +65,7 @@ describe('VistaAdminBoliche: eventos', () => {
   it('lista los eventos de /publicaciones/mias, sin datos fijos', async () => {
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Eventos/)
+    await irA(user, 'Eventos')
     expect(await screen.findByText('Noche Techno')).toBeInTheDocument()
     expect(screen.getByText('Fiesta Cachengue')).toBeInTheDocument()
     expect(screen.queryByText('Fiesta Electrónica')).not.toBeInTheDocument()
@@ -76,7 +76,7 @@ describe('VistaAdminBoliche: eventos', () => {
   it('cada evento tiene un enlace Editar hacia /editar-evento/:id', async () => {
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Eventos/)
+    await irA(user, 'Eventos')
     await screen.findByText('Noche Techno')
     const editar = screen.getAllByRole('link', { name: /Editar/ })
     expect(editar.map((a) => a.getAttribute('href'))).toEqual(['/editar-evento/e1', '/editar-evento/e2'])
@@ -85,7 +85,7 @@ describe('VistaAdminBoliche: eventos', () => {
   it('borrar pide confirmación por modal y al confirmar llama DELETE y quita el evento', async () => {
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Eventos/)
+    await irA(user, 'Eventos')
     await screen.findByText('Noche Techno')
     await user.click(screen.getAllByRole('button', { name: /Eliminar/ })[0])
 
@@ -105,7 +105,7 @@ describe('VistaAdminBoliche: eventos', () => {
     eliminarEvento.mockRejectedValue(new Error('No sos el dueño'))
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Eventos/)
+    await irA(user, 'Eventos')
     await screen.findByText('Noche Techno')
     await user.click(screen.getAllByRole('button', { name: /Eliminar/ })[0])
     await showModal.mock.calls.at(-1)[3]()
@@ -117,8 +117,8 @@ describe('VistaAdminBoliche: eventos', () => {
     misEventos.mockResolvedValue(pagina([]))
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Eventos/)
-    expect(await screen.findByText(/No tienes eventos/)).toBeInTheDocument()
+    await irA(user, 'Eventos')
+    expect(await screen.findByText(/No tenés eventos/)).toBeInTheDocument()
   })
 })
 
@@ -126,7 +126,7 @@ describe('VistaAdminBoliche: lugares', () => {
   it('lista los lugares de /lugares/mios con su estado', async () => {
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Lugares/)
+    await irA(user, 'Lugares')
     expect(await lugaresSeccion().findByRole('heading', { name: 'Club Uno', level: 3 })).toBeInTheDocument()
     expect(lugaresSeccion().getByRole('heading', { name: 'Salón Pendiente', level: 3 })).toBeInTheDocument()
     expect(lugaresSeccion().getByText('Verificado')).toBeInTheDocument()
@@ -134,11 +134,11 @@ describe('VistaAdminBoliche: lugares', () => {
   })
 
   async function completarAltaLugar(user, { localidad } = {}) {
-    await irA(user, /Gestionar Lugares/)
+    await irA(user, 'Lugares')
     await lugaresSeccion().findByRole('heading', { name: 'Club Uno', level: 3 })
-    await user.type(screen.getByLabelText(/Nombre del Lugar/), 'Bar Nuevo')
-    await user.type(screen.getByLabelText(/Dirección Completa/), 'Calle Falsa 123')
-    await user.selectOptions(screen.getByLabelText(/Tipo de Lugar/), 'BAR')
+    await user.type(screen.getByLabelText(/Nombre del lugar/), 'Bar Nuevo')
+    await user.type(screen.getByLabelText(/Dirección completa/), 'Calle Falsa 123')
+    await user.selectOptions(screen.getByLabelText(/Tipo de lugar/), 'BAR')
     if (localidad) await user.selectOptions(screen.getByLabelText(/Localidad/), localidad)
     const archivo = new File(['x'], 'boleta.pdf', { type: 'application/pdf' })
     await user.upload(document.getElementById('lugar-comprobante-input'), archivo)
@@ -148,7 +148,7 @@ describe('VistaAdminBoliche: lugares', () => {
   it('el selector de localidad arranca en la del usuario', async () => {
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Gestionar Lugares/)
+    await irA(user, 'Lugares')
     expect(screen.getByLabelText(/Localidad/)).toHaveValue('LUJAN_DE_CUYO')
   })
 
@@ -191,12 +191,63 @@ describe('VistaAdminBoliche: escaneo QR', () => {
   it('muestra Próximamente con el botón deshabilitado y nunca llama prompt()', async () => {
     const user = userEvent.setup()
     renderPanel()
-    await irA(user, /Escanear Entradas/)
+    await irA(user, 'Escanear entradas')
     expect(screen.getByText('Próximamente: validación de entradas con QR')).toBeInTheDocument()
     const seccion = document.getElementById('section-scan')
     const boton = within(seccion).getByRole('button')
     expect(boton).toBeDisabled()
     await user.click(boton)
     expect(promptSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('VistaAdminBoliche: sistema de diseño', () => {
+  it('tiene un único h1, la acción "Crear evento" y las secciones como pestañas', async () => {
+    renderPanel()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Club Uno' })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: /Crear evento/ })).toHaveAttribute('href', '/crear-evento-boliche')
+    expect(screen.getByRole('tab', { name: 'Estadísticas' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('las estadísticas se eligen con un Segmentado General | lugares verificados', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    const tabs = await screen.findByRole('tablist', { name: 'Estadísticas por lugar' })
+    expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual(['General', 'Club Uno'])
+    await user.click(within(tabs).getByRole('tab', { name: 'Club Uno' }))
+    expect(within(tabs).getByRole('tab', { name: 'Club Uno' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('cada métrica es una tarjeta con su etiqueta y valor', async () => {
+    renderPanel()
+    await screen.findByRole('tablist', { name: 'Estadísticas por lugar' })
+    const tarjetas = [...document.querySelectorAll('.gerente-metrica')]
+    expect(tarjetas.map((t) => t.querySelector('.gerente-metrica__etiqueta').textContent)).toEqual([
+      'Eventos', 'Entradas ofrecidas', 'Lugares verificados',
+    ])
+    expect(document.querySelector('i[class*="fa"]')).toBeNull()
+  })
+
+  it('los eventos son filas con editar y eliminar con nombre accesible y foto con alt', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await irA(user, 'Eventos')
+    await screen.findByText('Noche Techno')
+    expect(screen.getByRole('link', { name: 'Editar Noche Techno' })).toHaveAttribute('href', '/editar-evento/e1')
+    expect(screen.getByRole('button', { name: 'Eliminar Noche Techno' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Noche Techno' })).toBeInTheDocument()
+  })
+
+  it('con 3 o más lugares verificados el Segmentado se desplaza horizontalmente', async () => {
+    misLugares.mockResolvedValue([
+      ...lugares,
+      { id: 'l3', nombre: 'Bar Tres', direccion: 'x', tipo: 'BAR', verificado: true },
+      { id: 'l4', nombre: 'Bar Cuatro', direccion: 'y', tipo: 'BAR', verificado: true },
+    ])
+    renderPanel()
+    const tabs = await screen.findByRole('tablist', { name: 'Estadísticas por lugar' })
+    await waitFor(() => expect(within(tabs).getAllByRole('tab')).toHaveLength(4))
+    expect(tabs).toHaveClass('ui-segmentado')
   })
 })

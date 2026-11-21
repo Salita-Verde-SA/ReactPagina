@@ -75,13 +75,13 @@ describe('CrearEventoBoliche: lugares', () => {
 describe('CrearEventoBoliche: modo creación', () => {
   async function completarFormulario(user, { conPortada = true } = {}) {
     await screen.findByRole('option', { name: /Club Uno/ })
-    await user.type(screen.getByLabelText(/Título del Evento/), 'Fiesta Nueva')
+    await user.type(screen.getByLabelText(/Título del evento/), 'Fiesta Nueva')
     await user.type(screen.getByLabelText(/Descripción/), 'Descripción del evento')
-    await user.selectOptions(screen.getByLabelText(/Lugar del Evento/), 'l1')
-    fireEvent.change(screen.getByLabelText(/Fecha y Hora/), { target: { value: '2026-12-10T23:30' } })
-    await user.selectOptions(screen.getByLabelText(/Género del Evento/), 'techno')
-    await user.type(screen.getByLabelText(/Contacto Público/), 'info@club.com')
-    await user.type(screen.getByLabelText(/Capacidad Máxima/), '500')
+    await user.selectOptions(screen.getByLabelText(/Lugar del evento/), 'l1')
+    fireEvent.change(screen.getByLabelText(/Fecha y hora/), { target: { value: '2026-12-10T23:30' } })
+    await user.selectOptions(screen.getByLabelText(/Género del evento/), 'techno')
+    await user.type(screen.getByLabelText(/Contacto público/), 'info@club.com')
+    await user.type(screen.getByLabelText(/Capacidad máxima/), '500')
     if (conPortada) {
       const archivo = new File(['x'], 'poster.png', { type: 'image/png' })
       await user.upload(document.getElementById('fotoEventoInput'), archivo)
@@ -90,8 +90,8 @@ describe('CrearEventoBoliche: modo creación', () => {
 
   it('muestra el título de creación y el botón Crear Evento', async () => {
     renderPagina()
-    expect(await screen.findByRole('heading', { name: /Crear Nuevo Evento/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Crear Evento/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Crear evento/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Crear evento/ })).toBeInTheDocument()
     expect(obtenerEvento).not.toHaveBeenCalled()
   })
 
@@ -144,8 +144,8 @@ describe('CrearEventoBoliche: modo edición', () => {
     expect(screen.getByDisplayValue('General')).toBeInTheDocument()
     expect(screen.getByDisplayValue('VIP')).toBeInTheDocument()
     expect(screen.getByDisplayValue('4000')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Lugar del Evento/)).toHaveValue('l1')
-    expect(screen.getByLabelText(/Género del Evento/)).toHaveValue('techno')
+    expect(screen.getByLabelText(/Lugar del evento/)).toHaveValue('l1')
+    expect(screen.getByLabelText(/Género del evento/)).toHaveValue('techno')
     expect(screen.getByRole('button', { name: /Guardar cambios/ })).toBeInTheDocument()
   })
 
@@ -188,7 +188,46 @@ describe('CrearEventoBoliche: modo edición', () => {
     renderPagina('/editar-evento/zzz')
     expect(await screen.findByText(/Evento no encontrado/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /panel/i })).toHaveAttribute('href', '/vista-admin-boliche')
-    expect(screen.queryByLabelText(/Título del Evento/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Título del evento/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Guardar cambios/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('CrearEventoBoliche: sistema de diseño', () => {
+  it('tiene un único h1, secciones h2 y un único botón primario', async () => {
+    renderPagina()
+    await screen.findByRole('option', { name: /Club Uno/ })
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    for (const nombre of ['Información básica', 'Género', 'Entradas y acceso', 'Imagen y contacto', 'Datos del lugar']) {
+      expect(screen.getByRole('heading', { level: 2, name: nombre })).toBeInTheDocument()
+    }
+    expect(document.querySelectorAll('form .ui-boton--primario')).toHaveLength(1)
+  })
+
+  it('los valores booleanos usan interruptores con nombre accesible', async () => {
+    renderPagina()
+    await screen.findByRole('option', { name: /Club Uno/ })
+    const cobrar = screen.getByRole('switch', { name: '¿Cobrar entrada?' })
+    expect(cobrar).toHaveAttribute('aria-checked', 'false')
+    await userEvent.click(cobrar)
+    expect(screen.getByRole('switch', { name: '¿Cobrar entrada?' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'Aceptar Mercado Pago' })).toBeInTheDocument()
+  })
+
+  it('al cobrar entrada se pueden añadir y quitar categorías con botones nombrados', async () => {
+    renderPagina()
+    await screen.findByRole('option', { name: /Club Uno/ })
+    await userEvent.click(screen.getByRole('switch', { name: '¿Cobrar entrada?' }))
+    expect(screen.getByRole('button', { name: 'Eliminar categoría 1' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: /Añadir categoría/ }))
+    expect(screen.getAllByRole('button', { name: /Eliminar categoría/ })).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar categoría 2' }))
+    expect(screen.getAllByRole('button', { name: /Eliminar categoría/ })).toHaveLength(1)
+  })
+
+  it('en edición muestra la portada actual con texto alternativo', async () => {
+    obtenerEvento.mockResolvedValue({ ...evento, imagenPortada: '/img/Generos/TECHNO.jpg' })
+    renderPagina('/editar-evento/abc')
+    expect(await screen.findByRole('img', { name: /Vista previa de la portada/ })).toBeInTheDocument()
   })
 })
