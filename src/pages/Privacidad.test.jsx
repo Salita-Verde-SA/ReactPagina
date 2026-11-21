@@ -169,3 +169,42 @@ describe('Privacidad', () => {
     expect(await screen.findByRole('switch', { name: 'Cuenta privada' })).toBeInTheDocument()
   })
 })
+
+describe('Estado de actividad', () => {
+  it('ofrece "Mostrar mi estado de actividad" activado por defecto con la explicación de la reciprocidad', async () => {
+    UserService.privacidad.mockResolvedValue(privacidad({ mostrarEstadoActividad: true }))
+    renderPagina()
+    const interruptor = await screen.findByRole('switch', { name: 'Mostrar mi estado de actividad' })
+    expect(interruptor).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText(/Si lo desactivás, tampoco ves el de los demás/)).toBeInTheDocument()
+    expect(screen.getByText(/Solo lo ven tus amigos/)).toBeInTheDocument()
+  })
+
+  it('apagarlo se guarda al instante con solo ese campo', async () => {
+    UserService.privacidad.mockResolvedValue(privacidad({ mostrarEstadoActividad: true }))
+    UserService.cambiarPrivacidad.mockResolvedValue(privacidad({ mostrarEstadoActividad: false }))
+    renderPagina()
+
+    await userEvent.click(await screen.findByRole('switch', { name: 'Mostrar mi estado de actividad' }))
+
+    await waitFor(() => expect(UserService.cambiarPrivacidad).toHaveBeenCalledWith({ mostrarEstadoActividad: false }))
+    expect(screen.getByRole('switch', { name: 'Mostrar mi estado de actividad' })).toHaveAttribute('aria-checked', 'false')
+    expect(await screen.findByText('Guardado')).toBeInTheDocument()
+  })
+
+  it('si falla vuelve a mostrarse activado y avisa', async () => {
+    UserService.privacidad.mockResolvedValue(privacidad({ mostrarEstadoActividad: true }))
+    UserService.cambiarPrivacidad.mockRejectedValue(Object.assign(new Error('No se pudo guardar'), { status: 500 }))
+    renderPagina()
+
+    await userEvent.click(await screen.findByRole('switch', { name: 'Mostrar mi estado de actividad' }))
+
+    expect(await screen.findByText(/servidor|No se pudo guardar/)).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Mostrar mi estado de actividad' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('un servidor viejo sin el campo se trata como activado', async () => {
+    renderPagina()
+    expect(await screen.findByRole('switch', { name: 'Mostrar mi estado de actividad' })).toHaveAttribute('aria-checked', 'true')
+  })
+})

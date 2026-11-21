@@ -18,6 +18,7 @@ function CabeceraPerfil({
   username,
   foto,
   esGerente = false,
+  estado,
   estadisticas,
   hrefSeguidores,
   hrefSeguidos,
@@ -26,7 +27,7 @@ function CabeceraPerfil({
   onCompartir,
   onCambiarFoto,
 }) {
-  const avatar = <Avatar src={foto} nombre={nombre} tamanio="lg" />
+  const avatar = <Avatar src={foto} nombre={nombre} tamanio="lg" estado={estado} />
   const valor = (dato) => (estadisticas.cargando ? '…' : dato)
 
   return (

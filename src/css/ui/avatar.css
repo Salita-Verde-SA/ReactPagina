@@ -50,3 +50,36 @@ a.ui-fila-usuario__id:hover .ui-fila-usuario__textos strong { text-decoration: u
 .ui-fila-usuario__textos span { color: var(--tinta-suave); font-size: 13px; }
 .ui-fila-usuario__accion { flex: none; display: flex; gap: 8px; }
 .ui-seguir { min-width: 112px; }
+
+/* ---------- Estado de actividad (punto en línea / píldora de inactividad) ---------- */
+.ui-avatar-estado { --anillo-estado: var(--panel); position: relative; display: inline-flex; flex: none; }
+.ui-fila-usuario .ui-avatar-estado,
+.notificacion .ui-avatar-estado,
+.privacidad-opcion .ui-avatar-estado { --anillo-estado: var(--elevado); }
+.ui-avatar__estado { position: absolute; right: 0; bottom: 0; box-sizing: border-box; }
+.ui-avatar__estado--en-linea {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--verde-texto); /* el verde de marca no llega a 3:1 sobre blanco en el tema claro */
+  border: 2px solid var(--anillo-estado);
+}
+.ui-avatar-estado--xs .ui-avatar__estado--en-linea { width: 9px; height: 9px; border-width: 1.5px; }
+.ui-avatar-estado--sm .ui-avatar__estado--en-linea { width: 11px; height: 11px; }
+.ui-avatar-estado--lg .ui-avatar__estado--en-linea { width: 20px; height: 20px; border-width: 3px; right: 4px; bottom: 4px; }
+.ui-avatar-estado--xl .ui-avatar__estado--en-linea { width: 26px; height: 26px; border-width: 3px; right: 6px; bottom: 6px; }
+.ui-avatar__estado--inactivo {
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: var(--radio-pildora);
+  background: var(--elevado-hover);
+  border: 1.5px solid var(--anillo-estado);
+  color: var(--tinta);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  right: -4px;
+}
+.ui-avatar-estado--lg .ui-avatar__estado--inactivo { right: 0; bottom: 2px; }
+.ui-avatar-estado--xl .ui-avatar__estado--inactivo { right: 2px; bottom: 4px; }

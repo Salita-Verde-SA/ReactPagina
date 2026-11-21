@@ -247,6 +247,7 @@ function Perfil() {
   return (
     <div className="ui-pagina perfil">
       <CabeceraPerfil
+        estado={{ enLinea: true }}
         nombre={nombreCompleto}
         foto={profilePic}
         esGerente={mostrarBadgeAdmin}

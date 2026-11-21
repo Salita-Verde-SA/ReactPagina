@@ -7,10 +7,10 @@ import Icono from './Icono'
  * Con `to` el bloque de identidad es un único enlace al perfil; la acción queda fuera del enlace.
  * La página decide qué va en la ranura: así `red-social-privacidad` conecta solicitudes sin rehacer la presentación.
  */
-function FilaUsuario({ nombre, username, foto, to, accion, privada = false, className = '' }) {
+function FilaUsuario({ nombre, username, foto, to, accion, privada = false, estado, className = '' }) {
   const identidad = (
     <>
-      <Avatar src={foto} nombre={nombre} tamanio="md" />
+      <Avatar src={foto} nombre={nombre} tamanio="md" estado={estado} />
       <span className="ui-fila-usuario__textos">
         <strong>{nombre}</strong>
         {username && (

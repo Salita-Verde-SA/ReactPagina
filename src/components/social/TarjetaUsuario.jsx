@@ -13,6 +13,7 @@ function TarjetaUsuario({ usuario, accion, to, className = '' }) {
       foto={urlFotoUsuario(usuario)}
       to={to ?? `/perfil/${usuario.username}`}
       privada={usuario.privada}
+      estado={usuario.estadoActividad}
       accion={accion}
       className={className}
     />

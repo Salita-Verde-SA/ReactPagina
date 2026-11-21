@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 
 ROUTES = ["/", "/login", "/registro", "/registro-administrador", "/carrito", "/perfil",
           "/configuracion", "/calendario", "/favoritos", "/vista-previa", "/amigos",
-          "/notificaciones", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
+          "/notificaciones", "/solicitudes", "/configuracion/privacidad", "/configuracion/privacidad/personas", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
           "/quienes-somos", "/politica-privacidad", "/404", "/buscar?q=techno", "/evento/{evento}",
           "/lugar/{lugar}", "/vista-administrador", "/login-admin", "/editar-perfil",
           "/cambiar-contrasena", "/eliminar-cuenta", "/historial-compras", "/editar-formas-pago",

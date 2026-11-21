@@ -124,6 +124,23 @@ function Privacidad() {
         </div>
       </section>
 
+      <section className="ajustes-grupo" aria-labelledby="priv-estado">
+        <SeccionCabecera id="priv-estado" titulo="Estado de actividad" />
+        <div className="privacidad-fila">
+          <div className="privacidad-fila__texto">
+            <strong>Mostrar mi estado de actividad</strong>
+            <span>
+              Solo lo ven tus amigos (personas que seguís y te siguen). Si lo desactivás, tampoco ves el de los demás.
+            </span>
+          </div>
+          <Switch
+            marcado={datos.mostrarEstadoActividad !== false}
+            etiqueta="Mostrar mi estado de actividad"
+            onCambio={(valor) => guardar({ mostrarEstadoActividad: valor }, { mostrarEstadoActividad: valor })}
+          />
+        </div>
+      </section>
+
       <section className="ajustes-grupo" aria-labelledby="priv-actividad">
         <SeccionCabecera id="priv-actividad" titulo="Tu actividad" subtitulo="Los lugares y eventos a los que vas a ir." />
         <div role="radiogroup" aria-label="¿Quién puede ver a dónde voy?" className="privacidad-opciones">

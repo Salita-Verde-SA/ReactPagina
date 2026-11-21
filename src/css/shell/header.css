@@ -130,8 +130,10 @@
   border-radius: 50%;
   background: var(--elevado);
   cursor: pointer;
-  overflow: hidden;
+  position: relative;
 }
+.ui-header__avatar .ui-avatar { overflow: hidden; }
+.ui-header__avatar .ui-avatar__estado--en-linea { --anillo-estado: var(--marco); width: 13px; height: 13px; right: -5px; bottom: -5px; }
 .ui-avatar { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .ui-avatar--vacio { background: var(--elevado-hover); }
 

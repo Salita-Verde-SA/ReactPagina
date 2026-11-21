@@ -83,6 +83,9 @@ function HeaderAcciones({
             onClick={onAlternarMenu}
           >
             <Avatar foto={foto} />
+            {/* Presencia propia: mientras haya sesión, siempre en línea */}
+            <span className="ui-avatar__estado ui-avatar__estado--en-linea" aria-hidden="true" />
+            <span className="solo-lectores">En línea</span>
           </button>
           {!movil && menuAbierto && (
             <MenuUsuario

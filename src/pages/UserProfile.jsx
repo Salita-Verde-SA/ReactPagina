@@ -115,6 +115,7 @@ function UserProfile() {
         username={perfil.username}
         foto={foto}
         esGerente={esGerente(perfil)}
+        estado={perfil.estadoActividad}
         estadisticas={{
           seguidores: (perfil.cantidadSeguidores + delta).toLocaleString(),
           seguidos: perfil.cantidadSeguidos,
