@@ -1,0 +1,66 @@
+/* Estados de página: carga (Spinner, Esqueleto) y vacío (EstadoVacio). Solo tokens. */
+
+/* ---------- Spinner ---------- */
+.ui-spinner { display: inline-flex; align-items: center; justify-content: center; color: var(--verde-texto); }
+.ui-spinner__anillo {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--separador);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: ui-giro 0.8s linear infinite;
+}
+.ui-spinner--sm .ui-spinner__anillo { width: 18px; height: 18px; border-width: 2px; }
+.ui-spinner--lg .ui-spinner__anillo { width: 40px; height: 40px; border-width: 4px; }
+/* Dentro de un botón hereda el color del texto del botón */
+.ui-boton .ui-spinner { color: inherit; }
+@keyframes ui-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner__anillo { animation: none; }
+}
+
+/* ---------- Esqueleto ---------- */
+.ui-esqueleto { display: grid; gap: 10px; width: 100%; }
+.ui-esqueleto__bloque {
+  display: block;
+  background: linear-gradient(90deg, var(--elevado) 0%, var(--elevado-hover) 50%, var(--elevado) 100%);
+  background-size: 200% 100%;
+  animation: ui-brillo 1.4s ease-in-out infinite;
+}
+.ui-esqueleto__bloque--texto { height: 14px; border-radius: 7px; }
+.ui-esqueleto__bloque--texto:last-child:not(:first-child) { width: 60%; }
+.ui-esqueleto__bloque--fila { height: 68px; border-radius: var(--radio-tarjeta); }
+.ui-esqueleto__bloque--tarjeta { height: 168px; border-radius: var(--radio-tarjeta); }
+.ui-esqueleto__bloque--avatar { width: 48px; height: 48px; border-radius: 50%; }
+@keyframes ui-brillo {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-esqueleto__bloque { animation: none; background: var(--elevado); }
+}
+
+/* ---------- Estado vacío ---------- */
+.ui-estado-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 36px 16px;
+  text-align: center;
+}
+.ui-estado-vacio__icono {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-tile);
+  background: var(--elevado);
+  color: var(--tinta-suave);
+  box-shadow: var(--hundido);
+}
+.ui-estado-vacio__icono .ui-icono { width: 28px; height: 28px; }
+.ui-estado-vacio__texto { margin: 4px 0 0; font: 800 18px/1.3 var(--fuente-texto); letter-spacing: var(--tracking-titulo); color: var(--tinta); }
+.ui-estado-vacio__detalle { margin: -4px 0 0; color: var(--tinta-suave); font-size: 14px; }
+.ui-estado-vacio .ui-boton { margin-top: 6px; }

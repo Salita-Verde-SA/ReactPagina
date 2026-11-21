@@ -1,3 +1,5 @@
+import Boton from './ui/Boton'
+import Spinner from './ui/Spinner'
 import '../css/ui/estadoConsulta.css'
 
 /**
@@ -7,8 +9,8 @@ import '../css/ui/estadoConsulta.css'
 function EstadoConsulta({ cargando, error, vacio, mensajeVacio, onReintentar, textoCarga = 'Cargando eventos…', children }) {
   if (cargando) {
     return (
-      <div className="estado-consulta" role="status">
-        <p>{textoCarga}</p>
+      <div className="estado-consulta">
+        <Spinner etiqueta={textoCarga} mostrarEtiqueta />
       </div>
     )
   }
@@ -16,9 +18,9 @@ function EstadoConsulta({ cargando, error, vacio, mensajeVacio, onReintentar, te
     return (
       <div className="estado-consulta" role="alert">
         <p>{error}</p>
-        <button type="button" onClick={onReintentar}>
+        <Boton variante="secundario" onClick={onReintentar}>
           Reintentar
-        </button>
+        </Boton>
       </div>
     )
   }

@@ -21,6 +21,8 @@ const limitesSobreSuperficies = ['--borde-control', '--foco'].flatMap((texto) =>
 export const PARES_CONTRASTE = [
   ...textoSobreSuperficies,
   ...limitesSobreSuperficies,
+  { texto: '--tinta', fondo: '--elevado', minimo: 4.5, temas: AMBOS, nota: 'iniciales del avatar' },
+  { texto: '--verde-texto', fondo: '--elevado-hover', minimo: 4.5, temas: AMBOS, nota: 'opción activa del segmentado' },
   { texto: '--verde-tinta', fondo: '--verde', minimo: 4.5, temas: AMBOS, nota: 'icono/texto sobre el verde de marca' },
   { texto: '--peligro-tinta', fondo: '--peligro', minimo: 4.5, temas: AMBOS, nota: 'botones de peligro' },
   { texto: '--tinta', fondo: '--vidrio', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'texto sobre capas flotantes' },

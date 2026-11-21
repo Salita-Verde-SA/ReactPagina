@@ -1,0 +1,52 @@
+/* Avatar (foto o iniciales) y fila de usuario de las listas sociales. Solo tokens. */
+.ui-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--elevado);
+  color: var(--tinta);
+  font-weight: 800;
+  line-height: 1;
+  object-fit: cover;
+  box-shadow: var(--filo);
+}
+.ui-avatar--xs { width: 26px; height: 26px; font-size: 11px; }
+.ui-avatar--sm { width: 36px; height: 36px; font-size: 13px; }
+.ui-avatar--md { width: 48px; height: 48px; font-size: 16px; }
+.ui-avatar--lg { width: 96px; height: 96px; font-size: 32px; }
+.ui-avatar--xl { width: 128px; height: 128px; font-size: 42px; }
+.ui-avatar--iniciales { border: 1px solid var(--borde-control); }
+.ui-avatar .ui-icono { width: 55%; height: 55%; }
+
+/* ---------- Fila de usuario ---------- */
+.ui-fila-usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+}
+.ui-fila-usuario__id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tinta);
+  text-decoration: none;
+}
+a.ui-fila-usuario__id:hover .ui-fila-usuario__textos strong { text-decoration: underline; }
+.ui-fila-usuario__textos { min-width: 0; display: grid; gap: 1px; }
+.ui-fila-usuario__textos strong,
+.ui-fila-usuario__textos span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-fila-usuario__textos strong { font-weight: 800; font-size: 15px; }
+.ui-fila-usuario__textos span { color: var(--tinta-suave); font-size: 13px; }
+.ui-fila-usuario__accion { flex: none; display: flex; gap: 8px; }
+.ui-seguir { min-width: 112px; }

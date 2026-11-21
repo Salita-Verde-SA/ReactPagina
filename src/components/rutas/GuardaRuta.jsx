@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import Spinner from '../ui/Spinner'
 
 /**
  * Base de las guardas de ruta.
@@ -13,11 +14,8 @@ export default function GuardaRuta({ children, permitido, mensaje = 'No tenés p
 
   if (cargando) {
     return (
-      <div
-        role="status"
-        style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}
-      >
-        Cargando...
+      <div className="ui-guarda-carga">
+        <Spinner etiqueta="Cargando…" mostrarEtiqueta />
       </div>
     )
   }

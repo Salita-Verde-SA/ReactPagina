@@ -1,0 +1,122 @@
+/* Navegación dentro de la página: control segmentado, cabecera de página y pasos. Solo tokens. */
+
+/* ---------- Segmentado ("Hoy | Este finde"): contenedor hundido, opción activa en relieve ---------- */
+.ui-segmentado {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  box-shadow: var(--hundido);
+}
+.ui-segmentado::-webkit-scrollbar { display: none; }
+.ui-segmentado__opcion {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-rapida) ease, color var(--dur-rapida) ease, box-shadow var(--dur-rapida) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-segmentado__opcion:hover { color: var(--tinta); }
+.ui-segmentado__opcion[aria-selected="true"] {
+  background: var(--elevado-hover);
+  color: var(--verde-texto);
+  box-shadow: var(--relieve-sm), var(--filo);
+}
+@media (min-width: 768px) {
+  .ui-segmentado__opcion { min-height: 36px; }
+}
+
+/* ---------- Cabecera de página ---------- */
+.ui-cabecera-pagina { display: grid; gap: 4px; min-width: 0; }
+.ui-cabecera-pagina__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+.ui-cabecera-pagina__volver:hover { color: var(--tinta); }
+.ui-cabecera-pagina__volver .ui-icono { width: 18px; height: 18px; }
+.ui-cabecera-pagina__fila { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; }
+.ui-cabecera-pagina__textos { min-width: 0; }
+.ui-cabecera-pagina h1 {
+  margin: 0;
+  font: var(--peso-titulo) 28px/1.15 var(--fuente-texto);
+  letter-spacing: var(--tracking-titulo);
+  overflow-wrap: anywhere;
+}
+.ui-cabecera-pagina__sub { margin: 6px 0 0; color: var(--tinta-suave); font-size: 15px; }
+.ui-cabecera-pagina__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 767px) {
+  .ui-cabecera-pagina h1 { font-size: 24px; }
+  .ui-cabecera-pagina__sub { font-size: 14px; }
+}
+
+/* ---------- Pasos ---------- */
+.ui-pasos { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-pasos__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  color: var(--tinta-suave);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+/* Conector con el paso siguiente */
+.ui-pasos__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: calc(50% + 24px);
+  right: calc(-50% + 24px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--separador);
+}
+.ui-pasos__item--completado:not(:last-child)::after { background: var(--verde-texto); }
+.ui-pasos__marca {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+}
+.ui-pasos__marca .ui-icono { width: 18px; height: 18px; }
+.ui-pasos__item--pendiente .ui-pasos__marca { border: 2px solid var(--borde-control); color: var(--tinta-suave); }
+.ui-pasos__item--completado .ui-pasos__marca { background: var(--elevado); color: var(--verde-texto); box-shadow: var(--relieve-sm), var(--filo); }
+.ui-pasos__item--actual { color: var(--tinta); }
+.ui-pasos__item--actual .ui-pasos__marca { background: var(--verde); color: var(--verde-tinta); box-shadow: var(--glow), var(--anillo-activo); }
+.ui-pasos__etiqueta { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 768px) {
+  .ui-pasos__item { font-size: 14px; }
+}

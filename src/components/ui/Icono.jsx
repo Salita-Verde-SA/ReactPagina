@@ -8,7 +8,9 @@ function dibujar([etiqueta, atributos, hijos], i) {
 
 /** Ícono SVG decorativo (aria-hidden) que hereda el color del texto. Un nombre desconocido usa "pin". */
 function Icono({ nombre, tamanio, className = '' }) {
-  const formas = ICONOS[nombre] ?? ICONOS[ICONO_RESPALDO]
+  const formas = ICONOS[nombre]
+  if (!formas && import.meta.env.DEV) console.warn(`Icono: "${nombre}" no existe en el set; se dibuja "${ICONO_RESPALDO}"`)
+  const dibujo = formas ?? ICONOS[ICONO_RESPALDO]
   return (
     <svg
       viewBox="0 0 24 24"
@@ -22,7 +24,7 @@ function Icono({ nombre, tamanio, className = '' }) {
       className={`ui-icono ${className}`.trim()}
       style={tamanio ? { width: tamanio, height: tamanio } : undefined}
     >
-      {formas.map(dibujar)}
+      {dibujo.map(dibujar)}
     </svg>
   )
 }

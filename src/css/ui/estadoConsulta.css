@@ -7,13 +7,7 @@
   color: var(--tinta-suave);
 }
 .estado-consulta p { margin: 0 0 12px; overflow-wrap: anywhere; }
-.estado-consulta button {
-  min-height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--radio-pildora);
-  background: var(--verde);
-  color: var(--verde-tinta);
-  font-weight: 700;
-  cursor: pointer;
-}
+
+.estado-consulta .ui-spinner { gap: 10px; flex-direction: column; }
+.ui-spinner__texto { color: var(--tinta-suave); font-size: 14px; }
+.ui-guarda-carga { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
