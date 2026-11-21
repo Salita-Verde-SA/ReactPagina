@@ -56,6 +56,25 @@ afterEach(() => {
   document.body.style.overflow = ''
 })
 
+describe('Header — estado de scroll', () => {
+  afterEach(() => {
+    window.scrollY = 0
+  })
+
+  it('arriba del todo lleva ui-header--arriba y lo pierde al desplazarse', async () => {
+    window.scrollY = 0
+    const { container } = renderHeader()
+    const cabecera = container.querySelector('header')
+    expect(cabecera).toHaveClass('ui-header--arriba')
+    window.scrollY = 200
+    fireEvent.scroll(window)
+    await vi.waitFor(() => expect(cabecera).not.toHaveClass('ui-header--arriba'))
+    window.scrollY = 0
+    fireEvent.scroll(window)
+    await vi.waitFor(() => expect(cabecera).toHaveClass('ui-header--arriba'))
+  })
+})
+
 describe('Header >= 768 px', () => {
   it('el logo es el enlace al inicio (sin botón circular de inicio); localidad visible y un solo buscador', async () => {
     renderHeader({ ruta: '/carrito' })

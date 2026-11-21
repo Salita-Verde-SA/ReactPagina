@@ -13,6 +13,19 @@
   -webkit-backdrop-filter: var(--blur-header);
   backdrop-filter: var(--blur-header);
   border-bottom: 1px solid var(--borde-vidrio);
+  transition: background-color 0.2s ease, border-color 0.2s ease, -webkit-backdrop-filter 0.2s ease, backdrop-filter 0.2s ease;
+}
+/* Escritorio, arriba del todo: igual que los paneles de abajo (sin desenfoque); al desplazarse vuelve al vidrio de arriba */
+@media (min-width: 1024px) {
+  .ui-header--arriba {
+    background: var(--panel-vidrio);
+    -webkit-backdrop-filter: blur(0) saturate(100%);
+    backdrop-filter: blur(0) saturate(100%);
+    border-bottom-color: var(--borde-panel);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-header { transition: none; }
 }
 
 .ui-header__marca {

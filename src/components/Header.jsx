@@ -5,6 +5,7 @@ import { useLocalidad } from "../context/LocalidadContext";
 import { useEsMovil } from "../hooks/useEsMovil";
 import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
+import { useDesplazado } from "../hooks/useDesplazado";
 import Buscador from "./ui/Buscador";
 import BuscadorConHaz from "./ui/BuscadorConHaz";
 import HeaderAcciones from "./shell/HeaderAcciones";
@@ -23,6 +24,7 @@ function Header({ isDarkMode, toggleTheme }) {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const movil = useEsMovil();
+  const desplazado = useDesplazado();
   const foto = useFotoPerfil(usuario);
   const cantidadCarrito = useCantidadCarrito();
 
@@ -128,7 +130,7 @@ function Header({ isDarkMode, toggleTheme }) {
 
   return (
     <>
-      <header className="ui-header">
+      <header className={`ui-header${desplazado ? "" : " ui-header--arriba"}`}>
         <Link to="/" className="ui-header__marca" aria-label="Rumble, ir al inicio" onClick={() => cerrarTodo()}>
           <img src="/img/paletaenverde.png" alt="" width="30" height="30" />
           <span>Rumble</span>
