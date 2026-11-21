@@ -43,62 +43,6 @@ export class UserService {
     }
   }
 
-  static async obtenerSeguidores(userId) {
-    try {
-      const response = await apiFetch(`/usuarios/${userId}/seguidores/detalles`, {
-        credentials: 'include'
-      });
-      if (!response.ok) throw new Error('Error al obtener seguidores');
-      return await response.json();
-    } catch (error) {
-      console.error('Error al obtener seguidores:', error);
-      return [];
-    }
-  }
-
-  static async obtenerSeguidos(userId) {
-    try {
-      const response = await apiFetch(`/usuarios/${userId}/seguidos/detalles`, {
-        credentials: 'include'
-      });
-      if (!response.ok) throw new Error('Error al obtener seguidos');
-      return await response.json();
-    } catch (error) {
-      console.error('Error al obtener seguidos:', error);
-      return [];
-    }
-  }
-
-  static async obtenerSeguidosDetalles(userId) {
-    try {
-      const response = await apiFetch(`/usuarios/${userId}/seguidos/detalles`, {
-        credentials: 'include'
-      });
-      if (!response.ok) throw new Error('Error al obtener seguidos');
-      return await response.json();
-    } catch (error) {
-      console.error('Error al obtener seguidos:', error);
-      return [];
-    }
-  }
-
-  static async eliminarSeguidor(userId, seguidorId) {
-    try {
-      const response = await apiFetch(
-        `/usuarios/${userId}/eliminar-seguidor/${seguidorId}`,
-        {
-          method: 'POST',
-          credentials: 'include'
-        }
-      );
-      if (!response.ok) throw new Error('Error al eliminar seguidor');
-      return await response.json();
-    } catch (error) {
-      console.error('Error al eliminar seguidor:', error);
-      throw error;
-    }
-  }
-
   static async contarSeguidoresYSeguidos(userId) {
     try {
       const usuario = await this.obtenerUsuario(userId);
