@@ -396,7 +396,7 @@ describe('Header móvil: se oculta al bajar y barra inferior', () => {
 
   it('publica --barra-inferior mientras está montada (el FAB, los avisos y la página la usan) y la limpia al irse', () => {
     const { unmount } = renderHeader({ ancho: 375 })
-    expect(document.documentElement.style.getPropertyValue('--barra-inferior')).toMatch(/56px/)
+    expect(document.documentElement.style.getPropertyValue('--barra-inferior')).toMatch(/52px/)
     unmount()
     expect(document.documentElement.style.getPropertyValue('--barra-inferior')).toBe('')
   })

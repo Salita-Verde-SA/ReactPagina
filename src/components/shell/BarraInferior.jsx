@@ -4,7 +4,7 @@ import Icono from '../ui/Icono'
 import { etiquetaCarrito } from './etiquetasHeader'
 
 /** Alto de la barra + zona segura: lo publican FAB, avisos y página como `--barra-inferior`. */
-const ALTO = 'calc(56px + env(safe-area-inset-bottom, 0px))'
+const ALTO = 'calc(52px + env(safe-area-inset-bottom, 0px))'
 
 function Avatar({ foto }) {
   return foto ? <img className="ui-avatar" src={foto} alt="" /> : <span className="ui-avatar ui-avatar--vacio" aria-hidden="true" />

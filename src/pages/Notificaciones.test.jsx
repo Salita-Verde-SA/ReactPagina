@@ -96,6 +96,21 @@ describe('Notificaciones', () => {
     expect(screen.queryByRole('button', { name: /Actor3/ })).not.toBeInTheDocument()
   })
 
+  it('las acciones van en su propio bloque (debajo del texto en angosto) y el avatar está en toda fila', async () => {
+    notificacionesService.listar.mockResolvedValue(pagina([notif('1', 'NUEVO_SEGUIDOR'), notif('3', 'SOLICITUD_RECIBIDA')]))
+    const { container } = renderPagina()
+    await screen.findByRole('button', { name: 'Seguir también a Actor1' })
+    const filas = container.querySelectorAll('.notificacion')
+    expect(filas).toHaveLength(2)
+    const conAcciones = filas[0]
+    expect(conAcciones).toHaveClass('notificacion--con-acciones')
+    const acciones = conAcciones.querySelector('.notificacion__acciones')
+    expect(acciones).not.toBeNull()
+    expect(conAcciones.querySelector('.notificacion__id').contains(acciones)).toBe(false)
+    expect(filas[1].querySelector('.notificacion__acciones')).toBeNull()
+    filas.forEach((fila) => expect(fila.querySelector('.notificacion__id .ui-avatar')).not.toBeNull())
+  })
+
   it('marca como leídas las visibles sin leer y actualiza la campana', async () => {
     notificacionesService.listar.mockResolvedValue(
       pagina([notif('1', 'NUEVO_SEGUIDOR', false), notif('2', 'NUEVO_SEGUIDOR', true), notif('3', 'NUEVO_SEGUIDOR', false)])

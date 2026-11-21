@@ -182,9 +182,9 @@ body.claro {
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
 }
 
-/* Celular: header más fino */
+/* Celular: header fino (48 px; los botones de 44 px caben) */
 @media (max-width: 767px) {
-  :root { --alto-header: 56px; }
+  :root { --alto-header: 48px; }
 }
 
 /* PC: header y columnas laterales más finos */

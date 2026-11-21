@@ -68,19 +68,36 @@
 
 /* Notificaciones */
 .notificaciones-lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+/* Fila: avatar (40) | texto (se parte en renglones) | punto de no leída. Las acciones van DEBAJO del texto en
+   anchos angostos y a la derecha solo si hay lugar: nunca se superponen con el texto. */
 .notificacion {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
   border-radius: var(--radio-tarjeta);
   background: var(--elevado);
 }
-.notificacion__id { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--tinta); text-decoration: none; }
-.notificacion__texto { display: grid; gap: 2px; min-width: 0; }
+.notificacion__id {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  color: var(--tinta);
+  text-decoration: none;
+}
+.notificacion__id .ui-avatar { width: 40px; height: 40px; flex: none; }
+.notificacion__texto { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .notificacion__tiempo { color: var(--tinta-suave); font-size: 13px; }
-.notificacion__punto { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--verde); }
+.notificacion__punto { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--verde); }
+.notificacion__acciones { min-width: 0; padding-left: 52px; }
+.notificacion__acciones .ui-seguir-grupo > * { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 480px) {
+  .notificacion--con-acciones { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .notificacion__acciones { padding-left: 0; }
+  .notificacion__acciones .ui-seguir-grupo > * { flex: none; }
+}
 
 /* Menú del perfil ajeno */
 .perfil-menu { position: relative; display: inline-flex; }

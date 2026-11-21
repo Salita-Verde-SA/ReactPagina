@@ -24,6 +24,8 @@ const TEXTO_POR_TIPO = {
   SOLICITUD_RECIBIDA: 'quiere seguirte.',
 };
 
+const conAcciones = (n) => n.tipo === 'NUEVO_SEGUIDOR' || n.tipo === 'SOLICITUD_ACEPTADA';
+
 /** Avisos de la red social. Al mostrarse, las no leídas pasan a leídas y la campana se actualiza. */
 function Notificaciones() {
   const [pendientes, setPendientes] = useState(0);
@@ -65,7 +67,7 @@ function Notificaciones() {
           {items.map((n) => {
             const nombre = nombreVisible(n.actor);
             return (
-              <li key={n.id} className="notificacion">
+              <li key={n.id} className={`notificacion${conAcciones(n) ? ' notificacion--con-acciones' : ''}`}>
                 <Link to={`/perfil/${n.actor.username}`} className="notificacion__id">
                   <Avatar src={urlFotoUsuario(n.actor)} nombre={nombre} tamanio="md" />
                   <span className="notificacion__texto">
@@ -79,8 +81,10 @@ function Notificaciones() {
                   </span>
                   {!n.leida && <span className="notificacion__punto" aria-hidden="true" />}
                 </Link>
-                {(n.tipo === 'NUEVO_SEGUIDOR' || n.tipo === 'SOLICITUD_ACEPTADA') && (
-                  <SeguirUsuario usuarioId={n.actor.id} nombre={nombre} />
+                {conAcciones(n) && (
+                  <div className="notificacion__acciones">
+                    <SeguirUsuario usuarioId={n.actor.id} nombre={nombre} />
+                  </div>
                 )}
               </li>
             );
