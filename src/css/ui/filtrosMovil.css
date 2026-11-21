@@ -169,3 +169,28 @@
     box-shadow: var(--glow);
   }
 }
+
+/* Cabecera del carril: título "Filtros" con el segmentado de fecha chico a su lado */
+.ui-rail__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0 2px 0 4px;
+}
+.ui-rail__cabecera .ui-rail__titulo { margin: 0; padding: 0; }
+.ui-rail__cabecera .ui-rail__rapidos {
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+}
+.ui-rail__cabecera .ui-rail__titulo { font-size: 15px; }
+.ui-rail__cabecera .ui-rail__rapidos { flex: none; grid-template-columns: auto auto; }
+.ui-rail__cabecera .ui-rail__rapidos .ui-chip.ui-chip {
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}

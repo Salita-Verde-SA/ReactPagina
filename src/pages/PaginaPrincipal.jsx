@@ -145,11 +145,13 @@ function IniciarPrincipal() {
 
     const filtros = (
         <>
-            {enRail && <h2 className="ui-rail__titulo">Filtros</h2>}
             {enRail && (
-                <div className="ui-rail__rapidos" role="group" aria-label="Fecha">
-                    <Chip etiqueta="Hoy" activo={rangoActivo === 'hoy'} onClick={() => alternarRango('hoy')} />
-                    <Chip etiqueta="Este finde" activo={rangoActivo === 'finde'} onClick={() => alternarRango('finde')} />
+                <div className="ui-rail__cabecera">
+                    <h2 className="ui-rail__titulo">Filtros</h2>
+                    <div className="ui-rail__rapidos" role="group" aria-label="Fecha">
+                        <Chip etiqueta="Hoy" activo={rangoActivo === 'hoy'} onClick={() => alternarRango('hoy')} />
+                        <Chip etiqueta="Este finde" activo={rangoActivo === 'finde'} onClick={() => alternarRango('finde')} />
+                    </div>
                 </div>
             )}
             <div className="ui-filtros__tipos" role="group" aria-label="Filtrar por tipo de lugar">
