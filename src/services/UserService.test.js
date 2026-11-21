@@ -66,4 +66,14 @@ describe('UserService', () => {
       message: 'El email ya está registrado',
     })
   })
+
+  it('contarSeguidoresYSeguidos lee los contadores del servidor (no las listas de ids)', async () => {
+    fetchMock.mockReturnValue(json({ id: 'u1', cantidadSeguidores: 12, cantidadSeguidos: 7 }))
+    expect(await UserService.contarSeguidoresYSeguidos('u1')).toEqual({ seguidores: 12, siguiendo: 7 })
+  })
+
+  it('contarSeguidoresYSeguidos devuelve 0 si el perfil no trae contadores', async () => {
+    fetchMock.mockReturnValue(json({ id: 'u1' }))
+    expect(await UserService.contarSeguidoresYSeguidos('u1')).toEqual({ seguidores: 0, siguiendo: 0 })
+  })
 })

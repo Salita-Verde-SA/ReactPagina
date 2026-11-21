@@ -95,8 +95,8 @@ export class UserService {
     try {
       const usuario = await this.obtenerUsuario(userId);
       return {
-        seguidores: usuario.seguidores ? usuario.seguidores.length : 0,
-        siguiendo: usuario.seguidos ? usuario.seguidos.length : 0
+        seguidores: usuario.cantidadSeguidores ?? 0,
+        siguiendo: usuario.cantidadSeguidos ?? 0
       };
     } catch (error) {
       console.error('Error al contar seguidores y seguidos:', error);
