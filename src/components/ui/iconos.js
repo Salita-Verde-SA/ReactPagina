@@ -23,6 +23,15 @@ export const ICONOS = {
   chevron: [t('path', { d: 'm9 6 6 6-6 6' })],
   mas: [t('path', { d: 'M12 5v14M5 12h14' })],
   play: [t('path', { d: 'M8 5v14l11-7z', fill: 'currentColor' })],
+  // Salir a la calle: persona caminando
+  salir: [
+    t('circle', { cx: 14.5, cy: 4.5, r: 2.1, fill: 'currentColor', stroke: 'none' }),
+    t('path', { d: 'M9.5 21l3-6.2' }),
+    t('path', { d: 'M12.5 14.8l2.6 2.4V21' }),
+    t('path', { d: 'M12.5 14.8L13.8 8.6' }),
+    t('path', { d: 'M13.8 8.6L10 10.4V13.6' }),
+    t('path', { d: 'M13.8 8.6l2.2 3.1 2.9 1' }),
+  ],
   pin: [t('path', { d: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z' }), t('circle', { cx: 12, cy: 9.5, r: 2.5 })],
   cerrar: [t('path', { d: 'm6 6 12 12M18 6 6 18' })],
   menu: [t('path', { d: 'M4 7h16M4 12h16M4 17h16' })],

@@ -21,6 +21,12 @@ describe('Icono', () => {
     const { container: b } = render(<Icono nombre="pin" />)
     expect(a.innerHTML).toBe(b.innerHTML)
   })
+  it('"salir" (persona caminando) tiene dibujo propio, distinto de "play" y del respaldo', () => {
+    const html = (n) => render(<Icono nombre={n} />).container.innerHTML
+    const salir = html('salir')
+    expect(salir).not.toBe(html('pin'))
+    expect(salir).not.toBe(html('play'))
+  })
   it('tiene dibujo propio para tipos de lugar conocidos', () => {
     const { container: a } = render(<Icono nombre="BOLICHE" />)
     const { container: b } = render(<Icono nombre="pin" />)

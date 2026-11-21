@@ -244,7 +244,7 @@ function IniciarPrincipal() {
                         )}
                     </div>
                     <Link to={enlaceHoy} className="ui-circular ui-circular--primario" aria-label="Ver eventos de esta noche">
-                        <Icono nombre="play" />
+                        <Icono nombre="salir" tamanio={28} />
                     </Link>
                 </div>
             </section>
