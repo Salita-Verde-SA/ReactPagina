@@ -181,3 +181,15 @@
   }
   .ui-carrusel .ui-evento--horizontal:hover { background: var(--vidrio-tarjeta-panel-hover); }
 }
+
+/* Botón "Esta noche": al pasar o enfocar, el caminante da un paso y la luna se mece (respeta reducir movimiento vía base.css) */
+.ui-banner .ui-salir__caminante,
+.ui-banner .ui-salir__luna {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur) ease;
+}
+.ui-banner a:hover .ui-salir__caminante,
+.ui-banner a:focus-visible .ui-salir__caminante { transform: translateX(2px); }
+.ui-banner a:hover .ui-salir__luna,
+.ui-banner a:focus-visible .ui-salir__luna { transform: rotate(-18deg) scale(1.08); }

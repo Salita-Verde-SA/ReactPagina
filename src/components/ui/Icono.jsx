@@ -1,6 +1,11 @@
 import { createElement } from 'react'
 import { ICONOS, ICONO_RESPALDO } from './iconos'
 
+/** Crea la forma y, si es un grupo, sus hijos (recursivo). */
+function dibujar([etiqueta, atributos, hijos], i) {
+  return createElement(etiqueta, { key: i, ...atributos }, hijos ? hijos.map(dibujar) : undefined)
+}
+
 /** Ícono SVG decorativo (aria-hidden) que hereda el color del texto. Un nombre desconocido usa "pin". */
 function Icono({ nombre, tamanio, className = '' }) {
   const formas = ICONOS[nombre] ?? ICONOS[ICONO_RESPALDO]
@@ -17,7 +22,7 @@ function Icono({ nombre, tamanio, className = '' }) {
       className={`ui-icono ${className}`.trim()}
       style={tamanio ? { width: tamanio, height: tamanio } : undefined}
     >
-      {formas.map(([etiqueta, atributos], i) => createElement(etiqueta, { key: i, ...atributos }))}
+      {formas.map(dibujar)}
     </svg>
   )
 }

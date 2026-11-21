@@ -27,6 +27,14 @@ describe('Icono', () => {
     expect(salir).not.toBe(html('pin'))
     expect(salir).not.toBe(html('play'))
   })
+  it('dibuja grupos anidados: "salir" agrupa al caminante y separa la luna para animarlos', () => {
+    const { container } = render(<Icono nombre="salir" />)
+    const grupo = container.querySelector('g.ui-salir__caminante')
+    expect(grupo).not.toBeNull()
+    expect(grupo.querySelector('circle')).not.toBeNull()
+    expect(grupo.querySelectorAll('path').length).toBeGreaterThan(3)
+    expect(container.querySelector('.ui-salir__luna')).not.toBeNull()
+  })
   it('tiene dibujo propio para tipos de lugar conocidos', () => {
     const { container: a } = render(<Icono nombre="BOLICHE" />)
     const { container: b } = render(<Icono nombre="pin" />)
