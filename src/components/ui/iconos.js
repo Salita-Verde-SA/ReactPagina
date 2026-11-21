@@ -25,15 +25,14 @@ export const ICONOS = {
   play: [t('path', { d: 'M8 5v14l11-7z', fill: 'currentColor' })],
   // Salir a la calle: persona caminando sobre la calle
   salir: [
-    t('circle', { cx: 12.3, cy: 2.9, r: 2, fill: 'currentColor', stroke: 'none' }),
-    t('path', { d: 'M7.6 18.2l2.8-5.6' }),
-    t('path', { d: 'M10.4 12.6l2.4 2.2v3.4' }),
-    t('path', { d: 'M10.4 12.6l1.2-5.6' }),
-    t('path', { d: 'M11.6 7L8 8.7v2.9' }),
-    t('path', { d: 'M11.6 7l2.1 2.8 2.7.9' }),
-    // la calle: borde de la vereda y marcas del asfalto
-    t('path', { d: 'M3 20.2h18' }),
-    t('path', { d: 'M4.5 22.8h3M10.5 22.8h3M16.5 22.8h3', strokeWidth: 1.6 }),
+    t('circle', { cx: 12.3, cy: 3.9, r: 2, fill: 'currentColor', stroke: 'none' }),
+    t('path', { d: 'M7.6 19.2l2.8-5.6' }),
+    t('path', { d: 'M10.4 13.6l2.4 2.2v3.4' }),
+    t('path', { d: 'M10.4 13.6l1.2-5.6' }),
+    t('path', { d: 'M11.6 8L8 9.7v2.9' }),
+    t('path', { d: 'M11.6 8l2.1 2.8 2.7.9' }),
+    // la calle bajo los pies
+    t('path', { d: 'M4 21.2h16' }),
   ],
   pin: [t('path', { d: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z' }), t('circle', { cx: 12, cy: 9.5, r: 2.5 })],
   cerrar: [t('path', { d: 'm6 6 12 12M18 6 6 18' })],
