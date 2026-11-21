@@ -51,7 +51,7 @@ function IniciarPrincipal() {
     const { autenticado } = useAuth();
     const lugares = useLugaresPopulares();
     const rail = useRailDerecho();
-    const anchoRail = useAnchoMinimo(1280);
+    const anchoRail = useAnchoMinimo(1024);
     const enRail = Boolean(rail) && anchoRail;
 
     // --- FILTROS: tipo de lugar ('todos' o id de lugaresData) y género/subtipo ('todos' o id) ---

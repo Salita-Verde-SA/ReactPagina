@@ -11,6 +11,9 @@ function MenuUsuario({ usuario, isDarkMode, toggleTheme, onCerrar, onLogout }) {
           {texto}
         </Link>
       ))}
+      <Link to="/carrito" role="menuitem" onClick={onCerrar}>
+        Mis planes y carrito
+      </Link>
       <div role="none" className="ui-menu-fila">
         <span>Tema claro</span>
         <Switch marcado={!isDarkMode} onCambio={toggleTheme} etiqueta="Tema claro" />

@@ -289,7 +289,7 @@ describe('PaginaPrincipal: banner', () => {
   })
 })
 
-describe('PaginaPrincipal: carril derecho de filtros (>= 1280 px)', () => {
+describe('PaginaPrincipal: carril izquierdo de filtros (>= 1024 px)', () => {
   const anchoOriginal = window.innerWidth
   afterEach(() => {
     window.innerWidth = anchoOriginal
@@ -309,7 +309,7 @@ describe('PaginaPrincipal: carril derecho de filtros (>= 1280 px)', () => {
     return { ...utils, rail }
   }
 
-  it('a 1400 px los filtros viven en el carril derecho y no en la barra superior', async () => {
+  it('a 1400 px los filtros viven en el carril lateral y no en la barra superior', async () => {
     respuestaPorOrden()
     const { rail, container } = renderConRail(1400)
     await screen.findByText(/Destacado Uno/)
@@ -320,9 +320,18 @@ describe('PaginaPrincipal: carril derecho de filtros (>= 1280 px)', () => {
     rail.remove()
   })
 
-  it('a 1100 px (1024-1279) los filtros siguen en la barra superior del contenido', async () => {
+  it('a 1100 px (1024-1279) los filtros también van en el carril (Tus planes se oculta)', async () => {
     respuestaPorOrden()
     const { rail, container } = renderConRail(1100)
+    await screen.findByText(/Destacado Uno/)
+    expect(container.querySelector('.ui-filtros')).toBeNull()
+    expect(within(rail).getByRole('group', { name: 'Filtrar por tipo de lugar' })).toBeInTheDocument()
+    rail.remove()
+  })
+
+  it('por debajo de 1024 px los filtros siguen en la barra horizontal superior', async () => {
+    respuestaPorOrden()
+    const { rail, container } = renderConRail(900)
     await screen.findByText(/Destacado Uno/)
     expect(container.querySelector('.ui-filtros')).not.toBeNull()
     expect(within(rail).queryByRole('group')).toBeNull()

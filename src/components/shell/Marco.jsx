@@ -11,25 +11,25 @@ import '../../css/shell/marco.css'
 
 /**
  * Marco de la app (design D9): header sobre el marco negro y, debajo, paneles redondeados.
- * >= 1024 px: "Tus planes" (sticky) + panel principal; el resto, solo el panel principal.
- * >= 1280 px: además un carril derecho sticky donde las páginas proyectan sus filtros (si no hay nada, no ocupa lugar).
+ * >= 1024 px: carril izquierdo sticky "Filtros" (las páginas proyectan allí sus filtros; vacío = sin espacio) + panel principal.
+ * >= 1280 px: además "Tus planes" como columna derecha sticky. Por debajo de 1024 px, solo el panel principal.
  * El scroll es el del documento.
  */
 function Marco({ isDarkMode, toggleTheme }) {
-  const conLateral = useAnchoMinimo(BREAKPOINTS.lg)
-  const conRail = useAnchoMinimo(1280)
+  const conRail = useAnchoMinimo(BREAKPOINTS.lg)
+  const conPlanes = useAnchoMinimo(1280)
   const [rail, setRail] = useState(null)
   return (
     <BusquedaProvider>
       <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
       <RailDerechoProvider elemento={rail}>
         <div className="ui-marco">
-          {conLateral && <TusPlanes />}
+          {conRail && <aside ref={setRail} className="ui-panel ui-rail" aria-label="Filtros" />}
           <main className="ui-panel ui-principal">
             <Outlet />
             <Footer />
           </main>
-          {conRail && <aside ref={setRail} className="ui-panel ui-rail" aria-label="Filtros" />}
+          {conPlanes && <TusPlanes />}
         </div>
       </RailDerechoProvider>
     </BusquedaProvider>
