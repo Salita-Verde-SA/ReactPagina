@@ -1,65 +1,28 @@
-import React, { useState, useContext, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useContext, useEffect, useMemo } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 import '../css/AdminDeveloper/CrearEventoBoliche.css';
-import { apiFetch } from '../services/api';
-
-// --- NUEVO: Lista de géneros de portada (pantalla de inicio) ---
-const GENEROS_TODOS = [
-  'Techno', 'Electronica', 'Trap', 'Reggaeton', 'Cachengue',
-  'Rock', 'Pop', 'Rap & Freestyle', 'Jazz', 'Folklore'
-];
-
-// --- NUEVO: Mapa de géneros permitidos por tipo de lugar ---
-const GENEROS_POR_TIPO_LUGAR = {
-  Boliche: ['Techno', 'Electronica', 'Trap', 'Reggaeton', 'Cachengue'],
-  Bar: ['Rock', 'Jazz', 'Pop', 'Folklore', 'Rap & Freestyle', 'Reggaeton', 'Trap'],
-  'Centro Cultural': ['Rock', 'Pop', 'Jazz', 'Folklore', 'Rap & Freestyle'],
-  Estadio: ['Rock', 'Pop', 'Rap & Freestyle', 'Electronica'],
-  Teatro: ['Jazz', 'Folklore', 'Pop'],
-  Restaurante: ['Jazz', 'Folklore', 'Pop'],
-  Feria: ['Folklore', 'Pop'],
-  Museo: ['Jazz', 'Folklore'],
-  Bodega: ['Jazz', 'Folklore', 'Pop'],
-  Otro: GENEROS_TODOS
-};
-
+import { obtenerEvento, crearEvento, actualizarEvento, subirPortada } from '../services/eventosService';
+import { misLugares } from '../services/lugaresService';
+import { formularioVacio, tipoEntradaVacio, publicacionDesdeForm, formDesdePublicacion, generosParaTipoLugar } from '../utils/formularioEvento';
+import { urlPortada } from '../utils/imagenes';
 
 function CrearEventoBoliche() {
   const { showModal } = useContext(ModalContext);
   const navigate = useNavigate();
+  const { eventoId } = useParams();
+  const modoEdicion = Boolean(eventoId);
 
-  // --- NUEVO: auth y lugar actual ---
-  const [authUser, setAuthUser] = useState(null);
-  const [lugaresVerificados, setLugaresVerificados] = useState([]);
-  const [lugarActual, setLugarActual] = useState(null);
+  const [lugares, setLugares] = useState([]);
+  const [cargandoLugares, setCargandoLugares] = useState(true);
+  const [cargandoEvento, setCargandoEvento] = useState(modoEdicion);
+  const [errorEvento, setErrorEvento] = useState(null);
+  const [portadaActual, setPortadaActual] = useState(null);
+  const [guardando, setGuardando] = useState(false);
 
-  const [formData, setFormData] = useState({
-    titulo: '',
-    descripcion: '',
-    fechaEvento: '',
-    idLugarSeleccionado: '',
-    visible: true,
-    entradasTotales: '',
-    cobraEntrada: false,
-    tiposEntrada: [{ id: Date.now(), nombre: '', precio: '', cupo: '' }],
-    generaQrUnico: false,
-    verificacionEdad: false,
-    edadMinima: '',
-    fotoEvento: null,
-    fotoPreview: null,
-    aceptaMercadoPago: false,
-    tieneColaboradores: false,
-    colaboradoresTexto: '',
-    tipoEvento: '', // REUTILIZADO como "género"
-    // ELIMINADO: subtipoEvento
-    capacidadMaximaHabilitada: '', 
-    linkUbicacion: '', 
-    contactoPublico: '', 
-    esAccesible: false,
-  });
+  const [formData, setFormData] = useState(formularioVacio);
 
-  // Efecto para calcular cupo total (sin cambios)
+  // Efecto para calcular cupo total a partir de los cupos por categoría
   useEffect(() => {
     if (formData.cobraEntrada && formData.tiposEntrada.length > 0) {
       const cupoCalculado = formData.tiposEntrada.reduce((total, tipo) => {
@@ -72,32 +35,52 @@ function CrearEventoBoliche() {
     }
   }, [formData.tiposEntrada, formData.cobraEntrada]);
 
-  // --- NUEVO: Cargar usuario y lugares verificados del admin ---
+  // Lugares del gerente (GET /lugares/mios)
   useEffect(() => {
-    const cargarAuthYLugares = async () => {
-      try {
-        const meRes = await apiFetch('/auth/me', { credentials: 'include' });
-        if (!meRes.ok) throw new Error('No autenticado');
-        const me = await meRes.json();
-        // El acceso por rol lo resuelve GerenteRoute en App.jsx
-        setAuthUser(me);
-        if (!me.administradorId) return;
+    let activo = true;
+    misLugares()
+      .then((datos) => { if (activo) setLugares(Array.isArray(datos) ? datos : []); })
+      .catch((error) => {
+        if (activo) showModal('Error', error.message || 'No se pudieron cargar tus lugares.', 'error');
+      })
+      .finally(() => { if (activo) setCargandoLugares(false); });
+    return () => { activo = false; };
+  }, [showModal]);
 
-        const lugaresRes = await apiFetch(`/lugares/administrador/${me.administradorId}`, { credentials: 'include' });
-        if (lugaresRes.ok) {
-          const lugares = await lugaresRes.json();
-          setLugaresVerificados((lugares || []).filter(l => l.verificado));
-        }
-      } catch (err) {
-        console.error(err);
-        showModal('Error', 'No se pudo validar la sesión.', 'error');
-        navigate('/vista-admin-boliche');
-      }
-    };
-    cargarAuthYLugares();
-  }, [navigate, showModal]);
+  // Modo edición: carga la publicación y precarga el formulario
+  useEffect(() => {
+    if (!modoEdicion) return undefined;
+    let activo = true;
+    setCargandoEvento(true);
+    setErrorEvento(null);
+    obtenerEvento(eventoId)
+      .then((evento) => {
+        if (!activo) return;
+        setFormData(formDesdePublicacion(evento));
+        setPortadaActual(urlPortada(evento));
+      })
+      .catch((error) => {
+        if (activo) setErrorEvento(error.status === 404 ? (error.message || 'Evento no encontrado') : (error.message || 'No se pudo cargar el evento.'));
+      })
+      .finally(() => { if (activo) setCargandoEvento(false); });
+    return () => { activo = false; };
+  }, [eventoId, modoEdicion]);
 
-  // handleChange (MODIFICADO)
+  // Para publicar solo sirven los lugares verificados (en edición también se conserva el del evento)
+  const lugaresDisponibles = useMemo(
+    () => lugares.filter((l) => l.verificado || (modoEdicion && String(l.id) === String(formData.idLugarSeleccionado))),
+    [lugares, modoEdicion, formData.idLugarSeleccionado]
+  );
+  const lugarActual = useMemo(
+    () => lugares.find((l) => String(l.id) === String(formData.idLugarSeleccionado)) || null,
+    [lugares, formData.idLugarSeleccionado]
+  );
+  const generosPermitidos = useMemo(() => {
+    const lista = generosParaTipoLugar(lugarActual?.tipo);
+    const actual = formData.tipoEvento;
+    return actual && !lista.some((g) => g.id === actual) ? [...lista, { id: actual, label: actual }] : lista;
+  }, [lugarActual, formData.tipoEvento]);
+
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
 
@@ -107,7 +90,7 @@ function CrearEventoBoliche() {
       if (name === 'cobraEntrada' && !checked) {
         setFormData(prev => ({
           ...prev,
-          tiposEntrada: [{ id: Date.now(), nombre: '', precio: '', cupo: '' }],
+          tiposEntrada: [tipoEntradaVacio()],
           aceptaMercadoPago: false,
           generaQrUnico: false
         }));
@@ -117,40 +100,34 @@ function CrearEventoBoliche() {
 
     } else if (type === 'file') {
       const file = files[0];
-      
-      if (name === 'fotoEvento') { 
+
+      if (name === 'fotoEvento') {
         if (formData.fotoPreview) URL.revokeObjectURL(formData.fotoPreview);
         setFormData(prev => ({
           ...prev,
           fotoEvento: file,
           fotoPreview: file ? URL.createObjectURL(file) : null
         }));
-      } 
-      // --- LÓGICA DE 'comprobanteLugar' ELIMINADA ---
+      }
 
     } else if (type === 'number') {
       const numValue = value === '' ? '' : Math.max(0, parseInt(value, 10) || 0);
       setFormData(prev => ({ ...prev, [name]: numValue }));
     } else if (name === 'idLugarSeleccionado') {
-      const sel = lugaresVerificados.find(l => String(l.id) === String(value)) || null;
-      const tipoLugar = sel?.tipo || 'Otro';
-      const permitidos = GENEROS_POR_TIPO_LUGAR[tipoLugar] || GENEROS_TODOS;
+      const sel = lugares.find(l => String(l.id) === String(value)) || null;
+      const permitidos = generosParaTipoLugar(sel?.tipo).map(g => g.id);
 
-      setLugarActual(sel);
       setFormData(prev => ({
         ...prev,
         idLugarSeleccionado: value,
         // si el género actual no está permitido para el tipo de lugar, resetear
         tipoEvento: prev.tipoEvento && permitidos.includes(prev.tipoEvento) ? prev.tipoEvento : ''
       }));
-    } else if (name === 'tipoEvento') {
-      setFormData(prev => ({ ...prev, tipoEvento: value }));
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
 
-  // ... (handleTipoEntradaChange, addTipoEntrada, removeTipoEntrada sin cambios) ...
   const handleTipoEntradaChange = (index, field, value) => {
     const nuevosTipos = [...formData.tiposEntrada];
     let processedValue = value;
@@ -171,7 +148,7 @@ function CrearEventoBoliche() {
   const addTipoEntrada = () => {
     setFormData(prev => ({
       ...prev,
-      tiposEntrada: [...prev.tiposEntrada, { id: Date.now(), nombre: '', precio: '', cupo: '' }]
+      tiposEntrada: [...prev.tiposEntrada, tipoEntradaVacio()]
     }));
   };
   const removeTipoEntrada = (indexToRemove) => {
@@ -183,55 +160,39 @@ function CrearEventoBoliche() {
       tiposEntrada: prev.tiposEntrada.filter((_, index) => index !== indexToRemove)
     }));
   };
-  // ---
 
-  // Submit del formulario
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
+  // Devuelve el mensaje de la primera validación que falla, o null
+  const validar = () => {
     if (!formData.idLugarSeleccionado) {
-      showModal('Error', 'Debes seleccionar un lugar verificado para el evento.', 'error'); return;
+      return ['Error', 'Debes seleccionar un lugar verificado para el evento.', 'error'];
+    }
+    if (!formData.tipoEvento || !generosPermitidos.some(g => g.id === formData.tipoEvento)) {
+      return ['Error', 'Selecciona un género permitido para el tipo de lugar seleccionado.', 'warning'];
     }
 
-    // Validación de género según tipo de lugar
-    const tipoLugar = lugarActual?.tipo || 'Otro';
-    const permitidos = GENEROS_POR_TIPO_LUGAR[tipoLugar] || GENEROS_TODOS;
-    if (!formData.tipoEvento || !permitidos.includes(formData.tipoEvento)) {
-      showModal('Error', 'Selecciona un género permitido para el tipo de lugar seleccionado.', 'warning'); return;
-    }
-
-    // Validaciones de Cupo (existentes)
     if (formData.cobraEntrada) {
         const tiposInvalidos = formData.tiposEntrada.some(tipo => !tipo.nombre.trim() || tipo.precio === '' || parseFloat(tipo.precio) <= 0);
-        if (tiposInvalidos) { showModal('Error en Entradas', 'Todas las categorías de entrada deben tener nombre y un precio válido > 0.', 'error'); return; }
+        if (tiposInvalidos) return ['Error en Entradas', 'Todas las categorías de entrada deben tener nombre y un precio válido > 0.', 'error'];
         const algunCupoDefinido = formData.tiposEntrada.some(tipo => tipo.cupo !== '' && parseInt(tipo.cupo, 10) > 0);
         const cupoGeneralDefinido = formData.entradasTotales !== '' && parseInt(formData.entradasTotales, 10) > 0;
-        const cupoCalculado = formData.tiposEntrada.reduce((total, tipo) => total + (parseInt(tipo.cupo, 10) || 0), 0);
-        if (!cupoGeneralDefinido && !algunCupoDefinido) { showModal('Error en Cupo', 'Debes definir un cupo total o un cupo para al menos una categoría.', 'warning'); return; }
-        if (algunCupoDefinido && cupoGeneralDefinido && cupoCalculado !== parseInt(formData.entradasTotales, 10)) {
-             showModal('Advertencia de Cupo', `La suma de cupos por categoría (${cupoCalculado}) difiere del cupo total (${formData.entradasTotales}). Se usará la suma de categorías.`, 'info');
-        }
+        if (!cupoGeneralDefinido && !algunCupoDefinido) return ['Error en Cupo', 'Debes definir un cupo total o un cupo para al menos una categoría.', 'warning'];
     } else if (formData.entradasTotales !== '' && parseInt(formData.entradasTotales, 10) <= 0 && formData.entradasTotales !== '0') {
-         showModal('Error en Cupo', 'El cupo total debe ser > 0 o vacío (ilimitado).', 'warning'); return;
+         return ['Error en Cupo', 'El cupo total debe ser > 0 o vacío (ilimitado).', 'warning'];
     }
-    
-    // Validaciones Generales (existentes)
-    if (formData.verificacionEdad && (!formData.edadMinima || parseInt(formData.edadMinima, 10) <= 0)) { showModal('Error', 'Ingresa una edad mínima válida > 0.', 'error'); return; }
-    if (!formData.fotoEvento) { showModal('Error', 'Debes seleccionar una foto para el evento.', 'warning'); return; }
 
-    // --- VALIDACIONES DE VERIFICACIÓN ELIMINADAS ---
-    // (Ya no se piden aquí)
-    
-    // Validaciones de Capacidad y Contacto (existentes)
+    if (formData.verificacionEdad && (!formData.edadMinima || parseInt(formData.edadMinima, 10) <= 0)) return ['Error', 'Ingresa una edad mínima válida > 0.', 'error'];
+    // La portada es obligatoria solo al crear; al editar se conserva la actual
+    if (!modoEdicion && !formData.fotoEvento) return ['Error', 'Debes seleccionar una foto para el evento.', 'warning'];
+
     const capacidadNum = parseInt(formData.capacidadMaximaHabilitada, 10);
     if (!capacidadNum || capacidadNum <= 0) {
-        showModal('Error en Datos', 'Debes ingresar una Capacidad Máxima Habilitada válida y mayor a 0.', 'error'); return;
+        return ['Error en Datos', 'Debes ingresar una Capacidad Máxima Habilitada válida y mayor a 0.', 'error'];
     }
     if (!formData.contactoPublico.trim()) {
-        showModal('Error en Datos', 'Debes ingresar un Contacto Público para consultas del evento.', 'error'); return;
+        return ['Error en Datos', 'Debes ingresar un Contacto Público para consultas del evento.', 'error'];
     }
 
-    // Validación Cruzada: Cupo de Venta vs Capacidad Máxima (existente)
+    // Cupo de venta vs capacidad máxima
     let cupoReal = 0;
     if (formData.cobraEntrada) {
         const cupoCalculado = formData.tiposEntrada.reduce((total, tipo) => total + (parseInt(tipo.cupo, 10) || 0), 0);
@@ -240,93 +201,85 @@ function CrearEventoBoliche() {
          cupoReal = parseInt(formData.entradasTotales, 10) || 0;
     }
     if (cupoReal > 0 && cupoReal > capacidadNum) {
-        showModal('Error de Cupo', `El cupo total a la venta (${cupoReal}) no puede superar la capacidad máxima habilitada del lugar (${capacidadNum}).`, 'error'); return;
+        return ['Error de Cupo', `El cupo total a la venta (${cupoReal}) no puede superar la capacidad máxima habilitada del lugar (${capacidadNum}).`, 'error'];
     }
+    return null;
+  };
 
-    // Preparar datos para API
-    const dataParaApi = new FormData();
-    Object.keys(formData).forEach(key => {
-        if (key === 'tiposEntrada') {
-            dataParaApi.append(key, JSON.stringify(formData[key]));
-        } else if (key !== 'fotoPreview' && key !== 'comprobanteNombre') {
-             dataParaApi.append(key, formData[key]);
-        }
-    });
+  // Submit del formulario: crea o actualiza y, si se eligió una portada, la sube
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (guardando) return;
 
-    console.log('Enviando datos del evento (con verificación):', Object.fromEntries(dataParaApi));
+    const problema = validar();
+    if (problema) { showModal(...problema); return; }
 
-    // CREAR EVENTO PRIMERO
+    setGuardando(true);
     try {
-        if (!authUser?.id) { throw new Error('Usuario no encontrado'); }
+        const cuerpo = publicacionDesdeForm(formData, { tipoLugar: lugarActual?.tipo });
+        const guardado = modoEdicion
+          ? await actualizarEvento(eventoId, cuerpo)
+          : await crearEvento(cuerpo);
+        const idEvento = guardado?.id || eventoId;
 
-        const payload = {
-          publicadorId: authUser.administradorId,
-          lugarId: formData.idLugarSeleccionado,
-          titulo: formData.titulo,
-          contenido: formData.descripcion,
-          fechaEvento: formData.fechaEvento,
-          horaEvento: formData.fechaEvento
-            ? new Date(formData.fechaEvento).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-            : '',
-          genero: formData.tipoEvento, // ahora tipoEvento = género
-          etiquetas: [formData.tipoEvento, lugarActual?.tipo].filter(Boolean),
-          entradasTotales: parseInt(formData.entradasTotales, 10) || 0,
-          entradasDisponibles: parseInt(formData.entradasTotales, 10) || 0,
-          visible: formData.visible,
-
-          // --- NUEVO: campos adicionales para el backend ---
-          cobraEntrada: !!formData.cobraEntrada,
-          tiposEntrada: (formData.tiposEntrada || []).map(t => ({
-            nombre: (t.nombre || '').trim(),
-            precio: t.precio === '' ? null : Number(t.precio),
-            cupo: t.cupo === '' ? null : parseInt(t.cupo, 10)
-          })),
-          verificacionEdad: !!formData.verificacionEdad,
-          edadMinima: formData.verificacionEdad ? parseInt(formData.edadMinima, 10) || null : null,
-          capacidadMaximaHabilitada: parseInt(formData.capacidadMaximaHabilitada, 10) || null,
-          linkUbicacion: (formData.linkUbicacion || '').trim(),
-          contactoPublico: (formData.contactoPublico || '').trim(),
-          esAccesible: !!formData.esAccesible,
-          aceptaMercadoPago: !!formData.aceptaMercadoPago,
-          generaQrUnico: !!formData.generaQrUnico,
-          tieneColaboradores: !!formData.tieneColaboradores,
-          colaboradoresTexto: (formData.colaboradoresTexto || '').trim()
-        };
-
-        const response = await apiFetch('/publicaciones', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) throw new Error('Error al crear evento');
-        const eventoCreado = await response.json();
-
-        // SUBIR IMAGEN DE PORTADA (MinIO en backend)
-        if (formData.fotoEvento && eventoCreado.id) {
-          const formDataPortada = new FormData();
-          formDataPortada.append('archivo', formData.fotoEvento);
-
-          const uploadResponse = await apiFetch(
-            `/publicaciones/${eventoCreado.id}/portada`,
-            { method: 'POST', body: formDataPortada, credentials: 'include' }
-          );
-          if (!uploadResponse.ok) console.error('Error al subir portada del evento');
+        let portadaFallo = false;
+        if (formData.fotoEvento && idEvento) {
+          try {
+            await subirPortada(idEvento, formData.fotoEvento);
+          } catch {
+            portadaFallo = true;
+          }
         }
 
-        showModal('Evento Creado', `El evento "${formData.titulo}" ha sido creado.`, 'success');
-        setTimeout(() => navigate('/vista-admin-boliche'), 1500);
+        const irAlPanel = () => navigate('/vista-admin-boliche');
+        if (portadaFallo) {
+          showModal(
+            modoEdicion ? 'Evento actualizado' : 'Evento creado',
+            `El evento "${formData.titulo}" se guardó, pero no se pudo subir la portada. Podés cargarla de nuevo desde "Editar".`,
+            'warning',
+            irAlPanel
+          );
+        } else if (modoEdicion) {
+          showModal('Evento actualizado', `Los cambios de "${formData.titulo}" se guardaron.`, 'success', irAlPanel);
+        } else {
+          showModal('Evento creado', `El evento "${formData.titulo}" ha sido creado.`, 'success', irAlPanel);
+        }
     } catch (error) {
-        console.error('Error:', error);
-        showModal('Error', 'No se pudo crear el evento.', 'error');
+        showModal('Error', error.message || (modoEdicion ? 'No se pudo guardar el evento.' : 'No se pudo crear el evento.'), 'error');
+    } finally {
+        setGuardando(false);
     }
   };
+
+  if (modoEdicion && cargandoEvento) {
+    return (
+      <div className="crear-evento-page-container">
+        <p role="status">Cargando evento…</p>
+      </div>
+    );
+  }
+
+  if (modoEdicion && errorEvento) {
+    return (
+      <div className="crear-evento-page-container">
+        <div className="admin-panel__header">
+          <h1><i className="fas fa-exclamation-circle"></i> Editar evento</h1>
+        </div>
+        <p role="alert">{errorEvento}</p>
+        <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary">
+          <i className="fas fa-arrow-left"></i> Volver al panel
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="crear-evento-page-container">
       <div className="admin-panel__header">
-        <h1><i className="fas fa-plus-circle"></i> Crear Nuevo Evento</h1>
+        <h1>
+          <i className={modoEdicion ? 'fas fa-edit' : 'fas fa-plus-circle'}></i>{' '}
+          {modoEdicion ? 'Editar evento' : 'Crear Nuevo Evento'}
+        </h1>
         <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary">
           <i className="fas fa-arrow-left"></i> Cancelar
         </Link>
@@ -354,12 +307,17 @@ function CrearEventoBoliche() {
                 <label htmlFor="idLugarSeleccionado">Lugar del Evento *</label>
                 <select id="idLugarSeleccionado" name="idLugarSeleccionado" value={formData.idLugarSeleccionado} onChange={handleChange} required>
                     <option value="">Selecciona un lugar verificado...</option>
-                    {lugaresVerificados.map(lugar => (
+                    {lugaresDisponibles.map(lugar => (
                         <option key={lugar.id} value={lugar.id}>
                             {lugar.nombre} ({lugar.direccion})
                         </option>
                     ))}
                 </select>
+                {!cargandoLugares && lugaresDisponibles.length === 0 && (
+                  <p className="form-hint" role="alert">
+                    No tenés ningún lugar verificado todavía. Agregá tu lugar desde el panel y esperá su verificación para poder publicar eventos.
+                  </p>
+                )}
                 <p className="form-hint">
                     Si no ves tu lugar, ve a "Gestionar Lugares" para agregarlo y verificarlo.
                 </p>
@@ -389,10 +347,9 @@ function CrearEventoBoliche() {
                   <option value="">
                     {formData.idLugarSeleccionado ? 'Selecciona un género...' : 'Selecciona primero un lugar...'}
                   </option>
-                  {(formData.idLugarSeleccionado
-                    ? (GENEROS_POR_TIPO_LUGAR[lugarActual?.tipo || 'Otro'] || GENEROS_TODOS)
-                    : []
-                  ).map(g => (<option key={g} value={g}>{g}</option>))}
+                  {(formData.idLugarSeleccionado ? generosPermitidos : []).map(g => (
+                    <option key={g.id} value={g.id}>{g.label}</option>
+                  ))}
                 </select>
                 {lugarActual?.tipo && (
                   <p className="form-hint">Géneros permitidos para: {lugarActual.tipo}</p>
@@ -404,14 +361,14 @@ function CrearEventoBoliche() {
             <div className="form-card">
               <h2><i className="fas fa-image"></i> Multimedia y Extras</h2>
                 <div className="admin-panel__form-group">
-                <label htmlFor="fotoEventoInput">Foto del Evento (Poster) *</label>
+                <label htmlFor="fotoEventoInput">Foto del Evento (Poster){modoEdicion ? '' : ' *'}</label>
                 <label htmlFor="fotoEventoInput" className="file-upload-button">
                     <i className="fas fa-upload"></i> {formData.fotoEvento ? formData.fotoEvento.name : '   Seleccionar Imagen'}
                 </label>
-                <input type="file" id="fotoEventoInput" name="fotoEvento" accept="image/*" onChange={handleChange} required style={{ display: 'none' }}/>
-                {formData.fotoPreview && (
+                <input type="file" id="fotoEventoInput" name="fotoEvento" accept="image/*" onChange={handleChange} required={!modoEdicion} style={{ display: 'none' }}/>
+                {(formData.fotoPreview || portadaActual) && (
                   <div className="image-preview-container">
-                    <img src={formData.fotoPreview} alt="Vista previa" className="image-preview" />
+                    <img src={formData.fotoPreview || portadaActual} alt="Vista previa" className="image-preview" />
                   </div>
                 )}
               </div>
@@ -469,7 +426,7 @@ function CrearEventoBoliche() {
                  <div className="tipos-entrada-section">
                    <label className="tipos-entrada-label">Categorías de Entrada *</label>
                    {formData.tiposEntrada.map((tipo, index) => (
-                     <div key={tipo.id || index} className="tipo-entrada-item">
+                     <div key={tipo.id} className="tipo-entrada-item">
                        <input type="text" placeholder="Nombre (Ej: VIP)" value={tipo.nombre} onChange={(e) => handleTipoEntradaChange(index, 'nombre', e.target.value)} required />
                        <input type="number" placeholder="Precio (ARS)" value={tipo.precio} onChange={(e) => handleTipoEntradaChange(index, 'precio', e.target.value)} min="0.01" step="0.01" required />
                        <input type="number" placeholder="Cupo (Opc.)" value={tipo.cupo} onChange={(e) => handleTipoEntradaChange(index, 'cupo', e.target.value)} min="0" step="1" /> 
@@ -554,25 +511,12 @@ function CrearEventoBoliche() {
                    />
                  </div>
              </div>
-
-             {/* Tarjeta: Publicación (sin cambios) */}
-             <div className="form-card">
-                 <h2><i className="fas fa-eye"></i> Publicación</h2>
-                  <div className="admin-panel__form-group inline-group">
-                    <label htmlFor="visible">Visible en la web:</label>
-                    <label className="switch"> <input type="checkbox" id="visible" name="visible" checked={formData.visible} onChange={handleChange} /> <span className="slider round"></span> </label>
-                    <span>{formData.visible ? 'Publicado' : 'Guardado (Borrador)'}</span>
-                 </div>
-                 <p className="form-hint">
-                     {formData.visible ? 'El evento será visible públicamente.' : 'El evento se guardará como borrador.'}
-                 </p>
-             </div>
           </div> {/* Fin Columna Derecha */}
         </div> {/* Fin del form-grid-layout */}
 
         {/* --- Acciones (sin cambios) --- */}
         <div className="admin-panel__form-actions">
-           <button type="submit" className="admin-panel__btn admin-panel__btn--primary"> <i className="fas fa-save"></i> Crear Evento </button>
+           <button type="submit" className="admin-panel__btn admin-panel__btn--primary" disabled={guardando}> <i className="fas fa-save"></i> {modoEdicion ? 'Guardar cambios' : 'Crear Evento'} </button>
            <Link to="/vista-admin-boliche" className="admin-panel__btn admin-panel__btn--secondary"> <i className="fas fa-times"></i> Cancelar </Link>
         </div>
       </form>
