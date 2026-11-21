@@ -18,7 +18,7 @@ function MenuMovil({ usuario, isDarkMode, toggleTheme, localidad, onCerrar, onLo
   ]
   return createPortal(
     <div className="ui-menu-movil__fondo" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div role="dialog" aria-modal="true" aria-label="Menú" className="ui-menu-movil ui-vidrio">
+      <div role="dialog" aria-modal="true" aria-label="Menú" className="ui-menu-movil ui-vidrio-menu">
         <div className="ui-menu-movil__cabecera">
           <SelectorLocalidad {...localidad} />
           <BotonCircular etiqueta="Cerrar menú" icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />

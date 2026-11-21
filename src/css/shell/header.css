@@ -99,14 +99,17 @@
 
 /* Desplegable de usuario (escritorio) */
 .ui-menu-usuario {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  position: fixed;
   z-index: var(--z-menu);
   display: grid;
   min-width: 240px;
   padding: 8px;
-  border-radius: var(--radio-control);
+  border-radius: 16px;
+  animation: ui-desplegable-entrar 0.16s ease-out;
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-menu-usuario { animation: none; }
 }
 .ui-menu-usuario a,
 .ui-menu-usuario button[role="menuitem"],

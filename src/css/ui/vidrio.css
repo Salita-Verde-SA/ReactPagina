@@ -24,8 +24,18 @@
   line-height: 1.3;
 }
 
+/* Menús flotantes (avatar): desenfoque fuerte; la opacidad la fija --vidrio-menu para cumplir AA con foto blanca debajo. */
+.ui-vidrio-menu {
+  background: var(--vidrio-menu);
+  -webkit-backdrop-filter: var(--blur-menu);
+  backdrop-filter: var(--blur-menu);
+  border: 1px solid var(--borde-menu);
+  box-shadow: var(--sombra-flotante);
+}
+
 /* Fallback sin backdrop-filter o con transparencia reducida: fondo sólido legible. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ui-vidrio { background: var(--vidrio-solido); }
+  .ui-vidrio-menu { background: var(--vidrio-menu-solido); }
   .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-foto-solido); }
 }

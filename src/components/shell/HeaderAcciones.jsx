@@ -77,9 +77,15 @@ function HeaderAcciones({
             <Avatar foto={foto} />
           </button>
           {!movil && menuAbierto && (
-            <div ref={menuUsuarioRef}>
-              <MenuUsuario usuario={usuario} isDarkMode={isDarkMode} toggleTheme={toggleTheme} onCerrar={onCerrar} onLogout={onLogout} />
-            </div>
+            <MenuUsuario
+              usuario={usuario}
+              isDarkMode={isDarkMode}
+              toggleTheme={toggleTheme}
+              onCerrar={onCerrar}
+              onLogout={onLogout}
+              anclaRef={botonUsuarioRef}
+              menuRef={menuUsuarioRef}
+            />
           )}
         </div>
       ) : (
