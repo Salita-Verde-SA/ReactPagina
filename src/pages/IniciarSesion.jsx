@@ -63,6 +63,7 @@ function IniciarSesion() {
         >
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
                 <Campo
+                    etiquetaFlotante
                     etiqueta="Usuario"
                     icono="usuario"
                     type="text"
@@ -72,6 +73,7 @@ function IniciarSesion() {
                     error={errores.username}
                 />
                 <CampoContrasena
+                    etiquetaFlotante
                     etiqueta="Contraseña"
                     autoComplete="current-password"
                     value={password}
@@ -84,7 +86,7 @@ function IniciarSesion() {
                         {cargando && <Spinner decorativo tamanio="sm" />}
                         {cargando ? 'Iniciando…' : 'Iniciar sesión'}
                     </span>
-                    <span className="ui-boton__disco" aria-hidden="true"><Icono nombre="salir" /></span>
+                    <span className="ui-boton__disco" aria-hidden="true"><Icono nombre="chevron" /></span>
                 </Boton>
             </form>
         </TarjetaAuth>

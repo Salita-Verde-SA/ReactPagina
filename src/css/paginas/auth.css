@@ -1,9 +1,10 @@
 /* Autenticación: solo layout del panel. Campo, CampoContrasena, Boton y Pasos vienen de css/ui. */
 .ui-auth { width: 100%; max-width: 440px; margin: 0 auto; padding: 24px 16px 32px; display: grid; gap: 20px; }
 .ui-auth--ancha { max-width: 560px; }
-.ui-auth__logo { display: block; width: 60px; height: 60px; margin: 0 0 12px; object-fit: contain; }
-.ui-auth__cabecera h1 { margin: 0; font: var(--peso-titulo) 28px/1.15 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
-.ui-auth__cabecera p { margin: 6px 0 0; color: var(--tinta-suave); }
+.ui-auth__marca { display: flex; align-items: flex-start; gap: 12px; }
+.ui-auth__logo { flex: none; display: block; width: 44px; height: 44px; object-fit: contain; filter: var(--glow-logo); }
+.ui-auth__cabecera h1 { margin: 0; min-width: 0; font: 800 26px/1.1 var(--fuente-marca); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.ui-auth__cabecera p { margin: 10px 0 0; color: var(--tinta-suave); }
 .ui-auth__formulario { display: grid; gap: 16px; }
 .ui-auth__formulario .ui-boton { width: 100%; }
 .ui-auth__enlace { justify-self: end; color: var(--verde-texto); font-weight: 700; font-size: 14px; }
@@ -27,5 +28,5 @@
 /* Campos como el buscador: hundidos, filo, radio de control (--radio-control) y 16 px (sin zoom en iOS); el foco se
    resuelve en base.css (filo más fuerte en táctil, anillo solo con puntero fino). La acción principal sigue en
    verde con el mismo radio que los campos: una píldora sobre campos de esquinas rectas desentona. */
-.ui-auth .ui-campo { min-height: 46px; font-size: 16px; }
-.ui-auth .ui-boton--primario { min-height: 48px; border-radius: var(--radio-control); }
+.ui-auth .ui-campo:not(.ui-campo--flotante) { min-height: 46px; font-size: 16px; }
+.ui-auth .ui-boton--primario:not(.ui-boton--salida) { min-height: 48px; border-radius: var(--radio-control); }

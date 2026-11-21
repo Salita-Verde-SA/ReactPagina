@@ -38,6 +38,7 @@
   --relieve-sm: 4px 4px 9px var(--sombra), -3px -3px 8px var(--luz);
   --hundido: inset 3px 3px 7px var(--sombra), inset -2px -2px 6px var(--luz);
   --glow: 0 8px 22px rgba(42, 212, 106, 0.38), inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+  --glow-logo: drop-shadow(0 2px 10px rgba(42, 212, 106, 0.35));
   --filo: inset 1px 1px 0 rgba(255, 255, 255, 0.06);
   --anillo-activo: 0 0 0 0 transparent;
   --led: radial-gradient(circle at 35% 30%, #c8f7d8 0 18%, var(--verde) 48%, #14903f 100%);
@@ -151,6 +152,7 @@ body.claro {
   --relieve-sm: 4px 4px 9px var(--sombra), -3px -3px 8px var(--luz);
   --hundido: inset 3px 3px 7px var(--sombra), inset -2px -2px 6px var(--luz);
   --glow: 0 8px 22px rgba(42, 212, 106, 0.45), inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+  --glow-logo: drop-shadow(0 2px 8px rgba(42, 212, 106, 0.3));
   --filo: inset 1px 1px 0 rgba(255, 255, 255, 0.9);
   /* el verde de marca no llega a 3:1 sobre el panel claro: el activo suma un anillo interior */
   --anillo-activo: inset 0 0 0 1.5px var(--verde-texto);

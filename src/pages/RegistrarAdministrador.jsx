@@ -339,10 +339,10 @@ function RegistrarAdministrador() {
         return (
           <>
             <h2 className="ui-auth__paso">Ingresá tus datos personales</h2>
-            <Campo etiqueta="Nombre" name="nombre" autoComplete="given-name" value={formData.nombre} onChange={handleChange} />
-            <Campo etiqueta="Apellido" name="apellido" autoComplete="family-name" value={formData.apellido} onChange={handleChange} />
-            <Campo etiqueta="DNI" name="dni" type="number" inputMode="numeric" value={formData.dni} onChange={handleChange} />
-            <Campo
+            <Campo etiquetaFlotante etiqueta="Nombre" name="nombre" autoComplete="given-name" value={formData.nombre} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="Apellido" name="apellido" autoComplete="family-name" value={formData.apellido} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="DNI" name="dni" type="number" inputMode="numeric" value={formData.dni} onChange={handleChange} />
+            <Campo etiquetaFlotante
               etiqueta="Fecha de nacimiento"
               name="fechaNacimiento"
               type="date"
@@ -379,9 +379,9 @@ function RegistrarAdministrador() {
         return (
           <>
             <h2 className="ui-auth__paso">Datos de la organización y el lugar</h2>
-            <Campo etiqueta="Nombre de la organización" name="nombreOrganizacion" value={formData.nombreOrganizacion} onChange={handleChange} />
-            <Campo etiqueta="CUIT" name="cuit" value={formData.cuit} onChange={handleChange} />
-            <Campo etiqueta="Rubro" name="rubro" as="select" value={formData.rubro} onChange={handleChange} required>
+            <Campo etiquetaFlotante etiqueta="Nombre de la organización" name="nombreOrganizacion" value={formData.nombreOrganizacion} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="CUIT" name="cuit" value={formData.cuit} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="Rubro" name="rubro" as="select" value={formData.rubro} onChange={handleChange} required>
               <option value="" disabled>Seleccioná un rubro...</option>
               {tiposDeRubro.map((rubro) => (
                 <option key={rubro} value={rubro}>{rubro}</option>
@@ -399,7 +399,7 @@ function RegistrarAdministrador() {
             />
 
             <h3 className="ui-auth__subtitulo">Verificación del establecimiento principal</h3>
-            <Campo etiqueta="Dirección completa del lugar" name="direccionLugar" value={formData.direccionLugar} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="Dirección completa del lugar" name="direccionLugar" value={formData.direccionLugar} onChange={handleChange} />
             <CampoArchivo
               etiqueta="Comprobante de domicilio"
               icono="documento"
@@ -416,17 +416,17 @@ function RegistrarAdministrador() {
         return (
           <>
             <h2 className="ui-auth__paso">Información de contacto</h2>
-            <Campo etiqueta="Correo electrónico (empresarial)" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} />
-            <Campo etiqueta="Número de celular (empresarial)" name="celular" type="tel" autoComplete="tel" value={formData.celular} onChange={handleChange} />
-            <Campo etiqueta="Sitio web (opcional)" name="sitioWeb" value={formData.sitioWeb} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="Correo electrónico (empresarial)" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="Número de celular (empresarial)" name="celular" type="tel" autoComplete="tel" value={formData.celular} onChange={handleChange} />
+            <Campo etiquetaFlotante etiqueta="Sitio web (opcional)" name="sitioWeb" value={formData.sitioWeb} onChange={handleChange} />
           </>
         );
       case 4:
         return (
           <>
             <h2 className="ui-auth__paso">Creá tu cuenta de administrador</h2>
-            <Campo etiqueta="Nombre de usuario" name="username" autoComplete="username" value={formData.username} onChange={handleChange} />
-            <CampoContrasena
+            <Campo etiquetaFlotante etiqueta="Nombre de usuario" name="username" autoComplete="username" value={formData.username} onChange={handleChange} />
+            <CampoContrasena etiquetaFlotante
               etiqueta="Contraseña"
               name="password"
               autoComplete="new-password"
@@ -434,7 +434,7 @@ function RegistrarAdministrador() {
               value={formData.password}
               onChange={handleChange}
             />
-            <CampoContrasena
+            <CampoContrasena etiquetaFlotante
               etiqueta="Confirmá tu contraseña"
               name="confirmPassword"
               autoComplete="new-password"

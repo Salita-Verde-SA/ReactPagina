@@ -269,6 +269,42 @@ select.ui-campo { appearance: auto; }
 textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 .ui-campo::placeholder { color: var(--tinta-suave); opacity: 1; }
 .ui-campo[aria-invalid="true"] { border-color: var(--peligro-texto); }
+
+/* Etiqueta flotante: la etiqueta vive dentro de la casilla como placeholder y sube al enfocar o con contenido
+   (:placeholder-shown con placeholder " "; autofill en reglas aparte porque un selector inválido tira la regla entera) */
+.ui-campo.ui-campo--flotante { min-height: 56px; padding-top: 20px; padding-bottom: 4px; font-size: 16px; }
+select.ui-campo.ui-campo--flotante { padding-top: 22px; }
+.ui-campo--flotante:not(:focus)::placeholder { color: transparent; }
+.ui-campo-etiqueta--flotante {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  right: 14px;
+  transform: translateY(-50%);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transition: top var(--dur-rapida) ease, transform var(--dur-rapida) ease, font-size var(--dur-rapida) ease, color var(--dur-rapida) ease;
+}
+.ui-campo--con-icono ~ .ui-campo-etiqueta--flotante { left: 42px; }
+.ui-campo--con-accion ~ .ui-campo-etiqueta--flotante { right: 52px; }
+.ui-campo--flotante:focus ~ .ui-campo-etiqueta--flotante,
+.ui-campo--flotante:not(:placeholder-shown) ~ .ui-campo-etiqueta--flotante,
+.ui-campo-envoltorio[data-flotada="siempre"] .ui-campo-etiqueta--flotante {
+  top: 9px;
+  transform: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ui-campo--flotante:-webkit-autofill ~ .ui-campo-etiqueta--flotante { top: 9px; transform: none; font-size: 12px; font-weight: 600; }
+.ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 9px; transform: none; font-size: 12px; font-weight: 600; }
+.ui-campo--flotante:focus ~ .ui-campo-etiqueta--flotante { color: var(--verde-texto); }
+.ui-campo--flotante[aria-invalid="true"] ~ .ui-campo-etiqueta--flotante { color: var(--peligro-texto); }
 .ui-campo-error { margin: 0; font-size: 13px; color: var(--peligro-texto); }
 
 /* ---------- Switch ---------- */
@@ -371,12 +407,12 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 .ui-boton { gap: 6px; }
 .ui-boton .ui-icono { width: 16px; height: 16px; stroke-width: 2.2; flex: none; }
 
-/* ---------- Botón "salida": tecla oscura en relieve + disco verde con el caminante (acción principal de auth) ---------- */
+/* ---------- Botón "salida": tecla oscura en relieve + ficha verde con el chevron (acción principal de auth) ---------- */
 .ui-boton--primario.ui-boton--salida {
   justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 6px 0 20px;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 8px 0 18px;
   border: 1px solid var(--borde-vidrio);
   border-radius: var(--radio-control);
   background: var(--panel);
@@ -391,20 +427,20 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: calc(var(--radio-control) - 4px);
+  width: 30px;
+  height: 30px;
+  border-radius: calc(var(--radio-control) - 6px);
   background: var(--verde);
   color: var(--verde-tinta);
   box-shadow: var(--glow);
 }
-.ui-boton--salida .ui-boton__disco .ui-icono { width: 24px; height: 24px; }
-.ui-boton--salida .ui-salir__caminante,
-.ui-boton--salida .ui-salir__luna { transform-box: fill-box; transform-origin: center; transition: transform var(--dur) ease; }
+.ui-boton--salida .ui-boton__disco .ui-icono { width: 18px; height: 18px; stroke-width: 2.6; transition: transform var(--dur) ease; }
 .ui-boton--primario.ui-boton--salida:hover { background: var(--elevado); }
-.ui-boton--salida:hover .ui-salir__caminante,
-.ui-boton--salida:focus-visible .ui-salir__caminante { transform: translateX(2px); }
-.ui-boton--salida:hover .ui-salir__luna,
-.ui-boton--salida:focus-visible .ui-salir__luna { transform: rotate(-18deg) scale(1.08); }
+.ui-boton--salida:hover .ui-boton__disco .ui-icono,
+.ui-boton--salida:focus-visible .ui-boton__disco .ui-icono { transform: translateX(2px); }
+@media (prefers-reduced-motion: reduce) {
+  .ui-boton--salida:hover .ui-boton__disco .ui-icono,
+  .ui-boton--salida:focus-visible .ui-boton__disco .ui-icono { transform: none; }
+}
 .ui-boton--primario.ui-boton--salida:active { box-shadow: var(--hundido); }
 .ui-boton--primario.ui-boton--salida:disabled { opacity: 0.6; cursor: progress; }

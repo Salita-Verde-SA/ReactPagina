@@ -50,7 +50,7 @@ function RecuperarContrasena() {
     return (
         <TarjetaAuth titulo="Recuperar contraseña" subtitulo="Ingresá tu correo y te enviamos un enlace." pie={volver}>
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
-                <Campo
+                <Campo etiquetaFlotante
                     etiqueta="Correo electrónico"
                     icono="correo"
                     type="email"

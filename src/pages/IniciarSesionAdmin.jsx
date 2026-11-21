@@ -47,7 +47,7 @@ function IniciarSesionAdmin() {
     return (
         <TarjetaAuth titulo="Acceso administrador" subtitulo="Panel de gestión de eventos.">
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
-                <Campo
+                <Campo etiquetaFlotante
                     etiqueta="Usuario"
                     icono="usuario"
                     type="text"
@@ -56,7 +56,7 @@ function IniciarSesionAdmin() {
                     onChange={(e) => setUsername(e.target.value)}
                     error={errores.username}
                 />
-                <CampoContrasena
+                <CampoContrasena etiquetaFlotante
                     etiqueta="Contraseña"
                     autoComplete="current-password"
                     value={password}

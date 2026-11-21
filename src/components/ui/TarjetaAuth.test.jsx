@@ -3,14 +3,21 @@ import { render, screen } from '@testing-library/react'
 import TarjetaAuth from './TarjetaAuth'
 
 describe('TarjetaAuth', () => {
-  it('lleva la paleta decorativa (alt vacío) antes del h1', () => {
+  it('lockup de marca: la paleta decorativa (alt vacío) va a la izquierda del h1 en la misma fila', () => {
     const { container } = render(<TarjetaAuth titulo="Iniciar sesión">x</TarjetaAuth>)
     const logo = container.querySelector('img.ui-auth__logo')
     expect(logo).toHaveAttribute('src', '/img/paletaenverde.png')
     expect(logo).toHaveAttribute('alt', '')
-    expect(logo).toHaveAttribute('width', '60')
+    expect(logo).toHaveAttribute('width', '44')
     const h1 = screen.getByRole('heading', { level: 1, name: 'Iniciar sesión' })
     expect(Boolean(logo.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+    expect(logo.parentElement).toBe(h1.parentElement)
+    expect(logo.parentElement).toHaveClass('ui-auth__marca')
+  })
+  it('el subtítulo queda fuera de la fila del lockup', () => {
+    const { container } = render(<TarjetaAuth titulo="Registro" subtitulo="Hola">x</TarjetaAuth>)
+    expect(container.querySelector('.ui-auth__marca p')).toBeNull()
+    expect(screen.getByText('Hola')).toBeInTheDocument()
   })
   it('también en la variante ancha', () => {
     const { container } = render(<TarjetaAuth titulo="Registro" ancha>x</TarjetaAuth>)
