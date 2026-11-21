@@ -62,8 +62,10 @@
 }
 
 /* Marco de autenticación */
-.ui-marco-auth { display: grid; gap: 8px; padding: 8px; min-height: 100vh; align-content: start; }
-.ui-marco-auth__marca { margin: 8px 8px 0; }
+.ui-marco-auth { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; min-height: 100vh; align-content: start; }
+/* Una sola columna: la marca comparte clase con el header (que en móvil la ubica en la columna central de su grilla) */
+.ui-marco-auth > * { grid-column: 1 / -1; }
+.ui-marco-auth__marca { margin: 8px 8px 0; justify-self: center; }
 .ui-marco-auth__panel { min-height: 0; }
 
 /* Carril izquierdo de filtros (>= 1024 px): primera columna sticky; vacío no ocupa lugar */
