@@ -1,0 +1,21 @@
+/* Avisos (Toast) y alertas en línea. Solo tokens. */
+.ui-toasts { position: fixed; z-index: var(--z-modal); left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 8px; padding: 16px; pointer-events: none; }
+.ui-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: min(100%, 420px); padding: 10px 10px 10px 14px; color: var(--tinta); animation: ui-toast-entrar var(--dur) ease-out; }
+.ui-toast__icono { flex: none; display: grid; }
+.ui-toast--exito .ui-toast__icono { color: var(--verde-texto); }
+.ui-toast--error .ui-toast__icono { color: var(--peligro-texto); }
+.ui-toast--aviso .ui-toast__icono { color: var(--aviso-texto); }
+.ui-toast--info .ui-toast__icono { color: var(--info-texto); }
+.ui-toast__texto { flex: 1; min-width: 0; margin: 0; font-weight: 600; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+@keyframes ui-toast-entrar { from { transform: translateY(8px); opacity: 0; } }
+@media (min-width: 768px) { .ui-toasts { left: auto; right: 0; justify-items: end; } }
+@media (prefers-reduced-motion: reduce) { .ui-toast { animation: none; } }
+
+.ui-alerta { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--alerta-color); border-radius: var(--radio-control); background: var(--elevado); color: var(--tinta); }
+.ui-alerta > .ui-icono { flex: none; margin-top: 1px; color: var(--alerta-color); }
+.ui-alerta__cuerpo { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ui-alerta__cuerpo p { margin: 0; font-size: 14px; line-height: 1.4; }
+.ui-alerta--info { --alerta-color: var(--info-texto); }
+.ui-alerta--exito { --alerta-color: var(--verde-texto); }
+.ui-alerta--advertencia { --alerta-color: var(--aviso-texto); }
+.ui-alerta--error { --alerta-color: var(--peligro-texto); }

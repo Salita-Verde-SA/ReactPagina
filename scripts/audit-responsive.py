@@ -5,7 +5,7 @@ Uso:
                                                 [--themes oscuro,claro] [--routes /,/carrito]
 
 Requiere el frontend (5173) y el backend (8090) levantados. Credenciales por
-AUDIT_USER / AUDIT_PASS (usuario local de desarrollo). Genera
+AUDIT_USER / AUDIT_PASS (usuario local de desarrollo); AUDIT_NOAUTH=1 audita sin sesion. Genera
 <outdir>/<tema>/<ancho>/<ruta>.png y <outdir>/report.json.
 """
 import argparse
@@ -21,7 +21,11 @@ ROUTES = ["/", "/login", "/registro", "/registro-administrador", "/carrito", "/p
           "/configuracion", "/calendario", "/favoritos", "/vista-previa", "/amigos",
           "/notificaciones", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
           "/quienes-somos", "/politica-privacidad", "/404", "/buscar?q=techno", "/evento/{evento}",
-          "/lugar/{lugar}", "/vista-administrador", "/login-admin", "/editar-perfil"]
+          "/lugar/{lugar}", "/vista-administrador", "/login-admin", "/editar-perfil",
+          "/cambiar-contrasena", "/eliminar-cuenta", "/historial-compras", "/editar-formas-pago",
+          "/autenticacion-dos-factores", "/dispositivos-conectados", "/notificaciones-config", "/idioma-region",
+          "/perfil/{usuario}", "/perfil/{usuario}/seguidores", "/conexiones/seguidores", "/recuperar-contrasena",
+          "/editar-evento/{evento}", "/politica-de-devolucion", "/politica-de-servicio", "/403"]
 HEIGHTS = {375: 812, 768: 1024, 1280: 800}
 
 JS = """() => {
@@ -87,7 +91,7 @@ def main():
     routes = a.routes.split(",")
     out = Path(a.outdir)
     res = {}
-    # {evento}/{lugar} se resuelven con el primer elemento que devuelva el backend sembrado.
+    # {evento}/{lugar}/{usuario} se resuelven con el primer elemento que devuelva el backend sembrado.
     ids = {}
     try:
         import urllib.request
@@ -96,11 +100,14 @@ def main():
                 ids[clave] = json.load(r0)["contenido"][0]["id"]
     except Exception as e:  # sin backend sembrado esas rutas dan 404/estado vacio
         print("aviso: no se pudieron resolver ids de evento/lugar:", e)
-    routes = [rt.format(**{"evento": ids.get("evento", "x"), "lugar": ids.get("lugar", "x")}) for rt in routes]
+    routes = [rt.format(**{"evento": ids.get("evento", "x"), "lugar": ids.get("lugar", "x"), "usuario": user}) for rt in routes]
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context()
-        r = ctx.request.post(a.api_url + "/api/auth/login", data={"username": user, "password": pwd})
+        if os.environ.get("AUDIT_NOAUTH"):  # sin sesion: rutas de auth y publicas
+            r = type("R", (), {"status": 0})()
+        else:
+            r = ctx.request.post(a.api_url + "/api/auth/login", data={"username": user, "password": pwd})
         if r.status >= 400:
             r = ctx.request.post(a.api_url + "/api/auth/register", data={
                 "dni": "40111222", "nombre": "Test", "apellido": "Audit", "email": "audit@test.com",

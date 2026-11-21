@@ -193,7 +193,7 @@ describe('PaginaPrincipal: estados', () => {
     buscarEventos.mockResolvedValue(PAGINA_VACIA)
     renderPagina()
     await userEvent.click(within(barraTipos()).getByRole('button', { name: 'Boliches' }))
-    const mensajes = await screen.findAllByText(/No hay eventos para los filtros seleccionados/)
+    const mensajes = await screen.findAllByText(/Hoy está tranqui por acá/)
     expect(mensajes.length).toBeGreaterThan(0)
   })
 

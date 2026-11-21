@@ -169,7 +169,7 @@ describe('Busqueda: estados', () => {
   it('muestra el vacío cuando no hay resultados y permite limpiar filtros', async () => {
     buscarEventos.mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
     renderBusqueda('/buscar?q=zzz&tipoLugar=BAR')
-    expect(await screen.findByText(/No encontramos eventos/)).toBeInTheDocument()
+    expect(await screen.findByText(/Hoy está tranqui por acá/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Siguiente' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(url()).toBe('/buscar')

@@ -1,93 +1,11 @@
-/* Migrado a tokens (rediseno-soft-ui). Sin colores literales ni overrides por tema. */
-.not-found-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 140px);
-  padding: 2rem;
-  background-color: var(--marco);
-  color: var(--tinta);
-  overflow: hidden;
-}
-
-.not-found-content {
-  text-align: center;
-  max-width: 500px;
-  animation: fadeInContent 0.5s ease-out forwards;
-}
-
-@keyframes fadeInContent {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.not-found-icon {
-  font-size: 5rem;
-  color: var(--verde);
-  margin-bottom: 2rem;
-  display: block;
-  animation: pulseIcon 2.5s infinite ease-in-out;
-}
-
-@keyframes pulseIcon {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 0.8;
-  }
-}
-
-.not-found-title {
-  font-size: 8rem;
-  font-weight: 800;
-  color: var(--tinta);
-  margin: 0;
-  line-height: 1;
-  text-shadow: none;
-}
-
-.not-found-subtitle {
-  font-size: 2rem;
-  color: var(--tinta);
-  margin: 1.5rem 0 1rem 0;
-  font-weight: 600;
-}
-
-.not-found-message {
-  font-size: 1.1rem;
-  color: var(--tinta-suave);
-  margin: 1.5rem 0;
-  line-height: 1.6;
-}
-
-.not-found-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.8rem 1.75rem;
-  background-color: var(--verde);
-  color: var(--marco);
-  text-decoration: none;
-  border-radius: 50px;
-  font-weight: 700;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  margin-top: 1.5rem;
-  border: none;
-}
-
-.not-found-button:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: none;
-  background-color: var(--verde);
-}
-
+/* Páginas de error (404, 403, boundary): un único elemento firma, el título con el resplandor verde de la marca. */
+.pagina-error { display: grid; justify-items: center; gap: 14px; max-width: 520px; padding-top: 48px; padding-bottom: 48px; text-align: center; }
+.pagina-error__marca { width: 72px; height: 72px; display: grid; place-items: center; border-radius: var(--radio-tile); background: var(--elevado); color: var(--verde-texto); box-shadow: var(--relieve-sm), var(--filo); }
+.pagina-error__marca .ui-icono { width: 36px; height: 36px; }
+.pagina-error__titulo { margin: 0; font: var(--peso-titulo) clamp(40px, 11vw, 72px)/1 var(--fuente-marca); letter-spacing: var(--tracking-titulo); color: var(--tinta); text-shadow: 0 0 28px var(--verde); animation: pagina-error-destello 4s ease-in-out infinite; }
+.pagina-error__texto { margin: 0; max-width: 40ch; color: var(--tinta-suave); font-size: 17px; line-height: 1.45; }
+.pagina-error__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.pagina-error--boundary { margin: 0 auto; min-height: 60vh; align-content: center; padding: 24px 16px; }
+.pagina-error--boundary .pagina-error__titulo { font-size: clamp(28px, 7vw, 44px); }
+@keyframes pagina-error-destello { 0%, 100% { text-shadow: 0 0 28px var(--verde); } 46% { text-shadow: 0 0 28px var(--verde); } 48% { text-shadow: 0 0 6px var(--verde); } 50% { text-shadow: 0 0 28px var(--verde); } 52% { text-shadow: 0 0 10px var(--verde); } }
+@media (prefers-reduced-motion: reduce) { .pagina-error__titulo { animation: none; } }

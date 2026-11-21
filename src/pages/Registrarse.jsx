@@ -13,6 +13,8 @@ import Icono from "../components/ui/Icono";
 import "../css/paginas/auth.css";
 // Al reactivar la subida de foto (bloque comentado abajo): import { apiFetch } from '../services/api';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function Registrarse() {
   const { showModal } = useContext(ModalContext); 
   const [currentStep, setCurrentStep] = useState(1); 
@@ -28,7 +30,6 @@ function Registrarse() {
     confirmPassword: "",
     username: "",
   });
-  const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const totalSteps = 4;
 
@@ -140,9 +141,8 @@ function Registrarse() {
           formData.fechaNacimiento.trim() !== ""
         );
       case 2:
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return (
-          emailRegex.test(formData.email.trim()) &&
+          EMAIL_REGEX.test(formData.email.trim()) &&
           formData.celular.trim() !== "" &&
           formData.localidad.trim() !== "" // Validar que se haya seleccionado una localidad
         );

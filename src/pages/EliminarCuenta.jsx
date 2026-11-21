@@ -50,16 +50,11 @@ function EliminarCuenta() {
     <div className="ui-pagina ui-pagina--estrecha">
       <CabeceraPagina titulo="Dar de baja mi cuenta" volverA="/configuracion" volverTexto="Volver a Configuración" />
 
-      <div className="ui-aviso-peligro" role="note">
-        <Icono nombre="alerta" />
-        <div>
-          <p>
-            <strong>Atención.</strong> Esta acción deshabilitará tu cuenta temporalmente. No vas a poder iniciar sesión
-            hasta que contactes a nuestro equipo de soporte en <strong>rumbleempresa@gmail.com</strong> para reactivarla.
-          </p>
-          <p>Tu perfil, historial de compras y entradas guardadas se mantienen, pero tu cuenta no será accesible.</p>
-        </div>
-      </div>
+      <Alerta variante="advertencia" titulo="Atención">
+        Esta acción deshabilitará tu cuenta temporalmente. No vas a poder iniciar sesión hasta que contactes a nuestro
+        equipo de soporte en rumbleempresa@gmail.com para reactivarla. Tu perfil, historial de compras y entradas
+        guardadas se mantienen, pero tu cuenta no será accesible.
+      </Alerta>
 
       <div className="ui-formulario">
         <Campo

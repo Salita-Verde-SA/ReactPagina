@@ -1,3 +1,4 @@
+import { TEXTOS } from '../utils/textos';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -29,7 +30,7 @@ import '../css/paginas/inicio.css';
 
 const CLAVES_FILTRO = ['tipoLugar', 'genero', 'desde', 'hasta', 'precioMax', 'localidad'];
 
-const MENSAJE_SIN_RESULTADOS = 'No hay eventos para los filtros seleccionados.';
+const MENSAJE_SIN_RESULTADOS = TEXTOS.sinEventos.texto;
 const MENSAJE_SIN_EVENTOS = 'Todavía no hay eventos próximos.';
 
 /** Fecha local como `YYYY-MM-DD` (formato de los filtros `desde`/`hasta` de /buscar). */

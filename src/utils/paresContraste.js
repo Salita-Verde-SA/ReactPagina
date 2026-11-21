@@ -10,7 +10,7 @@
 const AMBOS = ['oscuro', 'claro']
 const SUPERFICIES = ['--marco', '--panel', '--elevado', '--elevado-hover']
 
-const textoSobreSuperficies = ['--tinta', '--tinta-suave', '--verde-texto', '--peligro-texto', '--aviso-texto'].flatMap(
+const textoSobreSuperficies = ['--tinta', '--tinta-suave', '--verde-texto', '--peligro-texto', '--aviso-texto', '--info-texto'].flatMap(
   (texto) => SUPERFICIES.map((fondo) => ({ texto, fondo, minimo: 4.5, temas: AMBOS })),
 )
 
@@ -52,7 +52,7 @@ export const PARES_CONTRASTE = [
     ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--panel-vidrio-fuerte', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'filtros y planes' })),
   ),
   // Menús flotantes (avatar y localidad): peor caso = foto blanca debajo (oscuro) o negra (claro)
-  ...['--tinta', '--peligro-texto', '--verde-texto'].flatMap((texto) => [
+  ...['--tinta', '--peligro-texto', '--verde-texto', '--info-texto'].flatMap((texto) => [
     { texto, fondo: '--vidrio-menu', sobre: '#ffffff', minimo: 4.5, temas: ['oscuro'], nota: 'menú de vidrio sobre foto blanca' },
     { texto, fondo: '--vidrio-menu', sobre: '#000000', minimo: 4.5, temas: ['claro'], nota: 'menú de vidrio sobre foto negra' },
   ]),

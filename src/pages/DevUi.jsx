@@ -23,6 +23,9 @@ import Pasos from '../components/ui/Pasos'
 import FilaUsuario from '../components/ui/FilaUsuario'
 import BotonSeguir from '../components/ui/BotonSeguir'
 import PerfilBloqueado from '../components/ui/PerfilBloqueado'
+import Alerta from '../components/ui/Alerta'
+import { useToast } from '../components/feedback/Toast'
+import { useConfirmar } from '../components/feedback/Confirmar'
 
 /** Página de muestra de componentes `ui-`. Solo se registra en desarrollo (`/dev/ui`). */
 function DevUi() {
@@ -33,6 +36,8 @@ function DevUi() {
   const [vista, setVista] = useState('seguidores')
   const [paso, setPaso] = useState(1)
   const [seguir, setSeguir] = useState('seguir')
+  const { avisar } = useToast()
+  const confirmar = useConfirmar()
 
   const tipos = [
     ['todo', 'todo', 'Todo'],
@@ -137,6 +142,19 @@ function DevUi() {
           <FilaUsuario nombre="Luis Gómez" username="luis" accion={<BotonSeguir estado="solicitado" nombre="Luis" />} />
           <FilaUsuario nombre="Marta" username="marta" accion={<BotonSeguir estado="cargando" nombre="Marta" />} />
         </div>
+      </div>
+
+      <div style={{ display: 'grid', gap: 16 }}>
+        <SeccionCabecera titulo="Feedback" subtitulo="Avisos, alertas y confirmaciones" />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Boton onClick={() => avisar({ tipo: 'exito', texto: 'Evento guardado.' })}>Aviso de éxito</Boton>
+          <Boton onClick={() => avisar({ tipo: 'error', texto: 'No pudimos guardar el evento. Probá de nuevo.', accion: { texto: 'Reintentar', onClick: () => {} } })}>Aviso de error</Boton>
+          <Boton variante="peligro" onClick={() => confirmar({ titulo: 'Eliminar evento', mensaje: 'Esta acción no se puede deshacer.', textoConfirmar: 'Eliminar', destructivo: true })}>Confirmación</Boton>
+        </div>
+        <Alerta variante="info" titulo="Para tener en cuenta">Las entradas se acreditan al instante.</Alerta>
+        <Alerta variante="exito">Tu perfil se actualizó.</Alerta>
+        <Alerta variante="advertencia">Quedan pocas entradas.</Alerta>
+        <Alerta variante="error" accion={{ texto: 'Reintentar', onClick: () => {} }}>No pudimos cargar tus eventos.</Alerta>
       </div>
 
       <div style={{ display: 'grid', gap: 16 }}>

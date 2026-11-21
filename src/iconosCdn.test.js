@@ -5,17 +5,6 @@ import { fileURLToPath } from 'node:url'
 import { join, relative, sep } from 'node:path'
 import { clasesIconoCdn } from './utils/iconosCdn'
 
-// Archivos que todavía usan clases de Boxicons / Font Awesome / Bootstrap Icons.
-// Cada grupo de la migración vacía su parte; al cierre del change debe quedar vacía (y se elimina).
-const PENDIENTES = [
-  'pages/NotFound.jsx',
-  'pages/PoliticaDevolucion.jsx',
-  'pages/PoliticaPrivacidad.jsx',
-  'pages/PoliticaPrivacidadContenido.jsx',
-  'pages/PoliticadeServicio.jsx',
-  'pages/QuienesSomos.jsx',
-]
-
 const raiz = fileURLToPath(new URL('.', import.meta.url))
 
 function listar(dir) {
@@ -43,12 +32,23 @@ describe('clasesIconoCdn', () => {
 })
 
 describe('higiene de íconos CDN en src/**/*.jsx', () => {
-  const conClases = archivos.filter(([, ruta]) => clasesIconoCdn(readFileSync(ruta, 'utf8')).length > 0).map(([a]) => a)
-
-  it('solo los archivos de PENDIENTES usan clases de íconos CDN', () => {
-    expect(conClases.filter((a) => !PENDIENTES.includes(a))).toEqual([])
+  it('hay archivos que revisar', () => {
+    expect(archivos.length).toBeGreaterThan(50)
   })
-  it('PENDIENTES no lista archivos que ya están limpios (hay que quitarlos)', () => {
-    expect(PENDIENTES.filter((a) => !conClases.includes(a))).toEqual([])
+  it('ningún archivo usa clases de Boxicons, Font Awesome ni Bootstrap Icons', () => {
+    const conClases = archivos
+      .filter(([, ruta]) => clasesIconoCdn(readFileSync(ruta, 'utf8')).length > 0)
+      .map(([a]) => a)
+    expect(conClases).toEqual([])
+  })
+})
+
+describe('index.html', () => {
+  const html = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8')
+  it.each(['boxicons', 'font-awesome', 'bootstrap-icons'])('no carga %s', (fuente) => {
+    expect(html.toLowerCase()).not.toContain(fuente)
+  })
+  it('no enlaza hojas de estilo externas de íconos (CDN)', () => {
+    expect(html).not.toMatch(/<link[^>]+rel="stylesheet"[^>]+href="https?:\/\/(unpkg|cdnjs|cdn\.jsdelivr)/i)
   })
 })

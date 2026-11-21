@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 // Tipografías autoalojadas (design D5): solo los pesos que se usan.
 import '@fontsource/figtree/400.css';
@@ -22,9 +23,12 @@ import './css/ui/pagina.css';
 import './css/ui/avatar.css';
 import './css/ui/estados.css';
 import './css/ui/navegacion.css';
+import './css/ui/feedback.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>
 );

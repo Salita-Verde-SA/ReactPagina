@@ -59,3 +59,15 @@ export const TEXTOS = {
   carga: 'Cargando…',
   eventoGuardado: 'Evento guardado.',
 }
+
+/**
+ * Texto para mostrar ante un error de una petición: sin conexión (fallo de red), servidor caído (5xx) o sesión
+ * vencida (401) con el copy del producto; en otros casos, el mensaje del error o el `respaldo`.
+ */
+export function textoDeError(error, respaldo = '') {
+  if (error instanceof TypeError) return TEXTOS.sinConexion.texto
+  const status = error?.status
+  if (status >= 500) return TEXTOS.errorServidor.texto
+  if (status === 401) return TEXTOS.sesionVencida.texto
+  return error?.message || respaldo
+}

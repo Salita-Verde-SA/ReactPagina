@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { buscarEventos } from '../services/eventosService'
+import { textoDeError } from '../utils/textos'
 
 /**
  * Consulta `GET /publicaciones` con los filtros dados.
@@ -20,7 +21,7 @@ export function useEventos(filtros) {
       })
       .catch((error) => {
         if (controlador.signal.aborted || error?.name === 'AbortError') return
-        setEstado({ datos: null, cargando: false, error: error?.message || 'No se pudieron cargar los eventos' })
+        setEstado({ datos: null, cargando: false, error: textoDeError(error, 'No se pudieron cargar los eventos') })
       })
     return () => controlador.abort()
   }, [clave, intento])

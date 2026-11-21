@@ -33,6 +33,8 @@ const tiposDeRubro = [
 ];
 // --- FIN NUEVO ---
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function RegistrarAdministrador() {
   const { showModal } = useContext(ModalContext);
   const { validarSesion } = useAuth();
@@ -314,9 +316,8 @@ function RegistrarAdministrador() {
           formData.comprobanteLugar !== null 
         );
       case 3: // (Sin cambios)
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return (
-          emailRegex.test(formData.email.trim()) &&
+          EMAIL_REGEX.test(formData.email.trim()) &&
           formData.celular.trim() !== ""
         );
       case 4: // (Sin cambios)

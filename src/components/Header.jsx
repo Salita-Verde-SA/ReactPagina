@@ -1,3 +1,5 @@
+import { useToast } from './feedback/Toast';
+import { TEXTOS } from '../utils/textos';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -19,6 +21,7 @@ import "../css/shell/header.css";
  */
 function Header({ isDarkMode, toggleTheme }) {
   const { usuario, autenticado, logout } = useAuth();
+  const { avisar } = useToast();
   const { localidadSeleccionada, localidades, cambiarLocalidad, cargando: cargandoLocalidad } = useLocalidad();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -110,6 +113,7 @@ function Header({ isDarkMode, toggleTheme }) {
   const cerrarSesion = async () => {
     cerrarTodo();
     await logout();
+    avisar({ tipo: 'exito', texto: TEXTOS.sesionCerrada });
     navigate("/login");
   };
 

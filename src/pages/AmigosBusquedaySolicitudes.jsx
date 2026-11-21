@@ -146,10 +146,6 @@ function AmigosBusquedaySolicitudes() {
 
   }, [searchTerm, currentUser, activeTab]); // Se ejecuta si cambia el término o el tab
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-  };
-
   const handleRemoveFollower = async (userId) => {
     if (!currentUser) return;
     

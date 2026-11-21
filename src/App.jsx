@@ -11,6 +11,8 @@ import { rutaRedireccionSegura } from "./utils/redireccion";
 
 // Importa el nuevo hook y el componente Modal
 import { ModalProvider } from "./context/ModalContext";
+import { ToastProvider } from "./components/feedback/Toast";
+import { ConfirmarProvider } from "./components/feedback/Confirmar";
 import ProtectedRoute from "./components/rutas/ProtectedRoute";
 import GerenteRoute from "./components/rutas/GerenteRoute";
 import AdminRoute from "./components/rutas/AdminRoute";
@@ -61,6 +63,7 @@ import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
 import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
 import NotFound from "./pages/NotFound";
+import Prohibido from "./pages/Prohibido";
 import DevUi from "./pages/DevUi";
 import UserConnections from "./pages/UserConnections";
 import IniciarSesionAdmin from "./pages/IniciarSesionAdmin";
@@ -147,6 +150,8 @@ function App() {
   return (
     <AuthProvider>
       <LocalidadProvider>
+        <ToastProvider>
+        <ConfirmarProvider>
         <Router>
           <Routes>
 
@@ -199,6 +204,7 @@ function App() {
 
               {import.meta.env.DEV && <Route path="/dev/ui" element={<DevUi />} />}
 
+              <Route path="/403" element={<Prohibido />} />
               <Route path="/404" element={<NotFound />} />
               <Route path="*" element={<NotFound />} />
 
@@ -215,6 +221,8 @@ function App() {
 
           </Routes>
         </Router>
+        </ConfirmarProvider>
+        </ToastProvider>
       </LocalidadProvider>
     </AuthProvider>
   );

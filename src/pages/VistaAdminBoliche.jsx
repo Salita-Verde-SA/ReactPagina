@@ -18,6 +18,7 @@ import CampoArchivo from '../components/ui/CampoArchivo';
 import Icono from '../components/ui/Icono';
 import Insignia from '../components/ui/Insignia';
 import Spinner from '../components/ui/Spinner';
+import { textoDeError } from '../utils/textos';
 
 import '../css/paginas/gerente.css';
 
@@ -60,7 +61,7 @@ function VistaAdminBoliche() {
     setErrorLugares(null);
     return misLugares()
       .then((datos) => setLugares(Array.isArray(datos) ? datos : []))
-      .catch((error) => setErrorLugares(error.message || 'No se pudieron cargar tus lugares.'))
+      .catch((error) => setErrorLugares(textoDeError(error, 'No se pudieron cargar tus lugares.')))
       .finally(() => setCargandoLugares(false));
   }, []);
 
@@ -74,7 +75,7 @@ function VistaAdminBoliche() {
         setPaginaEventos(datos?.pagina ?? pagina);
         setTotalPaginasEventos(datos?.totalPaginas ?? 0);
       })
-      .catch((error) => setErrorEventos(error.message || 'No se pudieron cargar tus eventos.'))
+      .catch((error) => setErrorEventos(textoDeError(error, 'No se pudieron cargar tus eventos.')))
       .finally(() => setCargandoEventos(false));
   }, []);
 

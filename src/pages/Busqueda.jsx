@@ -1,3 +1,4 @@
+import { TEXTOS } from '../utils/textos'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useLocalidad } from '../context/LocalidadContext'
@@ -131,7 +132,7 @@ function Busqueda() {
           cargando={cargando}
           error={error}
           vacio={!cargando && !error && eventos.length === 0}
-          mensajeVacio="No encontramos eventos con esos filtros."
+          mensajeVacio={TEXTOS.sinEventos.texto}
           onReintentar={reintentar}
         />
         {!cargando && !error && eventos.length > 0 && (

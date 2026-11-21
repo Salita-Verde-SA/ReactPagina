@@ -16,6 +16,7 @@
   --verde-texto: #3be27a;
   --peligro-texto: #ff6b6b;
   --aviso-texto: #f5a524;
+  --info-texto: #7db8ff;
   --tinta-sobre-foto: #ffffff;
   --tinta-sobre-foto-suave: #dcdcdc;
 
@@ -136,6 +137,7 @@ body.claro {
   --verde-texto: #0b6b32;
   --peligro-texto: #b42318;
   --aviso-texto: #7a4f00;
+  --info-texto: #1b4f9c;
 
   --foco: #0b6b32;
   --borde-control: #6e7280;
