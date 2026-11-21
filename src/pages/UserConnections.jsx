@@ -1,60 +1,26 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { UserService } from '../services/UserService';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../services/api';
+import { nombreVisible, urlFotoUsuario } from '../utils/usuarios';
+import CabeceraPagina from '../components/ui/CabeceraPagina';
+import Segmentado from '../components/ui/Segmentado';
+import FilaUsuario from '../components/ui/FilaUsuario';
+import BotonSeguir from '../components/ui/BotonSeguir';
+import Esqueleto from '../components/ui/Esqueleto';
+import EstadoVacio from '../components/ui/EstadoVacio';
 import '../css/paginas/amigos.css';
-import { apiFetch, construirUrl } from '../services/api';
-
-// Reutilizar el componente UserItem
-const UserItem = ({ user, type, onAction }) => {
-  const navigate = useNavigate();
-  const { usuario: currentUser } = useAuth();
-  
-  const fotoPerfilUrl = user.fotoPerfil && user.fotoPerfil.trim() !== '' && user.fotoPerfil !== 'null'
-    ? construirUrl(`/usuarios/${user.id}/foto-perfil`)
-    : null;
-
-  const handleClick = () => {
-    navigate(`/perfil/${user.username}`);
-  };
-
-  const isCurrentUser = currentUser && currentUser.id === user.id;
-
-  return (
-    <div className="user-item" onClick={handleClick} style={{ cursor: 'pointer' }}>
-      <div className="user-avatar">
-        {fotoPerfilUrl ? (
-          <img src={fotoPerfilUrl} alt={user.username} />
-        ) : (
-          <div className="user-avatar-placeholder">
-            <i className="bi bi-person-circle"></i>
-          </div>
-        )}
-      </div>
-      <div className="user-info">
-        <span>{user.username}</span>
-      </div>
-      {!isCurrentUser && onAction && (
-        <div className="action-buttons" onClick={(e) => e.stopPropagation()}>
-          <button className="add-btn" onClick={() => onAction(user.id)} title="Seguir usuario">
-            <i className="bi bi-person-plus-fill"></i>
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
 
 function UserConnections() {
   const { username, tab } = useParams(); // tab puede ser 'seguidores' o 'seguidos'
   const navigate = useNavigate();
-  const location = useLocation();
   const { usuario: currentUser } = useAuth();
 
   const [profileUser, setProfileUser] = useState(null);
   const [connections, setConnections] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(tab || 'seguidores');
+  const activeTab = tab === 'seguidos' ? 'seguidos' : 'seguidores';
 
   // Cargar datos del usuario del perfil
   useEffect(() => {
@@ -74,7 +40,7 @@ function UserConnections() {
   useEffect(() => {
     const cargarConexiones = async () => {
       if (!profileUser) return;
-      
+
       setIsLoading(true);
       try {
         if (activeTab === 'seguidores') {
@@ -99,7 +65,7 @@ function UserConnections() {
       navigate('/login');
       return;
     }
-    
+
     try {
       const response = await apiFetch(
         `/usuarios/${currentUser.id}/seguir/${userId}`,
@@ -118,78 +84,63 @@ function UserConnections() {
     }
   };
 
-  const handleTabChange = (newTab) => {
-    setActiveTab(newTab);
-    navigate(`/perfil/${username}/${newTab}`);
-  };
-
   if (!profileUser) {
-    return <div style={{ textAlign: 'center', padding: '50px' }}>Cargando...</div>;
+    return (
+      <div className="ui-pagina amigos">
+        <Esqueleto variante="fila" lineas={3} etiqueta="Cargando…" />
+      </div>
+    );
   }
 
   const isOwnProfile = currentUser && currentUser.id === profileUser.id;
+  const opciones = [
+    { valor: 'seguidores', etiqueta: 'Seguidores', to: `/perfil/${username}/seguidores` },
+    { valor: 'seguidos', etiqueta: 'Siguiendo', to: `/perfil/${username}/seguidos` },
+  ];
+
+  const cuerpo = () => {
+    if (isLoading) return <Esqueleto variante="fila" lineas={3} etiqueta="Cargando…" />;
+    if (connections.length === 0) {
+      return (
+        <EstadoVacio
+          icono="amigos"
+          texto={activeTab === 'seguidores' ? 'Aún no tiene seguidores.' : 'Aún no sigue a nadie.'}
+        />
+      );
+    }
+    return (
+      <ul className="amigos-lista">
+        {connections.map((user) => {
+          const esUsuarioActual = currentUser && currentUser.id === user.id;
+          return (
+            <li key={user.id}>
+              <FilaUsuario
+                nombre={nombreVisible(user)}
+                username={user.username}
+                foto={urlFotoUsuario(user)}
+                to={`/perfil/${user.username}`}
+                accion={
+                  !isOwnProfile && !esUsuarioActual ? (
+                    <BotonSeguir estado="seguir" nombre={nombreVisible(user)} onSeguir={() => handleFollowUser(user.id)} />
+                  ) : null
+                }
+              />
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
 
   return (
-    <div className="contenedor-principal-fondo friends-page">
-      <div className="friends-container">
-        <div style={{ marginBottom: '20px' }}>
-          <button 
-            onClick={() => navigate(`/perfil/${username}`)}
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              color: 'var(--tinta)', 
-              cursor: 'pointer',
-              fontSize: '1rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
-          >
-            <i className="bi bi-arrow-left"></i> Volver al perfil
-          </button>
-        </div>
-
-        <h2>Conexiones de {profileUser.username}</h2>
-        
-        <div className="friends-tabs">
-          <button 
-            className={`tab-button ${activeTab === 'seguidores' ? 'active' : ''}`} 
-            onClick={() => handleTabChange('seguidores')}
-          >
-            <i className="bi bi-people-fill"></i> Seguidores
-          </button>
-          <button 
-            className={`tab-button ${activeTab === 'seguidos' ? 'active' : ''}`} 
-            onClick={() => handleTabChange('seguidos')}
-          >
-            <i className="bi bi-person-check-fill"></i> Siguiendo
-          </button>
-        </div>
-
-        <div className="friends-content">
-          <div className="user-list">
-            {isLoading ? (
-              <p className="empty-list-message">Cargando...</p>
-            ) : connections.length > 0 ? (
-              connections.map(user => (
-                <UserItem 
-                  key={user.id} 
-                  user={user} 
-                  type="connection"
-                  onAction={!isOwnProfile ? handleFollowUser : null}
-                />
-              ))
-            ) : (
-              <p className="empty-list-message">
-                {activeTab === 'seguidores' 
-                  ? 'Aún no tiene seguidores.' 
-                  : 'Aún no sigue a nadie.'}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
+    <div className="ui-pagina amigos">
+      <CabeceraPagina
+        titulo={`Conexiones de ${nombreVisible(profileUser)}`}
+        volverA={`/perfil/${username}`}
+        volverTexto="Volver al perfil"
+      />
+      <Segmentado etiqueta="Conexiones" opciones={opciones} valor={activeTab} />
+      {cuerpo()}
     </div>
   );
 }
