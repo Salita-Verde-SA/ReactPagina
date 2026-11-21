@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import MenuUsuario from './MenuUsuario'
+import { useNoLeidas } from '../../hooks/useNoLeidas'
 
 /** Foto de perfil o marcador cuando no hay foto. */
 function Avatar({ foto }) {
@@ -28,6 +29,8 @@ function HeaderAcciones({
   onCerrar,
   onLogout,
 }) {
+  const noLeidas = useNoLeidas(Boolean(usuario))
+  const etiquetaNotificaciones = noLeidas > 0 ? `Notificaciones, ${noLeidas} sin leer` : 'Notificaciones'
   const etiquetaCarrito = cantidadCarrito > 0 ? `Carrito, ${cantidadCarrito} ${cantidadCarrito === 1 ? 'entrada' : 'entradas'}` : 'Carrito'
   return (
     <div className="ui-header__acciones">
@@ -58,8 +61,13 @@ function HeaderAcciones({
         </>
       )}
       {usuario && (
-        <Link to="/notificaciones" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Notificaciones" title="Notificaciones" onClick={onCerrar}>
+        <Link to="/notificaciones" className="ui-circular ui-circular--sm ui-circular--plano" aria-label={etiquetaNotificaciones} title="Notificaciones" onClick={onCerrar}>
           <Icono nombre="campana" />
+          {noLeidas > 0 && (
+            <span className="ui-contador" aria-hidden="true">
+              {noLeidas > 9 ? '9+' : noLeidas}
+            </span>
+          )}
         </Link>
       )}
       {usuario ? (

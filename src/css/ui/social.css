@@ -65,3 +65,19 @@
 .ui-casilla::after { content: ""; position: absolute; inset: -9px; }
 .ui-casilla[aria-checked="true"] { background: var(--verde); border-color: var(--verde); }
 .ui-casilla:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+/* Notificaciones */
+.notificaciones-lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.notificacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+}
+.notificacion__id { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--tinta); text-decoration: none; }
+.notificacion__texto { display: grid; gap: 2px; min-width: 0; }
+.notificacion__tiempo { color: var(--tinta-suave); font-size: 13px; }
+.notificacion__punto { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--verde); }
