@@ -6,6 +6,7 @@ import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
 import Campo from '../components/ui/Campo';
 import CampoContrasena from '../components/ui/CampoContrasena';
+import Icono from '../components/ui/Icono';
 import Boton from '../components/ui/Boton';
 import Spinner from '../components/ui/Spinner';
 import '../css/paginas/auth.css';
@@ -78,9 +79,12 @@ function IniciarSesion() {
                     error={errores.password}
                 />
                 <Link to="/recuperar-contrasena" className="ui-auth__enlace">Olvidé mi contraseña</Link>
-                <Boton variante="primario" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
-                    {cargando && <Spinner decorativo tamanio="sm" />}
-                    {cargando ? 'Iniciando…' : 'Iniciar sesión'}
+                <Boton variante="primario" className="ui-boton--salida" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
+                    <span className="ui-boton__texto">
+                        {cargando && <Spinner decorativo tamanio="sm" />}
+                        {cargando ? 'Iniciando…' : 'Iniciar sesión'}
+                    </span>
+                    <span className="ui-boton__disco" aria-hidden="true"><Icono nombre="salir" /></span>
                 </Boton>
             </form>
         </TarjetaAuth>

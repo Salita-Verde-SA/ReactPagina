@@ -75,6 +75,15 @@ describe('IniciarSesion: redirect', () => {
     expect(screen.getByRole('link', { name: 'Creá una' })).toHaveAttribute('href', '/registro')
   })
 
+  it('el botón principal lleva el disco "salir" decorativo y conserva su nombre accesible', () => {
+    renderLogin('/login')
+    const boton = screen.getByRole('button', { name: 'Iniciar sesión' })
+    expect(boton).toHaveClass('ui-boton--salida')
+    const disco = boton.querySelector('.ui-boton__disco')
+    expect(disco).toHaveAttribute('aria-hidden', 'true')
+    expect(disco.querySelector('.ui-salir__caminante')).not.toBeNull()
+  })
+
   it('campos vacíos: marca ambos con aria-invalid, enlaza el mensaje y no llama a login', async () => {
     renderLogin('/login')
     await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))

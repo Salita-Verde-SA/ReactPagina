@@ -249,6 +249,17 @@
   color: var(--tinta);
   box-shadow: var(--hundido);
 }
+/* Autocompletado del navegador: Chrome pinta el campo de celeste/blanco; se fuerza el fondo y el texto del tema */
+.ui-campo:-webkit-autofill,
+.ui-campo:-webkit-autofill:hover,
+.ui-campo:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--tinta);
+  caret-color: var(--verde);
+  -webkit-box-shadow: inset 0 0 0 1000px var(--elevado), var(--hundido);
+  box-shadow: inset 0 0 0 1000px var(--elevado), var(--hundido);
+  transition: background-color 9999s ease-out 0s;
+}
+.ui-campo:autofill { box-shadow: inset 0 0 0 1000px var(--elevado), var(--hundido); }
 select.ui-campo { appearance: auto; }
 .ui-campo-envoltorio { position: relative; display: grid; }
 .ui-campo--con-accion { padding-right: 52px; }
@@ -359,3 +370,41 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 /* Íconos dentro de botones de texto: 16 px, trazo compensado y separación de 6 px */
 .ui-boton { gap: 6px; }
 .ui-boton .ui-icono { width: 16px; height: 16px; stroke-width: 2.2; flex: none; }
+
+/* ---------- Botón "salida": tecla oscura en relieve + disco verde con el caminante (acción principal de auth) ---------- */
+.ui-boton--primario.ui-boton--salida {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 6px 0 20px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-control);
+  background: var(--panel);
+  color: var(--verde-texto);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: var(--relieve-sm), var(--filo);
+  transition: box-shadow var(--dur-rapida) ease, background-color var(--dur-rapida) ease;
+}
+.ui-boton--salida .ui-boton__texto { display: inline-flex; align-items: center; gap: 8px; }
+.ui-boton--salida .ui-boton__disco {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--radio-control) - 4px);
+  background: var(--verde);
+  color: var(--verde-tinta);
+  box-shadow: var(--glow);
+}
+.ui-boton--salida .ui-boton__disco .ui-icono { width: 24px; height: 24px; }
+.ui-boton--salida .ui-salir__caminante,
+.ui-boton--salida .ui-salir__luna { transform-box: fill-box; transform-origin: center; transition: transform var(--dur) ease; }
+.ui-boton--primario.ui-boton--salida:hover { background: var(--elevado); }
+.ui-boton--salida:hover .ui-salir__caminante,
+.ui-boton--salida:focus-visible .ui-salir__caminante { transform: translateX(2px); }
+.ui-boton--salida:hover .ui-salir__luna,
+.ui-boton--salida:focus-visible .ui-salir__luna { transform: rotate(-18deg) scale(1.08); }
+.ui-boton--primario.ui-boton--salida:active { box-shadow: var(--hundido); }
+.ui-boton--primario.ui-boton--salida:disabled { opacity: 0.6; cursor: progress; }
