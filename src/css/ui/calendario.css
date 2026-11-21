@@ -1,0 +1,118 @@
+/* Calendario de rango y deslizador escalonado: widgets neumórficos (relieve = --relieve*, pista = sombras hundidas,
+   acento = verde con --glow). Solo tokens. */
+
+/* ---------- CalendarioRango ---------- */
+.ui-cal {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+  padding: 14px 12px 10px;
+  border-radius: var(--radio-tile);
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm), var(--filo);
+}
+.ui-cal__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-cal__titulo { margin: 0; font: var(--peso-titulo) 16px/1.2 var(--fuente-texto); text-align: center; }
+.ui-cal__titulo::first-letter { text-transform: uppercase; }
+.ui-cal__nav { width: 36px; height: 36px; box-shadow: var(--relieve-sm), var(--filo); }
+.ui-cal__nav .ui-icono { width: 16px; height: 16px; }
+.ui-cal__nav--anterior .ui-icono { transform: rotate(180deg); }
+.ui-cal__nav:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+.ui-cal__rejilla { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ui-cal__dia-semana { padding: 4px 0 6px; color: var(--tinta-suave); font-size: 12px; font-weight: 600; text-align: center; }
+.ui-cal__celda { position: relative; height: 44px; padding: 0; text-align: center; }
+
+/* Pista hundida que une inicio y fin: degradé vertical de --sombra/--luz (continuo entre celdas, sin cortes) */
+.ui-cal__celda--medio::before,
+.ui-cal__celda--inicio::before,
+.ui-cal__celda--fin::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background: linear-gradient(to bottom, var(--sombra), transparent 45%, transparent 65%, var(--luz)), var(--elevado);
+}
+.ui-cal__celda--medio::before { left: 0; right: 0; }
+.ui-cal__celda--inicio::before { left: 50%; right: 0; }
+.ui-cal__celda--fin::before { left: 0; right: 50%; }
+.ui-cal__rejilla tr > .ui-cal__celda--medio:first-child::before { border-radius: var(--radio-pildora) 0 0 var(--radio-pildora); }
+.ui-cal__rejilla tr > .ui-cal__celda--medio:last-child::before { border-radius: 0 var(--radio-pildora) var(--radio-pildora) 0; }
+
+.ui-cal__dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  font: 600 14px/1 var(--fuente-texto);
+  cursor: pointer;
+}
+.ui-cal__num { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; }
+.ui-cal__dia:hover:not(:disabled) .ui-cal__num { background: var(--elevado-hover); }
+.ui-cal__dia--fuera { color: var(--tinta-suave); opacity: 0.55; }
+.ui-cal__dia:disabled { opacity: 0.35; cursor: not-allowed; }
+/* Hoy: aro sutil */
+.ui-cal__dia--hoy .ui-cal__num { box-shadow: inset 0 0 0 1.5px var(--borde-control); }
+/* Extremos: disco verde en relieve con resplandor */
+.ui-cal__dia--extremo .ui-cal__num,
+.ui-cal__dia--extremo:hover:not(:disabled) .ui-cal__num {
+  background: var(--verde);
+  color: var(--verde-tinta);
+  box-shadow: var(--glow);
+  font-weight: 800;
+}
+.ui-cal__dia:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; border-radius: 50%; }
+
+/* ---------- DeslizadorPrecio ---------- */
+.ui-deslizador { display: grid; gap: 10px; }
+.ui-deslizador__cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ui-deslizador__actual { color: var(--tinta); font-size: 14px; font-weight: 700; }
+.ui-deslizador__area { padding: 12px 14px; touch-action: none; cursor: pointer; }
+.ui-deslizador__pista {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  box-shadow: inset 0 3px 6px var(--sombra), inset 0 -2px 5px var(--luz);
+}
+.ui-deslizador__relleno { position: absolute; top: 0; bottom: 0; left: 0; border-radius: var(--radio-pildora); background: var(--verde); opacity: 0.35; }
+.ui-deslizador__tope {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--tinta-suave);
+  opacity: 0.6;
+}
+.ui-deslizador__tope--activo { background: var(--verde); opacity: 1; }
+.ui-deslizador__pulgar {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm), var(--filo);
+  cursor: grab;
+  transition: left var(--dur-rapida, 0.15s) ease-out;
+}
+.ui-deslizador__centro { width: 12px; height: 12px; border-radius: 50%; background: var(--verde); box-shadow: var(--glow); }
+.ui-deslizador__pulgar:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+.ui-deslizador__etiquetas { display: flex; justify-content: space-between; gap: 4px; padding: 0 2px; color: var(--tinta-suave); font-size: 12px; }
+.ui-deslizador__etiquetas span { flex: 1; text-align: center; white-space: nowrap; }
+.ui-deslizador__etiquetas span:first-child { text-align: left; }
+.ui-deslizador__etiquetas span:last-child { text-align: right; }
+.ui-deslizador__etiquetas .is-actual { color: var(--tinta); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-deslizador__pulgar { transition: none; }
+}

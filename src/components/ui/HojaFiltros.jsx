@@ -6,7 +6,9 @@ import { lugaresData, subtiposPorLugar } from '../../utils/catalogos'
 import { nombreRangoActivo, rangoFinde, rangoHoy } from '../../utils/fechasFiltro'
 import Boton from './Boton'
 import BotonCircular from './BotonCircular'
+import CalendarioRango from './CalendarioRango'
 import Campo from './Campo'
+import DeslizadorPrecio from './DeslizadorPrecio'
 import Chip from './Chip'
 import IconTile from './IconTile'
 
@@ -116,23 +118,16 @@ function Contenido({ inicial, localidades, onAplicar, onCerrar }) {
               <Chip etiqueta="Hoy" activo={rango === 'hoy'} onClick={() => cambiar(rango === 'hoy' ? { desde: undefined, hasta: undefined } : rangoHoy())} />
               <Chip etiqueta="Este finde" activo={rango === 'finde'} onClick={() => cambiar(rango === 'finde' ? { desde: undefined, hasta: undefined } : rangoFinde())} />
             </div>
-            <div className="ui-hoja__fechas">
-              <Campo etiqueta="Desde" type="date" value={borrador.desde ?? ''} onChange={(e) => cambiar({ desde: e.target.value })} />
-              <Campo etiqueta="Hasta" type="date" value={borrador.hasta ?? ''} onChange={(e) => cambiar({ hasta: e.target.value })} />
-            </div>
+            <CalendarioRango
+              desde={borrador.desde}
+              hasta={borrador.hasta}
+              min={rangoHoy().desde}
+              onCambio={(r) => cambiar({ desde: r.desde, hasta: r.hasta })}
+            />
           </section>
 
           <section className="ui-hoja__campos">
-            <Campo
-              etiqueta="Precio máximo"
-              type="number"
-              min="0"
-              step="100"
-              inputMode="numeric"
-              placeholder="Sin límite"
-              value={borrador.precioMax ?? ''}
-              onChange={(e) => cambiar({ precioMax: e.target.value })}
-            />
+            <DeslizadorPrecio valor={borrador.precioMax} onCambio={(v) => cambiar({ precioMax: v })} />
             <Campo etiqueta="Localidad" as="select" value={borrador.localidad ?? ''} onChange={(e) => cambiar({ localidad: e.target.value })}>
               <option value="">Mi localidad</option>
               <option value={TODAS_LAS_LOCALIDADES}>Todas</option>

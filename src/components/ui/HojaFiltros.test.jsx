@@ -36,6 +36,8 @@ afterEach(() => {
   document.body.style.overflow = ''
 })
 
+const diaSeleccionado = (iso) => document.querySelector(`[data-iso="${iso}"]`)?.closest('td')?.getAttribute('aria-selected')
+
 describe('HojaFiltros', () => {
   it('cerrada no renderiza nada', () => {
     render(<Pagina abierta={false} />)
@@ -48,7 +50,9 @@ describe('HojaFiltros', () => {
     expect(dialogo).toHaveAttribute('aria-modal', 'true')
     expect(within(dialogo).getByRole('group', { name: 'Tipo de lugar' })).toBeInTheDocument()
     expect(within(dialogo).getByRole('group', { name: 'Fecha' })).toBeInTheDocument()
-    expect(within(dialogo).getByLabelText('Precio máximo')).toBeInTheDocument()
+    expect(within(dialogo).getByRole('slider', { name: 'Precio máximo' })).toBeInTheDocument()
+    expect(within(dialogo).getByRole('grid')).toBeInTheDocument()
+    expect(within(dialogo).queryByLabelText('Desde')).toBeNull()
     expect(within(dialogo).getByLabelText('Localidad')).toBeInTheDocument()
     expect(within(dialogo).getByRole('option', { name: 'Todas' })).toBeInTheDocument()
   })
@@ -98,11 +102,11 @@ describe('HojaFiltros', () => {
   it('"Hoy" y "Este finde" completan las fechas', async () => {
     render(<Pagina abierta />)
     await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
-    expect(screen.getByLabelText('Desde')).toHaveValue(rangoHoy().desde)
+    expect(diaSeleccionado(rangoHoy().desde)).toBe('true')
     expect(screen.getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Este finde' }))
-    expect(screen.getByLabelText('Desde')).toHaveValue(rangoFinde().desde)
-    expect(screen.getByLabelText('Hasta')).toHaveValue(rangoFinde().hasta)
+    expect(diaSeleccionado(rangoFinde().desde)).toBe('true')
+    expect(diaSeleccionado(rangoFinde().hasta)).toBe('true')
   })
 
   it('el botón principal muestra el conteo (singular y plural) y aplica el borrador', async () => {
@@ -122,7 +126,7 @@ describe('HojaFiltros', () => {
     const onAplicar = vi.fn()
     render(<Pagina abierta inicial={{ tipoLugar: 'BAR', precioMax: '5000' }} onAplicar={onAplicar} />)
     expect(screen.getByRole('button', { name: 'Bares' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByLabelText('Precio máximo')).toHaveValue(5000)
+    expect(screen.getByRole('slider', { name: 'Precio máximo' })).toHaveAttribute('aria-valuetext', 'Hasta $5.000')
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }))
     expect(screen.getByRole('button', { name: 'Bares' })).toHaveAttribute('aria-pressed', 'false')
     await userEvent.click(screen.getByRole('button', { name: /^Ver / }))
@@ -136,5 +140,36 @@ describe('HojaFiltros', () => {
     expect(consultas.at(-1).filtros).toEqual({ localidad: 'MAIPU' })
     await userEvent.click(screen.getByRole('button', { name: /^Ver / }))
     expect(onAplicar).toHaveBeenCalledWith({ localidad: 'MAIPU' })
+  })
+})
+
+describe('HojaFiltros: calendario y precio', () => {
+  it('elegir inicio y fin en el calendario llena desde/hasta del borrador', async () => {
+    const onAplicar = vi.fn()
+    render(<Pagina abierta onAplicar={onAplicar} />)
+    const hoy = rangoHoy().desde
+    const en = (n) => {
+      const d = new Date(`${hoy}T00:00:00Z`)
+      d.setUTCDate(d.getUTCDate() + n)
+      return d.toISOString().slice(0, 10)
+    }
+    await userEvent.click(document.querySelector(`[data-iso="${en(1)}"]`))
+    await userEvent.click(document.querySelector(`[data-iso="${en(3)}"]`))
+    await userEvent.click(screen.getByRole('button', { name: /^Ver / }))
+    expect(onAplicar).toHaveBeenCalledWith({ desde: en(1), hasta: en(3) })
+  })
+
+  it('el deslizador de precio escribe precioMax y "Sin límite" lo quita', async () => {
+    const onAplicar = vi.fn()
+    render(<Pagina abierta onAplicar={onAplicar} />)
+    const slider = screen.getByRole('slider', { name: 'Precio máximo' })
+    slider.focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await userEvent.click(screen.getByRole('button', { name: /^Ver / }))
+    expect(onAplicar).toHaveBeenLastCalledWith({ precioMax: '20000' })
+    slider.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await userEvent.click(screen.getByRole('button', { name: /^Ver / }))
+    expect(onAplicar).toHaveBeenLastCalledWith({})
   })
 })
