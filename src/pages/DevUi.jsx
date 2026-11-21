@@ -169,7 +169,7 @@ function DevUi() {
           <Esqueleto variante="texto" lineas={3} />
         </div>
         <EstadoVacio icono="carrito-vacio" texto="Tu carrito está vacío" accion={{ texto: 'Buscar eventos', to: '/buscar' }} />
-        <PerfilBloqueado nombre="Ana" accion={{ texto: 'Solicitar seguir', onClick: () => {}, variante: 'secundario' }} />
+        <PerfilBloqueado accion={{ texto: 'Solicitar seguir', onClick: () => {}, variante: 'secundario' }} />
       </div>
 
       <div style={{ position: 'relative', width: 180, height: 180, borderRadius: 6, overflow: 'hidden', background: 'var(--elevado-hover)' }}>

@@ -54,12 +54,24 @@ function CabeceraPerfil({
         {usuarioEditor ?? (username && <p className="perfil-cabecera__usuario">@{username}</p>)}
 
         <div className="perfil-cabecera__stats">
-          <Link to={hrefSeguidores} className="perfil-stat">
-            <strong>{valor(estadisticas.seguidores)}</strong> Seguidores
-          </Link>
-          <Link to={hrefSeguidos} className="perfil-stat">
-            <strong>{valor(estadisticas.seguidos)}</strong> Siguiendo
-          </Link>
+          {hrefSeguidores ? (
+            <Link to={hrefSeguidores} className="perfil-stat">
+              <strong>{valor(estadisticas.seguidores)}</strong> Seguidores
+            </Link>
+          ) : (
+            <span className="perfil-stat">
+              <strong>{valor(estadisticas.seguidores)}</strong> Seguidores
+            </span>
+          )}
+          {hrefSeguidos ? (
+            <Link to={hrefSeguidos} className="perfil-stat">
+              <strong>{valor(estadisticas.seguidos)}</strong> Siguiendo
+            </Link>
+          ) : (
+            <span className="perfil-stat">
+              <strong>{valor(estadisticas.seguidos)}</strong> Siguiendo
+            </span>
+          )}
           <span className="perfil-stat">
             <strong>{valor(estadisticas.checkIns)}</strong> Check-ins
           </span>

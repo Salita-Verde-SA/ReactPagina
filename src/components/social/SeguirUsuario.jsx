@@ -5,6 +5,7 @@ import { useConfirmar } from '../feedback/Confirmar'
 import { useToast } from '../feedback/Toast'
 import { useRelacion } from '../../hooks/useRelacion'
 import { estadoBotonSeguir } from '../../utils/estadoBotonSeguir'
+import { textoDeError } from '../../utils/textos'
 import '../../css/ui/social.css'
 
 /**
@@ -20,7 +21,7 @@ function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, 
   const { avisar } = useToast()
   const { relacion, cargando, deltaSeguidores, seguir, dejarDeSeguir, aceptar, rechazar } = useRelacion(usuarioId, {
     inicial: relacionInicial,
-    onError: (error) => avisar({ tipo: 'error', texto: error?.message || 'No pudimos completar la acción. Probá de nuevo.' }),
+    onError: (error) => avisar({ tipo: 'error', texto: textoDeError(error, 'No pudimos completar la acción. Probá de nuevo.') }),
   })
 
   const avisarDelta = useRef(onDeltaSeguidores)

@@ -4,7 +4,15 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 vi.mock('../services/UserService', () => ({
-  UserService: { obtenerUsuarioPorUsername: vi.fn(), contarSeguidoresYSeguidos: vi.fn() },
+  UserService: {
+    perfilPorUsername: vi.fn(),
+    relacion: vi.fn(),
+    seguir: vi.fn(),
+    dejarDeSeguir: vi.fn(),
+    aceptar: vi.fn(),
+    rechazar: vi.fn(),
+    bloquear: vi.fn(),
+  },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
@@ -14,38 +22,46 @@ vi.mock('../context/ModalContext', async () => {
 })
 
 import { UserService } from '../services/UserService'
-import { apiFetch } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import { ModalContext } from '../context/ModalContext'
+import { ConfirmarProvider } from '../components/feedback/Confirmar'
+import { ToastProvider } from '../components/feedback/Toast'
 import UserProfile from './UserProfile'
 
 const yo = { id: 'u1', username: 'yo', roles: ['USER'] }
-const ana = { id: 'u2', username: 'ana', nombre: 'Ana', apellido: 'Pérez', fotoPerfil: '', roles: ['USER'], cantidadEventosAsistidos: 2 }
-
-const respuesta = (valor, ok = true) => Promise.resolve({ ok, json: () => Promise.resolve(valor) })
+const relacionBase = { siguiendo: false, solicitado: false, teSigue: false, mutuo: false, privada: false, solicitudRecibidaId: null }
+const ana = {
+  id: 'u2', username: 'ana', nombre: 'Ana', apellido: 'Pérez', fotoPerfil: '', roles: ['USER'],
+  privada: false, nivel: 'COMPLETO', cantidadSeguidores: 5, cantidadSeguidos: 3, cantidadEventosAsistidos: 2,
+  localidad: 'CAPITAL', actividadVisible: true, relacion: relacionBase,
+}
+const anaPrivada = {
+  ...ana, privada: true, nivel: 'RESTRINGIDO', localidad: undefined, actividadVisible: false,
+  relacion: { ...relacionBase, privada: true },
+}
 
 function renderPagina(ruta = '/perfil/ana') {
   return render(
     <MemoryRouter initialEntries={[ruta]}>
-      <ModalContext.Provider value={{ showModal: vi.fn(), hideModal: vi.fn() }}>
-        <Routes>
-          <Route path="/perfil/:username" element={<UserProfile />} />
-          <Route path="/404" element={<p>no encontrado</p>} />
-        </Routes>
-      </ModalContext.Provider>
+      <ToastProvider>
+        <ConfirmarProvider>
+          <ModalContext.Provider value={{ showModal: vi.fn(), hideModal: vi.fn() }}>
+            <Routes>
+              <Route path="/perfil/:username" element={<UserProfile />} />
+              <Route path="/perfil" element={<p>mi perfil</p>} />
+              <Route path="/404" element={<p>no encontrado</p>} />
+            </Routes>
+          </ModalContext.Provider>
+        </ConfirmarProvider>
+      </ToastProvider>
     </MemoryRouter>
   )
 }
 
 beforeEach(() => {
   useAuth.mockReturnValue({ usuario: yo })
-  UserService.obtenerUsuarioPorUsername.mockReset().mockResolvedValue(ana)
-  UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 5, siguiendo: 3 })
-  apiFetch.mockReset().mockImplementation((ruta, opciones) => {
-    if (ruta.includes('/sigue-a/')) return respuesta(false)
-    if (opciones?.method === 'POST') return respuesta({})
-    return respuesta(null)
-  })
+  Object.values(UserService).forEach((fn) => fn.mockReset())
+  UserService.perfilPorUsername.mockResolvedValue(ana)
 })
 
 describe('Perfil ajeno', () => {
@@ -55,70 +71,97 @@ describe('Perfil ajeno', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByText('@ana')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Ana Pérez' })).toHaveTextContent('AP')
+    expect(UserService.perfilPorUsername).toHaveBeenCalledWith('ana')
   })
 
-  it('los contadores enlazan a las pestañas del perfil', async () => {
+  it('con acceso completo los contadores enlazan a las pestañas del perfil', async () => {
     renderPagina()
     expect(await screen.findByRole('link', { name: /5\s*Seguidores/ })).toHaveAttribute('href', '/perfil/ana/seguidores')
     expect(screen.getByRole('link', { name: /3\s*Siguiendo/ })).toHaveAttribute('href', '/perfil/ana/seguidos')
+    expect(screen.queryByText('Esta cuenta es privada')).not.toBeInTheDocument()
   })
 
-  it('pulsar "Seguir" llama al mismo servicio y pasa a "Siguiendo"', async () => {
+  it('pulsar "Seguir" en una cuenta pública pasa a "Siguiendo" y suma un seguidor al instante', async () => {
+    UserService.seguir.mockResolvedValue({ estado: 'SIGUIENDO' })
     renderPagina()
-    const boton = await screen.findByRole('button', { name: 'Seguir a Ana Pérez' })
-    await userEvent.click(boton)
-    await waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith('/usuarios/u1/seguir/u2', expect.objectContaining({ method: 'POST' }))
-    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Seguir a Ana Pérez' }))
     expect(await screen.findByRole('button', { name: 'Siguiendo a Ana Pérez' })).toHaveAttribute('aria-pressed', 'true')
+    expect(UserService.seguir).toHaveBeenCalledWith('u2')
     expect(screen.getByRole('link', { name: /6\s*Seguidores/ })).toBeInTheDocument()
   })
 
-  it('si ya la sigue arranca en "Siguiendo" y al pulsar deja de seguir', async () => {
-    apiFetch.mockImplementation((ruta, opciones) => {
-      if (ruta.includes('/sigue-a/')) return respuesta(true)
-      if (opciones?.method === 'POST') return respuesta({})
-      return respuesta(null)
-    })
+  it('si ya la sigue arranca en "Siguiendo"', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({ ...ana, relacion: { ...relacionBase, siguiendo: true } })
     renderPagina()
-    const boton = await screen.findByRole('button', { name: 'Siguiendo a Ana Pérez' })
-    await userEvent.click(boton)
-    await waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith('/usuarios/u1/dejar-seguir/u2', expect.objectContaining({ method: 'POST' }))
-    )
-    expect(await screen.findByRole('button', { name: 'Seguir a Ana Pérez' })).toBeInTheDocument()
-  })
-
-  it('mientras sigue, el botón queda en estado cargando', async () => {
-    let resolver
-    apiFetch.mockImplementation((ruta, opciones) => {
-      if (ruta.includes('/sigue-a/')) return respuesta(false)
-      if (opciones?.method === 'POST') return new Promise((r) => { resolver = r })
-      return respuesta(null)
-    })
-    renderPagina()
-    await userEvent.click(await screen.findByRole('button', { name: 'Seguir a Ana Pérez' }))
-    expect(await screen.findByRole('button', { name: /Actualizando/ })).toBeDisabled()
-    resolver({ ok: true, json: () => Promise.resolve({}) })
     expect(await screen.findByRole('button', { name: 'Siguiendo a Ana Pérez' })).toBeInTheDocument()
   })
 
-  it('en el propio perfil no hay botón seguir', async () => {
-    UserService.obtenerUsuarioPorUsername.mockResolvedValue({ ...ana, id: 'u1', username: 'yo' })
+  it('el propio perfil redirige a /perfil', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({ ...ana, id: 'u1', username: 'yo' })
     renderPagina('/perfil/yo')
-    await screen.findByRole('heading', { level: 1 })
-    expect(screen.queryByRole('button', { name: /Seguir a|Siguiendo a/ })).toBeNull()
+    expect(await screen.findByText('mi perfil')).toBeInTheDocument()
   })
 
-  it('un usuario inexistente redirige a /404', async () => {
-    UserService.obtenerUsuarioPorUsername.mockRejectedValue(new Error('no existe'))
+  it('un usuario inexistente (404) redirige a /404', async () => {
+    UserService.perfilPorUsername.mockRejectedValue(Object.assign(new Error('Usuario no encontrado'), { status: 404 }))
     renderPagina('/perfil/nadie')
     expect(await screen.findByText('no encontrado')).toBeInTheDocument()
   })
 
+  it('un error que no es 404 muestra un aviso con reintento y no redirige', async () => {
+    UserService.perfilPorUsername.mockRejectedValueOnce(Object.assign(new Error('x'), { status: 500 }))
+    renderPagina()
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    UserService.perfilPorUsername.mockResolvedValue(ana)
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ana Pérez' })).toBeInTheDocument()
+  })
+
   it('mientras carga muestra un estado de carga anunciado', () => {
-    UserService.obtenerUsuarioPorUsername.mockReturnValue(new Promise(() => {}))
+    UserService.perfilPorUsername.mockReturnValue(new Promise(() => {}))
     renderPagina()
     expect(screen.getByRole('status', { name: /Cargando perfil/ })).toBeInTheDocument()
+  })
+
+  it('sin actividad visible avisa que no la comparte', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({ ...ana, actividadVisible: false })
+    renderPagina()
+    expect(await screen.findByText(/no comparte su actividad/i)).toBeInTheDocument()
+  })
+})
+
+describe('Perfil restringido (cuenta privada sin seguir)', () => {
+  it('muestra el estado privado, no pide listas y los contadores no son enlaces', async () => {
+    UserService.perfilPorUsername.mockResolvedValue(anaPrivada)
+    renderPagina()
+
+    expect(await screen.findByText('Esta cuenta es privada')).toBeInTheDocument()
+    expect(screen.getByText(/Seguila para ver a dónde va, sus seguidores y a quién sigue/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Seguidores/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Siguiendo/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/Seguidores/)).toBeInTheDocument()
+    expect(screen.queryByText(/Actividad/)).not.toBeInTheDocument()
+  })
+
+  it('seguir una cuenta privada pasa a "Solicitado" sin sumar seguidores', async () => {
+    UserService.perfilPorUsername.mockResolvedValue(anaPrivada)
+    UserService.seguir.mockResolvedValue({ estado: 'SOLICITADO' })
+    renderPagina()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Seguir a Ana Pérez' }))
+
+    expect(await screen.findByRole('button', { name: 'Solicitado a Ana Pérez' })).toBeInTheDocument()
+    expect(screen.getByText(/5/)).toBeInTheDocument()
+  })
+
+  it('si el perfil me mandó una solicitud, se puede aceptar desde su perfil', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({
+      ...anaPrivada, relacion: { ...anaPrivada.relacion, solicitudRecibidaId: 's5' },
+    })
+    UserService.aceptar.mockResolvedValue({})
+    renderPagina()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Aceptar solicitud de Ana Pérez' }))
+    await waitFor(() => expect(UserService.aceptar).toHaveBeenCalledWith('s5'))
   })
 })

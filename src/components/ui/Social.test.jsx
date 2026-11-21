@@ -91,9 +91,9 @@ describe('PerfilBloqueado', () => {
     expect(screen.getByText('Esta cuenta es privada')).toBeInTheDocument()
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
-  it('incluye el nombre en la línea explicativa y una ranura de acción', () => {
+  it('incluye la línea explicativa y una ranura de acción', () => {
     conRouter(<PerfilBloqueado nombre="Ana" accion={{ texto: 'Solicitar seguir', onClick: () => {} }} />)
-    expect(screen.getByText(/Ana/)).toBeInTheDocument()
+    expect(screen.getByText(/Seguila para ver a dónde va/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Solicitar seguir' })).toBeInTheDocument()
   })
 })
