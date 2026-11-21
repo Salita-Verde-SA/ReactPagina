@@ -133,7 +133,7 @@
 }
 .ui-circular--atras .ui-icono { transform: rotate(180deg); }
 .ui-circular[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; box-shadow: var(--filo); }
-.ui-carrusel { scroll-behavior: smooth; overscroll-behavior-x: contain; }
+.ui-carrusel { overscroll-behavior-x: contain; } /* el desplazamiento de las flechas se anima en JS (utils/animarScroll) */
 .ui-carrusel > .estado-consulta { flex: 1; }
 
 /* Móvil: títulos y subtítulos de sección más compactos (mínimo 12 px) */
