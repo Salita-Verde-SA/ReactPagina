@@ -1,0 +1,244 @@
+/*
+ * Controles interactivos con relieve (neumorphism): tiles, chips, botones, buscador, campos, switch y cantidad.
+ * Solo tokens (design D2/D4). Los estados se comunican por color/relleno y aria-*, no solo por la sombra.
+ */
+.ui-icono { width: 22px; height: 22px; flex: none; }
+
+/* ---------- IconTile ---------- */
+.ui-tile {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 76px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--tinta-suave);
+  font-size: 13px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-tile__icono {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radio-tile);
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  color: var(--tinta);
+  box-shadow: var(--relieve-sm), var(--filo);
+  transition: background var(--dur) ease, box-shadow var(--dur) ease, color var(--dur) ease;
+}
+.ui-tile:active .ui-tile__icono { box-shadow: var(--hundido); }
+.ui-tile[aria-pressed="true"] { color: var(--tinta); }
+.ui-tile[aria-pressed="true"] .ui-tile__icono {
+  background: var(--verde);
+  color: var(--verde-tinta);
+  box-shadow: var(--glow), var(--anillo-activo);
+}
+
+/* ---------- Chip con LED ---------- */
+.ui-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--relieve-sm);
+  transition: box-shadow var(--dur-rapida) ease, color var(--dur-rapida) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-chip__led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: var(--hundido);
+  transition: background var(--dur-rapida) ease, box-shadow var(--dur-rapida) ease;
+}
+.ui-chip[aria-pressed="true"] {
+  box-shadow: var(--hundido);
+  color: var(--verde-texto);
+  border-color: transparent;
+}
+.ui-chip[aria-pressed="true"] .ui-chip__led {
+  background: var(--led);
+  box-shadow: 0 0 8px var(--verde);
+}
+
+/* ---------- Botón ---------- */
+.ui-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow var(--dur-rapida) ease, background var(--dur-rapida) ease, color var(--dur-rapida) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-boton--primario { background: var(--verde); color: var(--verde-tinta); box-shadow: var(--filo); }
+.ui-boton--primario:hover { box-shadow: var(--filo), var(--glow); }
+.ui-boton--brillo { box-shadow: var(--glow); }
+.ui-boton--secundario { background: var(--elevado); color: var(--tinta); box-shadow: var(--relieve-sm), var(--filo); }
+.ui-boton--secundario:active,
+.ui-boton[aria-pressed="true"] { box-shadow: var(--hundido); }
+.ui-boton[aria-pressed="true"] { color: var(--verde-texto); }
+.ui-boton--peligro { background: var(--peligro); color: var(--peligro-tinta); }
+.ui-boton--fantasma { background: transparent; color: var(--tinta); }
+.ui-boton--fantasma:hover { background: var(--elevado-hover); }
+.ui-boton:disabled,
+.ui-boton[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+@media (min-width: 768px) {
+  .ui-boton { min-height: 40px; }
+  .ui-chip { min-height: 36px; }
+}
+
+/* ---------- Botón circular ---------- */
+.ui-circular {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--elevado);
+  color: var(--tinta);
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--relieve-sm), var(--filo);
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-circular:active { box-shadow: var(--hundido); }
+.ui-circular--sm { width: 44px; height: 44px; }
+@media (min-width: 768px) {
+  .ui-circular--sm { width: 40px; height: 40px; }
+}
+.ui-circular--plano { background: transparent; box-shadow: none; color: var(--tinta-suave); }
+.ui-circular--plano:hover { color: var(--tinta); }
+.ui-circular--plano:active { box-shadow: none; }
+.ui-circular--primario { background: var(--verde); color: var(--verde-tinta); box-shadow: var(--glow); }
+
+/* ---------- Buscador (píldora hundida) ---------- */
+.ui-buscador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  color: var(--tinta-suave);
+  box-shadow: var(--hundido);
+}
+.ui-buscador input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+}
+.ui-buscador input::placeholder { color: var(--tinta-suave); opacity: 1; }
+.ui-buscador input::-webkit-search-cancel-button { filter: grayscale(1); }
+
+/* ---------- Campo de formulario ---------- */
+.ui-campo-grupo { display: grid; gap: 6px; min-width: 0; }
+.ui-campo-etiqueta { font-size: 14px; font-weight: 600; color: var(--tinta-suave); }
+.ui-campo {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+  color: var(--tinta);
+  box-shadow: var(--hundido);
+}
+textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
+.ui-campo::placeholder { color: var(--tinta-suave); opacity: 1; }
+.ui-campo[aria-invalid="true"] { border-color: var(--peligro-texto); }
+.ui-campo-error { margin: 0; font-size: 13px; color: var(--peligro-texto); }
+
+/* ---------- Switch ---------- */
+.ui-switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  box-shadow: var(--hundido);
+  cursor: pointer;
+  transition: background var(--dur) ease, box-shadow var(--dur) ease;
+}
+.ui-switch::after { content: ""; position: absolute; inset: -8px -2px; }
+.ui-switch__perilla {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--borde-control);
+  transition: transform var(--dur) ease, background var(--dur) ease;
+}
+.ui-switch[aria-checked="true"] {
+  background: var(--verde);
+  border-color: var(--verde);
+  box-shadow: var(--glow), var(--anillo-activo);
+}
+.ui-switch[aria-checked="true"] .ui-switch__perilla { transform: translateX(22px); background: var(--verde-tinta); }
+
+/* ---------- Cantidad (− valor +) ---------- */
+.ui-cantidad {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  box-shadow: var(--hundido);
+}
+.ui-cantidad__boton {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.ui-cantidad__boton:hover:not(:disabled) { background: var(--elevado-hover); }
+.ui-cantidad__boton:disabled { opacity: 0.4; cursor: not-allowed; }
+.ui-cantidad__valor { min-width: 32px; text-align: center; font-weight: 700; }
+@media (min-width: 768px) {
+  .ui-cantidad__boton { width: 36px; height: 36px; }
+}

@@ -38,6 +38,7 @@
   --hundido: inset 3px 3px 7px var(--sombra), inset -2px -2px 6px var(--luz);
   --glow: 0 8px 22px rgba(42, 212, 106, 0.38), inset 1px 1px 0 rgba(255, 255, 255, 0.35);
   --filo: inset 1px 1px 0 rgba(255, 255, 255, 0.06);
+  --anillo-activo: 0 0 0 0 transparent;
   --led: radial-gradient(circle at 35% 30%, #c8f7d8 0 18%, var(--verde) 48%, #14903f 100%);
 
   /* Vidrio (solo capas flotantes) */

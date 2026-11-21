@@ -13,6 +13,9 @@ import '@fontsource/unbounded/800.css';
 // Tokens y base primero; el resto de las hojas se importan por componente/página.
 import './css/tokens.css';
 import './css/base.css';
+import './css/ui/controles.css';
+import './css/ui/superficies.css';
+import './css/ui/vidrio.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

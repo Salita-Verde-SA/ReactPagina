@@ -18,11 +18,13 @@ img { max-width: 100%; }
 }
 
 /* Control envuelto por un efecto con overflow: hidden (border-beam): el anillo se dibuja en el envoltorio. */
-.ui-haz:has(:focus-visible) {
+.ui-haz:has(:focus-visible),
+.ui-buscador:has(input:focus-visible) {
   outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
-.ui-haz :focus-visible { outline: none; }
+.ui-haz :focus-visible,
+.ui-buscador input:focus-visible { outline: none; }
 
 .solo-lectores {
   position: absolute;

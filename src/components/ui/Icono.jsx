@@ -1,0 +1,25 @@
+import { createElement } from 'react'
+import { ICONOS, ICONO_RESPALDO } from './iconos'
+
+/** Ícono SVG decorativo (aria-hidden) que hereda el color del texto. Un nombre desconocido usa "pin". */
+function Icono({ nombre, tamanio, className = '' }) {
+  const formas = ICONOS[nombre] ?? ICONOS[ICONO_RESPALDO]
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className={`ui-icono ${className}`.trim()}
+      style={tamanio ? { width: tamanio, height: tamanio } : undefined}
+    >
+      {formas.map(([etiqueta, atributos], i) => createElement(etiqueta, { key: i, ...atributos }))}
+    </svg>
+  )
+}
+
+export default Icono

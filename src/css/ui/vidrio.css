@@ -1,0 +1,35 @@
+/* Vidrio: solo capas flotantes (barra de filtros, header con scroll, menús, modales, leyendas sobre fotos). */
+.ui-vidrio {
+  background: var(--vidrio);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border: 1px solid var(--borde-vidrio);
+}
+.ui-vidrio-foto,
+.ui-chip-fecha {
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border: 1px solid var(--borde-vidrio-foto);
+  color: var(--tinta-sobre-foto);
+}
+.ui-chip-fecha {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radio-pildora);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Fallback sin backdrop-filter o con transparencia reducida: fondo sólido legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-vidrio { background: var(--vidrio-solido); }
+  .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-solido); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-vidrio { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

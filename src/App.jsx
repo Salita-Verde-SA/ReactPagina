@@ -65,6 +65,7 @@ import PoliticaDevolucion from "./pages/PoliticaDevolucion";
 import RecuperarContrasena from "./pages/RecuperarContrasena";
 import RegistrarAdministrador from "./pages/RegistrarAdministrador"; 
 import NotFound from "./pages/NotFound";
+import DevUi from "./pages/DevUi";
 import UserConnections from "./pages/UserConnections";
 import IniciarSesionAdmin from "./pages/IniciarSesionAdmin";
 
@@ -207,6 +208,8 @@ function App() {
 
               {/* Administrador de la plataforma */}
               <Route path="/vista-administrador" element={<AdminRoute><VistaAdministrador /></AdminRoute>} />
+
+              {import.meta.env.DEV && <Route path="/dev/ui" element={<DevUi />} />}
 
               <Route path="/404" element={<NotFound />} />
               <Route path="*" element={<NotFound />} />

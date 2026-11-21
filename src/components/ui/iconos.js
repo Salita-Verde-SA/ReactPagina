@@ -1,0 +1,54 @@
+/**
+ * Set de íconos SVG (viewBox 24, trazo currentColor). Cada ícono es una lista de formas
+ * `[etiqueta, atributos]`. Los nombres en MAYÚSCULAS son los valores de TipoLugar.
+ * Los tipos sin dibujo propio usan "pin".
+ */
+const t = (etiqueta, atributos) => [etiqueta, atributos]
+
+export const ICONOS = {
+  inicio: [t('path', { d: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' })],
+  buscar: [t('circle', { cx: 11, cy: 11, r: 7 }), t('path', { d: 'm20 20-3.5-3.5' })],
+  amigos: [
+    t('circle', { cx: 9, cy: 8, r: 3.5 }),
+    t('path', { d: 'M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5' }),
+    t('circle', { cx: 17, cy: 9, r: 2.5 }),
+    t('path', { d: 'M17 14c2.4 0 4 1.6 4.5 4.5' }),
+  ],
+  carrito: [
+    t('path', { d: 'M3 4h2l2.2 11h10.6L20 7H6.2' }),
+    t('circle', { cx: 9, cy: 19.5, r: 1.5 }),
+    t('circle', { cx: 17, cy: 19.5, r: 1.5 }),
+  ],
+  campana: [t('path', { d: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z' }), t('path', { d: 'M10 20a2 2 0 0 0 4 0' })],
+  chevron: [t('path', { d: 'm9 6 6 6-6 6' })],
+  mas: [t('path', { d: 'M12 5v14M5 12h14' })],
+  play: [t('path', { d: 'M8 5v14l11-7z', fill: 'currentColor' })],
+  pin: [t('path', { d: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z' }), t('circle', { cx: 12, cy: 9.5, r: 2.5 })],
+  cerrar: [t('path', { d: 'm6 6 12 12M18 6 6 18' })],
+  menu: [t('path', { d: 'M4 7h16M4 12h16M4 17h16' })],
+  sol: [t('circle', { cx: 12, cy: 12, r: 4 }), t('path', { d: 'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' })],
+  luna: [t('path', { d: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z' })],
+  corazon: [t('path', { d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' })],
+  todo: [
+    t('rect', { x: 4, y: 4, width: 7, height: 7, rx: 2 }),
+    t('rect', { x: 13, y: 4, width: 7, height: 7, rx: 2 }),
+    t('rect', { x: 4, y: 13, width: 7, height: 7, rx: 2 }),
+    t('rect', { x: 13, y: 13, width: 7, height: 7, rx: 2 }),
+  ],
+  BOLICHE: [
+    t('circle', { cx: 12, cy: 13, r: 7 }),
+    t('path', { d: 'M12 6V2M5 13h14M12 6c-2 2-3 4.5-3 7s1 5 3 7M12 6c2 2 3 4.5 3 7s-1 5-3 7' }),
+  ],
+  BAR: [t('path', { d: 'M5 4h14l-7 8zM12 12v8M8 20h8' })],
+  FESTIVAL: [t('path', { d: 'M3 20 12 4l9 16zM12 4v16M9 20l3-6 3 6' })],
+  STAND_UP: [t('rect', { x: 9, y: 3, width: 6, height: 11, rx: 3 }), t('path', { d: 'M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6' })],
+  TEATRO: [t('path', { d: 'M4 5h10v6a5 5 0 0 1-10 0zM10 9h10v6a5 5 0 0 1-10 0' })],
+  PENA: [t('circle', { cx: 9, cy: 15, r: 5 }), t('path', { d: 'm12 12 8-8M17 4l3 3' }), t('circle', { cx: 9, cy: 15, r: 1.5 })],
+  CONCIERTO: [t('path', { d: 'M9 18V6l10-2v12' }), t('circle', { cx: 7, cy: 18, r: 2.5 }), t('circle', { cx: 17, cy: 16, r: 2.5 })],
+  RESTAURANTE: [t('path', { d: 'M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-3 5-3 8h3' })],
+  MUSEO: [t('path', { d: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18' })],
+  CINE: [t('rect', { x: 3, y: 6, width: 18, height: 13, rx: 2 }), t('path', { d: 'm3 10 18-4M8 8v-2M13 7V5' })],
+  DEGUSTACION: [t('path', { d: 'M7 3h10c0 5-1.5 8-5 8S7 8 7 3zM12 11v9M8 20h8' })],
+}
+
+export const ICONO_RESPALDO = 'pin'

@@ -1,0 +1,110 @@
+/* Superficies planas (base Spotify) y patrones de lista: paneles, tarjetas, secciones, carruseles y bloques. */
+.ui-panel { background: var(--panel); border-radius: var(--radio-panel); }
+.ui-tarjeta { background: var(--elevado); border-radius: var(--radio-tarjeta); }
+.ui-tarjeta:hover { background: var(--elevado-hover); }
+
+.ui-seccion { padding: 26px 16px 0; }
+.ui-seccion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ui-seccion-cabecera h2 {
+  margin: 0;
+  font: var(--peso-titulo) 22px/1.2 var(--fuente-texto);
+  letter-spacing: var(--tracking-titulo);
+  color: var(--tinta);
+}
+.ui-seccion-cabecera a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ui-seccion-cabecera a:hover { color: var(--tinta); text-decoration: underline; }
+
+/* Fila de acción: un único enlace con relieve */
+.ui-fila-accion {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 16px 18px;
+  border-radius: var(--radio-tile);
+  background: var(--panel);
+  color: var(--tinta);
+  text-decoration: none;
+  box-shadow: var(--relieve-sm), var(--filo);
+}
+.ui-fila-accion:active { box-shadow: var(--hundido); }
+.ui-fila-accion__texto { display: grid; gap: 2px; min-width: 0; }
+.ui-fila-accion__texto strong { font-weight: 800; font-size: 16px; line-height: 1.3; }
+.ui-fila-accion__texto span { color: var(--tinta-suave); font-size: 14px; }
+.ui-fila-accion__ir {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: var(--relieve-sm), var(--filo);
+}
+.ui-fila-accion__ir .ui-icono { width: 18px; height: 18px; }
+
+/* Insignias estáticas */
+.ui-insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  color: var(--tinta);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ui-insignia--verificado { color: var(--verde-texto); }
+.ui-insignia--verificado::before { content: "\2713"; }
+
+/* Carrusel horizontal (tarjetas horizontales) */
+.ui-carrusel {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ui-carrusel > * { flex: none; scroll-snap-align: start; }
+
+/* Bloques: 2x2 deslizable en móvil, grilla en pantallas grandes */
+.ui-bloques {
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 12px) / 2);
+  gap: 16px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ui-bloques > * { scroll-snap-align: start; min-width: 0; }
+@media (min-width: 768px) {
+  .ui-bloques {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(4, 1fr);
+    overflow: visible;
+  }
+}
+@media (min-width: 1024px) {
+  .ui-seccion { padding-left: 24px; padding-right: 24px; }
+  .ui-bloques { grid-template-columns: repeat(5, 1fr); }
+}

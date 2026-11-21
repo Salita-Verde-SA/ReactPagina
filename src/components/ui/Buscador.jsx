@@ -1,0 +1,45 @@
+import { useId, useState } from 'react'
+import Icono from './Icono'
+
+/**
+ * Buscador en píldora hundida: `<form role="search">` + label oculto + `<input type="search">`.
+ * `onEnviar(texto)` recibe el texto recortado y no se llama con vacío. Con `valor` es controlado.
+ */
+function Buscador({
+  valor,
+  onCambio,
+  onEnviar,
+  etiqueta = 'Buscar eventos o lugares',
+  placeholder = '¿A dónde querés ir hoy?',
+  className = '',
+  inputRef,
+  ...resto
+}) {
+  const id = useId()
+  const [interno, setInterno] = useState('')
+  const controlado = valor !== undefined
+  const texto = controlado ? valor : interno
+
+  const cambiar = (e) => {
+    if (!controlado) setInterno(e.target.value)
+    onCambio?.(e.target.value)
+  }
+
+  const enviar = (e) => {
+    e.preventDefault()
+    const limpio = texto.trim()
+    if (limpio) onEnviar?.(limpio)
+  }
+
+  return (
+    <form role="search" className={`ui-buscador ${className}`.trim()} onSubmit={enviar} {...resto}>
+      <Icono nombre="buscar" />
+      <label htmlFor={id} className="solo-lectores">
+        {etiqueta}
+      </label>
+      <input id={id} ref={inputRef} type="search" value={texto} onChange={cambiar} placeholder={placeholder} autoComplete="off" />
+    </form>
+  )
+}
+
+export default Buscador
