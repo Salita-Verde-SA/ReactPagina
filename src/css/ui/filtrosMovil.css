@@ -125,6 +125,16 @@
 .ui-hoja__pie { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--separador); }
 .ui-hoja__pie .ui-boton--primario { flex: 1; }
 
+/* Desde 768 px la hoja es un diálogo de vidrio centrado (misma hoja, otro contenedor) */
+.ui-hoja__fondo--centrada { align-items: center; justify-content: center; padding: 16px; }
+.ui-hoja.ui-hoja--centrada {
+  width: min(560px, 100%);
+  max-height: min(86vh, 720px);
+  border-width: 1px;
+  border-radius: 20px;
+  padding-bottom: 0;
+}
+
 /* ---------- Celular y tablet (< 1024 px): sin fila de chips, filtros por botón flotante ---------- */
 .ui-fab { display: none; }
 @media (max-width: 1023px) {

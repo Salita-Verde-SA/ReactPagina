@@ -1,0 +1,85 @@
+/* Búsqueda universal: menú de vidrio del combobox del header y filas de resultado (compartidas con /buscar). */
+.ui-universal {
+  position: fixed;
+  z-index: calc(var(--z-menu) + 10);
+  box-sizing: border-box;
+  max-height: min(70vh, 520px);
+  padding: 8px;
+  border-radius: 16px;
+  color: var(--tinta);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  animation: ui-desplegable-entrar 0.16s ease-out;
+}
+.ui-universal::-webkit-scrollbar { display: none; }
+.ui-universal__lista, .ui-universal__grupo { display: grid; gap: 2px; }
+.ui-universal__lista { gap: 8px; }
+.ui-universal__titulo {
+  padding: 4px 12px 2px;
+  color: var(--tinta-suave);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ui-universal__estado { margin: 0; padding: 14px 12px; color: var(--tinta-suave); font-size: 14px; }
+
+.ui-universal__opcion,
+.ui-universal__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--tinta);
+  text-decoration: none;
+  cursor: pointer;
+}
+.ui-universal__opcion.is-activa,
+.ui-universal__fila:hover { background: var(--elevado-hover); }
+.ui-universal__opcion--todos { min-height: 44px; color: var(--tinta); font-weight: 700; }
+.ui-universal__opcion--todos .ui-icono { flex: none; width: 18px; height: 18px; color: var(--tinta-suave); }
+
+.ui-universal__visual { flex: none; display: grid; place-items: center; }
+.ui-universal__textos { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-universal__textos strong,
+.ui-universal__textos span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui-universal__textos strong { font-size: 14px; font-weight: 700; }
+.ui-universal__textos span { color: var(--tinta-suave); font-size: 12px; }
+.ui-universal__candado { display: inline-flex; margin-left: 4px; vertical-align: -1px; }
+
+/* Formas por tipo: persona = círculo (Avatar), lugar = cuadrado redondeado, evento = cuadrado con esquina chica */
+.ui-universal__foto {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  background: var(--elevado);
+  color: var(--tinta-suave);
+}
+.ui-universal__foto img { width: 100%; height: 100%; object-fit: cover; }
+.ui-universal__foto--lugar { border-radius: 12px; }
+.ui-universal__foto--evento { border-radius: 4px; }
+
+.ui-universal__tipo {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  color: var(--tinta-suave);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Secciones de la pestaña "Todo" de /buscar */
+.ui-busqueda__seccion { display: grid; gap: 4px; }
+.ui-busqueda__seccion-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-busqueda__seccion .ui-universal__fila { min-height: 56px; background: var(--elevado); }

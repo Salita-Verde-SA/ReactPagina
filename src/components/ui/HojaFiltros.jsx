@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useEsMovil } from '../../hooks/useEsMovil'
 import { useConteoEventos } from '../../hooks/useConteoEventos'
 import { lugaresData, subtiposPorLugar } from '../../utils/catalogos'
 import { nombreRangoActivo, rangoFinde, rangoHoy } from '../../utils/fechasFiltro'
@@ -21,6 +22,8 @@ function limpiar(filtros) {
 function Contenido({ inicial, localidades, onAplicar, onCerrar }) {
   const [borrador, setBorrador] = useState(() => limpiar(inicial ?? {}))
   const hojaRef = useRef(null)
+  const movil = useEsMovil()
+  const centrada = movil ? '' : ' ui-hoja--centrada'
   const cerrarRef = useRef(onCerrar)
   cerrarRef.current = onCerrar
 
@@ -73,8 +76,8 @@ function Contenido({ inicial, localidades, onAplicar, onCerrar }) {
   }
 
   return createPortal(
-    <div className="ui-hoja__fondo" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div ref={hojaRef} role="dialog" aria-modal="true" aria-label="Filtros" className="ui-hoja ui-vidrio">
+    <div className={`ui-hoja__fondo${movil ? "" : " ui-hoja__fondo--centrada"}`} onClick={(e) => e.target === e.currentTarget && onCerrar()}>
+      <div ref={hojaRef} role="dialog" aria-modal="true" aria-label="Filtros" className={`ui-hoja ui-vidrio${centrada}`}>
         <div className="ui-hoja__cabecera">
           <h2>Filtros</h2>
           <BotonCircular etiqueta="Cerrar filtros" icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
@@ -152,7 +155,7 @@ function Contenido({ inicial, localidades, onAplicar, onCerrar }) {
   )
 }
 
-/** Hoja inferior de vidrio con todos los filtros; el borrador se aplica solo al confirmar. */
+/** Hoja inferior de vidrio (diálogo centrado desde 768 px) con todos los filtros; el borrador se aplica solo al confirmar. */
 function HojaFiltros({ abierta, ...props }) {
   if (!abierta) return null
   return <Contenido {...props} />
