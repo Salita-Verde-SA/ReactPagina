@@ -1,31 +1,46 @@
-import React, { useState, useContext } from 'react'; // Import useContext
+import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import '../css/ProfileUser/settingsUser.css'; // Reutilizamos el CSS
-import { ModalContext } from '../context/ModalContext'; // Importa el contexto
+import { ModalContext } from '../context/ModalContext';
+import { useAuth } from '../context/AuthContext';
+import { UserService } from '../services/UserService';
 
 function EditarPerfil() {
-  const [nombre, setNombre] = useState('Usuario Actual');
-  const [email, setEmail] = useState('usuario@ejemplo.com');
-  const [telefono, setTelefono] = useState('');
-  const { showModal } = useContext(ModalContext); // Obtiene showModal del contexto
+  const { usuario, actualizarUsuario } = useAuth();
+  const { showModal } = useContext(ModalContext);
+  const [nombre, setNombre] = useState(usuario?.nombre || '');
+  const [apellido, setApellido] = useState(usuario?.apellido || '');
+  const [email, setEmail] = useState(usuario?.email || '');
+  const [guardando, setGuardando] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Aquí iría la lógica para guardar los cambios en la API
-    console.log('Guardando perfil:', { nombre, email, telefono });
-    // Reemplaza alert con showModal
-    showModal(
-      'Perfil Actualizado',
-      'Tu información personal ha sido guardada correctamente.',
-      'success'
-    );
-    // Podrías redirigir al usuario o simplemente mostrar el mensaje
+    if (guardando || !usuario?.id) return;
+
+    setGuardando(true);
+    try {
+      const actualizado = await UserService.actualizarUsuario(usuario.id, {
+        nombre: nombre.trim(),
+        apellido: apellido.trim(),
+        email: email.trim(),
+      });
+      actualizarUsuario(actualizado);
+      showModal(
+        'Perfil Actualizado',
+        'Tu información personal ha sido guardada correctamente.',
+        'success'
+      );
+    } catch (error) {
+      // Se conservan los valores escritos para que el usuario pueda corregirlos
+      showModal('Error', error.message || 'No se pudo guardar tu información.', 'error');
+    } finally {
+      setGuardando(false);
+    }
   };
 
   return (
     <div className="contenedor-principal-fondo settings-page">
       <div className="settings-container">
-        {/* Enlace para volver */}
         <Link to="/configuracion" className="back-link">
           <i className="bi bi-arrow-left"></i> Volver a Configuración
         </Link>
@@ -33,8 +48,8 @@ function EditarPerfil() {
         <h2>Editar Información Personal</h2>
 
         <form onSubmit={handleSubmit} className="settings-form">
-          {/* <div className="form-group">
-            <label htmlFor="nombre">Nombre de Usuario</label>
+          <div className="form-group">
+            <label htmlFor="nombre">Nombre</label>
             <input
               type="text"
               id="nombre"
@@ -42,7 +57,17 @@ function EditarPerfil() {
               onChange={(e) => setNombre(e.target.value)}
               required
             />
-          </div> */}
+          </div>
+          <div className="form-group">
+            <label htmlFor="apellido">Apellido</label>
+            <input
+              type="text"
+              id="apellido"
+              value={apellido}
+              onChange={(e) => setApellido(e.target.value)}
+              required
+            />
+          </div>
           <div className="form-group">
             <label htmlFor="email">Correo Electrónico</label>
             <input
@@ -53,18 +78,8 @@ function EditarPerfil() {
               required
             />
           </div>
-          <div className="form-group">
-            <label htmlFor="telefono">Teléfono (Opcional)</label>
-            <input
-              type="tel"
-              id="telefono"
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-            />
-          </div>
-          {/* Puedes añadir más campos: fecha nacimiento, etc. */}
 
-          <button type="submit" className="button primary">Guardar Cambios</button>
+          <button type="submit" className="button primary" disabled={guardando}>Guardar Cambios</button>
         </form>
       </div>
     </div>

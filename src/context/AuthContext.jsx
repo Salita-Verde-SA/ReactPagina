@@ -353,6 +353,12 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Mezcla campos nuevos del usuario (p. ej. la respuesta de editar perfil) sin perder los demás
+  const actualizarUsuario = (datos) => {
+    if (!datos) return;
+    setUsuario(prev => ({ ...prev, ...datos }));
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -365,6 +371,7 @@ export function AuthProvider({ children }) {
         register,
         registerAdmin,
         validarSesion,
+        actualizarUsuario,
         actualizarFotoPerfil,
         cambiarContrasena,
         deshabilitarCuenta,

@@ -29,3 +29,13 @@ export function subirComprobanteLugar(id, archivo) {
   formData.append('archivo', archivo)
   return api.post(`/lugares/${encodeURIComponent(id)}/comprobante-domicilio`, formData)
 }
+
+/** Lugares pendientes de verificación (solo ADMIN; página, `page` desde 0). */
+export function lugaresPendientes(page = 0, opciones) {
+  return api.get(`/lugares/pendientes${armarQuery({ page })}`, opciones)
+}
+
+/** Marca un lugar como verificado (solo ADMIN). */
+export function verificarLugar(id) {
+  return api.patch(`/lugares/${encodeURIComponent(id)}/verificar`)
+}

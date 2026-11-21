@@ -1,6 +1,14 @@
-import { apiFetch } from './api';
+import { api, apiFetch } from './api';
 
 export class UserService {
+  /**
+   * Actualiza los datos propios del usuario (PUT /usuarios/{id}: nombre, apellido, email, localidad).
+   * Lanza `ApiError` con el mensaje del backend (p. ej. 409 si el email ya existe).
+   */
+  static actualizarUsuario(userId, datos) {
+    return api.put(`/usuarios/${encodeURIComponent(userId)}`, datos);
+  }
+
   static async obtenerUsuario(userId) {
     try {
       const response = await apiFetch(`/usuarios/${userId}`, {

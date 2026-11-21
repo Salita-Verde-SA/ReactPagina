@@ -114,3 +114,22 @@ describe('AuthContext.roles', () => {
     expect(result.current.roles).toEqual([])
   })
 })
+
+describe('AuthContext.actualizarUsuario', () => {
+  it('mezcla los campos nuevos en el usuario conservando los demás', async () => {
+    rutas['/auth/validate'] = () =>
+      respuesta(200, { valido: true, usuario: { id: 'u1', nombre: 'Ana', roles: ['USER'] } })
+    const { result } = await renderAuth()
+
+    act(() => result.current.actualizarUsuario({ nombre: 'Anita', email: 'a@mail.com' }))
+
+    expect(result.current.usuario).toEqual({ id: 'u1', nombre: 'Anita', email: 'a@mail.com', roles: ['USER'] })
+  })
+
+  it('no hace nada si no hay datos', async () => {
+    rutas['/auth/validate'] = () => respuesta(200, { valido: true, usuario: { id: 'u1', roles: ['USER'] } })
+    const { result } = await renderAuth()
+    act(() => result.current.actualizarUsuario(null))
+    expect(result.current.usuario).toEqual({ id: 'u1', roles: ['USER'] })
+  })
+})

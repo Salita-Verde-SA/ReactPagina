@@ -36,7 +36,7 @@ function Configuraciones() {
             </Link> */}
 
             <Link to="/eliminar-cuenta" className="elemento-barra-lateral settings-link danger-link">
-              <span>Eliminar cuenta</span>
+              <span>Dar de baja mi cuenta</span>
               <i className="bi bi-chevron-right"></i>
             </Link>
             {/* Puedes añadir más enlaces aquí si es necesario */}

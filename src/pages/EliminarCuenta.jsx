@@ -52,7 +52,7 @@ function EliminarCuenta() {
           <i className="bi bi-arrow-left"></i> Volver a Configuración
         </Link>
 
-        <h2>Dar de Baja la Cuenta</h2>
+        <h2>Dar de baja mi cuenta</h2>
 
         <div className="warning-box">
           <p>

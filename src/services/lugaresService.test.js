@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('./api', () => ({
-  api: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+  api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn() },
 }))
 
 import { api } from './api'
@@ -12,6 +12,8 @@ import {
   crearLugar,
   actualizarLugar,
   subirComprobanteLugar,
+  lugaresPendientes,
+  verificarLugar,
 } from './lugaresService'
 
 beforeEach(() => {
@@ -56,5 +58,19 @@ describe('lugaresService', () => {
     expect(ruta).toBe('/lugares/l1/comprobante-domicilio')
     expect(cuerpo).toBeInstanceOf(FormData)
     expect(cuerpo.get('archivo')).toBe(archivo)
+  })
+
+  it('lugaresPendientes pide la página indicada de /lugares/pendientes', async () => {
+    api.get.mockResolvedValue({ contenido: [] })
+    await lugaresPendientes(1)
+    expect(api.get).toHaveBeenCalledWith('/lugares/pendientes?page=1', undefined)
+    await lugaresPendientes()
+    expect(api.get).toHaveBeenLastCalledWith('/lugares/pendientes?page=0', undefined)
+  })
+
+  it('verificarLugar hace PATCH /lugares/{id}/verificar', async () => {
+    api.patch.mockResolvedValue({ id: 'l1', verificado: true })
+    expect(await verificarLugar('l1')).toEqual({ id: 'l1', verificado: true })
+    expect(api.patch).toHaveBeenCalledWith('/lugares/l1/verificar')
   })
 })

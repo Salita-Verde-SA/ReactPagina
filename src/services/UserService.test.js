@@ -48,4 +48,22 @@ describe('UserService', () => {
     fetchMock.mockReturnValue(json({}, 500))
     expect(await UserService.obtenerSeguidores('u1')).toEqual([])
   })
+
+  it('actualizarUsuario hace PUT /usuarios/{id} con el cuerpo JSON y devuelve el usuario', async () => {
+    fetchMock.mockReturnValue(json({ id: 'u1', nombre: 'Ana' }))
+    const datos = { nombre: 'Ana', apellido: 'Paz', email: 'ana@mail.com' }
+    expect(await UserService.actualizarUsuario('u1', datos)).toEqual({ id: 'u1', nombre: 'Ana' })
+    const [url, opciones] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/usuarios/u1')
+    expect(opciones).toMatchObject({ method: 'PUT', credentials: 'include' })
+    expect(JSON.parse(opciones.body)).toEqual(datos)
+  })
+
+  it('actualizarUsuario lanza el mensaje del backend y conserva el status (409)', async () => {
+    fetchMock.mockReturnValue(json({ mensaje: 'El email ya está registrado' }, 409))
+    await expect(UserService.actualizarUsuario('u1', { email: 'x@y.com' })).rejects.toMatchObject({
+      status: 409,
+      message: 'El email ya está registrado',
+    })
+  })
 })
