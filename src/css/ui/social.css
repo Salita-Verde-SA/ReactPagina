@@ -81,3 +81,29 @@
 .notificacion__texto { display: grid; gap: 2px; min-width: 0; }
 .notificacion__tiempo { color: var(--tinta-suave); font-size: 13px; }
 .notificacion__punto { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--verde); }
+
+/* Menú del perfil ajeno */
+.perfil-menu { position: relative; display: inline-flex; }
+.perfil-menu__lista {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: var(--radio-tarjeta);
+}
+.perfil-menu__item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: transparent;
+  color: var(--peligro-texto);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.perfil-menu__item:hover { background: var(--elevado-hover); }

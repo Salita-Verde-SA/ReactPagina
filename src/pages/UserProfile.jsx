@@ -9,6 +9,9 @@ import { esGerente } from '../utils/roles';
 
 import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
 import SeguirUsuario from '../components/social/SeguirUsuario';
+import BotonCircular from '../components/ui/BotonCircular';
+import { useConfirmar } from '../components/feedback/Confirmar';
+import { useToast } from '../components/feedback/Toast';
 import Alerta from '../components/ui/Alerta';
 import Esqueleto from '../components/ui/Esqueleto';
 import PerfilBloqueado from '../components/ui/PerfilBloqueado';
@@ -21,7 +24,10 @@ function UserProfile() {
   const { usuario: currentUser } = useAuth();
   const { username } = useParams();
   const navigate = useNavigate();
+  const confirmar = useConfirmar();
+  const { avisar } = useToast();
 
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState(null);
   const [delta, setDelta] = useState(0);
@@ -45,6 +51,23 @@ function UserProfile() {
   }, [username, navigate, intento]);
 
   const alCambiarSeguidores = useCallback((d) => setDelta(d), []);
+
+  const bloquear = async (nombre) => {
+    setMenuAbierto(false);
+    const acepto = await confirmar({
+      titulo: `¿Bloquear a ${nombre}?`,
+      mensaje: `${nombre} y vos dejan de seguirse y no van a poder verse ni buscarse. Si cambiás de idea, podés desbloquearla en Configuración, pero los seguimientos no se restauran.`,
+      textoConfirmar: 'Bloquear',
+      destructivo: true,
+    });
+    if (!acepto) return;
+    try {
+      await UserService.bloquear(perfil.id);
+      navigate('/conexiones', { replace: true });
+    } catch (e) {
+      avisar({ tipo: 'error', texto: textoDeError(e, 'No pudimos bloquear la cuenta.') });
+    }
+  };
 
   const compartir = () => {
     const url = window.location.href;
@@ -101,12 +124,31 @@ function UserProfile() {
         hrefSeguidos={restringido ? undefined : `/perfil/${username}/seguidos`}
         onCompartir={compartir}
         accion={
-          <SeguirUsuario
-            usuarioId={perfil.id}
-            nombre={nombre}
-            relacionInicial={perfil.relacion}
-            onDeltaSeguidores={alCambiarSeguidores}
-          />
+          <>
+            <SeguirUsuario
+              usuarioId={perfil.id}
+              nombre={nombre}
+              relacionInicial={perfil.relacion}
+              onDeltaSeguidores={alCambiarSeguidores}
+            />
+            <div className="perfil-menu">
+              <BotonCircular
+                etiqueta="Más opciones"
+                icono="mas-opciones"
+                tamanio="sm"
+                aria-haspopup="menu"
+                aria-expanded={menuAbierto}
+                onClick={() => setMenuAbierto((v) => !v)}
+              />
+              {menuAbierto && (
+                <div role="menu" className="perfil-menu__lista ui-vidrio">
+                  <button type="button" role="menuitem" className="perfil-menu__item" onClick={() => bloquear(nombre)}>
+                    Bloquear a {nombre}
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
         }
       />
 

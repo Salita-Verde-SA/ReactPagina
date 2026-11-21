@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
@@ -50,6 +50,7 @@ function renderPagina(ruta = '/perfil/ana') {
               <Route path="/perfil/:username" element={<UserProfile />} />
               <Route path="/perfil" element={<p>mi perfil</p>} />
               <Route path="/404" element={<p>no encontrado</p>} />
+              <Route path="/conexiones" element={<p>pantalla conexiones</p>} />
             </Routes>
           </ModalContext.Provider>
         </ConfirmarProvider>
@@ -163,5 +164,52 @@ describe('Perfil restringido (cuenta privada sin seguir)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Aceptar solicitud de Ana Pérez' }))
     await waitFor(() => expect(UserService.aceptar).toHaveBeenCalledWith('s5'))
+  })
+})
+
+describe('Bloquear desde el perfil', () => {
+  const abrirMenu = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Más opciones' }))
+  }
+
+  it('el menú ofrece "Bloquear" y pide confirmación explicando los efectos', async () => {
+    renderPagina()
+    await abrirMenu()
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Bloquear a Ana Pérez' }))
+
+    const dialogo = await screen.findByRole('dialog')
+    expect(dialogo).toHaveTextContent('dejan de seguirse')
+    expect(dialogo).toHaveTextContent('no van a poder verse')
+    expect(UserService.bloquear).not.toHaveBeenCalled()
+  })
+
+  it('al confirmar bloquea y sale del perfil', async () => {
+    UserService.bloquear.mockResolvedValue(null)
+    renderPagina()
+    await abrirMenu()
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Bloquear a Ana Pérez' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Bloquear' }))
+
+    await waitFor(() => expect(UserService.bloquear).toHaveBeenCalledWith('u2'))
+    expect(await screen.findByText('pantalla conexiones')).toBeInTheDocument()
+  })
+
+  it('cancelar no bloquea', async () => {
+    renderPagina()
+    await abrirMenu()
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Bloquear a Ana Pérez' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    expect(UserService.bloquear).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ana Pérez' })).toBeInTheDocument()
+  })
+
+  it('si falla el bloqueo se queda en el perfil y avisa', async () => {
+    UserService.bloquear.mockRejectedValue(Object.assign(new Error('No se pudo bloquear'), { status: 500 }))
+    renderPagina()
+    await abrirMenu()
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Bloquear a Ana Pérez' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Bloquear' }))
+    expect(await screen.findByText(/servidor|No se pudo bloquear/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ana Pérez' })).toBeInTheDocument()
   })
 })
