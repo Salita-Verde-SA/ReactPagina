@@ -29,6 +29,7 @@ vi.mock('../context/LocalidadContext', () => ({
 import { buscarEventos } from '../services/eventosService'
 import { listarLugares } from '../services/lugaresService'
 import PaginaPrincipal from './PaginaPrincipal'
+import { RailDerechoProvider } from '../context/RailDerechoContext'
 
 const pagina = (items) => ({ contenido: items, pagina: 0, tamanio: 10, totalElementos: items.length, totalPaginas: 1 })
 const evento = (id, titulo, extra = {}) => ({ id, titulo, fechaEvento: '2026-12-05T22:00:00', imagenPortada: '', likes: 3, lugarNombre: 'Sala Uno', ...extra })
@@ -285,5 +286,46 @@ describe('PaginaPrincipal: banner', () => {
     expect(cambiarLocalidad).toHaveBeenCalledWith('MAIPU')
     expect(screen.queryByRole('combobox', { name: /localidad/i })).not.toBeInTheDocument()
     await waitFor(() => expect(buscarEventos).toHaveBeenCalled())
+  })
+})
+
+describe('PaginaPrincipal: carril derecho de filtros (>= 1280 px)', () => {
+  const anchoOriginal = window.innerWidth
+  afterEach(() => {
+    window.innerWidth = anchoOriginal
+  })
+
+  function renderConRail(ancho) {
+    window.innerWidth = ancho
+    const rail = document.createElement('div')
+    document.body.appendChild(rail)
+    const utils = render(
+      <MemoryRouter>
+        <RailDerechoProvider elemento={rail}>
+          <PaginaPrincipal />
+        </RailDerechoProvider>
+      </MemoryRouter>
+    )
+    return { ...utils, rail }
+  }
+
+  it('a 1400 px los filtros viven en el carril derecho y no en la barra superior', async () => {
+    respuestaPorOrden()
+    const { rail, container } = renderConRail(1400)
+    await screen.findByText(/Destacado Uno/)
+    expect(within(rail).getByRole('group', { name: 'Filtrar por tipo de lugar' })).toBeInTheDocument()
+    expect(container.querySelector('.ui-filtros')).toBeNull()
+    await userEvent.click(within(rail).getByRole('button', { name: 'Boliches' }))
+    expect(within(rail).getByRole('group', { name: 'Filtrar por género' })).toBeInTheDocument()
+    rail.remove()
+  })
+
+  it('a 1100 px (1024-1279) los filtros siguen en la barra superior del contenido', async () => {
+    respuestaPorOrden()
+    const { rail, container } = renderConRail(1100)
+    await screen.findByText(/Destacado Uno/)
+    expect(container.querySelector('.ui-filtros')).not.toBeNull()
+    expect(within(rail).queryByRole('group')).toBeNull()
+    rail.remove()
   })
 })

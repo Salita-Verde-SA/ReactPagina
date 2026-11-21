@@ -6,14 +6,14 @@ import { useEsMovil } from "../hooks/useEsMovil";
 import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
 import Buscador from "./ui/Buscador";
-import BotonCircular from "./ui/BotonCircular";
+import BuscadorConHaz from "./ui/BuscadorConHaz";
 import HeaderAcciones from "./shell/HeaderAcciones";
 import MenuMovil from "./shell/MenuMovil";
 import SelectorLocalidad from "./shell/SelectorLocalidad";
 import "../css/shell/header.css";
 
 /**
- * Header de la app: marca, inicio + buscador + localidad (>= 768 px) y acciones.
+ * Header de la app: marca (que es el enlace al inicio), buscador + localidad (>= 768 px) y acciones.
  * En < 768 px: buscar desplegable y menú móvil que abre el avatar.
  */
 function Header({ isDarkMode, toggleTheme }) {
@@ -29,7 +29,6 @@ function Header({ isDarkMode, toggleTheme }) {
   const [menuUsuario, setMenuUsuario] = useState(false);
   const [menuMovil, setMenuMovil] = useState(false);
   const [buscarAbierto, setBuscarAbierto] = useState(false);
-  const [conScroll, setConScroll] = useState(false);
 
   // El campo del header refleja la consulta de /buscar (design D12).
   const enBusqueda = pathname === "/buscar";
@@ -94,14 +93,6 @@ function Header({ isDarkMode, toggleTheme }) {
     if (buscarAbierto) campoMovilRef.current?.focus();
   }, [buscarAbierto]);
 
-  // Vidrio solo cuando hay scroll.
-  useEffect(() => {
-    const alScroll = () => setConScroll(window.scrollY > 4);
-    alScroll();
-    window.addEventListener("scroll", alScroll, { passive: true });
-    return () => window.removeEventListener("scroll", alScroll);
-  }, []);
-
   // Actualizar localidad cuando cambie el usuario autenticado
   useEffect(() => {
     if (usuario && usuario.localidad && !cargandoLocalidad && usuario.localidad !== localidadSeleccionada) {
@@ -137,16 +128,15 @@ function Header({ isDarkMode, toggleTheme }) {
 
   return (
     <>
-      <header className={`ui-header${conScroll ? " ui-header--scroll ui-vidrio" : ""}`}>
-        <Link to="/" className="ui-header__marca" onClick={() => cerrarTodo()}>
+      <header className="ui-header">
+        <Link to="/" className="ui-header__marca" aria-label="Rumble, ir al inicio" onClick={() => cerrarTodo()}>
           <img src="/img/paletaenverde.png" alt="" width="30" height="30" />
           <span>Rumble</span>
         </Link>
 
         {!movil && (
           <div className="ui-header__centro">
-            <BotonCircular etiqueta="Inicio" icono="inicio" onClick={() => navigate("/")} />
-            <Buscador valor={texto} onCambio={setTexto} onEnviar={buscar} etiqueta="Buscar eventos o lugares" />
+            <BuscadorConHaz valor={texto} onCambio={setTexto} onEnviar={buscar} etiqueta="Buscar eventos o lugares" />
             <SelectorLocalidad {...localidad} />
           </div>
         )}

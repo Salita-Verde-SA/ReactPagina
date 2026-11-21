@@ -5,7 +5,7 @@ import { LOCALIDADES } from '../context/LocalidadContext'
 import EventoCard from '../components/EventoCard'
 import EstadoConsulta from '../components/EstadoConsulta'
 import Boton from '../components/ui/Boton'
-import Insignia from '../components/ui/Insignia'
+import InsigniaVerificado from '../components/ui/InsigniaVerificado'
 import SeccionCabecera from '../components/ui/SeccionCabecera'
 import { lugaresData } from '../utils/catalogos'
 import '../css/ui/pagina.css'
@@ -126,7 +126,7 @@ function PaginaLugar() {
         <div>
           <h1>{lugar.nombre}</h1>
           <p className="ui-lugar-detalle__sub">{[tipo, localidad].filter(Boolean).join(' · ')}</p>
-          {lugar.verificado && <Insignia variante="verificado">Lugar verificado</Insignia>}
+          {lugar.verificado && <InsigniaVerificado />}
         </div>
       </header>
 

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLocalidad } from '../context/LocalidadContext';
+import { useRailDerecho } from '../context/RailDerechoContext';
+import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
 import { useChatbotScript } from '../hooks/useChatbotScript';
 import { useEventos } from '../hooks/useEventos';
 import { listarLugares } from '../services/lugaresService';
@@ -47,6 +50,9 @@ function IniciarPrincipal() {
     const { localidadActual, localidades, cambiarLocalidad } = useLocalidad();
     const { autenticado } = useAuth();
     const lugares = useLugaresPopulares();
+    const rail = useRailDerecho();
+    const anchoRail = useAnchoMinimo(1280);
+    const enRail = Boolean(rail) && anchoRail;
 
     // --- FILTROS: tipo de lugar ('todos' o id de lugaresData) y género/subtipo ('todos' o id) ---
     const [selectedLugar, setSelectedLugar] = useState('todos');
@@ -106,34 +112,39 @@ function IniciarPrincipal() {
     const hoyIso = fechaIsoLocal(hoy);
     const enlaceHoy = `/buscar?${new URLSearchParams({ localidad: localidadActual.id, desde: hoyIso, hasta: hoyIso }).toString()}`;
 
-    return (
+    const filtros = (
         <>
-            <div className="ui-filtros ui-vidrio">
-                <div className="ui-filtros__tipos" role="group" aria-label="Filtrar por tipo de lugar">
-                    <IconTile icono="todo" etiqueta="Todo" activo={selectedLugar === 'todos'} onClick={limpiarFiltros} />
-                    {lugaresData.map((item) => (
-                        <IconTile
-                            key={item.id}
-                            icono={item.tipoLugar}
-                            etiqueta={item.label}
-                            activo={selectedLugar === item.id}
-                            onClick={() => handleLugarSelect(item.id)}
+            {enRail && <h2 className="ui-rail__titulo">Filtros</h2>}
+            <div className="ui-filtros__tipos" role="group" aria-label="Filtrar por tipo de lugar">
+                <IconTile icono="todo" etiqueta="Todo" activo={selectedLugar === 'todos'} onClick={limpiarFiltros} />
+                {lugaresData.map((item) => (
+                    <IconTile
+                        key={item.id}
+                        icono={item.tipoLugar}
+                        etiqueta={item.label}
+                        activo={selectedLugar === item.id}
+                        onClick={() => handleLugarSelect(item.id)}
+                    />
+                ))}
+            </div>
+            {generos.length > 0 && (
+                <div className="ui-filtros__generos" role="group" aria-label="Filtrar por género">
+                    {generos.map((genero) => (
+                        <Chip
+                            key={genero.id}
+                            etiqueta={genero.label}
+                            activo={selectedSubtipo === genero.id}
+                            onClick={() => handleSubtipoSelect(genero.id)}
                         />
                     ))}
                 </div>
-                {generos.length > 0 && (
-                    <div className="ui-filtros__generos" role="group" aria-label="Filtrar por género">
-                        {generos.map((genero) => (
-                            <Chip
-                                key={genero.id}
-                                etiqueta={genero.label}
-                                activo={selectedSubtipo === genero.id}
-                                onClick={() => handleSubtipoSelect(genero.id)}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
+            )}
+        </>
+    );
+
+    return (
+        <>
+            {enRail ? createPortal(filtros, rail) : <div className="ui-filtros">{filtros}</div>}
 
             <section className="ui-banner" aria-label="Esta noche">
                 <img src="/img/img-eventos/fiesta.jpg" alt="" />

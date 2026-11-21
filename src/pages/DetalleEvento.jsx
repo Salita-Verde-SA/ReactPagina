@@ -8,6 +8,8 @@ import { agregar } from '../services/carritoLocal'
 import { useEventos } from '../hooks/useEventos'
 import EstadoConsulta from '../components/EstadoConsulta'
 import EventoCard from '../components/EventoCard'
+import { BorderBeam } from 'border-beam'
+import { useTemaActual } from '../hooks/useTemaActual'
 import Boton from '../components/ui/Boton'
 import Cantidad from '../components/ui/Cantidad'
 import ChipFecha from '../components/ui/ChipFecha'
@@ -63,6 +65,7 @@ function DetalleEvento() {
   const { showModal } = useContext(ModalContext)
   const { autenticado } = useAuth()
   const navigate = useNavigate()
+  const tema = useTemaActual()
 
   const [estado, setEstado] = useState({ evento: null, cargando: true, error: null, noEncontrado: false })
   const [lugar, setLugar] = useState(null)
@@ -217,9 +220,11 @@ function DetalleEvento() {
                 <span>Total</span>
                 <strong>{gratis ? 'Gratis' : formatCurrency(totalPrice)}</strong>
               </p>
-              <button type="button" className="ui-boton ui-boton--primario ui-boton--brillo ui-entradas__cta" onClick={handleAddToCart} disabled={!seleccionada}>
-                Agregar al carrito
-              </button>
+              <BorderBeam size="pulse-inner" colorVariant="mono" strength={0.7} theme={tema} active={Boolean(seleccionada)} className="ui-haz ui-haz--cta">
+                <button type="button" className="ui-boton ui-boton--primario ui-entradas__cta" onClick={handleAddToCart} disabled={!seleccionada}>
+                  Agregar al carrito
+                </button>
+              </BorderBeam>
             </div>
           </section>
         </div>

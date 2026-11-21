@@ -32,7 +32,7 @@ describe.each(TEMAS_ACTIVOS)('contraste de tokens, tema %s', (tema) => {
         fallos.push(`${p.texto} / ${p.fondo}: token inexistente`)
         continue
       }
-      if (p.sobre) fondo = componer(fondo, p.sobre)
+      if (p.sobre) fondo = componer(fondo, valor(tokens, p.sobre))
       const ratio = ratioContraste(valor(tokens, p.texto), fondo)
       if (ratio < p.minimo) fallos.push(`${p.texto} sobre ${p.fondo}${p.sobre ? ` (sobre ${p.sobre})` : ''}: ${ratio.toFixed(2)} < ${p.minimo}`)
     }

@@ -11,6 +11,7 @@ import { enlacesCuenta } from './enlacesCuenta'
  */
 function MenuMovil({ usuario, isDarkMode, toggleTheme, localidad, onCerrar, onLogout }) {
   const enlaces = [
+    { to: '/', texto: 'Inicio' },
     { to: '/amigos', texto: 'Amigos' },
     { to: '/carrito', texto: 'Carrito' },
     ...enlacesCuenta(usuario),

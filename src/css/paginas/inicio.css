@@ -1,12 +1,19 @@
 /* Inicio: barra de filtros de vidrio, banner, tarjetas de evento y lugares. Solo tokens (design D10). */
 
-/* ---------- Barra de filtros fija ---------- */
+/* ---------- Barra de filtros fija (1024-1279 px y móvil) ---------- */
 .ui-filtros {
   position: sticky;
   top: var(--alto-header);
   z-index: var(--z-barra);
-  border-width: 0 0 1px;
   padding: 14px 8px 0 16px;
+  /* Mismo tratamiento constante que el header: oscuro translúcido con desenfoque */
+  background: var(--vidrio-barra);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border-bottom: 1px solid var(--borde-vidrio);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-filtros { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .ui-filtros__tipos,
 .ui-filtros__generos {
@@ -18,6 +25,24 @@
 /* El relieve de los tiles y chips se proyecta hacia abajo: se reserva espacio para que el scroll horizontal no lo recorte. */
 .ui-filtros__tipos { padding: 4px 8px 16px 0; }
 .ui-filtros__generos { padding: 0 8px 16px 4px; gap: 10px; }
+
+/* ---------- Carril derecho de filtros (>= 1280 px): tiles en 2 columnas y géneros debajo ---------- */
+.ui-rail__titulo { margin: 0 0 14px; padding: 0 4px; font-size: 16px; font-weight: var(--peso-titulo); }
+.ui-rail .ui-filtros__tipos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 6px;
+  overflow: visible;
+  padding: 4px 4px 12px;
+}
+.ui-rail .ui-tile { width: auto; }
+.ui-rail .ui-filtros__generos {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin-top: 8px;
+  padding: 16px 4px 8px;
+  border-top: 1px solid var(--separador);
+}
 
 /* ---------- Banner ---------- */
 .ui-banner {

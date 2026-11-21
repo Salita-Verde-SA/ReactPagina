@@ -108,3 +108,13 @@
   .ui-seccion { padding-left: 24px; padding-right: 24px; }
   .ui-bloques { grid-template-columns: repeat(5, 1fr); }
 }
+
+/* Insignia con metal líquido: la marca (MetalBadge, tamaño fijo) junto al texto */
+.ui-verificado-metal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--verde-texto);
+  font-size: 13px;
+  font-weight: 700;
+}

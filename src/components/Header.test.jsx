@@ -57,9 +57,12 @@ afterEach(() => {
 })
 
 describe('Header >= 768 px', () => {
-  it('tiene botón Inicio, localidad visible y un solo buscador', async () => {
-    renderHeader()
-    await userEvent.click(screen.getByRole('button', { name: 'Inicio' }))
+  it('el logo es el enlace al inicio (sin botón circular de inicio); localidad visible y un solo buscador', async () => {
+    renderHeader({ ruta: '/carrito' })
+    expect(screen.queryByRole('button', { name: 'Inicio' })).not.toBeInTheDocument()
+    const logo = screen.getByRole('link', { name: /rumble.*inicio/i })
+    expect(logo).toHaveAttribute('href', '/')
+    await userEvent.click(logo)
     expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/)
     expect(screen.getByRole('combobox', { name: /localidad/i })).toBeInTheDocument()
     expect(screen.getAllByRole('search')).toHaveLength(1)
@@ -132,6 +135,17 @@ describe('Header >= 768 px', () => {
   })
 })
 
+describe('Header: tratamiento constante', () => {
+  it('no cambia de clase al hacer scroll (mismo fondo en scrollY 0 y después)', () => {
+    const { container } = renderHeader()
+    const antes = container.querySelector('header').className
+    window.scrollY = 400
+    fireEvent(window, new Event('scroll'))
+    expect(container.querySelector('header').className).toBe(antes)
+    window.scrollY = 0
+  })
+})
+
 describe('Header < 768 px', () => {
   const abrirMenu = async (container) => {
     await userEvent.click(container.querySelector('button#usuario'))
@@ -160,6 +174,7 @@ describe('Header < 768 px', () => {
     expect(within(menu).getByRole('combobox', { name: /localidad/i })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')
     expect(within(menu).getByRole('link', { name: 'Amigos' })).toHaveAttribute('href', '/amigos')
+    expect(within(menu).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/')
   })
 
   it('cambiar la localidad en el menú llama al mismo handler', async () => {

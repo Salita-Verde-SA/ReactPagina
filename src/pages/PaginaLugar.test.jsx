@@ -12,6 +12,8 @@ vi.mock('../services/lugaresService', () => ({
   proximosEventosDeLugar: vi.fn(),
 }))
 
+vi.mock('metal-fx', () => ({ MetalBadge: ({ children }) => <span data-testid="metal">{children}</span> }))
+
 import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import PaginaLugar from './PaginaLugar'
 
@@ -183,6 +185,17 @@ describe('PaginaLugar: insignia de verificado', () => {
     renderLugar()
     await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
     expect(screen.getByText('Lugar verificado')).toBeInTheDocument()
+    expect(screen.getAllByTestId('metal')).toHaveLength(1)
+  })
+
+  it('en tema claro la insignia es estática (sin MetalBadge)', async () => {
+    document.body.classList.add('claro')
+    obtenerLugar.mockResolvedValue(lugar({ verificado: true }))
+    renderLugar()
+    await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
+    expect(screen.getByText('Lugar verificado')).toHaveClass('ui-insignia--verificado')
+    expect(screen.queryByTestId('metal')).not.toBeInTheDocument()
+    document.body.classList.remove('claro')
   })
 
   it('un lugar no verificado no muestra insignia', async () => {
@@ -190,5 +203,6 @@ describe('PaginaLugar: insignia de verificado', () => {
     renderLugar()
     await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
     expect(screen.queryByText('Lugar verificado')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('metal')).not.toBeInTheDocument()
   })
 })

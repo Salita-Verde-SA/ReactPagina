@@ -7,7 +7,8 @@ import EstadoConsulta from '../components/EstadoConsulta'
 import { lugaresData, todosLosGeneros } from '../utils/catalogos'
 import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda'
 import Boton from '../components/ui/Boton'
-import Buscador from '../components/ui/Buscador'
+import BuscadorConHaz from '../components/ui/BuscadorConHaz'
+import { useBusqueda } from '../context/BusquedaContext'
 import Campo from '../components/ui/Campo'
 import '../css/ui/pagina.css'
 import '../css/paginas/busqueda.css'
@@ -41,6 +42,11 @@ function Busqueda() {
   else consulta.localidad = localidadElegida
 
   const { datos, cargando, error, reintentar } = useEventos(consulta)
+  const { setBuscando } = useBusqueda()
+  useEffect(() => {
+    setBuscando(cargando)
+    return () => setBuscando(false)
+  }, [cargando, setBuscando])
   const eventos = datos?.contenido ?? []
   const paginaActual = filtros.page ?? 0
   const totalPaginas = datos?.totalPaginas ?? 0
@@ -64,7 +70,7 @@ function Busqueda() {
       <h1>Buscar eventos</h1>
 
       {/* Campo grande solo en móvil: desde 768 px manda el buscador del header (design D12) */}
-      <Buscador
+      <BuscadorConHaz
         etiqueta="Texto"
         placeholder="Evento, lugar, género…"
         valor={texto}

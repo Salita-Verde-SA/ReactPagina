@@ -18,6 +18,7 @@ vi.mock('../context/LocalidadContext', () => ({
 
 import { buscarEventos } from '../services/eventosService'
 import Busqueda from './Busqueda'
+import { BusquedaProvider, useBusqueda } from '../context/BusquedaContext'
 
 const evento = (id) => ({ id, titulo: `Evento ${id}`, fechaEvento: '2026-12-05T22:00:00', imagenPortada: '', likes: 1 })
 const pagina = (pag, totalPaginas = 3, items = [evento('a'), evento('b')]) => ({
@@ -180,5 +181,29 @@ describe('Busqueda: estados', () => {
     expect(await screen.findByText('Error 500 en la petición')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByText(/Evento a/)).toBeInTheDocument()
+  })
+})
+
+describe('Busqueda: estado compartido de búsqueda', () => {
+  function Estado() {
+    return <output data-testid="buscando">{String(useBusqueda().buscando)}</output>
+  }
+
+  it('publica el flag de carga y lo limpia al terminar y al desmontar', async () => {
+    let resolver
+    buscarEventos.mockImplementation(() => new Promise((r) => { resolver = r }))
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/buscar?q=rock']}>
+        <BusquedaProvider>
+          <Busqueda />
+          <Estado />
+        </BusquedaProvider>
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('buscando')).toHaveTextContent('true')
+    resolver(pagina(0))
+    await screen.findByText(/Evento a/)
+    await waitFor(() => expect(screen.getByTestId('buscando')).toHaveTextContent('false'))
+    unmount()
   })
 })

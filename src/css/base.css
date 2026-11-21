@@ -3,7 +3,9 @@
 
 body {
   margin: 0;
-  background: var(--marco);
+  background-color: var(--marco);
+  background-image: var(--halo-marco);
+  background-attachment: fixed;
   color: var(--tinta);
   font: 500 15px/1.45 var(--fuente-texto);
   -webkit-font-smoothing: antialiased;

@@ -49,6 +49,16 @@
   --blur-vidrio: blur(16px) saturate(150%);
   --vidrio-solido: #1a1a1a;
   --velo: rgba(0, 0, 0, 0.6);
+  /* Header y barra de filtros: mismo tratamiento siempre (no cambian al hacer scroll) */
+  --vidrio-barra: rgba(10, 10, 10, 0.82);
+
+  /* Halos de color difuminados detrás de los paneles (verde de marca y violeta frío, muy bajos) */
+  --halo-verde-pico: rgba(42, 212, 106, 0.1);
+  --halo-frio-pico: rgba(120, 110, 255, 0.1);
+  --halo-marco: radial-gradient(70rem 44rem at 6% -8%, rgba(42, 212, 106, 0.16), transparent 62%),
+    radial-gradient(62rem 46rem at 104% 12%, rgba(120, 110, 255, 0.13), transparent 62%);
+  --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
+    radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
 
   /* Forma */
   --radio-foto: 6px;

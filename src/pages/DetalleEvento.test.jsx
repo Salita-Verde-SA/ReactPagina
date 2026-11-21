@@ -11,6 +11,11 @@ vi.mock('../services/api', () => ({
 }))
 vi.mock('../services/eventosService', () => ({ obtenerEvento: vi.fn(), buscarEventos: vi.fn() }))
 vi.mock('../services/lugaresService', () => ({ obtenerLugar: vi.fn() }))
+vi.mock('border-beam', () => ({
+  BorderBeam: ({ children, active, size, colorVariant, theme }) => (
+    <div data-testid="haz-cta" data-active={String(active)} data-size={size} data-color={colorVariant} data-theme={theme}>{children}</div>
+  ),
+}))
 
 let autenticado = true
 vi.mock('../context/AuthContext', () => ({
@@ -215,5 +220,32 @@ describe('DetalleEvento: presentación', () => {
     expect(screen.getByRole('button', { name: /disminuir/i })).toBeDisabled()
     await userEvent.click(screen.getByRole('button', { name: /aumentar/i }))
     expect(screen.getByRole('button', { name: /disminuir/i })).toBeEnabled()
+  })
+})
+
+describe('DetalleEvento: efecto del CTA', () => {
+  it('el CTA está dentro de un beam pulse-inner mono, activo cuando está habilitado', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    const haz = screen.getByTestId('haz-cta')
+    expect(haz).toHaveAttribute('data-size', 'pulse-inner')
+    expect(haz).toHaveAttribute('data-color', 'mono')
+    expect(haz).toHaveAttribute('data-active', 'true')
+    expect(haz).toContainElement(screen.getByRole('button', { name: /Agregar al carrito/ }))
+  })
+
+  it('sin entradas elegibles el CTA está deshabilitado y el beam inactivo', async () => {
+    obtenerEvento.mockResolvedValue(evento({ cobraEntrada: true, tiposEntrada: [] }))
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(screen.getByRole('button', { name: /Agregar al carrito/ })).toBeDisabled()
+    expect(screen.getByTestId('haz-cta')).toHaveAttribute('data-active', 'false')
+  })
+
+  it('el clic dentro del beam sigue ejecutando la acción existente', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'General', cantidad: 1 }])
   })
 })

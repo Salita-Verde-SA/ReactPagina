@@ -8,10 +8,15 @@
   gap: 8px;
   height: var(--alto-header);
   padding: 0 12px 0 16px;
-  background: var(--marco);
+  /* Mismo tratamiento siempre (scrollY 0 o no): oscuro translúcido con desenfoque */
+  background: var(--vidrio-barra);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border-bottom: 1px solid var(--borde-vidrio);
 }
-/* Con scroll el header pasa a vidrio (solo borde inferior). */
-.ui-header.ui-vidrio { border-width: 0 0 1px; }
+@media (prefers-reduced-transparency: reduce) {
+  .ui-header { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 .ui-header__marca {
   display: flex;
@@ -28,14 +33,14 @@
 .ui-header__centro {
   display: flex;
   align-items: center;
-  flex: 0 1 680px;
+  flex: 0 1 640px;
   gap: 8px;
   min-width: 0;
-  margin: 0 auto;
+  margin: 0 auto 0 8px;
 }
 .ui-header__centro .ui-buscador { flex: 1; }
 
-.ui-header__acciones { display: flex; align-items: center; gap: 4px; }
+.ui-header__acciones { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .ui-header__acciones .ui-circular { text-decoration: none; }
 
 .ui-contador {

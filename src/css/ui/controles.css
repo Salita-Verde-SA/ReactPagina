@@ -245,3 +245,13 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 @media (min-width: 768px) {
   .ui-cantidad__boton { width: 36px; height: 36px; }
 }
+
+/* ---------- Envoltorios de efectos (border-beam): el recorte y el glow viven en el envoltorio ---------- */
+.ui-haz-buscador { flex: 1; min-width: 0; }
+.ui-haz { border-radius: var(--radio-pildora); }
+.ui-haz .ui-buscador { box-shadow: var(--hundido); }
+.ui-haz--cta { width: fit-content; box-shadow: var(--glow); }
+.ui-haz--cta .ui-boton { box-shadow: none; }
+@media (max-width: 479px) {
+  .ui-haz--cta { width: 100%; }
+}

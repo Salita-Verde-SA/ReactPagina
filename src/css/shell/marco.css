@@ -66,3 +66,32 @@
 .ui-marco-auth { display: grid; gap: 8px; padding: 8px; min-height: 100vh; align-content: start; }
 .ui-marco-auth__marca { margin: 8px 8px 0; }
 .ui-marco-auth__panel { min-height: 0; }
+
+/* Halos difuminados de color (muy bajos) sobre los paneles; en móvil se omiten para no repintar en scroll */
+@media (min-width: 768px) {
+  .ui-principal,
+  .ui-lateral,
+  .ui-rail {
+    background-image: var(--halo-panel);
+    background-attachment: fixed;
+  }
+}
+
+/* Carril derecho de filtros (>= 1280 px): tercera columna sticky; vacío no ocupa lugar */
+.ui-rail { display: none; }
+@media (min-width: 1280px) {
+  .ui-rail:not(:empty) {
+    display: block;
+    position: sticky;
+    top: var(--alto-header);
+    max-height: calc(100vh - var(--alto-header) - 8px);
+    overflow-y: auto;
+    padding: 18px 12px;
+  }
+  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: var(--ancho-lateral) minmax(0, 1fr) 248px; }
+  /* con tres columnas el contenido queda más angosto: 4 columnas de bloques hasta 1535 px */
+  .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1536px) {
+  .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
