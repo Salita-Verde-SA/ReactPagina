@@ -19,6 +19,7 @@ const GRUPOS = [
     titulo: 'Preferencias',
     subtitulo: 'Cómo querés usar Rumble.',
     filas: [
+      { titulo: 'Privacidad', texto: 'Quién te ve y quién ve a dónde vas', to: '/configuracion/privacidad' },
       { titulo: 'Notificaciones', texto: PROXIMAMENTE, to: '/notificaciones-config' },
       { titulo: 'Idioma y región', texto: PROXIMAMENTE, to: '/idioma-region' },
     ],

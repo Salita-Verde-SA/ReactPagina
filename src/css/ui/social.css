@@ -12,3 +12,56 @@
   vertical-align: -1px;
   color: var(--tinta-suave);
 }
+
+/* Privacidad: fila con interruptor y grupo de opciones */
+.privacidad-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+}
+.privacidad-fila__texto { display: grid; gap: 2px; min-width: 0; }
+.privacidad-fila__texto span { color: var(--tinta-suave); font-size: 13px; }
+
+.privacidad-opciones { display: grid; gap: 10px; }
+.privacidad-opcion {
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+}
+.privacidad-opcion label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.privacidad-opcion input[type="radio"] { margin-top: 3px; accent-color: var(--verde); width: 18px; height: 18px; flex: none; }
+.privacidad-opcion__texto { display: grid; gap: 2px; }
+.privacidad-opcion__texto span { color: var(--tinta-suave); font-size: 13px; }
+.privacidad-opcion__extra { display: grid; gap: 8px; padding: 0 16px 14px; }
+.privacidad-opcion__extra p { margin: 0; color: var(--aviso-texto); font-size: 13px; }
+.privacidad-guardado { margin: 0; min-height: 20px; color: var(--verde-texto); font-size: 13px; }
+
+/* Selector de personas */
+.ui-elegir { display: inline-flex; align-items: center; gap: 10px; }
+.ui-elegir__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-elegir__contador { color: var(--tinta-suave); font-size: 14px; }
+.ui-casilla {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--borde-control);
+  border-radius: 8px;
+  background: var(--elevado);
+  color: var(--verde-tinta);
+  cursor: pointer;
+}
+.ui-casilla::after { content: ""; position: absolute; inset: -9px; }
+.ui-casilla[aria-checked="true"] { background: var(--verde); border-color: var(--verde); }
+.ui-casilla:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }

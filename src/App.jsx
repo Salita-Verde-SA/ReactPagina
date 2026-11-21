@@ -57,6 +57,8 @@ import CrearEventoBoliche from './pages/CrearEventoBoliche';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 import Solicitudes from "./pages/Solicitudes";
+import Privacidad from "./pages/Privacidad";
+import ElegirPersonas from "./pages/ElegirPersonas";
 import UserProfile from "./pages/UserProfile"; 
 import QuienesSomos from "./pages/QuienesSomos";
 import PoliticadeServicio from "./pages/PoliticadeServicio";
@@ -177,6 +179,8 @@ function App() {
               <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
               <Route path="/perfil/:username/:tab" element={<ProtectedRoute><UserConnections /></ProtectedRoute>} />
               <Route path="/configuracion" element={<ProtectedRoute><Configuraciones /></ProtectedRoute>} />
+              <Route path="/configuracion/privacidad" element={<ProtectedRoute><Privacidad /></ProtectedRoute>} />
+              <Route path="/configuracion/privacidad/personas" element={<ProtectedRoute><ElegirPersonas /></ProtectedRoute>} />
               <Route path="/editar-perfil" element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />
               <Route path="/notificaciones-config" element={<ProtectedRoute><NotificacionesConfig /></ProtectedRoute>} />
               <Route path="/idioma-region" element={<ProtectedRoute><IdiomaRegion /></ProtectedRoute>} />

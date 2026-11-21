@@ -72,4 +72,13 @@ describe('rutas: enlaces a páginas que existen', () => {
     }
     expect(referencias).toEqual([])
   })
+
+  it.each(['/solicitudes', '/configuracion/privacidad', '/configuracion/privacidad/personas', '/notificaciones'])(
+    'la ruta social %s exige sesión (ProtectedRoute)',
+    (ruta) => {
+      const linea = appSource.split(String.fromCharCode(10)).find((l) => l.includes(`<Route path="${ruta}"`))
+      expect(linea, `falta la ruta ${ruta}`).toBeDefined()
+      expect(linea).toContain('<ProtectedRoute>')
+    }
+  )
 })

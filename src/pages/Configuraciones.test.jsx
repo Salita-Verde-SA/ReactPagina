@@ -45,6 +45,7 @@ describe('Configuraciones', () => {
       'Dispositivos conectados': '/dispositivos-conectados',
       'Cambiar contraseña': '/cambiar-contrasena',
       'Política de privacidad': '/politica-privacidad',
+      Privacidad: '/configuracion/privacidad',
     }
     for (const [nombre, ruta] of Object.entries(rutas)) {
       const enlaces = screen.getAllByRole('link', { name: new RegExp(nombre) })
@@ -57,7 +58,7 @@ describe('Configuraciones', () => {
     const { container } = renderPagina()
     const baja = screen.getByRole('link', { name: /Dar de baja mi cuenta/ })
     expect(baja).toHaveClass('ui-boton--peligro')
-    expect(container.querySelectorAll('.ui-fila-accion')).toHaveLength(10)
+    expect(container.querySelectorAll('.ui-fila-accion')).toHaveLength(11)
     expect(baja.closest('.ui-fila-accion')).toBeNull()
   })
 })
