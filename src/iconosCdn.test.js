@@ -8,13 +8,11 @@ import { clasesIconoCdn } from './utils/iconosCdn'
 // Archivos que todavía usan clases de Boxicons / Font Awesome / Bootstrap Icons.
 // Cada grupo de la migración vacía su parte; al cierre del change debe quedar vacía (y se elimina).
 const PENDIENTES = [
-  'components/ProfilePicModal.jsx',
   'pages/AmigosBusquedaySolicitudes.jsx',
   'pages/CrearEventoBoliche.jsx',
   'pages/IniciarSesion.jsx',
   'pages/IniciarSesionAdmin.jsx',
   'pages/NotFound.jsx',
-  'pages/Perfil.jsx',
   'pages/PoliticaDevolucion.jsx',
   'pages/PoliticaPrivacidad.jsx',
   'pages/PoliticaPrivacidadContenido.jsx',
@@ -24,7 +22,6 @@ const PENDIENTES = [
   'pages/RegistrarAdministrador.jsx',
   'pages/Registrarse.jsx',
   'pages/UserConnections.jsx',
-  'pages/UserProfile.jsx',
   'pages/VistaAdminBoliche.jsx',
   'pages/VistaAdministrador.jsx',
 ]

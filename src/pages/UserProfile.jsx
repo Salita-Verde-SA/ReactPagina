@@ -1,50 +1,16 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useContext } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
-import '../css/paginas/perfil.css'; // Este CSS ya tiene los estilos del admin-badge
+import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
+import BotonSeguir from '../components/ui/BotonSeguir';
+import Esqueleto from '../components/ui/Esqueleto';
+import SeccionCabecera from '../components/ui/SeccionCabecera';
+import '../css/paginas/perfil.css';
 import { apiFetch, construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
-
-// --- DATOS MOCK (Simulados para diferentes usuarios) ---
-const mockUserData = {
-  user1: {
-    id: 'user1',
-    displayName: 'Micaela Suarez',
-    profilePic: 'https://i.pravatar.cc/150?img=32',
-    stats: { followers: '1,230', following: 150, checkIns: 45 },
-    favoritePlaces: [
-        { img: '/img/Lugares/Wabi.jpg', alt: 'Wabi', label: 'Wabi', link: '#' },
-        // ... más lugares si quieres
-    ],
-    pinnedActivity: [
-       { id: 101, img: '/img/img-eventos/image 15.png', title: 'Noche increíble!', type: 'Reseña Destacada' },
-       // ... más actividad fijada
-    ],
-    recentActivity: [
-        { id: 201, img: '/img/img-eventos/fiesta.jpg', title: 'Fiesta Bresh', type: 'Check-in' },
-        // ... más actividad reciente
-    ],
-  },
-  user2: {
-    id: 'user2',
-    displayName: 'Juan Perez',
-    profilePic: 'https://i.pravatar.cc/150?img=12',
-    stats: { followers: '850', following: 210, checkIns: 60 },
-     favoritePlaces: [
-        { img: '/img/Lugares/Wabi.jpg', alt: 'Maldito Perro', label: 'Maldito Perro', link: '#' },
-    ],
-     pinnedActivity: [],
-     recentActivity: [
-         { id: 301, img: '/img/img-eventos/image 1.png', title: 'Concierto', type: 'Foto' },
-    ],
-  },
-  // Añade más usuarios mock si es necesario
-};
-// --- FIN DATOS MOCK ---
-
 
 function UserProfile() {
   const { showModal } = useContext(ModalContext);
@@ -56,6 +22,7 @@ function UserProfile() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [isFollowPending, setIsFollowPending] = useState(false);
 
   // Load profile data from API
   useEffect(() => {
@@ -87,10 +54,11 @@ function UserProfile() {
         // Format the data for the component
         const formattedData = {
           id: userData.id,
-          displayName: userData.username,
+          displayName: [userData.nombre, userData.apellido].filter(Boolean).join(' ') || userData.username,
+          username: userData.username,
           profilePic: userData.fotoPerfil && userData.fotoPerfil.trim() !== '' && userData.fotoPerfil !== 'null'
             ? construirUrl(`/usuarios/${userData.id}/foto-perfil`)
-            : 'https://i.pravatar.cc/150?img=32',
+            : undefined,
           stats: {
             followers: seguidores.toLocaleString(),
             following: siguiendo,
@@ -123,6 +91,7 @@ function UserProfile() {
 
     const action = isFollowing ? 'Dejar de seguir' : 'Seguir';
 
+    setIsFollowPending(true);
     try {
       const endpoint = isFollowing ? 'dejar-seguir' : 'seguir';
       const response = await apiFetch(
@@ -162,6 +131,8 @@ function UserProfile() {
         `No se pudo ${action.toLowerCase()} a ${profileData.displayName}.`,
         'error'
       );
+    } finally {
+      setIsFollowPending(false);
     }
   };
 
@@ -185,176 +156,52 @@ function UserProfile() {
 
   // --- Renderizado Condicional ---
   if (isLoading) {
-    return <div style={{ textAlign: 'center', padding: '50px' }}>Cargando perfil...</div>;
+    return (
+      <div className="ui-pagina perfil">
+        <Esqueleto variante="tarjeta" lineas={2} etiqueta="Cargando perfil…" />
+      </div>
+    );
   }
   if (error || !profileData) {
     return null; // El navigate ya habrá redirigido a 404
   }
 
   const isOwnProfile = currentUser && currentUser.id === profileData.id;
-
+  const estadoSeguir = isFollowPending ? 'cargando' : isFollowing ? 'siguiendo' : 'seguir';
 
   return (
-    <div className="profileLayout">
+    <div className="ui-pagina perfil">
+      <CabeceraPerfil
+        nombre={profileData.displayName}
+        username={profileData.username}
+        foto={profileData.profilePic}
+        esGerente={profileData.esGerente}
+        estadisticas={{ seguidores: profileData.stats.followers, seguidos: profileData.stats.following, checkIns: profileData.stats.checkIns }}
+        hrefSeguidores={`/perfil/${username}/seguidores`}
+        hrefSeguidos={`/perfil/${username}/seguidos`}
+        onCompartir={handleShareProfile}
+        accion={
+          !isOwnProfile && (
+            <BotonSeguir
+              estado={estadoSeguir}
+              nombre={profileData.displayName}
+              onSeguir={handleFollowToggle}
+              onDejarDeSeguir={handleFollowToggle}
+            />
+          )
+        }
+      />
 
-      {/* --- BARRA LATERAL (IZQUIERDA) --- */}
-      <nav className="profileSidebar">
-        <h5 className="sidebarTitle">
-          <i className="bi bi-geo-alt-fill"></i> Lugares Favoritos de {profileData.displayName.split(' ')[0]} {/* Solo primer nombre */}
-        </h5>
-        <div className="sidebarList">
-          {profileData.favoritePlaces.length > 0 ? (
-            profileData.favoritePlaces.map((lugar) => (
-              <Link to={lugar.link} key={lugar.link} className="sidebarItem">
-                <img src={lugar.img} alt={lugar.alt} className="sidebarItem__image" />
-                <span className="sidebarItem__label">{lugar.label}</span>
-              </Link>
-            ))
-          ) : (
-            <p style={{ padding: '10px', fontSize: '0.9em', color: 'var(--tinta-suave)'}}>Aún no tiene lugares favoritos.</p>
-          )}
-        </div>
-      </nav>
+      {/* Área de contenido: ranura reservada para <PerfilBloqueado /> (la conecta `red-social-privacidad`; aquí no se monta). */}
+      <section className="perfil-seccion" aria-labelledby="perfil-lugares">
+        <SeccionCabecera id="perfil-lugares" titulo={`Lugares favoritos de ${profileData.displayName.split(' ')[0]}`} />
+        <p className="perfil-vacio">Aún no tiene lugares favoritos.</p>
+      </section>
 
-      {/* --- CONTENIDO PRINCIPAL (DERECHA) --- */}
-      <main className="profileContent">
-
-        {/* --- ENCABEZADO DEL PERFIL --- */}
-        <div className="profileHeader">
-          <button className="profileShareButton" onClick={handleShareProfile}>
-            <i className="bi bi-share-fill"></i> Compartir
-          </button>
-
-          <div className="profileHeader__content">
-
-            {/* Avatar (sin funcionalidad de cambio) */}
-            <div className="profileAvatar" style={{ cursor: 'default' }}>
-              {profileData.profilePic && profileData.profilePic !== 'https://i.pravatar.cc/150?img=32' ? (
-                <img
-                  src={profileData.profilePic}
-                  alt={`Foto de ${profileData.displayName}`}
-                  className="profileAvatar__image"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'flex';
-                  }}
-                />
-              ) : (
-                <div className="profileAvatar__placeholder">
-                  <i className="bi bi-person-circle"></i>
-                </div>
-              )}
-              <div className="profileAvatar__placeholder" style={{ display: 'none' }}>
-                <i className="bi bi-person-circle"></i>
-              </div>
-            </div>
-
-            <div className="profileInfo">
-              {/* Nombre (sin edición) */}
-              <div className="profileInfo__nameDisplay">
-                <h1 className="nameDisplay__name">{profileData.displayName}</h1>
-                {/* NUEVO: Chip de Administrador en perfil público */}
-                {profileData.esGerente && (
-                  <span className="admin-badge">
-                    <i className="bi bi-shield-check-fill"></i> Administrador
-                  </span>
-                )}
-              </div>
-
-               {/* Botón Seguir/Dejar de Seguir */}
-              {!isOwnProfile && ( // No mostrar en tu propio perfil
-                <button
-                    onClick={handleFollowToggle}
-                    // Estilos rápidos - puedes moverlos a CSS
-                    style={{
-                        padding: '10px 20px',
-                        borderRadius: '50px',
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontWeight: '700',
-                        fontSize: '0.9rem',
-                        marginTop: '10px',
-                        backgroundColor: isFollowing ? 'var(--elevado-hover)' : 'var(--verde)',
-                        color: isFollowing ? 'var(--tinta)' : 'var(--verde-tinta)',
-                        transition: 'all 0.3s ease'
-                    }}
-                >
-                    {isFollowing ? (
-                      <><i className="bi bi-person-check-fill"></i> Siguiendo</>
-                    ) : (
-                      <><i className="bi bi-person-plus-fill"></i> Seguir</>
-                    )}
-                </button>
-              )}
-
-
-              {/* Estadísticas */}
-              <div className="profileStats">
-                <Link to={`/perfil/${username}/seguidores`} className="profileStats__item profileStats__item--link">
-                  <strong>{profileData.stats.followers}</strong> Seguidores
-                </Link>
-                <Link to={`/perfil/${username}/seguidos`} className="profileStats__item profileStats__item--link">
-                  <strong>{profileData.stats.following}</strong> Siguiendo
-                </Link>
-                <span className="profileStats__item">
-                  <strong>{profileData.stats.checkIns}</strong> Check-ins
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* --- SECCIÓN: ACTIVIDAD FIJADA (GRID) --- */}
-        <section className="profilePinned">
-          <h2 className="sectionTitle">
-            <i className="bi bi-pin-angle-fill"></i> Actividad Fijada
-          </h2>
-          {profileData.pinnedActivity.length > 0 ? (
-            <div className="pinned__grid">
-                {profileData.pinnedActivity.map((activity) => (
-                  <article key={activity.id} className="pinnedCard">
-                    {/* ... (renderizado igual que en Perfil.jsx) ... */}
-                    <div className="pinnedCard__imageContainer">
-                       <img src={activity.img} alt={activity.title} className="pinnedCard__image" />
-                    </div>
-                     <div className="pinnedCard__info">
-                       <h4 className="pinnedCard__title">{activity.title}</h4>
-                       <p className="pinnedCard__type">{activity.type}</p>
-                     </div>
-                  </article>
-                ))}
-            </div>
-           ) : (
-             <p style={{ padding: '10px 0', color: 'var(--tinta-suave)'}}>No tiene actividad fijada.</p>
-           )}
-        </section>
-
-        {/* --- SECCIÓN: ACTIVIDAD RECIENTE (LISTA) --- */}
-        <section className="profileActivity">
-          <h2 className="sectionTitle">Actividad Reciente</h2>
-          {profileData.recentActivity.length > 0 ? (
-            <div className="profileActivity__list">
-                {profileData.recentActivity.map((activity) => (
-                  <article key={activity.id} className="activityListCard">
-                    {/* ... (renderizado igual que en Perfil.jsx) ... */}
-                    <img src={activity.img} alt={activity.title} className="listCard__image" />
-                     <div className="listCard__info">
-                       <h4 className="listCard__title">{activity.title}</h4>
-                       <p className="listCard__type">{activity.type}</p>
-                     </div>
-                     {/* Podrías quitar los 3 puntos si no hay acciones */}
-                     {/* <i className="bi bi-three-dots listCard__options"></i> */}
-                  </article>
-                ))}
-            </div>
-          ) : (
-            <p style={{ padding: '10px 0', color: 'var(--tinta-suave)'}}>No tiene actividad reciente.</p>
-          )}
-        </section>
-
-      </main>
-
-      {/* Sin modal de foto de perfil aquí */}
+      <section className="perfil-seccion" aria-labelledby="perfil-actividad">
+        <SeccionCabecera id="perfil-actividad" titulo="Actividad" />
+        <p className="perfil-vacio">Todavía no hay actividad para mostrar.</p>
+      </section>
     </div>
   );
 }

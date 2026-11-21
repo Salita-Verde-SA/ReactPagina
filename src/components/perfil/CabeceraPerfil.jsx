@@ -1,0 +1,81 @@
+import { Link } from 'react-router-dom'
+import Avatar from '../ui/Avatar'
+import Boton from '../ui/Boton'
+import Icono from '../ui/Icono'
+import Insignia from '../ui/Insignia'
+import '../../css/paginas/perfil.css'
+
+/**
+ * Cabecera de perfil (propio y ajeno): avatar grande, nombre, @usuario, insignia de gerente, contadores
+ * como enlaces y la acción principal en una ranura.
+ *
+ * - `onCambiarFoto`: si existe, el avatar es un botón "Cambiar foto de perfil" (perfil propio).
+ * - `usuarioEditor`: nodo que reemplaza la línea `@usuario` (edición en el lugar).
+ * - `accion`: ranura de la acción principal (`Boton` de editar perfil o `BotonSeguir`).
+ */
+function CabeceraPerfil({
+  nombre,
+  username,
+  foto,
+  esGerente = false,
+  estadisticas,
+  hrefSeguidores,
+  hrefSeguidos,
+  accion,
+  usuarioEditor,
+  onCompartir,
+  onCambiarFoto,
+}) {
+  const avatar = <Avatar src={foto} nombre={nombre} tamanio="lg" />
+  const valor = (dato) => (estadisticas.cargando ? '…' : dato)
+
+  return (
+    <header className="perfil-cabecera">
+      {onCambiarFoto ? (
+        <button type="button" className="perfil-cabecera__avatar perfil-cabecera__avatar--editable" onClick={onCambiarFoto} aria-label="Cambiar foto de perfil">
+          {avatar}
+          <span className="perfil-cabecera__lapiz" aria-hidden="true">
+            <Icono nombre="camara" />
+          </span>
+        </button>
+      ) : (
+        <div className="perfil-cabecera__avatar">{avatar}</div>
+      )}
+
+      <div className="perfil-cabecera__info">
+        <div className="perfil-cabecera__nombre">
+          <h1>{nombre}</h1>
+          {esGerente && (
+            <Insignia>
+              <Icono nombre="escudo" tamanio={14} /> Administrador
+            </Insignia>
+          )}
+        </div>
+        {usuarioEditor ?? (username && <p className="perfil-cabecera__usuario">@{username}</p>)}
+
+        <div className="perfil-cabecera__stats">
+          <Link to={hrefSeguidores} className="perfil-stat">
+            <strong>{valor(estadisticas.seguidores)}</strong> Seguidores
+          </Link>
+          <Link to={hrefSeguidos} className="perfil-stat">
+            <strong>{valor(estadisticas.seguidos)}</strong> Siguiendo
+          </Link>
+          <span className="perfil-stat">
+            <strong>{valor(estadisticas.checkIns)}</strong> Check-ins
+          </span>
+        </div>
+
+        <div className="perfil-cabecera__acciones">
+          {accion}
+          {onCompartir && (
+            <Boton variante="secundario" onClick={onCompartir}>
+              <Icono nombre="compartir" /> Compartir
+            </Boton>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export default CabeceraPerfil

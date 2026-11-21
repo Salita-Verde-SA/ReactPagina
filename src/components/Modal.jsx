@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
+import { useDialogo } from '../hooks/useDialogo';
 import Icono from './ui/Icono';
 import '../css/shell/modal.css';
 
@@ -11,47 +12,11 @@ const ICONO_POR_TIPO = {
   info: ['info', ''],
 };
 
-const FOCALIZABLES = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 /** Modal de vidrio: diálogo accesible con foco atrapado, Escape para cerrar y foco devuelto al cerrar. */
 function Modal({ isOpen, onClose, title, message, type = 'info', onConfirm }) {
-  const dialogoRef = useRef(null);
   const idTitulo = useId();
   const idMensaje = useId();
-  const alCerrarRef = useRef(onClose);
-  alCerrarRef.current = onClose;
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const previo = document.activeElement;
-    const dialogo = dialogoRef.current;
-    dialogo?.querySelector(FOCALIZABLES)?.focus();
-
-    const alTeclear = (e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        alCerrarRef.current();
-        return;
-      }
-      if (e.key !== 'Tab' || !dialogo) return;
-      const elementos = [...dialogo.querySelectorAll(FOCALIZABLES)];
-      if (elementos.length === 0) return;
-      const primero = elementos[0];
-      const ultimo = elementos[elementos.length - 1];
-      if (e.shiftKey && document.activeElement === primero) {
-        e.preventDefault();
-        ultimo.focus();
-      } else if (!e.shiftKey && document.activeElement === ultimo) {
-        e.preventDefault();
-        primero.focus();
-      }
-    };
-    document.addEventListener('keydown', alTeclear);
-    return () => {
-      document.removeEventListener('keydown', alTeclear);
-      if (previo && typeof previo.focus === 'function') previo.focus();
-    };
-  }, [isOpen]);
+  const dialogoRef = useDialogo(isOpen, onClose);
 
   if (!isOpen) {
     return null;

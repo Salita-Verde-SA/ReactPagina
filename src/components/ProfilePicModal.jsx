@@ -1,11 +1,19 @@
-import React, { useState, useRef, useCallback, useContext } from 'react';
+import { useState, useRef, useCallback, useContext, useId } from 'react';
+import { createPortal } from 'react-dom';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg, convertToJpg } from '../utils/imageUtils';
 import { ModalContext } from '../context/ModalContext'; // Importar para usar showModal
+import { useDialogo } from '../hooks/useDialogo';
+import Boton from './ui/Boton';
+import BotonCircular from './ui/BotonCircular';
+import Icono from './ui/Icono';
+import '../css/shell/modal.css';
 import '../css/paginas/fotoPerfil.css';
 
 function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
   const { showModal } = useContext(ModalContext);
+  const idTitulo = useId();
+  const dialogoRef = useDialogo(isOpen, onClose);
   const fileInputRef = useRef(null);
 
   const [imageSrc, setImageSrc] = useState(null);
@@ -83,18 +91,24 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
     }
   };
 
-  return (
-    <div className="modalOverlay" onClick={onClose}>
-      <div className="modalContent" onClick={(e) => e.stopPropagation()}>
-        <button className="modalCloseButton" onClick={onClose}>
-          <i className="bi bi-x-lg"></i>
-        </button>
+  // Portal al body: el panel principal tiene backdrop-filter y contendría al fixed.
+  return createPortal(
+    <div className="ui-modal__fondo" onClick={onClose}>
+      <div
+        ref={dialogoRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={idTitulo}
+        className="ui-modal ui-modal--ancho ui-vidrio"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <BotonCircular etiqueta="Cerrar" icono="cerrar" tamanio="sm" className="ui-circular--plano ui-modal__cerrar" onClick={onClose} />
 
         {isCropping ? (
-          <div className="cropperContainer">
-            <h2 className="modalTitle">Recorta tu foto de perfil</h2>
-            
-            <div className="cropperWrapper">
+          <div className="foto-recorte">
+            <h2 id={idTitulo} className="foto-titulo">Recortá tu foto de perfil</h2>
+
+            <div className="foto-recorte__marco">
               <Cropper
                 image={imageSrc}
                 crop={crop}
@@ -108,73 +122,56 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
               />
             </div>
 
-            <div className="cropperControls">
-              <label>
-                Zoom:
-                <input
-                  type="range"
-                  min={1}
-                  max={3}
-                  step={0.1}
-                  value={zoom}
-                  onChange={(e) => setZoom(parseFloat(e.target.value))}
-                  className="zoomSlider"
-                />
-              </label>
-            </div>
+            <label className="foto-recorte__zoom">
+              Zoom
+              <input type="range" min={1} max={3} step={0.1} value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} />
+            </label>
 
-            <div className="cropperActions">
-              <button onClick={handleCropConfirm} className="uploadButton">
-                Confirmar
-              </button>
-              <button onClick={handleCropCancel} className="cancelButton">
-                Cancelar
-              </button>
+            <div className="ui-modal__acciones">
+              <Boton variante="secundario" onClick={handleCropCancel}>Cancelar</Boton>
+              <Boton variante="primario" onClick={handleCropConfirm}>Confirmar</Boton>
             </div>
           </div>
         ) : (
           <>
-            <h2 className="modalTitle">Elige tu foto de perfil</h2>
+            <h2 id={idTitulo} className="foto-titulo">Elegí tu foto de perfil</h2>
 
-            <div className="modalBody">
-              <div className="modalSection modalUploadSection">
-                <i className="bi bi-upload uploadIcon"></i>
-                <h3>Sube una foto</h3>
-                <p>Elige un archivo .jpg o .png de tu dispositivo.</p>
-
-                <button className="uploadButton" onClick={handleUploadClick}>
-                  Seleccionar archivo
-                </button>
-
+            <div className="foto-cuerpo">
+              <div className="foto-subida">
+                <span className="foto-subida__icono"><Icono nombre="subir" /></span>
+                <div>
+                  <h3>Subí una foto</h3>
+                  <p>Elegí un archivo .jpg o .png de tu dispositivo.</p>
+                </div>
+                <Boton variante="primario" onClick={handleUploadClick}>Seleccionar archivo</Boton>
                 <input
                   type="file"
                   ref={fileInputRef}
                   onChange={handleFileChange}
                   accept="image/png, image/jpeg, image/jpg, image/webp"
-                  style={{ display: 'none' }}
+                  hidden
+                  aria-label="Archivo de imagen"
                 />
               </div>
 
-              <div className="modalSection modalPredefinedSection">
-                <h3>O elige una de la galería</h3>
-
-                <div className="predefinedGrid">
+              <div className="foto-galeria">
+                <h3>O elegí una de la galería</h3>
+                <ul className="foto-galeria__grilla">
                   {predefinedPics.map((pic) => (
-                    <img
-                      key={pic.id}
-                      src={pic.url}
-                      alt={pic.alt}
-                      className="predefinedPic"
-                      onClick={() => handlePredefinedSelect(pic.url)}
-                    />
+                    <li key={pic.id}>
+                      <button type="button" className="foto-galeria__opcion" onClick={() => handlePredefinedSelect(pic.url)}>
+                        <img src={pic.url} alt={pic.alt} />
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </div>
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -1,0 +1,101 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+
+vi.mock('../services/UserService', () => ({
+  UserService: { contarSeguidoresYSeguidos: vi.fn() },
+}))
+vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
+vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../context/ModalContext', async () => {
+  const React = await import('react')
+  return { ModalContext: React.createContext(null) }
+})
+vi.mock('../components/ProfilePicModal.jsx', () => ({
+  default: ({ isOpen }) => (isOpen ? <div role="dialog" aria-label="Foto de perfil" /> : null),
+}))
+
+import { UserService } from '../services/UserService'
+import { useAuth } from '../context/AuthContext'
+import { ModalContext } from '../context/ModalContext'
+import Perfil from './Perfil'
+
+const actualizarUsername = vi.fn()
+const usuario = { id: 'u1', username: 'ana', nombre: 'Ana', apellido: 'Pérez', roles: ['USER'], cantidadEventosAsistidos: 3 }
+
+function renderPagina(usr = usuario) {
+  useAuth.mockReturnValue({ usuario: usr, actualizarUsername, actualizarFotoPerfil: vi.fn() })
+  return render(
+    <MemoryRouter>
+      <ModalContext.Provider value={{ showModal: vi.fn(), hideModal: vi.fn() }}>
+        <Perfil />
+      </ModalContext.Provider>
+    </MemoryRouter>
+  )
+}
+
+beforeEach(() => {
+  actualizarUsername.mockReset().mockResolvedValue({ exito: true })
+  UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 12, siguiendo: 7 })
+})
+
+describe('Perfil propio', () => {
+  it('tiene un único h1 con el nombre y el @usuario', async () => {
+    renderPagina()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ana Pérez')
+    expect(screen.getByText('@ana')).toBeInTheDocument()
+    await waitFor(() => expect(UserService.contarSeguidoresYSeguidos).toHaveBeenCalledWith('u1'))
+  })
+
+  it('sin foto muestra las iniciales con el nombre accesible', () => {
+    renderPagina()
+    const avatar = screen.getByRole('img', { name: 'Ana Pérez' })
+    expect(avatar).toHaveTextContent('AP')
+  })
+
+  it('los contadores son enlaces a seguidores y seguidos', async () => {
+    renderPagina()
+    const seguidores = await screen.findByRole('link', { name: /12\s*Seguidores/ })
+    expect(seguidores).toHaveAttribute('href', '/conexiones/seguidores')
+    expect(screen.getByRole('link', { name: /7\s*Siguiendo/ })).toHaveAttribute('href', '/conexiones/seguidos')
+  })
+
+  it('"Editar perfil" es un botón secundario hacia /editar-perfil', () => {
+    renderPagina()
+    const enlace = screen.getByRole('link', { name: 'Editar perfil' })
+    expect(enlace).toHaveAttribute('href', '/editar-perfil')
+    expect(enlace).toHaveClass('ui-boton--secundario')
+  })
+
+  it('el avatar abre el selector de foto', async () => {
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: /Cambiar foto de perfil/ }))
+    expect(screen.getByRole('dialog', { name: 'Foto de perfil' })).toBeInTheDocument()
+  })
+
+  it('editar el nombre de usuario llama a actualizarUsername con el valor recortado', async () => {
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: /Editar nombre de usuario/ }))
+    const campo = screen.getByLabelText('Nombre de usuario')
+    await userEvent.clear(campo)
+    await userEvent.type(campo, '  anita ')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(actualizarUsername).toHaveBeenCalledWith('anita'))
+  })
+
+  it('un nombre de usuario vacío no se guarda', async () => {
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: /Editar nombre de usuario/ }))
+    await userEvent.clear(screen.getByLabelText('Nombre de usuario'))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(actualizarUsername).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Nombre de usuario')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('todas las imágenes tienen alt', () => {
+    const { container } = renderPagina()
+    for (const img of container.querySelectorAll('img')) expect(img).toHaveAttribute('alt')
+  })
+})

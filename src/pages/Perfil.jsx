@@ -1,11 +1,14 @@
-import React, { useState, useContext, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useContext, useEffect } from 'react';
 import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
 import ProfilePicModal from '../components/ProfilePicModal.jsx';
-import '../css/paginas/fotoPerfil.css';
+import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
+import Boton from '../components/ui/Boton';
+import BotonCircular from '../components/ui/BotonCircular';
+import Campo from '../components/ui/Campo';
+import SeccionCabecera from '../components/ui/SeccionCabecera';
 import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
@@ -58,6 +61,7 @@ function Perfil() {
   const [displayName, setDisplayName] = useState(usuario?.username || 'Cargando...');
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
+  const [errorNombre, setErrorNombre] = useState('');
 
   // Updated stats state to use real data
   const [stats, setStats] = useState({
@@ -136,19 +140,21 @@ function Perfil() {
     if (!isEditingName) {
       setEditedName(displayName);
     }
+    setErrorNombre('');
     setIsEditingName(!isEditingName);
   };
 
   const handleSaveName = async () => {
     const newName = editedName.trim();
     if (newName === "") {
-      showModal("Nombre Vacío", "El nombre de usuario no puede estar vacío.", "warning");
+      setErrorNombre("El nombre de usuario no puede estar vacío.");
       return;
     }
     if (newName.length > 11) {
-      showModal("Nombre Largo", "El nombre no puede tener más de 11 caracteres.", "warning");
+      setErrorNombre("El nombre no puede tener más de 11 caracteres.");
       return;
     }
+    setErrorNombre('');
     
     // Usar la función del contexto en lugar de fetch directo
     const resultado = await actualizarUsername(newName);
@@ -214,151 +220,85 @@ function Perfil() {
 
   // Badge de administrador (boliche): se muestra a los gerentes de lugar
   const mostrarBadgeAdmin = esGerente(usuario);
+  const nombreCompleto = [usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || displayName;
+
+  const editorUsuario = isEditingName ? (
+    <div className="perfil-edicion">
+      <Campo
+        etiqueta="Nombre de usuario"
+        value={editedName}
+        onChange={(e) => setEditedName(e.target.value)}
+        maxLength={11}
+        error={errorNombre}
+        autoFocus
+      />
+      <div className="perfil-edicion__botones">
+        <Boton variante="primario" onClick={handleSaveName}>Guardar</Boton>
+        <Boton variante="secundario" onClick={toggleEditName}>Cancelar</Boton>
+      </div>
+    </div>
+  ) : (
+    <p className="perfil-usuario-editor">
+      @{displayName}
+      <BotonCircular etiqueta="Editar nombre de usuario" icono="editar" tamanio="sm" className="ui-circular--plano" onClick={toggleEditName} />
+    </p>
+  );
 
   return (
-    <div className="profileLayout">
+    <div className="ui-pagina perfil">
+      <CabeceraPerfil
+        nombre={nombreCompleto}
+        foto={profilePic}
+        esGerente={mostrarBadgeAdmin}
+        estadisticas={{ seguidores: stats.followers, seguidos: stats.following, checkIns: stats.checkIns, cargando: isLoadingStats }}
+        hrefSeguidores="/conexiones/seguidores"
+        hrefSeguidos="/conexiones/seguidos"
+        usuarioEditor={editorUsuario}
+        onCompartir={handleShareProfile}
+        onCambiarFoto={handleOpenModal}
+        accion={<Boton variante="secundario" to="/editar-perfil">Editar perfil</Boton>}
+      />
 
-      {/* --- BARRA LATERAL (IZQUIERDA) --- */}
-      <nav className="profileSidebar">
-        <h5 className="sidebarTitle">
-          <i className="bi bi-geo-alt-fill"></i> Tus Lugares Favoritos
-        </h5>
-        <div className="sidebarList">
+      <section className="perfil-seccion" aria-labelledby="perfil-lugares">
+        <SeccionCabecera id="perfil-lugares" titulo="Tus lugares favoritos" />
+        <ul className="perfil-grilla">
           {favoritePlaces.map((lugar) => (
-            <Link to={lugar.link} key={lugar.link} className="sidebarItem">
-              <img src={lugar.img} alt={lugar.alt} className="sidebarItem__image" />
-              <span className="sidebarItem__label">{lugar.label}</span>
-            </Link>
+            <li key={lugar.label} className="perfil-tarjeta">
+              <img src={lugar.img} alt={lugar.alt} />
+              <strong>{lugar.label}</strong>
+            </li>
           ))}
-        </div>
-      </nav>
+        </ul>
+      </section>
 
-      {/* --- CONTENIDO PRINCIPAL (DERECHA) --- */}
-      <main className="profileContent">
+      <section className="perfil-seccion" aria-labelledby="perfil-fijada">
+        <SeccionCabecera id="perfil-fijada" titulo="Actividad fijada" />
+        <ul className="perfil-grilla">
+          {pinnedActivity.map((activity) => (
+            <li key={activity.id} className="perfil-tarjeta">
+              <img src={activity.img} alt={activity.title} />
+              <strong>{activity.title}</strong>
+              <span>{activity.type}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* --- ENCABEZADO DEL PERFIL --- */}
-        <div className="profileHeader">
-          <button className="profileShareButton" onClick={handleShareProfile}>
-            <i className="bi bi-share-fill"></i> Compartir
-          </button>
-
-          <div className="profileHeader__content">
-
-            {/* 6. AVATAR ACTUALIZADO CON onClick y src DINÁMICO */}
-            <div className="profileAvatar" onClick={handleOpenModal}>
-              {profilePic ? (
-                <img
-                  src={profilePic}
-                  alt="Foto de perfil"
-                  className="profileAvatar__image"
-                />
-              ) : (
-                <div className="profileAvatar__placeholder">
-                  <i className="bi bi-person-circle"></i>
-                </div>
-              )}
-              <div className="profileAvatar__overlay">
-                <i className="bi bi-pencil-square profileAvatar__icon"></i>
+      <section className="perfil-seccion" aria-labelledby="perfil-reciente">
+        <SeccionCabecera id="perfil-reciente" titulo="Actividad reciente" />
+        <ul className="perfil-lista">
+          {recentActivity.map((activity) => (
+            <li key={activity.id} className="perfil-fila">
+              <img src={activity.img} alt={activity.title} />
+              <div>
+                <strong>{activity.title}</strong>
+                <span>{activity.type}</span>
               </div>
-            </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-            <div className="profileInfo">
-              {isEditingName ? (
-                <div className="profileInfo__editForm">
-                  <input
-                    type="text"
-                    className="editForm__input"
-                    value={editedName}
-                    onChange={(e) => setEditedName(e.target.value)}
-                    maxLength="11"
-                    autoFocus
-                  />
-                  <button className="editForm__button editForm__button--save" onClick={handleSaveName}>
-                    Guardar
-                  </button>
-                  <button className="editForm__button editForm__button--cancel" onClick={toggleEditName}>
-                    Cancelar
-                  </button>
-                </div>
-              ) : (
-                <div className="profileInfo__nameDisplay">
-                  <h1 className="nameDisplay__name">{displayName}</h1>
-                  <i
-                    className="bi bi-pencil nameDisplay__editIcon"
-                    onClick={toggleEditName}
-                    title="Editar nombre"
-                  ></i>
-                  {/* NUEVO: Chip de Administrador */}
-                  {mostrarBadgeAdmin && (
-                    <span className="admin-badge">
-                      <i className="bi bi-shield-check-fill"></i> Administrador
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* Updated stats section with loading state and links */}
-              <div className="profileStats">
-                <Link to="/conexiones/seguidores" className="profileStats__item profileStats__item--link">
-                  <strong>
-                    {isLoadingStats ? '...' : stats.followers}
-                  </strong> Seguidores
-                </Link>
-                <Link to="/conexiones/seguidos" className="profileStats__item profileStats__item--link">
-                  <strong>
-                    {isLoadingStats ? '...' : stats.following}
-                  </strong> Siguiendo
-                </Link>
-                <span className="profileStats__item">
-                  <strong>
-                    {isLoadingStats ? '...' : stats.checkIns}
-                  </strong> Check-ins
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* --- SECCIÓN: ACTIVIDAD FIJADA (GRID) --- */}
-        <section className="profilePinned">
-          <h2 className="sectionTitle">
-            <i className="bi bi-pin-angle-fill"></i> Actividad Fijada
-          </h2>
-          <div className="pinned__grid">
-            {pinnedActivity.map((activity) => (
-              <article key={activity.id} className="pinnedCard">
-                <div className="pinnedCard__imageContainer">
-                  <img src={activity.img} alt={activity.title} className="pinnedCard__image" />
-                </div>
-                <div className="pinnedCard__info">
-                  <h4 className="pinnedCard__title">{activity.title}</h4>
-                  <p className="pinnedCard__type">{activity.type}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* --- SECCIÓN: ACTIVIDAD RECIENTE (LISTA) --- */}
-        <section className="profileActivity">
-          <h2 className="sectionTitle">Actividad Reciente</h2>
-          <div className="profileActivity__list">
-            {recentActivity.map((activity) => (
-              <article key={activity.id} className="activityListCard">
-                <img src={activity.img} alt={activity.title} className="listCard__image" />
-                <div className="listCard__info">
-                  <h4 className="listCard__title">{activity.title}</h4>
-                  <p className="listCard__type">{activity.type}</p>
-                </div>
-                <i className="bi bi-three-dots listCard__options"></i>
-              </article>
-            ))}
-          </div>
-        </section>
-
-      </main>
-
-      {/* 7. RENDERIZAR EL MODAL */}
       <ProfilePicModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
@@ -369,5 +309,4 @@ function Perfil() {
   );
 }
 
-// 8. CAMBIADO DE UserProfile a Perfil
 export default Perfil;
