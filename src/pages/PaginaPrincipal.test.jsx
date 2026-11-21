@@ -457,6 +457,23 @@ describe('PaginaPrincipal: barra de chips y hoja de filtros (< 1024 px)', () => 
     expect(boton).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('el botón flotante (celular) abre la hoja de filtros y el foco vuelve a él', async () => {
+    respuestaPorOrden()
+    renderMovil()
+    await screen.findByText(/Destacado Uno/)
+    const fab = document.querySelector('.ui-fab')
+    expect(fab).not.toBeNull()
+    await userEvent.click(fab)
+    const hoja = screen.getByRole('dialog', { name: 'Filtros' })
+    expect(fab).toHaveClass('ui-fab--oculto')
+    await userEvent.click(within(hoja).getByRole('button', { name: 'Bares' }))
+    await userEvent.click(within(hoja).getByRole('button', { name: /^Ver / }))
+    expect(url()).toBe('/?tipoLugar=BAR')
+    expect(fab).not.toHaveClass('ui-fab--oculto')
+    expect(fab).toHaveFocus()
+    expect(fab).toHaveTextContent('1')
+  })
+
   it('la fila se oculta al bajar el scroll y reaparece al subir', async () => {
     respuestaPorOrden()
     renderMovil()

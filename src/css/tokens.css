@@ -169,3 +169,8 @@ body.claro {
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
 }
+
+/* Celular: header más fino */
+@media (max-width: 767px) {
+  :root { --alto-header: 56px; }
+}

@@ -13,6 +13,7 @@ import EstadoConsulta from '../components/EstadoConsulta';
 import SelectorLocalidad from '../components/shell/SelectorLocalidad';
 import Boton from '../components/ui/Boton';
 import BarraFiltrosMovil from '../components/ui/BarraFiltrosMovil';
+import BotonFiltrosFlotante from '../components/ui/BotonFiltrosFlotante';
 import Carrusel from '../components/ui/Carrusel';
 import HojaFiltros, { TODAS_LAS_LOCALIDADES } from '../components/ui/HojaFiltros';
 import Chip from '../components/ui/Chip';
@@ -193,6 +194,12 @@ function IniciarPrincipal() {
                         onRango={alternarRango}
                         selectedLugar={selectedLugar}
                         onLugar={handleLugarSelect}
+                    />
+                    {/* Celular (< 768 px): solo el botón flotante; la fila de chips queda para tablet (CSS) */}
+                    <BotonFiltrosFlotante
+                        filtros={filtrosUrl}
+                        abierta={hojaAbierta}
+                        onAbrir={() => setHojaAbierta(true)}
                     />
                     <HojaFiltros
                         abierta={hojaAbierta}

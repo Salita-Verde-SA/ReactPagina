@@ -186,3 +186,11 @@
 
 /* Íconos del header en tinta plena: pueden quedar sobre fotos claras que pasan por debajo */
 .ui-header .ui-circular--plano { color: var(--tinta); }
+
+/* Celular: header fino (56 px) manteniendo áreas táctiles de 44 px */
+@media (max-width: 767px) {
+  .ui-header { gap: 4px; padding: 0 8px 0 12px; }
+  .ui-header__marca { font-size: 16px; gap: 6px; }
+  .ui-header__marca img { width: 26px; height: 26px; }
+  .ui-header .ui-boton { padding: 0 16px; font-size: 14px; }
+}
