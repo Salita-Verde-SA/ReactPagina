@@ -1,0 +1,7 @@
+/* Componentes de la red social: botón de seguir conectado, tarjetas, bandejas. Solo layout y tokens. */
+.ui-seguir-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

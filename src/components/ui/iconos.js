@@ -65,6 +65,7 @@ export const ICONOS = {
     t('circle', { cx: 12, cy: 12, r: 3 }),
     t('path', { d: 'm4 4 16 16' }),
   ],
+  bloquear: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'm5.6 5.6 12.8 12.8' })],
   candado: [t('rect', { x: 5, y: 11, width: 14, height: 10, rx: 2 }), t('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' })],
   usuario: [t('circle', { cx: 12, cy: 8, r: 4 }), t('path', { d: 'M4 21c.8-4 4-6 8-6s7.2 2 8 6' })],
   'usuario-mas': [t('circle', { cx: 10, cy: 8, r: 4 }), t('path', { d: 'M2.5 21c.8-4 3.7-6 7.5-6M18 9v6M15 12h6' })],

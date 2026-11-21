@@ -8,10 +8,11 @@ import Spinner from './Spinner'
  * - `estado`: 'seguir' | 'siguiendo' | 'solicitado' | 'cargando' (cualquier otro valor se trata como 'seguir').
  * - `onSeguir()`: se llama solo en 'seguir'.
  * - `onDejarDeSeguir()`: se llama en 'siguiendo' (dejar de seguir) y en 'solicitado' (cancelar la solicitud).
+ * - `teSigue`: en 'seguir', el otro ya me sigue: el texto pasa a "Seguir también".
  * - `nombre`: usuario objetivo; forma parte del nombre accesible ("Seguir a Ana").
  * - 'cargando' queda deshabilitado (aria-busy) y no llama a nada.
  */
-function BotonSeguir({ estado = 'seguir', onSeguir, onDejarDeSeguir, nombre, className = '' }) {
+function BotonSeguir({ estado = 'seguir', teSigue = false, onSeguir, onDejarDeSeguir, nombre, className = '' }) {
   const sufijo = nombre ? ` a ${nombre}` : ''
   const clase = `ui-seguir ${className}`.trim()
 
@@ -37,8 +38,8 @@ function BotonSeguir({ estado = 'seguir', onSeguir, onDejarDeSeguir, nombre, cla
     )
   }
   return (
-    <Boton variante="primario" className={clase} aria-label={`Seguir${sufijo}`} onClick={() => onSeguir?.()}>
-      Seguir
+    <Boton variante="primario" className={clase} aria-label={`${teSigue ? 'Seguir también' : 'Seguir'}${sufijo}`} onClick={() => onSeguir?.()}>
+      {teSigue ? 'Seguir también' : 'Seguir'}
     </Boton>
   )
 }
