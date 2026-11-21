@@ -37,6 +37,7 @@ body.claro .crear-evento-page-container .admin-panel__header {
 }
 
 .form-column {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -365,7 +366,7 @@ body.claro .form-hint {
 
 /* --- RESPONSIVIDAD --- */
 @media (max-width: 1023px) {
-  .form-grid-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+  .form-grid-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 
 @media (max-width: 768px) {

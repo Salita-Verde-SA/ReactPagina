@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
 // (p. ej. http://192.168.x.x:5173 desde el celular).
 const proxyApi = {
   '/api': {
-    target: 'http://localhost:8090',
+    target: process.env.VITE_PROXY_TARGET || 'http://localhost:8090',
     changeOrigin: true,
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'))
