@@ -1,88 +1,71 @@
-import React from 'react';
-import { Link } from 'react-router-dom'; // Usamos Link para la navegación interna
+import CabeceraPagina from '../components/ui/CabeceraPagina'
+import SeccionCabecera from '../components/ui/SeccionCabecera'
+import FilaAccion from '../components/ui/FilaAccion'
+import Boton from '../components/ui/Boton'
+import '../css/paginas/configuracion.css'
 
-// Asegúrate de importar el CSS correspondiente
-import '../css/paginas/configuracion.css'; // Ajusta la ruta si es necesario
-// Los CSS de Header y Footer se asume que están en el layout principal
+const PROXIMAMENTE = 'Próximamente'
+
+const GRUPOS = [
+  {
+    titulo: 'Cuenta',
+    subtitulo: 'Tus datos y dónde salís.',
+    filas: [
+      { titulo: 'Editar información personal', texto: 'Nombre, apellido y correo', to: '/editar-perfil' },
+      { titulo: 'Localidades', texto: 'Elegí tu localidad', to: '/localidades' },
+    ],
+  },
+  {
+    titulo: 'Preferencias',
+    subtitulo: 'Cómo querés usar Rumble.',
+    filas: [
+      { titulo: 'Notificaciones', texto: PROXIMAMENTE, to: '/notificaciones-config' },
+      { titulo: 'Idioma y región', texto: PROXIMAMENTE, to: '/idioma-region' },
+    ],
+  },
+  {
+    titulo: 'Pagos y compras',
+    subtitulo: 'Tus entradas y formas de pago.',
+    filas: [
+      { titulo: 'Historial de compras', texto: PROXIMAMENTE, to: '/historial-compras' },
+      { titulo: 'Formas de pago', texto: PROXIMAMENTE, to: '/editar-formas-pago' },
+    ],
+  },
+  {
+    titulo: 'Seguridad',
+    subtitulo: 'Protegé tu cuenta.',
+    filas: [
+      { titulo: 'Cambiar contraseña', texto: 'Actualizá tu contraseña', to: '/cambiar-contrasena' },
+      { titulo: 'Verificación en dos pasos', texto: PROXIMAMENTE, to: '/autenticacion-dos-factores' },
+      { titulo: 'Dispositivos conectados', texto: PROXIMAMENTE, to: '/dispositivos-conectados' },
+      { titulo: 'Política de privacidad', texto: 'Cómo cuidamos tus datos', to: '/politica-privacidad' },
+    ],
+  },
+]
 
 function Configuraciones() {
   return (
-    // No incluimos Header ni Footer aquí, asumimos que están en el Layout (App.jsx)
-    <>
-      {/* Contenido principal */}
-      <div className="contenedor-principal-fondo settings-page"> {/* Añadida clase específica */}
+    <div className="ui-pagina ui-pagina--estrecha">
+      <CabeceraPagina titulo="Configuración" subtitulo="Administrá tu cuenta y tus preferencias." />
 
-        {/* Contenedor principal de opciones */}
-        <div className="settings-container">
+      {GRUPOS.map((grupo) => (
+        <section key={grupo.titulo} className="ajustes-grupo" aria-labelledby={`grupo-${grupo.titulo}`}>
+          <SeccionCabecera id={`grupo-${grupo.titulo}`} titulo={grupo.titulo} subtitulo={grupo.subtitulo} />
+          <div className="ajustes-grupo__filas">
+            {grupo.filas.map((fila) => (
+              <FilaAccion key={fila.to} {...fila} />
+            ))}
+          </div>
+        </section>
+      ))}
 
-          
-
-          {/* Sección Cuenta */}
-          <section className="settings-section barra-opciones-cuenta">
-            <h3>Cuenta</h3>
-            <Link to="/editar-perfil" className="elemento-barra-lateral settings-link">
-              <span>Editar información personal</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link>
-
-            {/* <Link to="/notificaciones-config" className="elemento-barra-lateral settings-link">
-              <span>Preferencias de notificación</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link> */}
-
-            {/* <Link to="/idioma-region" className="elemento-barra-lateral settings-link">
-              <span>Idioma y región</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link> */}
-
-            <Link to="/eliminar-cuenta" className="elemento-barra-lateral settings-link danger-link">
-              <span>Dar de baja mi cuenta</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link>
-            {/* Puedes añadir más enlaces aquí si es necesario */}
-          </section>
-
-          {/* Sección Pagos */}
-
-          <section className="settings-section barra-opciones-pago">
-            {/* <h3>Tarjetas y formas de pago</h3> */}
-            <h3>Pagos</h3>
-            {/* <Link to="/editar-formas-pago" className="elemento-barra-lateral settings-link">
-              <span>Administrar formas de pago</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link> */}
-            <Link to="/historial-compras" className="elemento-barra-lateral settings-link">
-              <span>Historial de compras</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link>
-          </section>
-
-          {/* Sección Seguridad y Privacidad */}
-          <section className="settings-section barra-opciones-seguridadyprivacidad">
-            <h3>Seguridad y privacidad</h3>
-            <Link to="/cambiar-contrasena" className="elemento-barra-lateral settings-link">
-              <span>Cambiar contraseña</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link>
-            {/* <Link to="/autenticacion-dos-factores" className="elemento-barra-lateral settings-link">
-              <span>Autenticación de dos factores</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link> */}
-            {/* <Link to="/dispositivos-conectados" className="elemento-barra-lateral settings-link">
-              <span>Dispositivos conectados</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link> */}
-            <Link to="/politica-privacidad" className="elemento-barra-lateral settings-link">
-              <span>Política de privacidad</span>
-              <i className="bi bi-chevron-right"></i>
-            </Link>
-            {/* Puedes añadir más enlaces aquí si es necesario */}
-          </section>
-
-        </div>
+      <div className="ajustes-baja">
+        <Boton variante="peligro" to="/eliminar-cuenta">
+          Dar de baja mi cuenta
+        </Boton>
       </div>
-    </>
-  );
+    </div>
+  )
 }
 
-export default Configuraciones;
+export default Configuraciones

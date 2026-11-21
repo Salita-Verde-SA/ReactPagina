@@ -18,6 +18,7 @@ import './css/ui/superficies.css';
 import './css/ui/vidrio.css';
 import './css/ui/desplegable.css';
 import './css/ui/filtrosMovil.css';
+import './css/ui/pagina.css';
 import './css/ui/avatar.css';
 import './css/ui/estados.css';
 import './css/ui/navegacion.css';

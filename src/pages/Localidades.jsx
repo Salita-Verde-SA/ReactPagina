@@ -1,64 +1,48 @@
-import { useLocalidad } from '../context/LocalidadContext';
-import { useNavigate } from 'react-router-dom';
-import '../css/paginas/configuracion.css';
+import { useLocalidad } from '../context/LocalidadContext'
+import { useNavigate } from 'react-router-dom'
+import CabeceraPagina from '../components/ui/CabeceraPagina'
+import Icono from '../components/ui/Icono'
+import '../css/paginas/configuracion.css'
 
 function Localidades() {
-  const { localidadSeleccionada, localidades, cambiarLocalidad } = useLocalidad();
-  const navigate = useNavigate();
+  const { localidadSeleccionada, localidades, cambiarLocalidad } = useLocalidad()
+  const navigate = useNavigate()
 
   const handleSelectLocalidad = (localidadId) => {
-    cambiarLocalidad(localidadId);
-    // Opcional: redirigir a la página principal después de seleccionar
-    navigate('/');
-  };
+    cambiarLocalidad(localidadId)
+    navigate('/')
+  }
 
   return (
-    <div className="contenedor-principal-fondo settings-page">
-      <div className="settings-container">
-        <h2>Selecciona tu Localidad</h2>
-        <p style={{ marginBottom: '20px', color: 'var(--tinta-suave)' }}>
-          Los eventos se filtrarán según la localidad seleccionada
-        </p>
+    <div className="ui-pagina ui-pagina--estrecha">
+      <CabeceraPagina
+        titulo="Elegí tu localidad"
+        subtitulo="Los eventos se filtran según la localidad seleccionada."
+        volverA="/configuracion"
+        volverTexto="Volver a Configuración"
+      />
 
-        <div className="localidades-grid" style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-          gap: '15px',
-          marginTop: '20px'
-        }}>
-          {localidades.map(localidad => (
-            <button
-              key={localidad.id}
-              onClick={() => handleSelectLocalidad(localidad.id)}
-              className={`localidad-card ${localidadSeleccionada === localidad.id ? 'active' : ''}`}
-              style={{
-                padding: '20px',
-                border: localidadSeleccionada === localidad.id 
-                  ? '2px solid var(--verde)' 
-                  : '2px solid var(--borde-control)',
-                borderRadius: '8px',
-                background: localidadSeleccionada === localidad.id 
-                  ? 'var(--elevado-hover)' 
-                  : 'var(--elevado)',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                textAlign: 'center'
-              }}
-            >
-              <h3 style={{ margin: '0 0 5px 0', fontSize: '1.1rem' }}>
-                {localidad.nombre}
-              </h3>
-              {localidad.alias !== localidad.nombre && (
-                <p style={{ margin: 0, fontSize: '0.9rem', opacity: 0.7 }}>
-                  {localidad.alias}
-                </p>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ul className="localidades-lista">
+        {localidades.map((localidad) => {
+          const activa = localidadSeleccionada === localidad.id
+          return (
+            <li key={localidad.id}>
+              <button type="button" className="ui-fila-seleccion" aria-pressed={activa} onClick={() => handleSelectLocalidad(localidad.id)}>
+                <span className="ui-fila-seleccion__icono">
+                  <Icono nombre="pin" />
+                </span>
+                <span className="ui-fila-seleccion__textos">
+                  <strong>{localidad.nombre}</strong>
+                  {localidad.alias !== localidad.nombre && <span>{localidad.alias}</span>}
+                </span>
+                {activa && <Icono nombre="check" className="ui-fila-seleccion__check" />}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </div>
-  );
+  )
 }
 
-export default Localidades;
+export default Localidades

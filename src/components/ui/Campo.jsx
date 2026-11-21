@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
-/** Campo de formulario con label asociado, error accesible y soporte de input, select y textarea. */
-function Campo({ etiqueta, error, as = 'input', id, className = '', children, ...resto }) {
+/** Campo de formulario con label asociado, error accesible y soporte de input, select y textarea. `accion` es un nodo opcional dentro del campo (p. ej. mostrar contraseña). */
+function Campo({ etiqueta, error, as = 'input', id, className = '', accion, children, ...resto }) {
   const Elemento = as
   const generado = useId()
   const idCampo = id ?? generado
@@ -11,15 +11,27 @@ function Campo({ etiqueta, error, as = 'input', id, className = '', children, ..
       <label htmlFor={idCampo} className="ui-campo-etiqueta">
         {etiqueta}
       </label>
-      <Elemento
-        id={idCampo}
-        className="ui-campo"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? idError : undefined}
-        {...resto}
-      >
-        {children}
-      </Elemento>
+      {(() => {
+        const campo = (
+          <Elemento
+            id={idCampo}
+            className={accion ? 'ui-campo ui-campo--con-accion' : 'ui-campo'}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? idError : undefined}
+            {...resto}
+          >
+            {children}
+          </Elemento>
+        )
+        return accion ? (
+          <div className="ui-campo-envoltorio">
+            {campo}
+            <span className="ui-campo-envoltorio__accion">{accion}</span>
+          </div>
+        ) : (
+          campo
+        )
+      })()}
       {error && (
         <p id={idError} className="ui-campo-error">
           {error}

@@ -1,111 +1,98 @@
-import React, { useState, useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import '../css/paginas/configuracion.css';
-import { ModalContext } from '../context/ModalContext';
+import { useState, useContext } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { ModalContext } from '../context/ModalContext'
+import CabeceraPagina from '../components/ui/CabeceraPagina'
+import CampoContrasena from '../components/ui/CampoContrasena'
+import Boton from '../components/ui/Boton'
+import Spinner from '../components/ui/Spinner'
+import '../css/paginas/configuracion.css'
 
-function CambiarContrasena() {
-  const [actual, setActual] = useState('');
-  const [nueva, setNueva] = useState('');
-  const [confirmar, setConfirmar] = useState('');
-  const [cargando, setCargando] = useState(false);
-  const { showModal } = useContext(ModalContext);
-  const { cambiarContrasena } = useAuth();
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Validaciones básicas
-    if (!actual || !nueva || !confirmar) {
-      showModal('Campos Incompletos', 'Todos los campos son obligatorios.', 'warning');
-      return;
-    }
-    if (nueva !== confirmar) {
-      showModal('Error de Confirmación', 'La nueva contraseña y la confirmación no coinciden.', 'error');
-      return;
-    }
-    if (nueva.length < 8) {
-      showModal('Contraseña Débil', 'La nueva contraseña debe tener al menos 8 caracteres.', 'warning');
-      return;
-    }
-    if (nueva === actual) {
-      showModal('Contraseña Inválida', 'La nueva contraseña no puede ser igual a la actual.', 'warning');
-      return;
-    }
-
-    setCargando(true);
-
-    try {
-      const resultado = await cambiarContrasena(actual, nueva);
-      
-      if (resultado.exito) {
-        showModal('Contraseña Actualizada', resultado.mensaje, 'success');
-        setActual('');
-        setNueva('');
-        setConfirmar('');
-      } else {
-        showModal('Error al Actualizar', resultado.mensaje, 'error');
-      }
-    } catch (error) {
-      showModal('Error', 'Ocurrió un error al intentar cambiar la contraseña.', 'error');
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  return (
-    <div className="contenedor-principal-fondo settings-page">
-      <div className="settings-container">
-        <Link to="/configuracion" className="back-link">
-          <i className="bi bi-arrow-left"></i> Volver a Configuración
-        </Link>
-
-        <h2>Cambiar Contraseña</h2>
-
-        <form onSubmit={handleSubmit} className="settings-form">
-          <div className="form-group">
-            <label htmlFor="actual">Contraseña Actual</label>
-            <input
-              type="password"
-              id="actual"
-              value={actual}
-              onChange={(e) => setActual(e.target.value)}
-              required
-              disabled={cargando}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="nueva">Nueva Contraseña</label>
-            <input
-              type="password"
-              id="nueva"
-              value={nueva}
-              onChange={(e) => setNueva(e.target.value)}
-              required
-              disabled={cargando}
-              minLength={8}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="confirmar">Confirmar Nueva Contraseña</label>
-            <input
-              type="password"
-              id="confirmar"
-              value={confirmar}
-              onChange={(e) => setConfirmar(e.target.value)}
-              required
-              disabled={cargando}
-              minLength={8}
-            />
-          </div>
-
-          <button type="submit" className="button primary" disabled={cargando}>
-            {cargando ? 'Actualizando...' : 'Actualizar Contraseña'}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+/** Validaciones del formulario: devuelve los errores por campo (vacío = válido). */
+function validar({ actual, nueva, confirmar }) {
+  const errores = {}
+  if (!actual) errores.actual = 'Ingresá tu contraseña actual.'
+  if (!nueva) errores.nueva = 'Ingresá la nueva contraseña.'
+  else if (nueva.length < 8) errores.nueva = 'La nueva contraseña debe tener al menos 8 caracteres.'
+  else if (nueva === actual) errores.nueva = 'La nueva contraseña no puede ser igual a la actual.'
+  if (!confirmar) errores.confirmar = 'Confirmá la nueva contraseña.'
+  else if (nueva !== confirmar) errores.confirmar = 'La nueva contraseña y la confirmación no coinciden.'
+  return errores
 }
 
-export default CambiarContrasena;
+function CambiarContrasena() {
+  const [actual, setActual] = useState('')
+  const [nueva, setNueva] = useState('')
+  const [confirmar, setConfirmar] = useState('')
+  const [errores, setErrores] = useState({})
+  const [cargando, setCargando] = useState(false)
+  const { showModal } = useContext(ModalContext)
+  const { cambiarContrasena } = useAuth()
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const encontrados = validar({ actual, nueva, confirmar })
+    setErrores(encontrados)
+    if (Object.keys(encontrados).length > 0) return
+
+    setCargando(true)
+    try {
+      const resultado = await cambiarContrasena(actual, nueva)
+      if (resultado.exito) {
+        showModal('Contraseña actualizada', resultado.mensaje, 'success')
+        setActual('')
+        setNueva('')
+        setConfirmar('')
+      } else {
+        showModal('No se pudo actualizar', resultado.mensaje, 'error')
+      }
+    } catch {
+      showModal('No se pudo actualizar', 'Ocurrió un error al intentar cambiar la contraseña. Probá de nuevo.', 'error')
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <div className="ui-pagina ui-pagina--estrecha">
+      <CabeceraPagina
+        titulo="Cambiar contraseña"
+        subtitulo="Elegí una contraseña de al menos 8 caracteres."
+        volverA="/configuracion"
+        volverTexto="Volver a Configuración"
+      />
+
+      <form onSubmit={handleSubmit} className="ui-formulario" noValidate>
+        <CampoContrasena
+          etiqueta="Contraseña actual"
+          autoComplete="current-password"
+          value={actual}
+          onChange={(e) => setActual(e.target.value)}
+          error={errores.actual}
+          disabled={cargando}
+        />
+        <CampoContrasena
+          etiqueta="Nueva contraseña"
+          autoComplete="new-password"
+          value={nueva}
+          onChange={(e) => setNueva(e.target.value)}
+          error={errores.nueva}
+          disabled={cargando}
+        />
+        <CampoContrasena
+          etiqueta="Confirmar nueva contraseña"
+          autoComplete="new-password"
+          value={confirmar}
+          onChange={(e) => setConfirmar(e.target.value)}
+          error={errores.confirmar}
+          disabled={cargando}
+        />
+        <Boton variante="primario" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
+          {cargando && <Spinner decorativo tamanio="sm" />}
+          {cargando ? 'Actualizando…' : 'Actualizar contraseña'}
+        </Boton>
+      </form>
+    </div>
+  )
+}
+
+export default CambiarContrasena

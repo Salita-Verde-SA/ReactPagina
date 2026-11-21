@@ -1,95 +1,83 @@
-import React, { useState, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import '../css/paginas/configuracion.css';
-import { ModalContext } from '../context/ModalContext';
+import { useState, useContext } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { ModalContext } from '../context/ModalContext'
+import CabeceraPagina from '../components/ui/CabeceraPagina'
+import Campo from '../components/ui/Campo'
+import Boton from '../components/ui/Boton'
+import Spinner from '../components/ui/Spinner'
+import Icono from '../components/ui/Icono'
+import '../css/paginas/configuracion.css'
+
+const PALABRA_CLAVE = 'dar de baja'
 
 function EliminarCuenta() {
-  const [confirmacion, setConfirmacion] = useState('');
-  const [cargando, setCargando] = useState(false);
-  const { showModal } = useContext(ModalContext);
-  const { deshabilitarCuenta } = useAuth();
-  const navigate = useNavigate();
+  const [confirmacion, setConfirmacion] = useState('')
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+  const { showModal } = useContext(ModalContext)
+  const { deshabilitarCuenta } = useAuth()
+  const navigate = useNavigate()
 
   const handleDarDeBaja = async () => {
-    const palabraClave = 'dar de baja';
-    
-    if (confirmacion.toLowerCase() !== palabraClave) {
-      showModal(
-        'Confirmación Requerida',
-        `Por favor, escribe "${palabraClave}" en el campo para confirmar.`,
-        'warning'
-      );
-      return;
+    if (confirmacion.trim().toLowerCase() !== PALABRA_CLAVE) {
+      setError(`Escribí "${PALABRA_CLAVE}" en el campo para confirmar.`)
+      return
     }
+    setError('')
+    setCargando(true)
 
-    setCargando(true);
-    
     try {
-      const resultado = await deshabilitarCuenta();
-      
+      const resultado = await deshabilitarCuenta()
       if (resultado.exito) {
         showModal(
-          'Cuenta Deshabilitada',
-          'Tu cuenta ha sido dada de baja. Para reactivarla, contacta a rumbleempresa@gmail.com',
+          'Cuenta deshabilitada',
+          'Tu cuenta ha sido dada de baja. Para reactivarla, contactá a rumbleempresa@gmail.com',
           'success',
           () => navigate('/login')
-        );
+        )
       } else {
-        showModal('Error', resultado.mensaje, 'error');
+        showModal('Error', resultado.mensaje, 'error')
       }
-    } catch (error) {
-      showModal('Error', 'Ocurrió un error al procesar tu solicitud', 'error');
+    } catch {
+      showModal('Error', 'Ocurrió un error al procesar tu solicitud', 'error')
     } finally {
-      setCargando(false);
+      setCargando(false)
     }
-  };
+  }
 
   return (
-    <div className="contenedor-principal-fondo settings-page">
-      <div className="settings-container">
-        <Link to="/configuracion" className="back-link">
-          <i className="bi bi-arrow-left"></i> Volver a Configuración
-        </Link>
+    <div className="ui-pagina ui-pagina--estrecha">
+      <CabeceraPagina titulo="Dar de baja mi cuenta" volverA="/configuracion" volverTexto="Volver a Configuración" />
 
-        <h2>Dar de baja mi cuenta</h2>
-
-        <div className="warning-box">
+      <div className="ui-aviso-peligro" role="note">
+        <Icono nombre="alerta" />
+        <div>
           <p>
-            <strong>¡Atención!</strong> Esta acción deshabilitará tu cuenta temporalmente.
-            No podrás iniciar sesión hasta que contactes a nuestro equipo de soporte
-            en <strong>rumbleempresa@gmail.com</strong> para reactivarla.
+            <strong>Atención.</strong> Esta acción deshabilitará tu cuenta temporalmente. No vas a poder iniciar sesión
+            hasta que contactes a nuestro equipo de soporte en <strong>rumbleempresa@gmail.com</strong> para reactivarla.
           </p>
-          <p style={{ marginTop: '10px' }}>
-            Tu perfil, historial de compras y entradas guardadas se mantendrán intactos,
-            pero tu cuenta no será accesible.
-          </p>
+          <p>Tu perfil, historial de compras y entradas guardadas se mantienen, pero tu cuenta no será accesible.</p>
         </div>
+      </div>
 
-        <div className="form-group">
-          <label htmlFor="confirmacion">
-            Para confirmar, escribe "<strong>dar de baja</strong>" en el campo:
-          </label>
-          <input
-            type="text"
-            id="confirmacion"
-            value={confirmacion}
-            onChange={(e) => setConfirmacion(e.target.value)}
-            placeholder="dar de baja"
-            disabled={cargando}
-          />
-        </div>
-
-        <button
-          onClick={handleDarDeBaja}
-          className="button danger"
+      <div className="ui-formulario">
+        <Campo
+          etiqueta={`Para confirmar, escribí "${PALABRA_CLAVE}"`}
+          id="confirmacion"
+          value={confirmacion}
+          onChange={(e) => setConfirmacion(e.target.value)}
+          placeholder={PALABRA_CLAVE}
+          error={error}
           disabled={cargando}
-        >
-          {cargando ? 'Procesando...' : 'Dar de Baja Mi Cuenta'}
-        </button>
+        />
+        <Boton variante="peligro" onClick={handleDarDeBaja} disabled={cargando} aria-busy={cargando || undefined}>
+          {cargando && <Spinner decorativo tamanio="sm" />}
+          {cargando ? 'Procesando…' : 'Dar de baja mi cuenta'}
+        </Boton>
       </div>
     </div>
-  );
+  )
 }
 
-export default EliminarCuenta;
+export default EliminarCuenta

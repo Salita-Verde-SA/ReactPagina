@@ -181,6 +181,10 @@
   color: var(--tinta);
   box-shadow: var(--hundido);
 }
+select.ui-campo { appearance: auto; }
+.ui-campo-envoltorio { position: relative; display: grid; }
+.ui-campo--con-accion { padding-right: 52px; }
+.ui-campo-envoltorio__accion { position: absolute; top: 0; right: 4px; bottom: 0; display: flex; align-items: center; }
 textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 .ui-campo::placeholder { color: var(--tinta-suave); opacity: 1; }
 .ui-campo[aria-invalid="true"] { border-color: var(--peligro-texto); }
