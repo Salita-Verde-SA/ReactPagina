@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
-import '../css/AdminDeveloper/CrearEventoBoliche.css';
+import '../css/paginas/crearEvento.css';
 import { obtenerEvento, crearEvento, actualizarEvento, subirPortada } from '../services/eventosService';
 import { misLugares } from '../services/lugaresService';
 import { formularioVacio, tipoEntradaVacio, publicacionDesdeForm, formDesdePublicacion, generosParaTipoLugar } from '../utils/formularioEvento';

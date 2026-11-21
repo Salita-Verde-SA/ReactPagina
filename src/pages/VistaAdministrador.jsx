@@ -6,7 +6,7 @@ import { lugaresPendientes, verificarLugar } from '../services/lugaresService';
 import { lugaresData } from '../utils/catalogos';
 import { LOCALIDADES } from '../context/LocalidadContext';
 
-import '../css/AdminDeveloper/VistaAdmin.css';
+import '../css/paginas/admin.css';
 
 const SECCIONES = [
   { id: 'pendientes', icono: 'fas fa-hourglass-half', texto: 'Lugares Pendientes' },

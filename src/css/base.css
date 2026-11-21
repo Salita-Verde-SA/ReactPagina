@@ -2,6 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
+  margin: 0;
   background: var(--marco);
   color: var(--tinta);
   font: 500 15px/1.45 var(--fuente-texto);

@@ -9,7 +9,7 @@ import { misLugares, crearLugar, subirComprobanteLugar } from '../services/lugar
 import { lugaresData, TIPOS_LUGAR } from '../utils/catalogos';
 import { formatearFechaEvento } from '../utils/imagenes';
 
-import '../css/AdminDeveloper/VistaAdmBoli.css';
+import '../css/paginas/gerente.css';
 
 const TAMANIO_PAGINA_EVENTOS = 50;
 

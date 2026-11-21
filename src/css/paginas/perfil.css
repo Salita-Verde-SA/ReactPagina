@@ -1,17 +1,5 @@
 /* Migrado a tokens (rediseno-soft-ui). Sin colores literales ni overrides por tema. */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: var(--fuente-texto);
-}
 
-body {
-  background-color: var(--panel);
-  color: var(--tinta);
-  min-height: 100vh;
-  transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
-}
 
 .profileLayout {
   display: flex;
