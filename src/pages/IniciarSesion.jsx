@@ -1,23 +1,34 @@
-import React, { useState, useContext } from 'react'; 
+import { useState, useContext } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { rutaRedireccionSegura } from '../utils/redireccion';
 import { useAuth } from '../context/AuthContext';
+import { ModalContext } from '../context/ModalContext';
+import TarjetaAuth from '../components/ui/TarjetaAuth';
+import Campo from '../components/ui/Campo';
+import CampoContrasena from '../components/ui/CampoContrasena';
+import Boton from '../components/ui/Boton';
+import Spinner from '../components/ui/Spinner';
 import '../css/paginas/auth.css';
-import { ModalContext } from '../context/ModalContext'; 
 
 function IniciarSesion() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false); 
+    const [errores, setErrores] = useState({});
     const [cargando, setCargando] = useState(false);
-    
+
     const { login } = useAuth();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { showModal } = useContext(ModalContext); 
+    const { showModal } = useContext(ModalContext);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        const encontrados = {};
+        if (!username.trim()) encontrados.username = 'Ingresá tu usuario.';
+        if (!password) encontrados.password = 'Ingresá tu contraseña.';
+        setErrores(encontrados);
+        if (Object.keys(encontrados).length > 0) return;
+
         setCargando(true);
 
         try {
@@ -28,15 +39,15 @@ function IniciarSesion() {
             } else {
                 if (resultado.mensaje === "CUENTA_DESHABILITADA") {
                     showModal(
-                        "Cuenta Deshabilitada",
-                        "Tu cuenta ha sido deshabilitada. Para reactivarla, por favor contacta a rumbleempresa@gmail.com",
+                        "Cuenta deshabilitada",
+                        "Tu cuenta ha sido deshabilitada. Para reactivarla, contactá a rumbleempresa@gmail.com",
                         "warning"
                     );
                 } else {
-                    showModal("Error de Inicio de Sesión", resultado.mensaje, "error");
+                    showModal("Error de inicio de sesión", resultado.mensaje, "error");
                 }
             }
-        } catch (error) {
+        } catch {
             showModal("Error", "Error al iniciar sesión", "error");
         }
 
@@ -44,61 +55,34 @@ function IniciarSesion() {
     };
 
     return (
-        <>
-            <div className="fondo">
-
-                <div className="inicio">
-                    <img
-                        className="logo-inicio"
-                        src="/img/paletaenverde.png"
-                        alt="Logo paleta"
-                    />
-                    <form className="formulario" onSubmit={handleSubmit}>
-                        
-                        {/* --- CAMBIO AQUÍ: H1 REEMPLAZADO --- */}
-                        <div className="form-title">
-                          <h2>Iniciar Sesión</h2>
-                          <p><span>¡Hola de nuevo!</span> Te estábamos esperando.</p>
-                        </div>
-                        {/* --- FIN CAMBIO --- */}
-                        
-                        <div className="input-wrapper">
-                            <i className="bi bi-person input-icon"></i>
-                            <input
-                                className="input input-email"
-                                type="text"
-                                placeholder="Usuario"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                required
-                            />
-                        </div>
-
-                        <div className="input-wrapper">
-                             <i className="bi bi-lock input-icon"></i>
-                            <input
-                                className="input input-contraseña"
-                                type={showPassword ? "text" : "password"} 
-                                placeholder="Contraseña"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
-                            <i 
-                                className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} password-toggle-icon`}
-                                onClick={() => setShowPassword(!showPassword)} 
-                            ></i>
-                        </div>
-
-                        <Link to="/recuperar-contrasena">Olvidé mi contraseña</Link>
-                        <button type="submit" disabled={cargando}>
-                            {cargando ? 'Iniciando...' : 'Iniciar sesión'}
-                        </button>
-                    </form>
-                    <p className="auth-alterno">¿No tenés cuenta? <Link to="/registro">Creá una</Link></p>
-                </div>
-            </div>
-        </>
+        <TarjetaAuth
+            titulo="Iniciar sesión"
+            subtitulo="¡Hola de nuevo! Te estábamos esperando."
+            pie={<>¿No tenés cuenta? <Link to="/registro">Creá una</Link></>}
+        >
+            <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
+                <Campo
+                    etiqueta="Usuario"
+                    type="text"
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    error={errores.username}
+                />
+                <CampoContrasena
+                    etiqueta="Contraseña"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    error={errores.password}
+                />
+                <Link to="/recuperar-contrasena" className="ui-auth__enlace">Olvidé mi contraseña</Link>
+                <Boton variante="primario" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
+                    {cargando && <Spinner decorativo tamanio="sm" />}
+                    {cargando ? 'Iniciando…' : 'Iniciar sesión'}
+                </Boton>
+            </form>
+        </TarjetaAuth>
     );
 }
 

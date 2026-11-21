@@ -1,9 +1,16 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import "../css/paginas/registroAdmin.css";
 import { ModalContext } from "../context/ModalContext";
 import { apiFetch } from '../services/api';
+import TarjetaAuth from "../components/ui/TarjetaAuth";
+import Campo from "../components/ui/Campo";
+import CampoContrasena from "../components/ui/CampoContrasena";
+import CampoArchivo from "../components/ui/CampoArchivo";
+import Boton from "../components/ui/Boton";
+import Pasos from "../components/ui/Pasos";
+import Spinner from "../components/ui/Spinner";
+import "../css/paginas/auth.css";
 
 // --- NUEVO: Array con las categorías de la imagen ---
 const tiposDeRubro = [
@@ -30,8 +37,6 @@ function RegistrarAdministrador() {
   const { showModal } = useContext(ModalContext);
   const { validarSesion } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
     // Paso 1
     nombre: "",
@@ -130,11 +135,6 @@ function RegistrarAdministrador() {
 
   const nextStep = () => {
     if (currentStep === 4 && formData.password !== formData.confirmPassword) {
-      showModal(
-        "Contraseñas no Coinciden",
-        "Las contraseñas ingresadas no coinciden.",
-        "error",
-      );
       return;
     }
     if (currentStep < totalSteps) {
@@ -152,7 +152,6 @@ function RegistrarAdministrador() {
     event.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
-      showModal("Contraseñas no Coinciden", "Las contraseñas ingresadas no coinciden.", "error");
       return;
     }
 
@@ -331,309 +330,117 @@ function RegistrarAdministrador() {
     }
   };
 
+  const sinCoincidir = formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword;
+
   const renderStepContent = () => {
     switch (currentStep) {
-      case 1: // --- PASO 1 (SIN CAMBIOS) ---
+      case 1:
         return (
           <>
-            <h2>Ingresa tus datos personales</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-person input-icon"></i>
-              <input
-                className="input nombre"
-                type="text"
-                placeholder="Nombre"
-                name="nombre"
-                value={formData.nombre}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-person input-icon"></i>
-              <input
-                className="input apellido"
-                type="text"
-                placeholder="Apellido"
-                name="apellido"
-                value={formData.apellido}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-person-vcard input-icon"></i>
-              <input
-                className="input dni"
-                type="number"
-                placeholder="DNI"
-                name="dni"
-                value={formData.dni}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-calendar-event input-icon"></i>
-              <input
-                className="input fecha-nacimiento"
-                type="text"
-                onFocus={(e) => (e.target.type = "date")}
-                onBlur={(e) => {
-                  if (!e.target.value) e.target.type = "text";
-                }}
-                placeholder="Fecha de Nacimiento"
-                name="fechaNacimiento"
-                value={formData.fechaNacimiento}
-                onChange={handleChange}
-                max={new Date().toISOString().split("T")[0]}
-              />
-            </div>
-
-            <p className="dni-upload-title">Adjunta tu DNI (Frente y Dorso)</p>
-            <div className="dni-upload-container">
-              <label htmlFor="dniFrenteInput" className="dni-upload-box">
-                {dniFrentePreview ? (
-                  <img
-                    src={dniFrentePreview}
-                    alt="DNI Frente"
-                    className="dni-preview"
-                  />
-                ) : (
-                  <>
-                    <i className="bi bi-person-vcard"></i>
-                    <span>Subir Frente</span>
-                  </>
-                )}
-              </label>
-              <input
-                id="dniFrenteInput"
-                type="file"
-                accept="image/*"
-                name="dniFrente"
-                onChange={handleChange}
-                style={{ display: "none" }}
-              />
-
-              <label htmlFor="dniDorsoInput" className="dni-upload-box">
-                {dniDorsoPreview ? (
-                  <img
-                    src={dniDorsoPreview}
-                    alt="DNI Dorso"
-                    className="dni-preview"
-                  />
-                ) : (
-                  <>
-                    <i className="bi bi-person-vcard-fill"></i>
-                    <span>Subir Dorso</span>
-                  </>
-                )}
-              </label>
-              <input
-                id="dniDorsoInput"
-                type="file"
-                accept="image/*"
-                name="dniDorso"
-                onChange={handleChange}
-                style={{ display: "none" }}
-              />
-            </div>
-          </>
-        );
-      case 2: // --- PASO 2 (MODIFICADO) ---
-        return (
-          <>
-            <h2>Datos de la Organización y Lugar</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-building input-icon"></i>
-              <input
-                className="input"
-                type="text"
-                placeholder="Nombre de la Organización"
-                name="nombreOrganizacion"
-                value={formData.nombreOrganizacion}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-file-earmark-text input-icon"></i>
-              <input
-                className="input"
-                type="text"
-                placeholder="CUIT"
-                name="cuit"
-                value={formData.cuit}
-                onChange={handleChange}
-              />
-            </div>
-            
-            {/* --- CAMBIO: INPUT A SELECT --- */}
-            <div className="input-wrapper">
-              <i className="bi bi-tag input-icon"></i>
-              <select 
-                className="input" 
-                name="rubro" 
-                value={formData.rubro} 
-                onChange={handleChange}
-                required
-              >
-                <option value="" disabled>Selecciona un rubro...</option>
-                {tiposDeRubro.map(rubro => (
-                  <option key={rubro} value={rubro}>{rubro}</option>
-                ))}
-              </select>
-            </div>
-            {/* --- FIN DEL CAMBIO --- */}
-            
-            <label htmlFor="constanciaAfipImgInput" className="profile-pic-label" style={{ borderRadius: '10px', width: '90%', height: '100px' }}>
-              {constanciaAfipImgPreview ? (
-                <img
-                  src={constanciaAfipImgPreview}
-                  alt="Vista previa Constancia"
-                  className="profile-pic-preview"
-                />
-              ) : (
-                <>
-                  <i className="bi bi-file-earmark-image"></i> 
-                  <span>Subir foto de Constancia AFIP</span>
-                </>
-              )}
-            </label>
-            <input
-              id="constanciaAfipImgInput"
-              type="file"
-              accept="image/*"
-              name="constanciaAfipImg"
+            <h2 className="ui-auth__paso">Ingresá tus datos personales</h2>
+            <Campo etiqueta="Nombre" name="nombre" autoComplete="given-name" value={formData.nombre} onChange={handleChange} />
+            <Campo etiqueta="Apellido" name="apellido" autoComplete="family-name" value={formData.apellido} onChange={handleChange} />
+            <Campo etiqueta="DNI" name="dni" type="number" inputMode="numeric" value={formData.dni} onChange={handleChange} />
+            <Campo
+              etiqueta="Fecha de nacimiento"
+              name="fechaNacimiento"
+              type="date"
+              autoComplete="bday"
+              value={formData.fechaNacimiento}
               onChange={handleChange}
-              style={{ display: "none" }}
+              max={new Date().toISOString().split("T")[0]}
             />
-            
-            <h3 className="form-subtitle">Verificación del Establecimiento Principal</h3>
-
-            <div className="input-wrapper">
-              <i className="bi bi-geo-alt input-icon"></i>
-              <input
-                className="input"
-                type="text"
-                placeholder="Dirección Completa del Lugar *"
-                name="direccionLugar"
-                value={formData.direccionLugar}
+            <div className="ui-auth__par">
+              <CampoArchivo
+                etiqueta="DNI (frente)"
+                icono="documento"
+                textoAccion="Subir frente"
+                name="dniFrente"
+                accept="image/*"
                 onChange={handleChange}
+                vistaPrevia={dniFrentePreview}
+                alt="Vista previa del DNI (frente)"
               />
-            </div>
-
-            <div className="admin-panel__form-group" style={{width: '90%', margin: '0 auto 15px auto'}}>
-                <label htmlFor="comprobanteInput" className="file-upload-button">
-                    <i className="bi bi-file-earmark-check"></i> 
-                    {comprobanteLugarNombre ? 'Comprobante Cargado' : 'Subir Comprobante de Domicilio *'}
-                </label>
-                <input 
-                  type="file" id="comprobanteInput" name="comprobanteLugar" 
-                  accept=".pdf,.jpg,.jpeg,.png" 
-                  onChange={handleChange} required style={{ display: 'none' }}
-                />
-                
-                {comprobanteLugarNombre && (
-                  <div className="file-name-preview">
-                    <i className="bi bi-file-earmark-text"></i> {comprobanteLugarNombre}
-                  </div>
-                )}
-                 <p className="form-hint">
-                    Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG).
-                 </p>
-            </div>
-          </>
-        );
-      case 3: // --- PASO 3 (SIN CAMBIOS) ---
-        return (
-          <>
-            <h2>Información de Contacto</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-envelope input-icon"></i>
-              <input
-                className="input"
-                type="email"
-                placeholder="Correo electrónico (Empresarial)"
-                name="email"
-                value={formData.email}
+              <CampoArchivo
+                etiqueta="DNI (dorso)"
+                icono="documento"
+                textoAccion="Subir dorso"
+                name="dniDorso"
+                accept="image/*"
                 onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-phone input-icon"></i>
-              <input
-                className="input"
-                type="tel"
-                placeholder="Número de celular (Empresarial)"
-                name="celular"
-                value={formData.celular}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-globe input-icon"></i>
-              <input
-                className="input"
-                type="text"
-                placeholder="Sitio Web (Opcional)"
-                name="sitioWeb"
-                value={formData.sitioWeb}
-                onChange={handleChange}
+                vistaPrevia={dniDorsoPreview}
+                alt="Vista previa del DNI (dorso)"
               />
             </div>
           </>
         );
-      case 4: // --- PASO 4 (SIN CAMBIOS) ---
+      case 2:
         return (
           <>
-            <h2>Crea tu Cuenta de Administrador</h2>
-             <div className="input-wrapper">
-              <i className="bi bi-at input-icon"></i>
-              <input
-                className="input nombre-de-usuario"
-                type="text"
-                placeholder="Nombre de usuario"
-                name="username"
-                value={formData.username}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-lock input-icon"></i>
-              <input
-                className="input input-contraseña"
-                type={showPassword ? "text" : "password"}
-                placeholder="Contraseña (mín. 8 caracteres)"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-              />
-              <i
-                className={`bi ${
-                  showPassword ? "bi-eye-slash" : "bi-eye"
-                } password-toggle-icon`}
-                onClick={() => setShowPassword(!showPassword)}
-              ></i>
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-lock input-icon"></i>
-              <input
-                className="input input-contraseña-confirm"
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirma tu Contraseña"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-              />
-              <i
-                className={`bi ${
-                  showConfirmPassword ? "bi-eye-slash" : "bi-eye"
-                } password-toggle-icon`}
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              ></i>
-            </div>
-            {formData.password &&
-              formData.confirmPassword &&
-              formData.password !== formData.confirmPassword && (
-                <p className="error-mensaje">Las contraseñas no coinciden</p>
-              )}
+            <h2 className="ui-auth__paso">Datos de la organización y el lugar</h2>
+            <Campo etiqueta="Nombre de la organización" name="nombreOrganizacion" value={formData.nombreOrganizacion} onChange={handleChange} />
+            <Campo etiqueta="CUIT" name="cuit" value={formData.cuit} onChange={handleChange} />
+            <Campo etiqueta="Rubro" name="rubro" as="select" value={formData.rubro} onChange={handleChange} required>
+              <option value="" disabled>Seleccioná un rubro...</option>
+              {tiposDeRubro.map((rubro) => (
+                <option key={rubro} value={rubro}>{rubro}</option>
+              ))}
+            </Campo>
+            <CampoArchivo
+              etiqueta="Constancia de AFIP"
+              icono="imagen"
+              textoAccion="Subir foto de la constancia"
+              name="constanciaAfipImg"
+              accept="image/*"
+              onChange={handleChange}
+              vistaPrevia={constanciaAfipImgPreview}
+              alt="Vista previa de la constancia de AFIP"
+            />
+
+            <h3 className="ui-auth__subtitulo">Verificación del establecimiento principal</h3>
+            <Campo etiqueta="Dirección completa del lugar" name="direccionLugar" value={formData.direccionLugar} onChange={handleChange} />
+            <CampoArchivo
+              etiqueta="Comprobante de domicilio"
+              icono="documento"
+              textoAccion="Subir comprobante de domicilio"
+              nombreArchivo={comprobanteLugarNombre ?? undefined}
+              name="comprobanteLugar"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={handleChange}
+              ayuda="Boleta de servicio (luz, agua) o habilitación (PDF, JPG, PNG)."
+            />
+          </>
+        );
+      case 3:
+        return (
+          <>
+            <h2 className="ui-auth__paso">Información de contacto</h2>
+            <Campo etiqueta="Correo electrónico (empresarial)" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} />
+            <Campo etiqueta="Número de celular (empresarial)" name="celular" type="tel" autoComplete="tel" value={formData.celular} onChange={handleChange} />
+            <Campo etiqueta="Sitio web (opcional)" name="sitioWeb" value={formData.sitioWeb} onChange={handleChange} />
+          </>
+        );
+      case 4:
+        return (
+          <>
+            <h2 className="ui-auth__paso">Creá tu cuenta de administrador</h2>
+            <Campo etiqueta="Nombre de usuario" name="username" autoComplete="username" value={formData.username} onChange={handleChange} />
+            <CampoContrasena
+              etiqueta="Contraseña"
+              name="password"
+              autoComplete="new-password"
+              placeholder="Mínimo 8 caracteres"
+              value={formData.password}
+              onChange={handleChange}
+            />
+            <CampoContrasena
+              etiqueta="Confirmá tu contraseña"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              error={sinCoincidir ? "Las contraseñas no coinciden." : undefined}
+            />
           </>
         );
       default:
@@ -642,81 +449,35 @@ function RegistrarAdministrador() {
   };
 
   return (
-    <>
-      <div className="fondo">
+    <TarjetaAuth
+      ancha
+      titulo="Registro de administrador"
+      subtitulo="Comencemos. Publicá y gestioná tus eventos."
+      pie={<Link to="/login">Ya tengo cuenta</Link>}
+    >
+      <Pasos pasos={["Personal", "Organización", "Contacto", "Cuenta"]} actual={currentStep - 1} />
+      <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
+        {renderStepContent()}
 
-        <div className="inicio inicio-multistep">
-          <img
-            className="logo-inicio"
-            src="/img/paletaenverde.png"
-            alt="Logo paleta"
-          />
-
-          <div className="form-title">
-            <h2>Registro de Administrador</h2>
-            <p>
-              <span>Comencemos.</span> Publica y gestiona tus eventos.
-            </p>
-          </div>
-
-          <div className="progress-bar">
-            {[...Array(totalSteps)].map((_, index) => (
-              <div
-                key={index}
-                className={`progress-step ${
-                  index + 1 <= currentStep ? "active" : ""
-                }`}
-              >
-                {index + 1}
-              </div>
-            ))}
-            <div
-              className="progress-line"
-              style={{
-                width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`,
-              }}
-            ></div>
-          </div>
-          
-          <form
-            className="formulario formulario-multistep"
-            onSubmit={handleSubmit}
-          >
-            <div className="step-content">{renderStepContent()}</div>
-
-            <div className="navigation-buttons">
-              {currentStep < totalSteps ? (
-                <button
-                  type="button"
-                  onClick={nextStep}
-                  className="btn-next"
-                  disabled={!isStepValid()}
-                >
-                  Siguiente
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  className="btn-submit"
-                  disabled={!isStepValid() || cargando}
-                >
-                  
-                  {cargando ? "Enviando solicitud..." : "Enviar solicitud"}
-                </button>
-              )}
-              {currentStep > 1 && (
-                <button type="button" onClick={prevStep} className="btn-prev">
-                  Anterior
-                </button>
-              )}
-            </div>
-            <Link to="/login" className="link-login-alt">
-              Ya tengo cuenta
-            </Link>
-          </form>
+        <div className="ui-auth__acciones">
+          {currentStep < totalSteps ? (
+            <Boton variante="primario" onClick={nextStep} disabled={!isStepValid()}>
+              Siguiente
+            </Boton>
+          ) : (
+            <Boton variante="primario" type="submit" disabled={!isStepValid() || cargando} aria-busy={cargando || undefined}>
+              {cargando && <Spinner decorativo tamanio="sm" />}
+              {cargando ? "Enviando solicitud…" : "Enviar solicitud"}
+            </Boton>
+          )}
+          {currentStep > 1 && (
+            <Boton variante="secundario" onClick={prevStep}>
+              Anterior
+            </Boton>
+          )}
         </div>
-      </div>
-    </>
+      </form>
+    </TarjetaAuth>
   );
 }
 

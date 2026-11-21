@@ -1,17 +1,21 @@
-import { useState, useContext } from "react"; 
+import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { LOCALIDADES } from "../context/LocalidadContext"; // Importar las localidades
-// import ProfilePicModal from '../components/ProfilePicModal.jsx'; // Importar el modal - DESACTIVADO
-import "../css/paginas/registro.css";
-import { ModalContext } from "../context/ModalContext"; 
+import { LOCALIDADES } from "../context/LocalidadContext";
+import { ModalContext } from "../context/ModalContext";
+import TarjetaAuth from "../components/ui/TarjetaAuth";
+import Campo from "../components/ui/Campo";
+import CampoContrasena from "../components/ui/CampoContrasena";
+import Boton from "../components/ui/Boton";
+import Pasos from "../components/ui/Pasos";
+import Spinner from "../components/ui/Spinner";
+import Icono from "../components/ui/Icono";
+import "../css/paginas/auth.css";
 // Al reactivar la subida de foto (bloque comentado abajo): import { apiFetch } from '../services/api';
 
 function Registrarse() {
   const { showModal } = useContext(ModalContext); 
   const [currentStep, setCurrentStep] = useState(1); 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
     nombre: "",
     apellido: "",
@@ -42,12 +46,7 @@ function Registrarse() {
   const nextStep = () => {
     // ... (Lógica de nextStep sin cambios)
     if (currentStep === 3 && formData.password !== formData.confirmPassword) {
-      showModal(
-        "Contraseñas no Coinciden",
-        "Las contraseñas ingresadas no coinciden.",
-        "error",
-      );
-      return; 
+      return;
     }
     if (currentStep < totalSteps) {
       setCurrentStep((prevStep) => prevStep + 1);
@@ -66,11 +65,6 @@ function Registrarse() {
     event.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
-      showModal(
-        "Contraseñas no Coinciden",
-        "Las contraseñas ingresadas no coinciden.",
-        "error",
-      );
       return;
     }
 
@@ -121,7 +115,7 @@ function Registrarse() {
         */
         
         showModal(
-          "¡Registro Exitoso!",
+          "¡Registro exitoso!",
           "Tu cuenta ha sido creada. Iniciando sesión...",
           "success",
           () => navigate("/")
@@ -164,175 +158,74 @@ function Registrarse() {
     }
   };
 
+  const sinCoincidir = formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword;
+
   // --- Renderizado Condicional de Pasos ---
   const renderStepContent = () => {
-    // ... (Lógica de renderStepContent sin cambios, sigue usando input-wrapper)
     switch (currentStep) {
       case 1:
         return (
           <>
-            <h2>Ingresa tus datos personales</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-person input-icon"></i>
-              <input
-                className="input nombre"
-                type="text"
-                placeholder="Nombre"
-                name="nombre"
-                value={formData.nombre}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-person input-icon"></i>
-              <input
-                className="input apellido"
-                type="text"
-                placeholder="Apellido"
-                name="apellido"
-                value={formData.apellido}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-               <i className="bi bi-calendar-event input-icon"></i>
-              <input
-                className="input fecha-nacimiento"
-                type="text" 
-                onFocus={(e) => (e.target.type = "date")} 
-                onBlur={(e) => {if(!e.target.value) e.target.type = "text";}} 
-                placeholder="Fecha de Nacimiento"
-                name="fechaNacimiento"
-                value={formData.fechaNacimiento}
-                onChange={handleChange}
-                max={new Date().toISOString().split("T")[0]}
-              />
-            </div>
+            <h2 className="ui-auth__paso">Ingresá tus datos personales</h2>
+            <Campo etiqueta="Nombre" name="nombre" autoComplete="given-name" value={formData.nombre} onChange={handleChange} />
+            <Campo etiqueta="Apellido" name="apellido" autoComplete="family-name" value={formData.apellido} onChange={handleChange} />
+            <Campo
+              etiqueta="Fecha de nacimiento"
+              name="fechaNacimiento"
+              type="date"
+              autoComplete="bday"
+              value={formData.fechaNacimiento}
+              onChange={handleChange}
+              max={new Date().toISOString().split("T")[0]}
+            />
           </>
         );
       case 2:
         return (
           <>
-            <h2>Informacion de contacto</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-envelope input-icon"></i>
-              <input
-                className="input input-email"
-                type="email"
-                placeholder="Correo electrónico"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-phone input-icon"></i>
-              <input
-                className="input numero-de-celular"
-                type="tel"
-                placeholder="Número de celular"
-                name="celular"
-                value={formData.celular}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-person-vcard input-icon"></i>
-              <input
-                className="input dni"
-                type="number"
-                placeholder="DNI"
-                name="dni"
-                value={formData.dni}
-                onChange={handleChange}
-              />
-            </div>
+            <h2 className="ui-auth__paso">Información de contacto</h2>
+            <Campo etiqueta="Correo electrónico" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} />
+            <Campo etiqueta="Número de celular" name="celular" type="tel" autoComplete="tel" value={formData.celular} onChange={handleChange} />
+            <Campo etiqueta="DNI" name="dni" type="number" inputMode="numeric" value={formData.dni} onChange={handleChange} />
+            <Campo etiqueta="Localidad" name="localidad" as="select" value={formData.localidad} onChange={handleChange}>
+              {LOCALIDADES.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.nombre}
+                </option>
+              ))}
+            </Campo>
           </>
         );
       case 3:
         return (
           <>
-            <h2>Agrega una contraseña</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-lock input-icon"></i>
-              <input
-                className="input input-contraseña"
-                type={showPassword ? "text" : "password"}
-                placeholder="Contraseña (mín. 8 caracteres)"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-              />
-              <i 
-                className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} password-toggle-icon`}
-                onClick={() => setShowPassword(!showPassword)}
-              ></i>
-            </div>
-            <div className="input-wrapper">
-              <i className="bi bi-lock input-icon"></i>
-              <input
-                className="input input-contraseña-confirm"
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirma tu Contraseña"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-              />
-              <i 
-                className={`bi ${showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'} password-toggle-icon`}
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              ></i>
-            </div>
-            {formData.password &&
-              formData.confirmPassword &&
-              formData.password !== formData.confirmPassword && (
-                <p className="error-mensaje">Las contraseñas no coinciden</p>
-              )}
+            <h2 className="ui-auth__paso">Agregá una contraseña</h2>
+            <CampoContrasena
+              etiqueta="Contraseña"
+              name="password"
+              autoComplete="new-password"
+              placeholder="Mínimo 8 caracteres"
+              value={formData.password}
+              onChange={handleChange}
+            />
+            <CampoContrasena
+              etiqueta="Confirmá tu contraseña"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              error={sinCoincidir ? "Las contraseñas no coinciden." : undefined}
+            />
           </>
         );
       case 4:
         return (
           <>
-            <h2>Configura tu Perfil</h2>
-            <div className="input-wrapper">
-              <i className="bi bi-at input-icon"></i>
-              <input
-                className="input nombre-de-usuario"
-                type="text"
-                placeholder="Nombre de usuario"
-                name="username"
-                value={formData.username}
-                onChange={handleChange}
-              />
-            </div>
-            <p className="profile-pic-info">
-              <i className="bi bi-info-circle"></i> Podrás añadir tu foto de perfil más tarde desde la sección de Perfil.
+            <h2 className="ui-auth__paso">Configurá tu perfil</h2>
+            <Campo etiqueta="Nombre de usuario" name="username" autoComplete="username" value={formData.username} onChange={handleChange} />
+            <p className="ui-auth__nota">
+              <Icono nombre="info" /> Vas a poder añadir tu foto de perfil más tarde desde la sección Perfil.
             </p>
-            {/* Foto de perfil - DESACTIVADO */}
-            {/* <label htmlFor="profilePicInput" className="profile-pic-label">
-              {profilePicPreview ? (
-                <img
-                  src={profilePicPreview}
-                  alt="Vista previa"
-                  className="profile-pic-preview"
-                />
-              ) : (
-                <>
-                  <i className="bi bi-camera"></i>
-                  <span>Subir foto de perfil</span>
-                </>
-              )}
-            </label>
-            <input
-              id="profilePicInput"
-              className="input profile-pic-input"
-              type="file"
-              accept="image/*" 
-              name="profilePic"
-              onChange={handleChange}
-              style={{ display: "none" }} 
-            /> 
-            */}
           </>
         );
       default:
@@ -341,88 +234,34 @@ function Registrarse() {
   };
 
   return (
-    <>
-      <div className="fondo">
+    <TarjetaAuth
+      titulo="Crear cuenta"
+      subtitulo="Comencemos. Solo te toma unos minutos."
+      pie={<Link to="/login">Ya tengo cuenta</Link>}
+    >
+      <Pasos pasos={["Datos", "Contacto", "Clave", "Perfil"]} actual={currentStep - 1} />
+      <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
+        {renderStepContent()}
 
-        <div className="inicio inicio-multistep">
-          {" "}
-          <img
-            className="logo-inicio"
-            src="/img/paletaenverde.png"
-            alt="Logo paleta"
-          />
-          
-          {/* --- CAMBIO AQUÍ: H1 REEMPLAZADO --- */}
-          <div className="form-title">
-            <h2>Crear Cuenta</h2>
-            <p><span>Comencemos.</span> Solo te tomará unos minutos.</p>
-          </div>
-          {/* --- FIN CAMBIO --- */}
-
-          <div className="progress-bar">
-            {[...Array(totalSteps)].map((_, index) => (
-              <div
-                key={index}
-                className={`progress-step ${index + 1 <= currentStep ? "active" : ""}`}
-              >
-                {index + 1} 
-              </div>
-            ))}
-            <div
-              className="progress-line"
-              style={{
-                width: `${((currentStep - 1) / (totalSteps - 1)) * 100}%`,
-              }}
-            ></div>
-          </div>
-          <form
-            className="formulario formulario-multistep"
-            onSubmit={handleSubmit}
-          >
-            <div className="step-content">{renderStepContent()}</div>
-
-            <div className="navigation-buttons">
-              {currentStep < totalSteps ? (
-                <button
-                  type="button"
-                  onClick={nextStep}
-                  className="btn-next"
-                  disabled={!isStepValid()}
-                >
-                  Siguiente
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  className="btn-submit"
-                  disabled={!isStepValid() || cargando}
-                >
-                  {cargando ? "Creando cuenta..." : "Crear cuenta"}
-                </button>
-              )}
-              {currentStep > 1 && (
-                <button type="button" onClick={prevStep} className="btn-prev">
-                  Anterior
-                </button>
-              )}
-            </div>
-            <Link to="/login" className="link-login-alt">
-              Ya tengo cuenta
-            </Link>
-          </form>
+        <div className="ui-auth__acciones">
+          {currentStep < totalSteps ? (
+            <Boton variante="primario" onClick={nextStep} disabled={!isStepValid()}>
+              Siguiente
+            </Boton>
+          ) : (
+            <Boton variante="primario" type="submit" disabled={!isStepValid() || cargando} aria-busy={cargando || undefined}>
+              {cargando && <Spinner decorativo tamanio="sm" />}
+              {cargando ? "Creando cuenta…" : "Crear cuenta"}
+            </Boton>
+          )}
+          {currentStep > 1 && (
+            <Boton variante="secundario" onClick={prevStep}>
+              Anterior
+            </Boton>
+          )}
         </div>
-      </div>
-
-      {/* Modal de foto de perfil - DESACTIVADO */}
-      {/*
-      <ProfilePicModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        onSelect={handleSelectPic}
-        predefinedPics={predefinedPics}
-      />
-      */}
-    </>
+      </form>
+    </TarjetaAuth>
   );
 }
 

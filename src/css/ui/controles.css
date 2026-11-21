@@ -259,3 +259,28 @@ textarea.ui-campo { min-height: 96px; padding: 12px 14px; resize: vertical; }
 @media (max-width: 479px) {
   .ui-haz--cta { width: 100%; }
 }
+
+/* ---------- Campo de archivo (subida con vista previa) ---------- */
+.ui-archivo { display: grid; gap: 6px; min-width: 0; }
+.ui-archivo__caja { display: grid; gap: 6px; cursor: pointer; }
+.ui-archivo__zona {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 88px;
+  padding: 12px;
+  border: 1px dashed var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+  color: var(--tinta-suave);
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  box-shadow: var(--hundido);
+}
+.ui-archivo__caja:hover .ui-archivo__zona { color: var(--tinta); }
+.ui-archivo__caja:has(input:focus-visible) .ui-archivo__zona { outline: 2px solid var(--foco); outline-offset: 2px; }
+.ui-archivo__vista { max-width: 100%; max-height: 140px; border-radius: var(--radio-foto); object-fit: contain; }
+.ui-archivo__ayuda { margin: 0; color: var(--tinta-suave); font-size: 13px; }

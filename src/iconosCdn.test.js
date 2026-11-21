@@ -9,17 +9,12 @@ import { clasesIconoCdn } from './utils/iconosCdn'
 // Cada grupo de la migración vacía su parte; al cierre del change debe quedar vacía (y se elimina).
 const PENDIENTES = [
   'pages/CrearEventoBoliche.jsx',
-  'pages/IniciarSesion.jsx',
-  'pages/IniciarSesionAdmin.jsx',
   'pages/NotFound.jsx',
   'pages/PoliticaDevolucion.jsx',
   'pages/PoliticaPrivacidad.jsx',
   'pages/PoliticaPrivacidadContenido.jsx',
   'pages/PoliticadeServicio.jsx',
   'pages/QuienesSomos.jsx',
-  'pages/RecuperarContrasena.jsx',
-  'pages/RegistrarAdministrador.jsx',
-  'pages/Registrarse.jsx',
   'pages/VistaAdminBoliche.jsx',
   'pages/VistaAdministrador.jsx',
 ]

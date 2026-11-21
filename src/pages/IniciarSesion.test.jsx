@@ -67,6 +67,54 @@ describe('IniciarSesion: redirect', () => {
     await waitFor(() => expect(screen.getByTestId('destino')).toHaveTextContent(/^\/$/))
   })
 
+  it('tiene un único h1, un único botón primario y enlaces de ayuda', () => {
+    renderLogin('/login')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(document.querySelectorAll('form .ui-boton--primario')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Olvidé mi contraseña' })).toHaveAttribute('href', '/recuperar-contrasena')
+    expect(screen.getByRole('link', { name: 'Creá una' })).toHaveAttribute('href', '/registro')
+  })
+
+  it('campos vacíos: marca ambos con aria-invalid, enlaza el mensaje y no llama a login', async () => {
+    renderLogin('/login')
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    for (const campo of [screen.getByLabelText('Usuario'), screen.getByLabelText('Contraseña')]) {
+      expect(campo).toHaveAttribute('aria-invalid', 'true')
+      expect(document.getElementById(campo.getAttribute('aria-describedby'))).toBeInTheDocument()
+    }
+    expect(login).not.toHaveBeenCalled()
+  })
+
+  it('un solo campo vacío marca solo ese campo', async () => {
+    renderLogin('/login')
+    await userEvent.type(screen.getByLabelText('Usuario'), 'ana')
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    expect(screen.getByLabelText('Usuario')).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('el botón de mostrar contraseña alterna el tipo y expone aria-pressed', async () => {
+    renderLogin('/login')
+    const boton = screen.getByRole('button', { name: 'Mostrar contraseña' })
+    expect(boton).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(boton)
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'text')
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('mientras inicia sesión el botón queda deshabilitado y ocupado', async () => {
+    let resolver
+    login.mockReturnValue(new Promise((r) => { resolver = r }))
+    renderLogin('/login')
+    await userEvent.type(screen.getByLabelText('Usuario'), 'ana')
+    await userEvent.type(screen.getByLabelText('Contraseña'), 'secreto')
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    const boton = await screen.findByRole('button', { name: /Iniciando/ })
+    expect(boton).toBeDisabled()
+    expect(boton).toHaveAttribute('aria-busy', 'true')
+    resolver({ exito: false, mensaje: 'x' })
+  })
+
   it('si el login falla no navega y muestra el error', async () => {
     login.mockResolvedValue({ exito: false, mensaje: 'Credenciales inválidas' })
     renderLogin('/login?redirect=%2Fcarrito')

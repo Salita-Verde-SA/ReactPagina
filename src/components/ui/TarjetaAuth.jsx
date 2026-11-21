@@ -1,0 +1,19 @@
+/**
+ * Panel de autenticación (dentro de `MarcoAutenticacion`): `h1`, subtítulo, contenido y pie con enlaces.
+ * 440 px de ancho; `ancha` lo lleva a 560 px (registro de administrador por pasos). En < 768 px es
+ * transparente sobre el resplandor, como el contenido del inicio.
+ */
+function TarjetaAuth({ titulo, subtitulo, ancha = false, pie, children, className = '' }) {
+  return (
+    <section className={`ui-auth ${ancha ? 'ui-auth--ancha' : ''} ${className}`.trim()}>
+      <header className="ui-auth__cabecera">
+        <h1>{titulo}</h1>
+        {subtitulo && <p>{subtitulo}</p>}
+      </header>
+      {children}
+      {pie && <p className="ui-auth__pie">{pie}</p>}
+    </section>
+  )
+}
+
+export default TarjetaAuth
