@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLocalidad } from '../context/LocalidadContext';
 import { useRailDerecho } from '../context/RailDerechoContext';
@@ -12,13 +12,20 @@ import EventoCard from '../components/EventoCard';
 import EstadoConsulta from '../components/EstadoConsulta';
 import SelectorLocalidad from '../components/shell/SelectorLocalidad';
 import Boton from '../components/ui/Boton';
+import BarraFiltrosMovil from '../components/ui/BarraFiltrosMovil';
+import Carrusel from '../components/ui/Carrusel';
+import HojaFiltros, { TODAS_LAS_LOCALIDADES } from '../components/ui/HojaFiltros';
 import Chip from '../components/ui/Chip';
 import IconTile from '../components/ui/IconTile';
 import Icono from '../components/ui/Icono';
 import SeccionCabecera from '../components/ui/SeccionCabecera';
 import { lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos';
+import { nombreRangoActivo, rangoFinde, rangoHoy } from '../utils/fechasFiltro';
+import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda';
 import { formatearFechaEvento, urlImagen } from '../utils/imagenes';
 import '../css/paginas/inicio.css';
+
+const CLAVES_FILTRO = ['tipoLugar', 'genero', 'desde', 'hasta', 'precioMax', 'localidad'];
 
 const MENSAJE_SIN_RESULTADOS = 'No hay eventos para los filtros seleccionados.';
 const MENSAJE_SIN_EVENTOS = 'Todavía no hay eventos próximos.';
@@ -54,43 +61,65 @@ function IniciarPrincipal() {
     const anchoRail = useAnchoMinimo(1024);
     const enRail = Boolean(rail) && anchoRail;
 
-    // --- FILTROS: tipo de lugar ('todos' o id de lugaresData) y género/subtipo ('todos' o id) ---
-    const [selectedLugar, setSelectedLugar] = useState('todos');
-    const [selectedSubtipo, setSelectedSubtipo] = useState('todos');
+    // --- FILTROS: viven en la URL (se conservan al recargar o compartir) ---
+    const [params, setParams] = useSearchParams();
     const [eligiendoLocalidad, setEligiendoLocalidad] = useState(false);
+    const [hojaAbierta, setHojaAbierta] = useState(false);
+
+    const filtrosUrl = useMemo(() => {
+        const f = filtrosDesdeParams(params);
+        return Object.fromEntries(CLAVES_FILTRO.filter((k) => f[k] !== undefined).map((k) => [k, f[k]]));
+    }, [params]);
+    const actualizar = useCallback(
+        (cambios) => setParams(paramsDesdeFiltros({ ...filtrosUrl, ...cambios }), { replace: true }),
+        [filtrosUrl, setParams]
+    );
+
+    // Tipo de lugar ('todos' o id de lugaresData) y género/subtipo ('todos' o id)
+    const selectedLugar = lugaresData.find((l) => l.tipoLugar === filtrosUrl.tipoLugar)?.id ?? 'todos';
+    const selectedSubtipo = filtrosUrl.genero ?? 'todos';
 
     const handleLugarSelect = (lugarId) => {
         // Tocar el tipo activo lo deselecciona (vuelve a "Todo")
-        setSelectedLugar(selectedLugar === lugarId ? 'todos' : lugarId);
-        setSelectedSubtipo('todos');
+        actualizar({ tipoLugar: selectedLugar === lugarId ? undefined : tipoLugarDeId(lugarId), genero: undefined });
     };
     const handleSubtipoSelect = (subtipoId) => {
-        setSelectedSubtipo(selectedSubtipo === subtipoId ? 'todos' : subtipoId);
+        actualizar({ genero: selectedSubtipo === subtipoId ? undefined : subtipoId });
     };
+    const alternarRango = (nombre) => {
+        if (rangoActivo === nombre) actualizar({ desde: undefined, hasta: undefined });
+        else actualizar(nombre === 'hoy' ? rangoHoy() : rangoFinde());
+    };
+    const rangoActivo = nombreRangoActivo(filtrosUrl);
     useChatbotScript();
 
     const generos = selectedLugar === 'todos' ? [] : subtiposPorLugar[selectedLugar] ?? [];
 
     // --- CONSULTAS AL SERVIDOR (D11) ---
-    // Los filtros de la barra (tipo de lugar y género/subtipo) se envían al servidor.
+    // Los filtros (tipo de lugar, género, fechas, precio y localidad) se envían al servidor.
     const filtrosServidor = useMemo(() => {
         const filtros = {};
-        const tipoLugar = tipoLugarDeId(selectedLugar);
-        if (tipoLugar) filtros.tipoLugar = tipoLugar;
-        if (selectedSubtipo !== 'todos') filtros.genero = selectedSubtipo;
+        if (filtrosUrl.tipoLugar) filtros.tipoLugar = filtrosUrl.tipoLugar;
+        if (filtrosUrl.genero) filtros.genero = filtrosUrl.genero;
+        if (filtrosUrl.desde) filtros.desde = filtrosUrl.desde;
+        if (filtrosUrl.hasta) filtros.hasta = filtrosUrl.hasta;
+        if (filtrosUrl.precioMax) filtros.precioMax = filtrosUrl.precioMax;
         return filtros;
-    }, [selectedLugar, selectedSubtipo]);
-    const hayFiltros = Object.keys(filtrosServidor).length > 0;
+    }, [filtrosUrl]);
+    const localidadElegida = filtrosUrl.localidad && filtrosUrl.localidad !== TODAS_LAS_LOCALIDADES ? filtrosUrl.localidad : undefined;
+    const conLocalidad = localidadElegida ? { localidad: localidadElegida } : {};
+    const hayFiltros = Object.keys(filtrosServidor).length > 0 || Boolean(filtrosUrl.localidad);
     const mensajeVacio = hayFiltros ? MENSAJE_SIN_RESULTADOS : MENSAJE_SIN_EVENTOS;
 
-    // Destacados: lo más próximo, sin filtro de localidad.
-    const destacados = useEventos({ ...filtrosServidor, orden: 'fecha', size: 10 });
-    // Recomendados: próximos de la localidad actual.
+    // Destacados: lo más próximo, sin filtro de localidad (salvo que se elija una).
+    const destacados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'fecha', size: 10 });
+    // Recomendados: próximos de la localidad actual (o la elegida; "Todas" no restringe).
     // PLACEHOLDER (Fase 7): hasta tener el motor de recomendaciones por gustos/historial,
-    // "Recomendados" son simplemente los próximos eventos de la localidad actual.
-    const recomendados = useEventos({ ...filtrosServidor, localidad: localidadActual.id, orden: 'fecha', size: 10 });
+    // "Recomendados" son simplemente los próximos eventos de la localidad.
+    const localidadRecomendados = filtrosUrl.localidad === TODAS_LAS_LOCALIDADES ? {} : { localidad: localidadElegida ?? localidadActual.id };
+    const recomendados = useEventos({ ...filtrosServidor, ...localidadRecomendados, orden: 'fecha', size: 10 });
     // Más likeados.
-    const likeados = useEventos({ ...filtrosServidor, orden: 'likes', size: 8 });
+    const likeados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'likes', size: 8 });
 
     const itemsDe = (consulta) => consulta.datos?.contenido ?? [];
     const propsEstado = (consulta) => ({
@@ -101,10 +130,8 @@ function IniciarPrincipal() {
         onReintentar: consulta.reintentar,
     });
 
-    const limpiarFiltros = () => {
-        setSelectedLugar('todos');
-        setSelectedSubtipo('todos');
-    };
+    const limpiarTipo = () => actualizar({ tipoLugar: undefined, genero: undefined });
+    const limpiarFiltros = () => setParams(new URLSearchParams(), { replace: true });
 
     // La fecha se calcula en cada render para reflejar el día real.
     const hoy = new Date();
@@ -115,8 +142,14 @@ function IniciarPrincipal() {
     const filtros = (
         <>
             {enRail && <h2 className="ui-rail__titulo">Filtros</h2>}
+            {enRail && (
+                <div className="ui-rail__rapidos" role="group" aria-label="Fecha">
+                    <Chip etiqueta="Hoy" activo={rangoActivo === 'hoy'} onClick={() => alternarRango('hoy')} />
+                    <Chip etiqueta="Este finde" activo={rangoActivo === 'finde'} onClick={() => alternarRango('finde')} />
+                </div>
+            )}
             <div className="ui-filtros__tipos" role="group" aria-label="Filtrar por tipo de lugar">
-                <IconTile icono="todo" etiqueta="Todo" activo={selectedLugar === 'todos'} onClick={limpiarFiltros} />
+                <IconTile icono="todo" etiqueta="Todo" activo={selectedLugar === 'todos'} onClick={limpiarTipo} />
                 {lugaresData.map((item) => (
                     <IconTile
                         key={item.id}
@@ -144,7 +177,31 @@ function IniciarPrincipal() {
 
     return (
         <>
-            {enRail ? createPortal(filtros, rail) : <div className="ui-filtros">{filtros}</div>}
+            {enRail ? (
+                createPortal(filtros, rail)
+            ) : !anchoRail ? (
+                <>
+                    <BarraFiltrosMovil
+                        filtros={filtrosUrl}
+                        abierta={hojaAbierta}
+                        onAbrir={() => setHojaAbierta(true)}
+                        onCambiar={actualizar}
+                        rangoActivo={rangoActivo}
+                        onRango={alternarRango}
+                        selectedLugar={selectedLugar}
+                        onLugar={handleLugarSelect}
+                    />
+                    <HojaFiltros
+                        abierta={hojaAbierta}
+                        inicial={filtrosUrl}
+                        localidades={localidades}
+                        onAplicar={(f) => setParams(paramsDesdeFiltros(f), { replace: true })}
+                        onCerrar={() => setHojaAbierta(false)}
+                    />
+                </>
+            ) : (
+                <div className="ui-filtros">{filtros}</div>
+            )}
 
             <section className="ui-banner" aria-label="Esta noche">
                 <img src="/img/img-eventos/fiesta.jpg" alt="" />
@@ -196,28 +253,20 @@ function IniciarPrincipal() {
                 )}
             </section>
 
-            <section className="ui-seccion">
-                <SeccionCabecera titulo="Recomendados" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`} />
+            <Carrusel titulo="Recomendados" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
                 <EstadoConsulta {...propsEstado(recomendados)} />
-                {itemsDe(recomendados).length > 0 && (
-                    <div className="ui-carrusel">
-                        {itemsDe(recomendados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} variante="horizontal" />
-                        ))}
-                    </div>
-                )}
-            </section>
+                {itemsDe(recomendados).map((evento) => (
+                    <EventoCard key={evento.id} evento={evento} variante="horizontal" />
+                ))}
+            </Carrusel>
 
             {/* Sin datos de asistencia hasta la Fase 6: solo estado vacío honesto */}
             {autenticado && (
-                <section className="ui-seccion">
-                    <SeccionCabecera titulo="Algunos de tus amigos irán" />
-                    <div className="ui-carrusel">
-                        <p className="estado-consulta">
-                            Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
-                        </p>
-                    </div>
-                </section>
+                <Carrusel titulo="Algunos de tus amigos irán">
+                    <p className="estado-consulta">
+                        Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
+                    </p>
+                </Carrusel>
             )}
 
             <section className="ui-seccion">
@@ -233,22 +282,19 @@ function IniciarPrincipal() {
             </section>
 
             {lugares.length > 0 && (
-                <section className="ui-seccion">
-                    <SeccionCabecera titulo="Lugares populares" />
-                    <div className="ui-carrusel ui-lugares">
-                        {lugares.map((lugar) => {
-                            const logo = urlImagen(lugar.logo);
-                            const tipo = lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label;
-                            return (
-                                <Link key={lugar.id} to={`/lugar/${lugar.id}`} className="ui-lugar">
-                                    <span className="ui-lugar__foto">{logo && <img src={logo} alt="" />}</span>
-                                    <h3>{lugar.nombre}</h3>
-                                    {tipo && <p>{tipo}</p>}
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </section>
+                <Carrusel titulo="Lugares populares" className="ui-lugares">
+                    {lugares.map((lugar) => {
+                        const logo = urlImagen(lugar.logo);
+                        const tipo = lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label;
+                        return (
+                            <Link key={lugar.id} to={`/lugar/${lugar.id}`} className="ui-lugar">
+                                <span className="ui-lugar__foto">{logo && <img src={logo} alt="" />}</span>
+                                <h3>{lugar.nombre}</h3>
+                                {tipo && <p>{tipo}</p>}
+                            </Link>
+                        );
+                    })}
+                </Carrusel>
             )}
         </>
     );

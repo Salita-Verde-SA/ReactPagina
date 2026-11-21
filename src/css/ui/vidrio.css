@@ -27,9 +27,9 @@
 /* Fallback sin backdrop-filter o con transparencia reducida: fondo sólido legible. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ui-vidrio { background: var(--vidrio-solido); }
-  .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-solido); }
+  .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-foto-solido); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .ui-vidrio { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ui-vidrio-foto, .ui-chip-fecha { background: var(--vidrio-foto-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

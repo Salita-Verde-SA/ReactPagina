@@ -26,16 +26,18 @@
 .ui-filtros__tipos { padding: 4px 8px 16px 0; }
 .ui-filtros__generos { padding: 0 8px 16px 4px; gap: 10px; }
 
-/* ---------- Carril derecho de filtros (>= 1280 px): tiles en 2 columnas y géneros debajo ---------- */
+/* ---------- Carril lateral de filtros (>= 1024 px): tiles en 2 columnas, etiquetas siempre completas ---------- */
 .ui-rail__titulo { margin: 0 0 14px; padding: 0 4px; font-size: 16px; font-weight: var(--peso-titulo); }
 .ui-rail .ui-filtros__tipos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 6px;
+  gap: 12px 6px;
   overflow: visible;
   padding: 4px 4px 12px;
 }
-.ui-rail .ui-tile { width: auto; }
+.ui-rail .ui-tile { width: 100%; gap: 6px; font-size: 12px; line-height: 1.2; align-content: start; }
+.ui-rail .ui-tile__icono { width: 48px; height: 48px; }
+.ui-rail .ui-tile__etiqueta { display: block; min-height: 2.4em; padding: 0 2px; }
 .ui-rail .ui-filtros__generos {
   flex-wrap: wrap;
   overflow: visible;
@@ -157,4 +159,23 @@
   .ui-filtros { padding-left: 24px; padding-right: 16px; }
   .ui-banner { margin: 8px 24px 0; }
   .ui-lugar { width: 160px; }
+}
+
+/* Tarjetas horizontales en móvil (< 768 px): vidrio liviano sobre el resplandor; sólido si no hay backdrop-filter */
+@media (max-width: 767px) {
+  .ui-carrusel .ui-evento--horizontal,
+  .ui-carrusel .ui-evento--horizontal:hover {
+    background: var(--vidrio-tarjeta);
+    -webkit-backdrop-filter: var(--blur-tarjeta);
+    backdrop-filter: var(--blur-tarjeta);
+    border: 1px solid var(--borde-tarjeta);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-carrusel .ui-evento--horizontal,
+  .ui-carrusel .ui-evento--horizontal:hover { background: var(--elevado); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-carrusel .ui-evento--horizontal,
+  .ui-carrusel .ui-evento--horizontal:hover { background: var(--elevado); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

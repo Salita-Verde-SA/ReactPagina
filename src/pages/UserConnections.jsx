@@ -138,7 +138,7 @@ function UserConnections() {
             style={{ 
               background: 'none', 
               border: 'none', 
-              color: 'var(--color-letra)', 
+              color: 'var(--tinta)', 
               cursor: 'pointer',
               fontSize: '1rem',
               display: 'flex',

@@ -33,6 +33,7 @@ export const ICONOS = {
   alerta: [t('path', { d: 'M12 4 2.5 20h19z' }), t('path', { d: 'M12 10v4.5M12 17.5v.01' })],
   info: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'M12 11v6M12 7.5v.01' })],
   error: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'm9 9 6 6M15 9l-6 6' })],
+  filtros: [t('path', { d: 'M4 7h9M17 7h3M4 17h3M11 17h9' }), t('circle', { cx: 15, cy: 7, r: 2 }), t('circle', { cx: 9, cy: 17, r: 2 })],
   todo: [
     t('rect', { x: 4, y: 4, width: 7, height: 7, rx: 2 }),
     t('rect', { x: 13, y: 4, width: 7, height: 7, rx: 2 }),
@@ -52,6 +53,31 @@ export const ICONOS = {
   RESTAURANTE: [t('path', { d: 'M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-3 5-3 8h3' })],
   MUSEO: [t('path', { d: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18' })],
   CINE: [t('rect', { x: 3, y: 6, width: 18, height: 13, rx: 2 }), t('path', { d: 'm3 10 18-4M8 8v-2M13 7V5' })],
+  CENTRO_CULTURAL: [
+    t('path', { d: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.5-1.2.3-2.3 1.7-2.3H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z' }),
+    t('circle', { cx: 7.5, cy: 11, r: 1 }),
+    t('circle', { cx: 10, cy: 7.5, r: 1 }),
+    t('circle', { cx: 14.5, cy: 7.5, r: 1 }),
+  ],
+  FERIA: [
+    t('path', { d: 'M3 9l1.5-5h15L21 9' }),
+    t('path', { d: 'M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0' }),
+    t('path', { d: 'M5 12v8h14v-8M10 20v-5h4v5' }),
+  ],
+  CINE_AIRE_LIBRE: [
+    t('rect', { x: 3, y: 4, width: 18, height: 11, rx: 2 }),
+    t('path', { d: 'M12 15v5M8 20h8' }),
+    t('path', { d: 'M14.5 8.5a3 3 0 1 1-3.5-3 2.4 2.4 0 0 0 3.5 3z' }),
+  ],
+  CASINO: [
+    t('rect', { x: 4, y: 4, width: 16, height: 16, rx: 3 }),
+    t('circle', { cx: 8.5, cy: 8.5, r: 0.9 }),
+    t('circle', { cx: 15.5, cy: 8.5, r: 0.9 }),
+    t('circle', { cx: 12, cy: 12, r: 0.9 }),
+    t('circle', { cx: 8.5, cy: 15.5, r: 0.9 }),
+    t('circle', { cx: 15.5, cy: 15.5, r: 0.9 }),
+  ],
+  BODEGA: [t('path', { d: 'M10 3h4v4c0 1 2 2 2 4v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9c0-2 2-3 2-4z' }), t('path', { d: 'M8 14h8' })],
   DEGUSTACION: [t('path', { d: 'M7 3h10c0 5-1.5 8-5 8S7 8 7 3zM12 11v9M8 20h8' })],
 }
 

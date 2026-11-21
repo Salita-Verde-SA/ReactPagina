@@ -7,6 +7,7 @@ import IconTile from './IconTile'
 import Chip from './Chip'
 import Boton from './Boton'
 import BotonCircular from './BotonCircular'
+import { TIPOS_LUGAR } from '../../utils/catalogos'
 
 describe('Icono', () => {
   it('es decorativo: aria-hidden y hereda el color', () => {
@@ -24,6 +25,20 @@ describe('Icono', () => {
     const { container: a } = render(<Icono nombre="BOLICHE" />)
     const { container: b } = render(<Icono nombre="pin" />)
     expect(a.innerHTML).not.toBe(b.innerHTML)
+  })
+})
+
+describe('Icono: un dibujo propio por cada tipo de lugar', () => {
+  const html = (nombre) => render(<Icono nombre={nombre} />).container.innerHTML
+
+  it('ningún TipoLugar usa el pin genérico', () => {
+    const pin = html('pin')
+    for (const tipo of TIPOS_LUGAR) expect(html(tipo), tipo).not.toBe(pin)
+  })
+
+  it('todos los TipoLugar tienen dibujos distintos entre sí', () => {
+    const dibujos = TIPOS_LUGAR.map(html)
+    expect(new Set(dibujos).size).toBe(TIPOS_LUGAR.length)
   })
 })
 

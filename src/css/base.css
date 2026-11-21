@@ -4,8 +4,6 @@
 body {
   margin: 0;
   background-color: var(--marco);
-  background-image: var(--halo-marco);
-  background-attachment: fixed;
   color: var(--tinta);
   font: 500 15px/1.45 var(--fuente-texto);
   -webkit-font-smoothing: antialiased;
@@ -50,4 +48,14 @@ img { max-width: 100%; }
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Resplandor de fondo: capa fija detrás del contenido (no se desplaza; iOS ignora background-attachment: fixed) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--halo-marco);
+  pointer-events: none;
 }

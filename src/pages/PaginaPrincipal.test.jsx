@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/eventosService', () => ({ buscarEventos: vi.fn() }))
@@ -30,6 +30,7 @@ import { buscarEventos } from '../services/eventosService'
 import { listarLugares } from '../services/lugaresService'
 import PaginaPrincipal from './PaginaPrincipal'
 import { RailDerechoProvider } from '../context/RailDerechoContext'
+import { rangoHoy } from '../utils/fechasFiltro'
 
 const pagina = (items) => ({ contenido: items, pagina: 0, tamanio: 10, totalElementos: items.length, totalPaginas: 1 })
 const evento = (id, titulo, extra = {}) => ({ id, titulo, fechaEvento: '2026-12-05T22:00:00', imagenPortada: '', likes: 3, lugarNombre: 'Sala Uno', ...extra })
@@ -329,12 +330,136 @@ describe('PaginaPrincipal: carril izquierdo de filtros (>= 1024 px)', () => {
     rail.remove()
   })
 
-  it('por debajo de 1024 px los filtros siguen en la barra horizontal superior', async () => {
+  it('por debajo de 1024 px los filtros son la fila de chips bajo el header', async () => {
     respuestaPorOrden()
     const { rail, container } = renderConRail(900)
     await screen.findByText(/Destacado Uno/)
-    expect(container.querySelector('.ui-filtros')).not.toBeNull()
+    expect(container.querySelector('.ui-filtros-chips')).not.toBeNull()
+    expect(container.querySelector('.ui-filtros')).toBeNull()
     expect(within(rail).queryByRole('group')).toBeNull()
+    rail.remove()
+  })
+})
+
+describe('PaginaPrincipal: barra de chips y hoja de filtros (< 1024 px)', () => {
+  const anchoOriginal = window.innerWidth
+  afterEach(() => {
+    window.innerWidth = anchoOriginal
+    window.scrollY = 0
+    document.body.style.overflow = ''
+  })
+
+  function Ubicacion() {
+    const { pathname, search } = useLocation()
+    return <output data-testid="ubicacion">{pathname + search}</output>
+  }
+
+  function renderMovil(ruta = '/') {
+    window.innerWidth = 390
+    return render(
+      <MemoryRouter initialEntries={[ruta]}>
+        <PaginaPrincipal />
+        <Ubicacion />
+      </MemoryRouter>
+    )
+  }
+
+  const fila = () => document.querySelector('.ui-filtros-chips')
+  const url = () => screen.getByTestId('ubicacion').textContent
+
+  it('muestra una sola fila de chips: Filtros, Hoy, Este finde y las categorías', async () => {
+    respuestaPorOrden()
+    renderMovil()
+    await screen.findByText(/Destacado Uno/)
+    expect(fila()).not.toBeNull()
+    expect(document.querySelector('.ui-filtros')).toBeNull()
+    const botonFiltros = within(fila()).getByRole('button', { name: /^Filtros/ })
+    expect(botonFiltros).toHaveAttribute('aria-expanded', 'false')
+    expect(within(fila()).getByRole('button', { name: 'Hoy' })).toBeInTheDocument()
+    expect(within(fila()).getByRole('button', { name: 'Este finde' })).toBeInTheDocument()
+    const categorias = within(fila()).getByRole('group', { name: 'Filtrar por tipo de lugar' })
+    expect(within(categorias).getByRole('button', { name: 'Bares' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('elegir una categoría la guarda en la URL y filtra las consultas; tocarla de nuevo la quita', async () => {
+    respuestaPorOrden()
+    renderMovil()
+    await screen.findByText(/Destacado Uno/)
+    buscarEventos.mockClear()
+    await userEvent.click(within(fila()).getByRole('button', { name: 'Bares' }))
+    expect(url()).toBe('/?tipoLugar=BAR')
+    expect(within(fila()).getByRole('button', { name: 'Bares' })).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(ultimasLlamadas().every((f) => f.tipoLugar === 'BAR')).toBe(true))
+    await userEvent.click(within(fila()).getByRole('button', { name: 'Bares' }))
+    expect(url()).toBe('/')
+  })
+
+  it('"Hoy" aplica el rango de hoy en la URL y en las consultas, y suma 1 al contador del botón Filtros', async () => {
+    respuestaPorOrden()
+    renderMovil()
+    await screen.findByText(/Destacado Uno/)
+    buscarEventos.mockClear()
+    await userEvent.click(within(fila()).getByRole('button', { name: 'Hoy' }))
+    const { desde, hasta } = rangoHoy()
+    expect(url()).toBe(`/?desde=${desde}&hasta=${hasta}`)
+    expect(within(fila()).getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(fila()).getByRole('button', { name: /^Filtros/ })).toHaveTextContent('1')
+    await waitFor(() => expect(ultimasLlamadas().every((f) => f.desde === desde && f.hasta === hasta)).toBe(true))
+  })
+
+  it('al recargar con filtros en la URL se restauran (chips, consultas y contador)', async () => {
+    respuestaPorOrden()
+    renderMovil('/?tipoLugar=BOLICHE&genero=techno&precioMax=3000')
+    await waitFor(() => expect(ultimasLlamadas().length).toBeGreaterThan(0))
+    expect(within(fila()).getByRole('button', { name: 'Boliches' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(fila()).getByRole('button', { name: /^Filtros/ })).toHaveTextContent('3')
+    expect(ultimasLlamadas()).toContainEqual({ tipoLugar: 'BOLICHE', genero: 'techno', precioMax: '3000', orden: 'fecha', size: 10 })
+  })
+
+  it('"Filtros" abre la hoja, aplicar actualiza la URL y el foco vuelve al botón', async () => {
+    respuestaPorOrden()
+    renderMovil()
+    await screen.findByText(/Destacado Uno/)
+    const boton = within(fila()).getByRole('button', { name: /^Filtros/ })
+    await userEvent.click(boton)
+    expect(boton).toHaveAttribute('aria-expanded', 'true')
+    const hoja = screen.getByRole('dialog', { name: 'Filtros' })
+    await userEvent.click(within(hoja).getByRole('button', { name: 'Festivales' }))
+    await userEvent.click(within(hoja).getByRole('button', { name: /^Ver / }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(url()).toBe('/?tipoLugar=FESTIVAL')
+    expect(boton).toHaveFocus()
+    expect(boton).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('la fila se oculta al bajar el scroll y reaparece al subir', async () => {
+    respuestaPorOrden()
+    renderMovil()
+    await screen.findByText(/Destacado Uno/)
+    expect(fila()).not.toHaveClass('ui-filtros-chips--oculta')
+    window.scrollY = 200
+    fireEvent.scroll(window)
+    await waitFor(() => expect(fila()).toHaveClass('ui-filtros-chips--oculta'))
+    window.scrollY = 120
+    fireEvent.scroll(window)
+    await waitFor(() => expect(fila()).not.toHaveClass('ui-filtros-chips--oculta'))
+  })
+
+  it('en el carril (>= 1024 px) hay accesos "Hoy" y "Este finde" arriba', async () => {
+    window.innerWidth = 1400
+    respuestaPorOrden()
+    const rail = document.createElement('div')
+    document.body.appendChild(rail)
+    render(
+      <MemoryRouter>
+        <RailDerechoProvider elemento={rail}>
+          <PaginaPrincipal />
+        </RailDerechoProvider>
+      </MemoryRouter>
+    )
+    await screen.findByText(/Destacado Uno/)
+    expect(within(rail).getByRole('button', { name: 'Hoy' })).toBeInTheDocument()
+    expect(within(rail).getByRole('button', { name: 'Este finde' })).toBeInTheDocument()
     rail.remove()
   })
 })

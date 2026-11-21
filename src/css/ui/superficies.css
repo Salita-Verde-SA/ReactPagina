@@ -118,3 +118,14 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Flechas del carrusel: solo escritorio con puntero fino; en táctil se desliza con el dedo */
+.ui-seccion-cabecera__acciones { display: flex; align-items: center; gap: 12px; }
+.ui-carrusel-flechas { display: none; gap: 8px; }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .ui-carrusel-flechas { display: flex; }
+}
+.ui-circular--atras .ui-icono { transform: rotate(180deg); }
+.ui-circular[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; box-shadow: var(--filo); }
+.ui-carrusel { scroll-behavior: smooth; overscroll-behavior-x: contain; }
+.ui-carrusel > .estado-consulta { flex: 1; }

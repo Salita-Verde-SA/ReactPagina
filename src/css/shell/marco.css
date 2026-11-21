@@ -86,17 +86,40 @@
     max-height: calc(100vh - var(--alto-header) - 8px);
     overflow-y: auto;
     padding: 18px 12px;
+    /* rueda independiente del documento, sin barra nativa y con desvanecidos suaves arriba y abajo */
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--marco) 14px, var(--marco) calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, var(--marco) 14px, var(--marco) calc(100% - 28px), transparent 100%);
   }
+  .ui-rail:not(:empty)::-webkit-scrollbar { display: none; }
   .ui-marco { grid-template-columns: minmax(0, 1fr); }
-  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: 248px minmax(0, 1fr); }
+  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: 256px minmax(0, 1fr); }
   /* con carril el contenido queda más angosto: 4 columnas de bloques */
   .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* >= 1280 px: "Tus planes" pasa a la columna derecha */
 @media (min-width: 1280px) {
   .ui-marco { grid-template-columns: minmax(0, 1fr) var(--ancho-lateral); }
-  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: 248px minmax(0, 1fr) var(--ancho-lateral); }
+  .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: 256px minmax(0, 1fr) var(--ancho-lateral); }
 }
 @media (min-width: 1536px) {
   .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/*
+ * < 1024 px (móvil y tablet): sin panel. El contenido va directo sobre el fondo con su resplandor, sin
+ * losa #121212, sin esquinas redondeadas y sin márgenes laterales; el relleno lo ponen las páginas (16 px).
+ */
+@media (max-width: 1023px) {
+  .ui-marco,
+  .ui-marco-auth { padding: 0; gap: 0; }
+  .ui-marco .ui-principal,
+  .ui-marco-auth .ui-marco-auth__panel {
+    background: transparent;
+    background-image: none;
+    border-radius: 0;
+    overflow: visible;
+  }
 }

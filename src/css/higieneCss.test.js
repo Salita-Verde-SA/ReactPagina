@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url'
 import { join, relative, sep } from 'node:path'
 import { coloresLiterales, tieneRoot, tieneOutlineNulo, tieneSelectorClaro } from '../utils/higieneCss'
 
-// Crece grupo a grupo; al final pasa a todos los .css de src/ (tarea 11.1).
+// Todos los .css de src/css (la migración terminó: ya no hay hojas fuera de esta lista).
 const ARCHIVOS_MIGRADOS = ['tokens.css', 'base.css', 'ui/*', 'shell/*', 'paginas/*']
 // Archivos donde está permitido lo que la regla prohíbe en el resto.
 const EXENTO_COLOR = ['tokens.css']
 const EXENTO_ROOT = ['tokens.css']
 const EXENTO_OUTLINE = ['base.css']
 const EXENTO_CLARO = ['tokens.css']
-const REGLA_CLARO_ACTIVA = false // se activa en el grupo "Modo claro" (10.3)
+const REGLA_CLARO_ACTIVA = true
 
 const raiz = fileURLToPath(new URL('.', import.meta.url))
 
@@ -64,5 +64,12 @@ describe('higiene del CSS migrado', () => {
   it.each(migrados)('%s: sin selectores .claro fuera de tokens.css', (archivo, ruta) => {
     if (!REGLA_CLARO_ACTIVA || EXENTO_CLARO.includes(archivo)) return
     expect(tieneSelectorClaro(readFileSync(ruta, 'utf8'))).toBe(false)
+  })
+})
+
+describe('cobertura de la lista migrada', () => {
+  it('no queda ninguna hoja CSS fuera de ARCHIVOS_MIGRADOS', () => {
+    const todos = listar(raiz).map(rel)
+    expect(todos.filter((a) => !ARCHIVOS_MIGRADOS.some((p) => coincide(a, p)))).toEqual([])
   })
 })
