@@ -135,3 +135,11 @@
 .ui-circular[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; box-shadow: var(--filo); }
 .ui-carrusel { scroll-behavior: smooth; overscroll-behavior-x: contain; }
 .ui-carrusel > .estado-consulta { flex: 1; }
+
+/* Móvil: títulos y subtítulos de sección más compactos (mínimo 12 px) */
+@media (max-width: 767px) {
+  .ui-seccion-cabecera { gap: 8px; margin-bottom: 10px; }
+  .ui-seccion-cabecera h2 { font-size: 18px; }
+  .ui-seccion-cabecera__sub { margin-top: 1px; font-size: 12px; line-height: 1.35; }
+  .ui-seccion-cabecera a { font-size: 13px; }
+}
