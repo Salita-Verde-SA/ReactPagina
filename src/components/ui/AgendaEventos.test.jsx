@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import AgendaEventos from './AgendaEventos'
+
+const evento = (id, titulo, extra = {}) => ({
+  id,
+  titulo,
+  fechaEvento: '2026-11-28T22:00:00',
+  horaEvento: '22:00',
+  precioMinimo: 6000,
+  lugarNombre: 'Nikki Club',
+  ...extra,
+})
+
+const montar = (eventos, props) => render(<MemoryRouter><AgendaEventos eventos={eventos} {...props} /></MemoryRouter>)
+
+describe('AgendaEventos', () => {
+  it('es una lista de enlaces a cada evento con título, hora y precio', () => {
+    montar([evento('e1', 'Techno Underground'), evento('e2', 'Fiesta Bresh', { precioMinimo: 0, horaEvento: '23:30' })])
+    const lista = screen.getByRole('list')
+    const items = within(lista).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    const enlace = within(items[0]).getByRole('link', { name: /Techno Underground/ })
+    expect(enlace).toHaveAttribute('href', '/evento/e1')
+    expect(within(items[0]).getByText('22:00 h')).toBeInTheDocument()
+    expect(within(items[0]).getByText(/6\.000/)).toBeInTheDocument()
+    expect(within(items[1]).getByText('Gratis')).toBeInTheDocument()
+    expect(within(items[1]).getByText('23:30 h')).toBeInTheDocument()
+  })
+
+  it('el nombre del enlace incluye la fecha y el título', () => {
+    montar([evento('e1', 'Techno Underground')])
+    expect(screen.getByRole('link', { name: /Sáb 28\/11.*Techno Underground/ })).toBeInTheDocument()
+  })
+
+  it('omite la hora o el precio cuando faltan, sin dibujar vacíos', () => {
+    montar([evento('e1', 'Sin datos', { horaEvento: undefined, precioMinimo: undefined })])
+    const item = screen.getByRole('listitem')
+    expect(within(item).queryByText(/ h$/)).not.toBeInTheDocument()
+    expect(within(item).queryByText(/Gratis|\$/)).not.toBeInTheDocument()
+  })
+
+  it('recorta al máximo pedido (5 por defecto)', () => {
+    const muchos = Array.from({ length: 8 }, (_, i) => evento(`e${i}`, `Evento ${i}`))
+    const { unmount } = montar(muchos)
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    unmount()
+    montar(muchos, { maximo: 6 })
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+  })
+
+  it('sin eventos no dibuja la lista', () => {
+    montar([])
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
+})

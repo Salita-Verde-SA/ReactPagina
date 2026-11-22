@@ -20,3 +20,8 @@ export function precioDesde(evento) {
   if (opciones.length === 0) return null
   return Math.min(...opciones.map((o) => o.precio))
 }
+
+/** "$ 6.000" (sin decimales). */
+export function formatearPrecio(valor) {
+  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(valor)
+}

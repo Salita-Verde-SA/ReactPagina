@@ -1,5 +1,5 @@
 import { TEXTOS } from '../utils/textos';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
 import { useChatbotScript } from '../hooks/useChatbotScript';
 import { useEventos } from '../hooks/useEventos';
 import { useRecomendaciones } from '../hooks/useRecomendaciones';
+import { useSeccionesInicio } from '../hooks/useSeccionesInicio';
 import { listarLugares } from '../services/lugaresService';
 import { AsistenciaService } from '../services/asistenciaService';
 import { textoDeError } from '../utils/textos';
@@ -22,6 +23,8 @@ import Carrusel from '../components/ui/Carrusel';
 import CirculoLugar from '../components/ui/CirculoLugar';
 import HojaFiltros, { TODAS_LAS_LOCALIDADES } from '../components/ui/HojaFiltros';
 import Chip from '../components/ui/Chip';
+import Esqueleto from '../components/ui/Esqueleto';
+import SeccionInicio from '../components/ui/SeccionInicio';
 import IconTile from '../components/ui/IconTile';
 import Icono from '../components/ui/Icono';
 import SeccionCabecera from '../components/ui/SeccionCabecera';
@@ -29,6 +32,7 @@ import { lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos
 import { nombreRangoActivo, rangoFinde, rangoHoy } from '../utils/fechasFiltro';
 import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda';
 import { formatearFechaEvento } from '../utils/imagenes';
+import { resolverPresentaciones } from '../utils/seccionesInicio';
 import '../css/paginas/inicio.css';
 
 const CLAVES_FILTRO = ['tipoLugar', 'genero', 'desde', 'hasta', 'precioMax', 'localidad'];
@@ -157,6 +161,10 @@ function IniciarPrincipal() {
     const amigosIran = useAmigosIran(autenticado);
     const sinSeguidos = usuario?.cantidadSeguidos === 0;
 
+    // Secciones por categoría (una sola llamada): solo si no hay más filtros que tipo de lugar y localidad.
+    const soloTipoYLocalidad = !filtrosUrl.genero && !filtrosUrl.desde && !filtrosUrl.hasta && !filtrosUrl.precioMax;
+    const categoria = useSeccionesInicio({ tipoLugar: filtrosUrl.tipoLugar, localidad: localidadElegida, activo: soloTipoYLocalidad });
+
     const itemsDe = (consulta) => consulta.datos?.contenido ?? [];
     const propsEstado = (consulta) => ({
         cargando: consulta.cargando,
@@ -212,6 +220,99 @@ function IniciarPrincipal() {
             )}
         </>
     );
+
+    // --- Secciones de la página: fijas (Destacados, Recomendados, amigos, más likeados) e intercaladas de categoría ---
+    const nodoDestacados = (
+        <section className="ui-seccion">
+                <SeccionCabecera titulo="Destacados" subtitulo="Lo que más se está moviendo esta semana" to="/buscar" />
+                <EstadoConsulta {...propsEstado(destacados)}>
+                    {hayFiltros && (
+                        <Boton variante="secundario" onClick={limpiarFiltros}>Limpiar filtros</Boton>
+                    )}
+                </EstadoConsulta>
+                {itemsDe(destacados).length > 0 && (
+                    <div className="ui-bloques">
+                        {itemsDe(destacados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} />
+                        ))}
+                    </div>
+                )}
+            </section>
+    );
+    const nodoRecomendados = (
+            <Carrusel titulo="Recomendados" subtitulo="Tus eventos favoritos juntos para que puedas disfrutarlos" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
+                {conRecomendaciones ? (
+                    recomendacionesServidor.items.map(({ publicacion, motivos }) => (
+                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" motivos={motivos} />
+                    ))
+                ) : (
+                    <>
+                        <EstadoConsulta {...propsEstado(recomendados)} cargando={recomendados.cargando || recomendacionesServidor.cargando} />
+                        {itemsDe(recomendados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} variante="horizontal" />
+                        ))}
+                    </>
+                )}
+            </Carrusel>
+    );
+    const nodoAmigos = (
+                <Carrusel titulo="Algunos de tus amigos irán" subtitulo="Ir con amigos lo hace más inolvidable">
+                    <EstadoConsulta
+                        cargando={amigosIran.cargando}
+                        error={amigosIran.error}
+                        onReintentar={amigosIran.reintentar}
+                        textoCarga="Cargando…"
+                    />
+                    {amigosIran.items.map(({ publicacion, amigos, cantidad }) => (
+                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" amigos={amigos} cantidadAmigos={cantidad} />
+                    ))}
+                    {!amigosIran.cargando && !amigosIran.error && amigosIran.items.length === 0 && (
+                        sinSeguidos ? (
+                            <div className="estado-consulta">
+                                <p>{TEXTOS.sinAmigos.texto}</p>
+                                <Boton to="/amigos" variante="secundario">{TEXTOS.sinAmigos.accion}</Boton>
+                            </div>
+                        ) : (
+                            <p className="estado-consulta">Cuando tus amigos marquen a dónde van, lo vas a ver acá.</p>
+                        )
+                    )}
+                </Carrusel>
+    );
+    const nodoLikeados = (
+            <section className="ui-seccion">
+                <SeccionCabecera titulo="Los más likeados" subtitulo="Los eventos que más les gustan a todos" to="/buscar?orden=likes" />
+                <EstadoConsulta {...propsEstado(likeados)} />
+                {itemsDe(likeados).length > 0 && (
+                    <div className="ui-bloques">
+                        {itemsDe(likeados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} />
+                        ))}
+                    </div>
+                )}
+            </section>
+    );
+    const deCategoria = categoria.secciones.map((seccion) => ({
+        clave: seccion.id,
+        presentacion: seccion.presentacion,
+        seccion,
+    }));
+    const secuenciaBase = [
+        { clave: 'destacados', presentacion: 'BLOQUES', fija: true, nodo: nodoDestacados },
+        ...(deCategoria[0] ? [deCategoria[0]] : []),
+        { clave: 'recomendados', presentacion: 'CARRUSEL', fija: true, nodo: nodoRecomendados },
+        ...(deCategoria[1] ? [deCategoria[1]] : []),
+        ...(autenticado ? [{ clave: 'amigos', presentacion: 'CARRUSEL', fija: true, nodo: nodoAmigos }] : []),
+        ...deCategoria.slice(2),
+        { clave: 'likeados', presentacion: 'BLOQUES', fija: true, nodo: nodoLikeados },
+    ];
+    const secuencia = resolverPresentaciones(secuenciaBase).map((item) =>
+        item.seccion
+            ? { ...item, nodo: <SeccionInicio key={item.clave} seccion={item.seccion} presentacion={item.presentacion} /> }
+            : { ...item, nodo: <Fragment key={item.clave}>{item.nodo}</Fragment> }
+    );
+    if (categoria.cargando && soloTipoYLocalidad) {
+        secuencia.splice(1, 0, { clave: 'cargando-secciones', nodo: <Esqueleto key="cargando-secciones" variante="tarjeta" etiqueta="Cargando secciones…" /> });
+    }
 
     return (
         <>
@@ -280,74 +381,8 @@ function IniciarPrincipal() {
                 </div>
             </section>
 
-            <section className="ui-seccion">
-                <SeccionCabecera titulo="Destacados" subtitulo="Lo que más se está moviendo esta semana" to="/buscar" />
-                <EstadoConsulta {...propsEstado(destacados)}>
-                    {hayFiltros && (
-                        <Boton variante="secundario" onClick={limpiarFiltros}>Limpiar filtros</Boton>
-                    )}
-                </EstadoConsulta>
-                {itemsDe(destacados).length > 0 && (
-                    <div className="ui-bloques">
-                        {itemsDe(destacados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} />
-                        ))}
-                    </div>
-                )}
-            </section>
-
-            <Carrusel titulo="Recomendados" subtitulo="Tus eventos favoritos juntos para que puedas disfrutarlos" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
-                {conRecomendaciones ? (
-                    recomendacionesServidor.items.map(({ publicacion, motivos }) => (
-                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" motivos={motivos} />
-                    ))
-                ) : (
-                    <>
-                        <EstadoConsulta {...propsEstado(recomendados)} cargando={recomendados.cargando || recomendacionesServidor.cargando} />
-                        {itemsDe(recomendados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} variante="horizontal" />
-                        ))}
-                    </>
-                )}
-            </Carrusel>
-
-            {autenticado && (
-                <Carrusel titulo="Algunos de tus amigos irán" subtitulo="Ir con amigos lo hace más inolvidable">
-                    <EstadoConsulta
-                        cargando={amigosIran.cargando}
-                        error={amigosIran.error}
-                        onReintentar={amigosIran.reintentar}
-                        textoCarga="Cargando…"
-                    />
-                    {amigosIran.items.map(({ publicacion, amigos, cantidad }) => (
-                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" amigos={amigos} cantidadAmigos={cantidad} />
-                    ))}
-                    {!amigosIran.cargando && !amigosIran.error && amigosIran.items.length === 0 && (
-                        sinSeguidos ? (
-                            <div className="estado-consulta">
-                                <p>{TEXTOS.sinAmigos.texto}</p>
-                                <Boton to="/amigos" variante="secundario">{TEXTOS.sinAmigos.accion}</Boton>
-                            </div>
-                        ) : (
-                            <p className="estado-consulta">Cuando tus amigos marquen a dónde van, lo vas a ver acá.</p>
-                        )
-                    )}
-                </Carrusel>
-            )}
-
-            <section className="ui-seccion">
-                <SeccionCabecera titulo="Los más likeados" subtitulo="Los eventos que más les gustan a todos" to="/buscar?orden=likes" />
-                <EstadoConsulta {...propsEstado(likeados)} />
-                {itemsDe(likeados).length > 0 && (
-                    <div className="ui-bloques">
-                        {itemsDe(likeados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} />
-                        ))}
-                    </div>
-                )}
-            </section>
-
-            {lugares.length > 0 && (
+            {secuencia.map((item) => item.nodo)}
+            {lugares.length > 0 && !filtrosUrl.tipoLugar && (
                 <Carrusel titulo="Lugares populares" subtitulo="Los lugares que más se eligen en tu zona" className="ui-lugares">
                     {lugares.map((lugar) => (
                         <CirculoLugar
