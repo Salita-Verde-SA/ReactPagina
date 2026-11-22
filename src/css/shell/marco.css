@@ -85,6 +85,8 @@
 .ui-marco-auth__marca { justify-self: start; }
 /* Lema chiquito bajo la marca de la esquina */
 .ui-marco-auth__lema { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--tinta-suave); }
+/* En compu el lema sube al aire bajo el texto del enlace (44 px de alto para el toque, texto de 17 px centrado) */
+@media (min-width: 1024px) { .ui-marco-auth__lema { margin-top: -12px; } }
 .ui-marco-auth__panel { min-height: 0; }
 
 /* Carril izquierdo de filtros (>= 1024 px): primera columna sticky; vacío no ocupa lugar */
