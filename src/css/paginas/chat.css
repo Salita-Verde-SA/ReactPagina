@@ -25,8 +25,22 @@
 }
 .chat-pagina__lista::-webkit-scrollbar,
 .chat-hilo__mensajes::-webkit-scrollbar { display: none; }
-.chat-pagina__lista > h1 { margin: 0 8px 4px; font: var(--peso-titulo) 22px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
-.chat-pagina__lista > :not(h1) { align-self: start; }
+.chat-pagina__lista > :not(.chat-panel__cabecera) { align-self: start; }
+
+/* Cabecera del panel: título + lupa que se expande en un campo en línea (mismo radio que los controles) */
+.chat-panel__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 8px 4px; }
+.chat-panel__cabecera h1 { margin: 0; font: var(--peso-titulo) 22px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
+/* Mismo aspecto que el buscador del header: caja con relieve, campo hundido y botón cuadrado redondeado */
+.chat-panel__buscador { flex: 1; height: 44px; min-width: 0; padding: 3px; border-color: var(--borde-vidrio); background: var(--panel); }
+.chat-panel__buscador input { padding: 0 12px; font-size: 16px; }
+.chat-panel__boton { width: 34px; height: 34px; background: var(--panel); }
+.chat-panel__boton .ui-icono { width: 18px; height: 18px; }
+.chat-panel__cabecera > .chat-panel__boton { border: 1px solid var(--borde-vidrio); }
+.chat-pagina--lista-movil .chat-panel__cabecera { margin: 0 0 12px; }
+.chat-pagina--lista-movil .chat-panel__cabecera h1 { font-size: 24px; }
+.chat-resultados { display: grid; gap: 12px; }
+.chat-resultados__titulo { margin: 4px 8px 4px; color: var(--tinta-suave); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.chat-lista__fila--boton { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
 .chat-pagina__hilo { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
 .chat-pagina__hilo > .chat-hilo { flex: 1; }
 
@@ -208,3 +222,4 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
+.chat-panel__buscador input::-webkit-search-cancel-button { display: none; }

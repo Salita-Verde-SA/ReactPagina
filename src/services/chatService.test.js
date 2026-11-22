@@ -51,4 +51,10 @@ describe('chatService', () => {
     await chatService.escribiendo('c1')
     expect(api.post).toHaveBeenCalledWith('/conversaciones/c1/escribiendo')
   })
+
+  it('candidatos codifica la consulta y pasa la señal', async () => {
+    const signal = new AbortController().signal
+    await chatService.candidatos('jo sé&x', { signal })
+    expect(api.get).toHaveBeenCalledWith('/conversaciones/candidatos?q=jo%20s%C3%A9%26x&size=10', { signal })
+  })
 })

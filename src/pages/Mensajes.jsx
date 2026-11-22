@@ -5,13 +5,9 @@ import { useAnchoMinimo } from '../hooks/useAnchoMinimo'
 import { useConversaciones } from '../hooks/useConversaciones'
 import { chatService } from '../services/chatService'
 import { BREAKPOINTS } from '../utils/breakpoints'
-import { textoDeError } from '../utils/textos'
 import HiloMensajes from '../components/chat/HiloMensajes'
-import ListaConversaciones from '../components/chat/ListaConversaciones'
-import Alerta from '../components/ui/Alerta'
-import CabeceraPagina from '../components/ui/CabeceraPagina'
+import PanelConversaciones from '../components/chat/PanelConversaciones'
 import Esqueleto from '../components/ui/Esqueleto'
-import EstadoVacio from '../components/ui/EstadoVacio'
 import '../css/paginas/chat.css'
 
 /** La conversación abierta (tarjeta del otro y estado), pedida al servidor: sirve también al llegar por un enlace directo. */
@@ -36,16 +32,15 @@ function Mensajes() {
   const { conversaciones, cargando, error, reintentar } = useConversaciones(true)
   const abierta = useConversacion(id)
 
-  const lista = cargando ? (
-    <Esqueleto variante="fila" lineas={4} etiqueta="Cargando conversaciones…" />
-  ) : error ? (
-    <Alerta variante="error" accion={{ texto: 'Reintentar', onClick: reintentar }}>
-      {textoDeError(error, 'No pudimos cargar tus conversaciones.')}
-    </Alerta>
-  ) : conversaciones.length === 0 ? (
-    <EstadoVacio icono="enviar" texto="Todavía no tenés conversaciones. Escribile a un amigo desde su perfil." />
-  ) : (
-    <ListaConversaciones conversaciones={conversaciones} usuarioId={usuario?.id} activaId={id} />
+  const panel = (
+    <PanelConversaciones
+      conversaciones={conversaciones}
+      cargando={cargando}
+      error={error}
+      reintentar={reintentar}
+      usuarioId={usuario?.id}
+      activaId={id}
+    />
   )
 
   let hilo = null
@@ -76,17 +71,13 @@ function Mensajes() {
         {hilo}
       </div>
     ) : (
-      <div className="ui-pagina">
-        <CabeceraPagina titulo="Mensajes" />
-        {lista}
-      </div>
+      <div className="ui-pagina chat-pagina--lista-movil">{panel}</div>
     )
   }
   return (
     <div className="chat-pagina chat-pagina--paneles">
       <aside className="chat-pagina__lista" aria-label="Conversaciones">
-        <h1>Mensajes</h1>
-        {lista}
+        {panel}
       </aside>
       <div className="chat-pagina__hilo">{hilo}</div>
     </div>
