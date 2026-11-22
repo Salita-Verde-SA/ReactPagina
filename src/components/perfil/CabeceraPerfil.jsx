@@ -4,6 +4,7 @@ import Boton from '../ui/Boton'
 import Icono from '../ui/Icono'
 import Insignia from '../ui/Insignia'
 import BioPerfil from './BioPerfil'
+import NombreUsuario from '../ui/NombreUsuario'
 import '../../css/paginas/perfil.css'
 
 /**
@@ -11,6 +12,7 @@ import '../../css/paginas/perfil.css'
  * como enlaces y la acción principal en una ranura.
  *
  * - `onCambiarFoto`: si existe, el avatar es un botón "Cambiar foto de perfil" (perfil propio).
+ * - `verificado`: tick de cuenta verificada junto al @usuario.
  * - `bio`: presentación (texto plano, máx. 3 líneas) bajo el @usuario.
  * - `usuarioEditor`: nodo que reemplaza la línea `@usuario` (edición en el lugar).
  * - `accion`: ranura de la acción principal (`Boton` de editar perfil o `BotonSeguir`).
@@ -29,6 +31,7 @@ function CabeceraPerfil({
   onCompartir,
   onCambiarFoto,
   bio,
+  verificado = false,
 }) {
   const avatar = <Avatar src={foto} nombre={nombre} tamanio="lg" estado={estado} />
   const valor = (dato) => (estadisticas.cargando ? '…' : dato)
@@ -55,7 +58,17 @@ function CabeceraPerfil({
             </Insignia>
           )}
         </div>
-        {usuarioEditor ?? (username && <p className="perfil-cabecera__usuario">@{username}</p>)}
+        <div className="perfil-cabecera__usuario-fila">
+          {usuarioEditor ?? (
+            username && (
+              <p className="perfil-cabecera__usuario">
+                <NombreUsuario verificado={verificado} tamanio="md">
+                  @{username}
+                </NombreUsuario>
+              </p>
+            )
+          )}
+        </div>
         <BioPerfil bio={bio} />
 
         <div className="perfil-cabecera__stats">

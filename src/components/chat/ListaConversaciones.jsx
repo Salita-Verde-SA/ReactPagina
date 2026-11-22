@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Avatar from '../ui/Avatar'
+import NombreUsuario from '../ui/NombreUsuario'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
 import { fechaLista, textoContador, vistaPreviaLista } from '../../utils/chat'
 import '../../css/paginas/chat.css'
@@ -21,7 +22,9 @@ function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
             >
               <Avatar src={urlFotoUsuario(c.usuario)} nombre={nombre} estado={c.usuario.estadoActividad} />
               <span className="chat-lista__textos">
-                <span className="chat-lista__nombre">{nombre}</span>
+                <span className="chat-lista__nombre">
+                  <NombreUsuario verificado={c.usuario.verificado === true}>{nombre}</NombreUsuario>
+                </span>
                 <span className="chat-lista__previa">{vistaPreviaLista(c.ultimoMensaje, usuarioId)}</span>
               </span>
               <span className="chat-lista__meta">

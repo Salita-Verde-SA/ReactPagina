@@ -6,6 +6,7 @@ import { usePaginada } from '../hooks/usePaginada';
 import { avisarNoLeidas } from '../hooks/useNoLeidas';
 import { TEXTOS, textoDeError } from '../utils/textos';
 import { nombreVisible, urlFotoUsuario } from '../utils/usuarios';
+import NombreUsuario from '../components/ui/NombreUsuario';
 import { tiempoRelativo } from '../utils/tiempoRelativo';
 import CabeceraPagina from '../components/ui/CabeceraPagina';
 import FilaAccion from '../components/ui/FilaAccion';
@@ -71,7 +72,10 @@ function Notificaciones() {
                   <Avatar src={urlFotoUsuario(n.actor)} nombre={nombre} tamanio="md" />
                   <span className="notificacion__texto">
                     <span>
-                      <strong>{nombre}</strong> {TEXTO_POR_TIPO[n.tipo] ?? ''}
+                      <strong>
+                        <NombreUsuario verificado={n.actor.verificado === true}>{nombre}</NombreUsuario>
+                      </strong>{' '}
+                      {TEXTO_POR_TIPO[n.tipo] ?? ''}
                     </span>
                     <span className="notificacion__tiempo">
                       {tiempoRelativo(n.creada)}

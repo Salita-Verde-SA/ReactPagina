@@ -24,6 +24,9 @@
   --verde: #2ad46a;
   --spotify: #1ed760;
   --verde-tinta: #04210f;
+  /* Tick de cuenta verificada: verde de marca en oscuro; en claro el verde de texto (>= 3:1 sobre el panel) con check blanco */
+  --tick-fondo: var(--verde);
+  --tick-check: var(--verde-tinta);
   --peligro: #c62828;
   --peligro-tinta: #ffffff;
 
@@ -139,6 +142,8 @@ body.claro {
   --tinta: #121212;
   --tinta-suave: #55555f;
   --verde-texto: #0b6b32;
+  --tick-fondo: var(--verde-texto);
+  --tick-check: #ffffff;
   --peligro-texto: #b42318;
   --aviso-texto: #7a4f00;
   --info-texto: #1b4f9c;

@@ -9,6 +9,7 @@ import Avatar from '../ui/Avatar'
 import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
 import Icono from '../ui/Icono'
+import NombreUsuario from '../ui/NombreUsuario'
 import ListaConversaciones from './ListaConversaciones'
 import '../../css/paginas/chat.css'
 
@@ -112,7 +113,9 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
                       <Avatar src={urlFotoUsuario(a)} nombre={nombre} estado={a.estadoActividad} />
                       <span className="chat-lista__textos">
                         <span className="chat-lista__nombre">{nombre}</span>
-                        <span className="chat-lista__previa">@{a.username}</span>
+                        <span className="chat-lista__previa">
+                          <NombreUsuario verificado={a.verificado === true}>@{a.username}</NombreUsuario>
+                        </span>
                       </span>
                     </button>
                   </li>

@@ -5,6 +5,7 @@ import { UserService } from '../services/UserService'; // Import the new service
 
 import ProfilePicModal from '../components/ProfilePicModal.jsx';
 import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
+import NombreUsuario from '../components/ui/NombreUsuario';
 import Boton from '../components/ui/Boton';
 import BotonCircular from '../components/ui/BotonCircular';
 import Campo from '../components/ui/Campo';
@@ -213,7 +214,9 @@ function Perfil() {
     </div>
   ) : (
     <p className="perfil-usuario-editor">
-      @{displayName}
+      <NombreUsuario verificado={usuario?.verificado === true} tamanio="md">
+        @{displayName}
+      </NombreUsuario>
       <BotonCircular etiqueta="Editar nombre de usuario" icono="editar" tamanio="sm" className="ui-circular--plano" onClick={toggleEditName} />
     </p>
   );
@@ -230,6 +233,7 @@ function Perfil() {
         hrefSeguidos="/conexiones/seguidos"
         usuarioEditor={editorUsuario}
         bio={usuario?.bio}
+        verificado={usuario?.verificado === true}
         onCompartir={handleShareProfile}
         onCambiarFoto={handleOpenModal}
         accion={<Boton variante="secundario" to="/editar-perfil">Editar perfil</Boton>}

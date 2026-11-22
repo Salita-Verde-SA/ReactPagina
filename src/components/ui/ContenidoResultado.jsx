@@ -6,6 +6,7 @@ import { urlFotoUsuario } from '../../utils/usuarios'
 import { GRUPOS } from '../../utils/opcionesBusqueda'
 import Avatar from './Avatar'
 import Icono from './Icono'
+import NombreUsuario from './NombreUsuario'
 
 /**
  * Contenido de una fila de resultado universal. Cada tipo tiene su forma (avatar redondo, foto cuadrada
@@ -24,7 +25,7 @@ function ContenidoResultado({ tipo, item }) {
     )
     detalle = (
       <>
-        @{item.username}
+        <NombreUsuario verificado={item.verificado === true}>@{item.username}</NombreUsuario>
         {item.privada && (
           <span className="ui-universal__candado" aria-hidden="true">
             <Icono nombre="candado" tamanio={12} />

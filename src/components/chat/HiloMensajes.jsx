@@ -8,6 +8,7 @@ import Alerta from '../ui/Alerta'
 import Avatar from '../ui/Avatar'
 import Esqueleto from '../ui/Esqueleto'
 import Icono from '../ui/Icono'
+import NombreUsuario from '../ui/NombreUsuario'
 import { useToast } from '../feedback/Toast'
 import Compositor from './Compositor'
 import '../../css/paginas/chat.css'
@@ -129,7 +130,9 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
         )}
         <Link to={`/perfil/${conversacion.usuario.username}`} className="chat-hilo__persona">
           <Avatar src={urlFotoUsuario(conversacion.usuario)} nombre={nombre} tamanio="sm" estado={conversacion.usuario.estadoActividad} />
-          <span>{nombre}</span>
+          <NombreUsuario verificado={conversacion.usuario.verificado === true} tamanio="md">
+            {nombre}
+          </NombreUsuario>
         </Link>
         {!conVolver && (
           <button type="button" className="chat-cierre chat-cierre--der" aria-label="Cerrar conversación" onClick={() => navegar('/mensajes')}>

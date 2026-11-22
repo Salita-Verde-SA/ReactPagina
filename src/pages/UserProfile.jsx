@@ -114,6 +114,7 @@ function UserProfile() {
         nombre={nombre}
         username={perfil.username}
         bio={perfil.bio}
+        verificado={perfil.verificado === true}
         foto={foto}
         esGerente={esGerente(perfil)}
         estado={perfil.estadoActividad}

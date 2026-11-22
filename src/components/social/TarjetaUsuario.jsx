@@ -14,6 +14,7 @@ function TarjetaUsuario({ usuario, accion, to, className = '' }) {
       to={to ?? `/perfil/${usuario.username}`}
       privada={usuario.privada}
       estado={usuario.estadoActividad}
+      verificado={usuario.verificado === true}
       accion={accion}
       className={className}
     />

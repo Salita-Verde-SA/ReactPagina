@@ -5,6 +5,7 @@ import { UserService } from '../services/UserService'
 import { useConfirmar } from '../components/feedback/Confirmar'
 import ProfilePicModal from '../components/ProfilePicModal.jsx'
 import BioPerfil from '../components/perfil/BioPerfil'
+import NombreUsuario from '../components/ui/NombreUsuario'
 import Avatar from '../components/ui/Avatar'
 import CabeceraPagina from '../components/ui/CabeceraPagina'
 import Campo from '../components/ui/Campo'
@@ -134,7 +135,11 @@ function EditarPerfil() {
         <div className="editar-previa" aria-label="Vista previa del perfil">
           <p className="editar-previa__titulo">Así se verá en tu perfil</p>
           <strong>{nombreCompleto}</strong>
-          {usuario?.username && <span className="editar-previa__usuario">@{usuario.username}</span>}
+          {usuario?.username && (
+            <span className="editar-previa__usuario">
+              <NombreUsuario verificado={usuario.verificado === true}>@{usuario.username}</NombreUsuario>
+            </span>
+          )}
           <BioPerfil bio={bio} />
         </div>
 

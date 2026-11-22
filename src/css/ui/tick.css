@@ -1,0 +1,6 @@
+/* Tick de cuenta verificada: roseta verde con check, en línea con el texto. */
+.ui-tick { flex: none; display: inline-block; vertical-align: middle; }
+.ui-tick__roseta { fill: var(--tick-fondo, var(--verde)); }
+.ui-tick__check { stroke: var(--tick-check, var(--verde-tinta)); }
+.ui-nombre-usuario { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; vertical-align: bottom; }
+.ui-nombre-usuario__texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: inherit; }

@@ -46,6 +46,44 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
 .perfil-fila span { color: var(--tinta-suave); font-size: 13px; }
 .perfil-vacio { margin: 0; color: var(--tinta-suave); }
 
+/* Móvil (< 768 px): avatar a la izquierda y, a su derecha, nombre, @usuario y contadores; la bio y las acciones
+   ocupan todo el ancho debajo. `info` pasa a `display: contents` para ubicar cada bloque en la grilla. */
+@media (max-width: 767px) {
+  .perfil-cabecera {
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-areas:
+      "avatar nombre"
+      "avatar usuario"
+      "avatar stats"
+      "bio bio"
+      "acciones acciones";
+    column-gap: 14px;
+    row-gap: 0;
+    justify-items: stretch;
+    align-items: center;
+    text-align: left;
+    padding: 4px 0;
+  }
+  .perfil-cabecera__avatar { grid-area: avatar; align-self: start; }
+  .perfil-cabecera__avatar .ui-avatar { width: 76px; height: 76px; font-size: 26px; }
+  .perfil-cabecera .ui-avatar-estado--lg .ui-avatar__estado--en-linea { width: 14px; height: 14px; border-width: 2px; right: 1px; bottom: 1px; }
+  .perfil-cabecera .ui-avatar-estado--lg .ui-avatar__estado--inactivo { transform: scale(0.8); transform-origin: right bottom; }
+  .perfil-cabecera__lapiz { width: 26px; height: 26px; right: -4px; bottom: -4px; }
+  .perfil-cabecera__lapiz .ui-icono { width: 14px; height: 14px; }
+  .perfil-cabecera__info { display: contents; }
+  .perfil-cabecera__nombre { grid-area: nombre; justify-content: flex-start; align-self: end; gap: 4px 8px; }
+  .perfil-cabecera h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
+  .perfil-cabecera__usuario-fila { grid-area: usuario; min-width: 0; }
+  .perfil-cabecera__usuario,
+  .perfil-usuario-editor { margin: 2px 0 0; font-size: 13px; }
+  .perfil-cabecera__stats { grid-area: stats; justify-content: flex-start; align-self: start; margin-top: 4px; gap: 0 14px; font-size: 13px; }
+  .perfil-stat { min-height: 24px; gap: 4px; }
+  .perfil-cabecera .perfil-bio { grid-area: bio; max-width: none; margin: 12px 0 0; }
+  .perfil-cabecera__acciones { grid-area: acciones; justify-content: flex-start; gap: 8px; margin-top: 14px; }
+  .perfil-cabecera__acciones > * { flex: 1 1 auto; justify-content: center; }
+  .perfil-cabecera__avatar { grid-row: 1 / span 3; }
+}
+
 @media (min-width: 768px) {
   .perfil-cabecera { grid-template-columns: auto 1fr; justify-items: start; text-align: left; gap: 28px; align-items: center; }
   .perfil-cabecera__avatar .ui-avatar { width: 160px; height: 160px; font-size: 52px; }
@@ -74,3 +112,4 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
 @media (max-width: 479px) {
   .perfil-bio { font-size: 13px; }
 }
+.perfil-cabecera__usuario-fila { min-width: 0; }
