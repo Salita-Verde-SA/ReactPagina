@@ -75,3 +75,13 @@ body::before {
     display: none;
   }
 }
+
+/* Barras de scroll: finas, oscuras y discretas en toda la app (nada de la barra clásica blanca) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--elevado-hover) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--elevado-hover); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--borde-control); }
