@@ -43,7 +43,7 @@ function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, bot
         <Icono nombre="buscar" />
       </button>
       <NavLink to="/mensajes" className={clase} aria-label={etiquetaNoLeidos(mensajesSinLeer)} onClick={onCerrar}>
-        <Icono nombre="chat" />
+        <Icono nombre="enviar" />
         {mensajesSinLeer > 0 && (
           <span className="ui-contador" aria-hidden="true">
             {textoContador(mensajesSinLeer)}

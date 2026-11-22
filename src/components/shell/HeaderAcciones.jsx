@@ -41,7 +41,7 @@ function HeaderAcciones({
       )}
       {!movil && usuario && (
         <Link to="/mensajes" className="ui-circular ui-circular--sm ui-circular--plano" aria-label={etiquetaNoLeidos(mensajesSinLeer)} title="Mensajes" onClick={onCerrar}>
-          <Icono nombre="chat" />
+          <Icono nombre="enviar" />
           {mensajesSinLeer > 0 && (
             <span className="ui-contador" aria-hidden="true">
               {textoContador(mensajesSinLeer)}

@@ -43,7 +43,7 @@ function Mensajes() {
       {textoDeError(error, 'No pudimos cargar tus conversaciones.')}
     </Alerta>
   ) : conversaciones.length === 0 ? (
-    <EstadoVacio icono="chat" texto="Todavía no tenés conversaciones. Escribile a un amigo desde su perfil." />
+    <EstadoVacio icono="enviar" texto="Todavía no tenés conversaciones. Escribile a un amigo desde su perfil." />
   ) : (
     <ListaConversaciones conversaciones={conversaciones} usuarioId={usuario?.id} activaId={id} />
   )

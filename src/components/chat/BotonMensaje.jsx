@@ -26,7 +26,7 @@ function BotonMensaje({ usuarioId, nombre }) {
 
   return (
     <Boton variante="secundario" aria-label={`Enviar mensaje a ${nombre}`} onClick={abrir}>
-      <Icono nombre="chat" /> Mensaje
+      <Icono nombre="enviar" /> Mensaje
     </Boton>
   )
 }
