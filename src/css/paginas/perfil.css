@@ -124,3 +124,39 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-bio { font-size: 13px; }
 }
 .perfil-cabecera__usuario-fila { min-width: 0; }
+
+/* Celular: contadores en columnas (etiqueta arriba, número abajo), @usuario pegado al nombre y stats más arriba */
+@media (max-width: 767px) {
+  .perfil-cabecera__usuario,
+  .perfil-usuario-editor { margin: 0; }
+  .perfil-cabecera__nombre { align-self: end; }
+  .perfil-cabecera__usuario-fila { align-self: start; }
+  .perfil-cabecera__stats { margin-top: 6px; gap: 0 18px; flex-wrap: nowrap; }
+  .perfil-stat {
+    display: inline-flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--tinta-suave);
+  }
+  .perfil-stat strong { color: var(--tinta); font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .perfil-cabecera .perfil-bio { margin-top: 10px; }
+}
+@media (max-width: 767px) {
+  /* el espacio sobrante que deja la foto va debajo de los contadores, no entre nombre y @usuario */
+  .perfil-cabecera { grid-template-rows: auto auto 1fr auto auto; align-items: start; }
+  .perfil-cabecera__nombre { align-self: start; }
+  .perfil-stat { white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .perfil-cabecera__stats { gap: 0 12px; }
+}
+@media (max-width: 767px) {
+  /* lápiz de editar @usuario más chico para que la fila no separe el @ del nombre */
+  .perfil-usuario-editor { min-height: 0; align-items: center; }
+  .perfil-usuario-editor .ui-circular { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+  .perfil-usuario-editor .ui-circular .ui-icono { width: 15px; height: 15px; }
+}
