@@ -10,7 +10,7 @@ vi.mock('../services/api', () => ({
   },
 }))
 vi.mock('../services/eventosService', () => ({ obtenerEvento: vi.fn(), buscarEventos: vi.fn() }))
-vi.mock('../services/lugaresService', () => ({ obtenerLugar: vi.fn() }))
+vi.mock('../services/lugaresService', () => ({ obtenerLugar: vi.fn(), proximosEventosDeLugar: vi.fn() }))
 vi.mock('../services/asistenciaService', () => ({
   AsistenciaService: {
     mia: vi.fn(), marcar: vi.fn(), quitar: vi.fn(), ocultar: vi.fn(), amigosVan: vi.fn(),
@@ -30,7 +30,7 @@ vi.mock('../context/AuthContext', () => ({
 
 import { ApiError } from '../services/api'
 import { obtenerEvento, buscarEventos } from '../services/eventosService'
-import { obtenerLugar } from '../services/lugaresService'
+import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import { leer } from '../services/carritoLocal'
 import { AsistenciaService } from '../services/asistenciaService'
 import { ModalContext } from '../context/ModalContext'
@@ -73,6 +73,7 @@ beforeEach(() => {
   obtenerEvento.mockReset().mockResolvedValue(evento())
   obtenerLugar.mockReset().mockResolvedValue(lugar())
   buscarEventos.mockReset().mockResolvedValue(PAGINA_VACIA)
+  proximosEventosDeLugar.mockReset().mockResolvedValue(PAGINA_VACIA)
   Object.values(AsistenciaService).forEach((fn) => fn.mockReset())
   AsistenciaService.mia.mockResolvedValue({ voy: false, oculta: false })
   AsistenciaService.meGusta.mockResolvedValue({ meGusta: false, likes: 5 })
@@ -87,7 +88,7 @@ describe('DetalleEvento: datos de la API', () => {
     expect(screen.getByText(/5 de diciembre/)).toBeInTheDocument()
     expect(screen.getByText(/22:00/)).toBeInTheDocument()
     expect(screen.getByText('Una noche inolvidable')).toBeInTheDocument()
-    expect(screen.getByText(/\+18/)).toBeInTheDocument()
+    expect(screen.getAllByText(/\+18/).length).toBeGreaterThan(0) // chip sobre la foto y dato clave de edad
   })
 
   it('enlaza al lugar en /lugar/:lugarId', async () => {
@@ -127,17 +128,6 @@ describe('DetalleEvento: datos de la API', () => {
     expect(await screen.findByText('Error 500 en la petición')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByRole('heading', { name: 'Noche Techno' })).toBeInTheDocument()
-  })
-
-  it('"Más eventos" lista eventos reales de la API sin el actual', async () => {
-    buscarEventos.mockResolvedValue({
-      contenido: [evento(), evento({ id: 'otro', titulo: 'Otro show' })], pagina: 0, tamanio: 5, totalElementos: 2, totalPaginas: 1,
-    })
-    renderDetalle()
-    const enlace = await screen.findByRole('link', { name: /Otro show/ })
-    expect(enlace).toHaveAttribute('href', '/evento/otro')
-    expect(screen.queryByRole('link', { name: /otro-id/ })).toBeNull()
-    expect(buscarEventos).toHaveBeenCalledWith(expect.objectContaining({ localidad: 'CAPITAL' }), expect.anything())
   })
 })
 

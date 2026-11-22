@@ -51,6 +51,10 @@ export const PARES_CONTRASTE = [
   ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
     ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--panel-vidrio-fuerte', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'filtros y planes' })),
   ),
+  // Portada del evento: el título y el texto suave quedan sobre el resplandor de la foto en su peor caso
+  ...['--marco', '--panel'].flatMap((sobre) =>
+    ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--resplandor-portada', sobre, minimo: 4.5, temas: AMBOS, nota: 'texto sobre el resplandor de la portada del evento' })),
+  ),
   // Menús flotantes (avatar y localidad): peor caso = foto blanca debajo (oscuro) o negra (claro)
   ...['--tinta', '--peligro-texto', '--verde-texto', '--info-texto'].flatMap((texto) => [
     { texto, fondo: '--vidrio-menu', sobre: '#ffffff', minimo: 4.5, temas: ['oscuro'], nota: 'menú de vidrio sobre foto blanca' },

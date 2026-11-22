@@ -2,40 +2,34 @@ import { useCallback, useContext, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ModalContext } from '../context/ModalContext'
 import { useAuth } from '../context/AuthContext'
-import { obtenerEvento } from '../services/eventosService'
-import { obtenerLugar } from '../services/lugaresService'
+import { buscarEventos, obtenerEvento } from '../services/eventosService'
+import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import { agregar } from '../services/carritoLocal'
-import { useEventos } from '../hooks/useEventos'
+import { useAnchoMinimo } from '../hooks/useAnchoMinimo'
+import { useTemaActual } from '../hooks/useTemaActual'
 import EstadoConsulta from '../components/EstadoConsulta'
 import EventoCard from '../components/EventoCard'
-import { BorderBeam } from 'border-beam'
-import { useTemaActual } from '../hooks/useTemaActual'
 import AmigosVan from '../components/social/AmigosVan'
-import AsistenciaEvento from '../components/social/AsistenciaEvento'
 import BotonMeGusta from '../components/social/BotonMeGusta'
+import BarraAccionEvento from '../components/evento/BarraAccionEvento'
+import DatosClave from '../components/evento/DatosClave'
+import SelectorEntradas from '../components/evento/SelectorEntradas'
+import TarjetaCompra from '../components/evento/TarjetaCompra'
+import TextoExpandible from '../components/evento/TextoExpandible'
 import Boton from '../components/ui/Boton'
-import Cantidad from '../components/ui/Cantidad'
+import BotonCircular from '../components/ui/BotonCircular'
+import Carrusel from '../components/ui/Carrusel'
 import ChipFecha from '../components/ui/ChipFecha'
 import Icono from '../components/ui/Icono'
-import SeccionCabecera from '../components/ui/SeccionCabecera'
-import { urlPortada, formatearFechaEvento } from '../utils/imagenes'
+import TickVerificado from '../components/ui/TickVerificado'
+import { lugaresData } from '../utils/catalogos'
+import { formatearPrecio, opcionesDeEntrada, precioDesde, totalEntradas } from '../utils/entradas'
+import { formatearFechaEvento, urlPortada } from '../utils/imagenes'
 
 import '../css/ui/pagina.css'
 import '../css/paginas/evento.css'
 
-const MAX_ENTRADAS = 10
-
-const formatCurrency = (value) =>
-  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2 }).format(value)
-
-/** Opciones de entrada del evento: las reales de `tiposEntrada`, o gratuitas si `cobraEntrada` es falso. */
-function opcionesDeEntrada(evento) {
-  const tipos = Array.isArray(evento.tiposEntrada) ? evento.tiposEntrada : []
-  if (!evento.cobraEntrada) {
-    return (tipos.length ? tipos : [{ nombre: 'General' }]).map((t) => ({ nombre: t.nombre, precio: 0 }))
-  }
-  return tipos.map((t) => ({ nombre: t.nombre, precio: Number(t.precio) || 0 }))
-}
+const RELACIONADOS = 8
 
 /** Enlace del mapa: `linkUbicacion`, o las coordenadas del lugar; `null` si no hay ninguno. */
 function urlMapa(evento, lugar) {
@@ -46,20 +40,54 @@ function urlMapa(evento, lugar) {
   return null
 }
 
-/** Otros próximos eventos de la misma localidad (datos reales de la API). */
-function MasEventos({ evento }) {
-  const { datos } = useEventos({ localidad: evento.localidad, orden: 'fecha', size: 5 })
-  const otros = (datos?.contenido ?? []).filter((e) => e.id !== evento.id).slice(0, 4)
-  if (otros.length === 0) return null
+/**
+ * "Más en {lugar}" (próximos eventos del mismo lugar) y "Parecidos" (mismo tipo de lugar y género; solo tipo si no
+ * hay género). Sin el evento actual, sin repetir entre sí y ocultos si quedan vacíos. Si fallan no muestran nada.
+ */
+function EventosRelacionados({ evento, nombreLugar }) {
+  const [mismoLugar, setMismoLugar] = useState([])
+  const [parecidos, setParecidos] = useState([])
+
+  useEffect(() => {
+    const controlador = new AbortController()
+    const opciones = { signal: controlador.signal }
+    const pedidoLugar = evento.lugarId
+      ? Promise.resolve().then(() => proximosEventosDeLugar(evento.lugarId, 0, opciones)).catch(() => null)
+      : Promise.resolve(null)
+    const filtros = { orden: 'fecha', size: RELACIONADOS + 4 }
+    if (evento.tipoLugar) filtros.tipoLugar = evento.tipoLugar
+    if (evento.genero) filtros.genero = evento.genero
+    const pedidoParecidos = evento.tipoLugar || evento.genero
+      ? Promise.resolve().then(() => buscarEventos(filtros, opciones)).catch(() => null)
+      : Promise.resolve(null)
+
+    Promise.all([pedidoLugar, pedidoParecidos]).then(([deLugar, deParecidos]) => {
+      if (controlador.signal.aborted) return
+      const lugar = (deLugar?.contenido ?? []).filter((e) => e.id !== evento.id).slice(0, RELACIONADOS)
+      const vistos = new Set([evento.id, ...lugar.map((e) => e.id)])
+      setMismoLugar(lugar)
+      setParecidos((deParecidos?.contenido ?? []).filter((e) => !vistos.has(e.id)).slice(0, RELACIONADOS))
+    })
+    return () => controlador.abort()
+  }, [evento.id, evento.lugarId, evento.tipoLugar, evento.genero])
+
   return (
-    <section className="ui-evento-detalle__mas">
-      <SeccionCabecera titulo="Más eventos" />
-      <div className="ui-grilla-eventos">
-        {otros.map((otro) => (
-          <EventoCard key={otro.id} evento={otro} />
-        ))}
-      </div>
-    </section>
+    <>
+      {mismoLugar.length > 0 && nombreLugar && (
+        <Carrusel titulo={`Más en ${nombreLugar}`} to={`/lugar/${evento.lugarId}`}>
+          {mismoLugar.map((otro) => (
+            <EventoCard key={otro.id} evento={otro} variante="horizontal" />
+          ))}
+        </Carrusel>
+      )}
+      {parecidos.length > 0 && (
+        <Carrusel titulo="Parecidos">
+          {parecidos.map((otro) => (
+            <EventoCard key={otro.id} evento={otro} variante="horizontal" />
+          ))}
+        </Carrusel>
+      )}
+    </>
   )
 }
 
@@ -69,6 +97,7 @@ function DetalleEvento() {
   const { autenticado } = useAuth()
   const navigate = useNavigate()
   const tema = useTemaActual()
+  const esEscritorio = useAnchoMinimo(1024)
 
   const [estado, setEstado] = useState({ evento: null, cargando: true, error: null, noEncontrado: false })
   const [lugar, setLugar] = useState(null)
@@ -131,9 +160,14 @@ function DetalleEvento() {
   const opciones = opcionesDeEntrada(evento)
   const seleccionada = opciones.find((o) => o.nombre === tipoElegido)
   const gratis = !evento.cobraEntrada
-  const totalPrice = seleccionada ? seleccionada.precio * quantity : 0
+  const sinEntradas = !gratis && opciones.length === 0
+  const total = totalEntradas(opciones, tipoElegido, quantity)
+  const totalTexto = gratis ? 'Gratis' : formatearPrecio(total)
   const mapa = urlMapa(evento, lugar)
   const nombreLugar = lugar?.nombre || evento.lugarNombre
+  const tipoLugar = lugaresData.find((l) => l.tipoLugar === evento.tipoLugar)
+  const conEdad = evento.verificacionEdad && evento.edadMinima > 0
+  const desde = precioDesde(evento)
 
   const handleShare = () => {
     navigator.clipboard
@@ -157,87 +191,110 @@ function DetalleEvento() {
     setQuantity(1)
   }
 
+  const celdas = [
+    { etiqueta: 'Cuándo', valor: formatearFechaEvento(evento.fechaEvento), detalle: evento.horaEvento ? `${evento.horaEvento} h` : null },
+    { etiqueta: 'Entrada', valor: desde === null ? null : desde === 0 ? 'Gratis' : `desde ${formatearPrecio(desde)}` },
+    { etiqueta: 'Edad', valor: conEdad ? `+${evento.edadMinima}` : 'Todo público' },
+  ]
+
   return (
-    <div className="ui-pagina ui-evento-detalle">
-      <div className="ui-evento-detalle__cabecera">
-        <div className="ui-evento-detalle__foto">
-          <img src={urlPortada(evento)} alt={evento.titulo} />
-          <ChipFecha fecha={evento.fechaEvento} />
-        </div>
+    <div className={`ui-pagina ui-evento-detalle${esEscritorio ? '' : ' ui-evento-detalle--con-barra'}`}>
+      <div className="ui-evento-detalle__layout">
+        <div className="ui-evento-detalle__principal">
+          <div className="ui-evento-portada">
+            <img className="ui-evento-portada__resplandor" src={urlPortada(evento)} alt="" aria-hidden="true" />
+            <div className="ui-evento-portada__foto">
+              <img src={urlPortada(evento)} alt={evento.titulo} />
+              <div className="ui-evento-portada__acciones">
+                <BotonMeGusta evento={evento} />
+                <BotonCircular etiqueta="Compartir" icono="compartir" tamanio="sm" onClick={handleShare} />
+              </div>
+              <div className="ui-evento-portada__chips">
+                <ChipFecha fecha={evento.fechaEvento} />
+                {tipoLugar && (
+                  <span className="ui-chip-vidrio">
+                    <Icono nombre={tipoLugar.tipoLugar} tamanio={14} />
+                    {tipoLugar.label}
+                  </span>
+                )}
+                {conEdad && <span className="ui-chip-vidrio">{`+${evento.edadMinima}`}</span>}
+              </div>
+            </div>
+          </div>
 
-        <div className="ui-evento-detalle__info">
           <h1>{evento.titulo}</h1>
+          {nombreLugar && (
+            <p className="ui-evento-detalle__lugar">
+              <Icono nombre="pin" />
+              {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
+              {lugar?.verificado && <TickVerificado tamanio="sm" />}
+            </p>
+          )}
 
-          <div className="ui-evento-detalle__datos">
-            <p>{formatearFechaEvento(evento.fechaEvento)}</p>
-            {evento.horaEvento && <p>Horario: {evento.horaEvento}hs</p>}
-            {evento.verificacionEdad && evento.edadMinima > 0 && <p>Edad mínima: +{evento.edadMinima}</p>}
-            {nombreLugar && (
-              <p className="ui-evento-detalle__lugar">
-                <Icono nombre="pin" />
-                {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
-              </p>
-            )}
-          </div>
-
-          <div className="ui-evento-detalle__acciones">
-            <AsistenciaEvento evento={evento} />
-            <BotonMeGusta evento={evento} />
-            <Boton onClick={handleShare}>Compartir</Boton>
-            {mapa && (
-              <a className="ui-boton ui-boton--secundario" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación en el mapa">
-                Ver ubicación
-              </a>
-            )}
-          </div>
+          <DatosClave celdas={celdas} />
 
           {autenticado && <AmigosVan eventoId={evento.id} />}
 
           {evento.contenido && (
-            <div className="ui-evento-detalle__descripcion">
-              <h2>Descripción</h2>
-              <p>{evento.contenido}</p>
-            </div>
+            <section className="ui-evento-detalle__descripcion" aria-labelledby="titulo-descripcion">
+              <h2 id="titulo-descripcion">Descripción</h2>
+              <TextoExpandible texto={evento.contenido} />
+            </section>
           )}
 
-          <section className="ui-entradas" aria-labelledby="titulo-entradas">
-            <h2 id="titulo-entradas">Seleccioná tus entradas</h2>
-            <div className="ui-entradas__tipos">
-              {opciones.map((ticket) => (
-                <button
-                  key={ticket.nombre}
-                  type="button"
-                  className="ui-entrada"
-                  aria-pressed={tipoElegido === ticket.nombre}
-                  onClick={() => setTipoElegido(ticket.nombre)}
-                >
-                  <span className="ui-entrada__nombre">{ticket.nombre}</span>
-                  <span className="ui-entrada__precio">{gratis ? 'Gratis' : formatCurrency(ticket.precio)}</span>
-                </button>
-              ))}
-            </div>
+          {!esEscritorio && (
+            <section className="ui-entradas" aria-labelledby="titulo-entradas">
+              <h2 id="titulo-entradas">Seleccioná tus entradas</h2>
+              <SelectorEntradas
+                opciones={opciones}
+                gratis={gratis}
+                elegida={tipoElegido}
+                onElegir={setTipoElegido}
+                cantidad={quantity}
+                onCantidad={setQuantity}
+              />
+            </section>
+          )}
 
-            <div className="ui-entradas__cantidad">
-              <span>Cantidad</span>
-              <Cantidad valor={quantity} min={1} max={MAX_ENTRADAS} onCambio={setQuantity} etiqueta="entradas" />
-            </div>
+          {(mapa || lugar?.direccion) && (
+            <section className="ui-evento-detalle__ubicacion" aria-labelledby="titulo-ubicacion">
+              <h2 id="titulo-ubicacion">Ubicación</h2>
+              <div className="ui-evento-detalle__ubicacion-fila">
+                {lugar?.direccion && <p>{lugar.direccion}</p>}
+                {mapa && (
+                  <a className="ui-boton ui-boton--secundario" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Cómo llegar: ver ubicación en el mapa">
+                    Cómo llegar
+                  </a>
+                )}
+              </div>
+            </section>
+          )}
 
-            <div className="ui-entradas__pie">
-              <p className="ui-entradas__total">
-                <span>Total</span>
-                <strong>{gratis ? 'Gratis' : formatCurrency(totalPrice)}</strong>
-              </p>
-              <BorderBeam size="pulse-inner" colorVariant="mono" strength={0.7} theme={tema} active={Boolean(seleccionada)} className="ui-haz ui-haz--cta">
-                <button type="button" className="ui-boton ui-boton--primario ui-entradas__cta" onClick={handleAddToCart} disabled={!seleccionada}>
-                  Agregar al carrito
-                </button>
-              </BorderBeam>
-            </div>
-          </section>
+          <EventosRelacionados evento={evento} nombreLugar={nombreLugar} />
         </div>
+
+        {esEscritorio && (
+          <aside className="ui-evento-detalle__lateral" aria-label="Comprar entradas">
+            <TarjetaCompra
+              evento={evento}
+              opciones={opciones}
+              gratis={gratis}
+              elegida={tipoElegido}
+              onElegir={setTipoElegido}
+              cantidad={quantity}
+              onCantidad={setQuantity}
+              totalTexto={totalTexto}
+              sinEntradas={sinEntradas}
+              onAgregar={handleAddToCart}
+              tema={tema}
+            />
+          </aside>
+        )}
       </div>
 
-      <MasEventos evento={evento} />
+      {!esEscritorio && (
+        <BarraAccionEvento evento={evento} totalTexto={totalTexto} sinEntradas={sinEntradas} onAgregar={handleAddToCart} tema={tema} />
+      )}
     </div>
   )
 }

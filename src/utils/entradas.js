@@ -21,7 +21,7 @@ export function precioDesde(evento) {
   return Math.min(...opciones.map((o) => o.precio))
 }
 
-/** "$ 6.000" (sin decimales). */
+/** "$6.000" (sin decimales ni espacio, como en los botones y datos clave). */
 export function formatearPrecio(valor) {
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(valor)
+  return `$${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(valor)}`
 }

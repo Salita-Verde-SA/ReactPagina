@@ -1,25 +1,91 @@
-/* /evento/:id: foto plana, datos, tipos de entrada como filas y CTA de compra. */
-.ui-evento-detalle__cabecera { display: grid; gap: 20px; }
-.ui-evento-detalle__foto {
+/* /evento/:id: portada con resplandor, datos clave, entradas, barra de acción (< 1024) y tarjeta lateral (>= 1024). */
+.ui-evento-detalle__layout { display: grid; gap: 18px; }
+.ui-evento-detalle__principal { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.ui-evento-detalle h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; line-height: 30px; letter-spacing: var(--tracking-titulo); }
+.ui-evento-detalle h2 { margin: 0; }
+
+/* Portada: foto con resplandor ambiental detrás (la misma imagen difuminada) y vidrio encima */
+.ui-evento-portada { position: relative; isolation: isolate; }
+.ui-evento-portada__resplandor {
+  position: absolute;
+  inset: -20px -12px auto;
+  width: calc(100% + 24px);
+  height: 85%;
+  object-fit: cover;
+  filter: blur(48px) saturate(1.2);
+  opacity: var(--resplandor-opacidad);
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, var(--tinta) 45%, transparent);
+  mask-image: linear-gradient(to bottom, var(--tinta) 45%, transparent);
+}
+.ui-evento-portada__foto {
   position: relative;
   aspect-ratio: 4 / 3;
   border-radius: var(--radio-panel);
   overflow: hidden;
   background: var(--elevado);
 }
-.ui-evento-detalle__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ui-evento-detalle__info { display: grid; gap: 18px; align-content: start; min-width: 0; }
-.ui-evento-detalle__info h1 { overflow-wrap: anywhere; }
-.ui-evento-detalle__datos { display: grid; gap: 4px; color: var(--tinta-suave); }
-.ui-evento-detalle__datos p { margin: 0; }
-.ui-evento-detalle__lugar { display: flex; align-items: center; gap: 6px; }
-.ui-evento-detalle__lugar a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); font-weight: 700; }
-.ui-evento-detalle__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-evento-portada__foto > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-evento-portada__acciones { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 8px; }
+.ui-evento-portada__acciones .ui-me-gusta,
+.ui-evento-portada__acciones .ui-circular {
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border: 1px solid var(--borde-vidrio-foto);
+  color: var(--tinta-sobre-foto);
+  box-shadow: none;
+}
+.ui-evento-portada__acciones .ui-me-gusta--activo { color: var(--tinta-sobre-foto); }
+.ui-evento-portada__chips { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-evento-portada__chips .ui-chip-fecha { position: static; }
+.ui-chip-vidrio {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radio-pildora);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border: 1px solid var(--borde-vidrio-foto);
+  color: var(--tinta-sobre-foto);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* Sin backdrop-filter el vidrio pasa a sólido; con movimiento reducido no hay resplandor */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-chip-vidrio,
+  .ui-evento-portada__acciones .ui-me-gusta,
+  .ui-evento-portada__acciones .ui-circular { background: var(--vidrio-foto-solido); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-evento-portada__resplandor { display: none; }
+}
+
+.ui-evento-detalle__lugar { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--tinta-suave); }
+.ui-evento-detalle__lugar a { display: inline-flex; align-items: center; min-height: 32px; color: var(--tinta); font-weight: 700; }
+
+/* Datos clave: fila de celdas en --elevado con separadores */
+.ui-datos-clave { display: grid; grid-template-columns: repeat(var(--celdas, 3), minmax(0, 1fr)); margin: 0; border-radius: var(--radio-control); background: var(--elevado); }
+.ui-datos-clave__celda { display: grid; gap: 2px; align-content: start; padding: 12px; min-width: 0; }
+.ui-datos-clave__celda + .ui-datos-clave__celda { border-left: 1px solid var(--separador); }
+.ui-datos-clave dt { color: var(--tinta-suave); font-size: 12px; font-weight: 600; }
+.ui-datos-clave dd { display: grid; gap: 2px; margin: 0; }
+.ui-datos-clave__valor { font-weight: 700; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.ui-datos-clave__detalle { color: var(--tinta-suave); font-size: 13px; }
+
+/* Descripción expandible */
 .ui-evento-detalle__descripcion { display: grid; gap: 6px; }
-.ui-evento-detalle__descripcion p { margin: 0; color: var(--tinta-suave); line-height: 1.55; max-width: 70ch; overflow-wrap: anywhere; }
+.ui-texto-expandible { display: grid; gap: 4px; justify-items: start; }
+.ui-texto-expandible__texto { margin: 0; color: var(--tinta-suave); line-height: 1.55; max-width: 70ch; overflow-wrap: anywhere; }
+.ui-texto-expandible__texto--recortado { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.ui-texto-expandible__boton { min-height: 44px; padding: 0; border: 0; background: none; color: var(--verde-texto); font: inherit; font-weight: 700; cursor: pointer; }
 
 /* Entradas */
-.ui-entradas { display: grid; gap: 14px; padding: 16px; border-radius: var(--radio-panel); background: var(--elevado); }
+.ui-entradas { display: grid; gap: 14px; }
 .ui-entradas__tipos { display: grid; gap: 8px; }
 .ui-entrada {
   display: flex;
@@ -31,13 +97,14 @@
   border: 1px solid var(--borde-control);
   border-radius: var(--radio-control);
   background: var(--elevado-hover);
+  box-shadow: var(--relieve-sm);
   color: var(--tinta);
   font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
 .ui-entrada[aria-pressed="true"] {
-  border-color: transparent;
+  border-color: var(--verde-texto);
   background: var(--panel);
   box-shadow: var(--hundido);
   color: var(--verde-texto);
@@ -50,10 +117,50 @@
 .ui-entradas__total strong { font: var(--peso-titulo) 24px/1 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
 .ui-entradas__cta { width: 100%; }
 
-.ui-evento-detalle__mas { display: grid; gap: 4px; }
+/* Ubicación */
+.ui-evento-detalle__ubicacion { display: grid; gap: 8px; }
+.ui-evento-detalle__ubicacion-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-evento-detalle__ubicacion-fila p { margin: 0; color: var(--tinta-suave); overflow-wrap: anywhere; }
 
+/* Barra de acción fija (< 1024 px): vidrio encima de la barra inferior del celular */
+.ui-barra-evento {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--barra-inferior, 52px) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-barra);
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8px;
+  align-items: center;
+  height: 64px;
+  padding: 8px 16px;
+  background: var(--vidrio-barra);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border-top: 1px solid var(--borde-vidrio);
+}
+.ui-barra-evento > .ui-boton,
+.ui-barra-evento .ui-haz { min-width: 0; }
+.ui-barra-evento .ui-boton { width: 100%; white-space: nowrap; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-barra-evento { background: var(--vidrio-solido); }
+}
+/* Espacio para que la barra fija (y la inferior) no tapen el final de la página */
+.ui-evento-detalle--con-barra { padding-bottom: calc(64px + var(--barra-inferior, 52px) + 24px); }
 @media (min-width: 768px) {
-  .ui-evento-detalle__cabecera { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
-  .ui-evento-detalle__foto { aspect-ratio: 1; position: sticky; top: calc(var(--alto-header) + 16px); align-self: start; }
-  .ui-entradas__cta { width: fit-content; justify-self: end; }
+  .ui-barra-evento { bottom: 0; }
+  .ui-evento-detalle--con-barra { padding-bottom: 88px; }
+  .ui-evento-portada__foto { aspect-ratio: 16 / 10; }
+}
+
+@media (min-width: 1024px) {
+  .ui-evento-detalle h1 { font-size: 34px; line-height: 38px; }
+  .ui-evento-detalle__layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+  .ui-evento-portada__foto { aspect-ratio: 16 / 9; }
+  .ui-evento-detalle__lateral { position: sticky; top: calc(var(--alto-header) + 16px); }
+  .ui-tarjeta-compra { padding: 16px; border-radius: var(--radio-panel); background: var(--elevado); }
+}
+@media (min-width: 1280px) {
+  .ui-evento-detalle__layout { grid-template-columns: minmax(0, 1fr) 340px; }
 }

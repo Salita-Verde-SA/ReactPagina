@@ -90,6 +90,9 @@
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
+  /* Peor caso del resplandor de la portada del evento (foto muy clara, opacidad maxima): solo verifica contraste */
+  --resplandor-portada: rgba(255, 255, 255, 0.2);
+  --resplandor-opacidad: 0.2;
 
   /* Forma */
   --radio-foto: 6px;
@@ -190,6 +193,8 @@ body.claro {
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
+  --resplandor-portada: rgba(0, 0, 0, 0.1);
+  --resplandor-opacidad: 0.1;
 }
 
 /*
@@ -279,6 +284,8 @@ body.claro {
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
+  --resplandor-portada: rgba(255, 255, 255, 0.2);
+  --resplandor-opacidad: 0.2;
 
   /* Forma */
   --radio-foto: 6px;

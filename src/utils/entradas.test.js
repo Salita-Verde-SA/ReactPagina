@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { opcionesDeEntrada, totalEntradas, precioDesde } from './entradas'
+import { opcionesDeEntrada, totalEntradas, precioDesde, formatearPrecio } from './entradas'
+
+describe('formatearPrecio', () => {
+  it('formatea en pesos sin decimales ni espacio', () => {
+    expect(formatearPrecio(6000)).toBe('$6.000')
+    expect(formatearPrecio(18000)).toBe('$18.000')
+    expect(formatearPrecio(1234567)).toBe('$1.234.567')
+  })
+})
 
 const pago = {
   cobraEntrada: true,
