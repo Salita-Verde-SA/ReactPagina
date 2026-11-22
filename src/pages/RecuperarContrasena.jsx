@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
 import Campo from '../components/ui/Campo';
-import Boton from '../components/ui/Boton';
-import Spinner from '../components/ui/Spinner';
+import BotonSalida from '../components/ui/BotonSalida';
 import '../css/paginas/auth.css';
 
 function RecuperarContrasena() {
@@ -39,16 +38,16 @@ function RecuperarContrasena() {
 
     if (pasoEnviado) {
         return (
-            <TarjetaAuth titulo="Correo enviado" subtitulo="¡Revisá tu bandeja de entrada! (y spam)." pie={volver}>
+            <TarjetaAuth soloLogo titulo="Correo enviado" pie={volver}>
                 <p className="ui-auth__texto">
-                    Te enviamos un correo a <strong>{email}</strong> con las instrucciones para restablecer tu contraseña.
+                    ¡Revisá tu bandeja de entrada! (y spam). Te enviamos un correo a <strong>{email}</strong> con las instrucciones para restablecer tu contraseña.
                 </p>
             </TarjetaAuth>
         );
     }
 
     return (
-        <TarjetaAuth titulo="Recuperar contraseña" subtitulo="Ingresá tu correo y te enviamos un enlace." pie={volver}>
+        <TarjetaAuth soloLogo titulo="Recuperar contraseña" pie={volver}>
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
                 <Campo etiquetaFlotante
                     etiqueta="Correo electrónico"
@@ -59,10 +58,7 @@ function RecuperarContrasena() {
                     onChange={(e) => setEmail(e.target.value)}
                     error={error}
                 />
-                <Boton variante="primario" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
-                    {cargando && <Spinner decorativo tamanio="sm" />}
-                    {cargando ? 'Enviando…' : 'Enviar enlace'}
-                </Boton>
+                <BotonSalida type="submit" cargando={cargando} textoCargando="Enviando…">Enviar enlace</BotonSalida>
             </form>
         </TarjetaAuth>
     );

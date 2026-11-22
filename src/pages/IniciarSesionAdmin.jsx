@@ -5,8 +5,7 @@ import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
 import Campo from '../components/ui/Campo';
 import CampoContrasena from '../components/ui/CampoContrasena';
-import Boton from '../components/ui/Boton';
-import Spinner from '../components/ui/Spinner';
+import BotonSalida from '../components/ui/BotonSalida';
 import '../css/paginas/auth.css';
 
 function IniciarSesionAdmin() {
@@ -45,7 +44,7 @@ function IniciarSesionAdmin() {
     };
 
     return (
-        <TarjetaAuth titulo="Acceso administrador" subtitulo="Panel de gestión de eventos.">
+        <TarjetaAuth soloLogo titulo="Acceso administrador">
             <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
                 <Campo etiquetaFlotante
                     etiqueta="Usuario"
@@ -63,10 +62,7 @@ function IniciarSesionAdmin() {
                     onChange={(e) => setPassword(e.target.value)}
                     error={errores.password}
                 />
-                <Boton variante="primario" type="submit" disabled={cargando} aria-busy={cargando || undefined}>
-                    {cargando && <Spinner decorativo tamanio="sm" />}
-                    {cargando ? 'Accediendo…' : 'Acceder'}
-                </Boton>
+                <BotonSalida type="submit" cargando={cargando} textoCargando="Accediendo…">Acceder</BotonSalida>
             </form>
         </TarjetaAuth>
     );

@@ -8,8 +8,8 @@ import Campo from "../components/ui/Campo";
 import CampoContrasena from "../components/ui/CampoContrasena";
 import CampoArchivo from "../components/ui/CampoArchivo";
 import Boton from "../components/ui/Boton";
+import BotonSalida from "../components/ui/BotonSalida";
 import Pasos from "../components/ui/Pasos";
-import Spinner from "../components/ui/Spinner";
 import "../css/paginas/auth.css";
 
 // --- NUEVO: Array con las categorías de la imagen ---
@@ -452,8 +452,8 @@ function RegistrarAdministrador() {
   return (
     <TarjetaAuth
       ancha
+      soloLogo
       titulo="Registro de administrador"
-      subtitulo="Comencemos. Publicá y gestioná tus eventos."
       pie={<Link to="/login">Ya tengo cuenta</Link>}
     >
       <Pasos pasos={["Personal", "Organización", "Contacto", "Cuenta"]} actual={currentStep - 1} />
@@ -462,14 +462,13 @@ function RegistrarAdministrador() {
 
         <div className="ui-auth__acciones">
           {currentStep < totalSteps ? (
-            <Boton variante="primario" onClick={nextStep} disabled={!isStepValid()}>
+            <BotonSalida onClick={nextStep} disabled={!isStepValid()}>
               Siguiente
-            </Boton>
+            </BotonSalida>
           ) : (
-            <Boton variante="primario" type="submit" disabled={!isStepValid() || cargando} aria-busy={cargando || undefined}>
-              {cargando && <Spinner decorativo tamanio="sm" />}
-              {cargando ? "Enviando solicitud…" : "Enviar solicitud"}
-            </Boton>
+            <BotonSalida type="submit" disabled={!isStepValid()} cargando={cargando} textoCargando="Enviando solicitud…">
+              Enviar solicitud
+            </BotonSalida>
           )}
           {currentStep > 1 && (
             <Boton variante="secundario" onClick={prevStep}>
