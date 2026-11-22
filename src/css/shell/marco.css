@@ -12,13 +12,17 @@
   overflow: clip;
 }
 
-/* Perfiles: el contenido llena el primer pliegue y el pie queda en su propio panel debajo */
+/* Perfiles: el contenido llena el primer pliegue dejando abajo el mismo hueco que hay arriba (--hueco-marco) y
+   el pie queda en su propio panel debajo del pliegue. En móvil también se descuenta la barra inferior. */
 .ui-marco__columna { display: grid; gap: 8px; min-width: 0; align-content: start; }
-.ui-principal--perfil { min-height: calc(100vh - var(--alto-header) - var(--hueco-marco)); }
+.ui-principal--perfil { min-height: calc(100vh - var(--alto-header) - var(--hueco-marco) * 2); }
 @supports (height: 100dvh) {
-  .ui-principal--perfil { min-height: calc(100dvh - var(--alto-header) - var(--hueco-marco)); }
+  .ui-principal--perfil { min-height: calc(100dvh - var(--alto-header) - var(--hueco-marco) * 2); }
 }
-.ui-pie-panel { min-width: 0; overflow: clip; }
+@media (max-width: 767px) {
+  .ui-principal--perfil { min-height: calc(100dvh - var(--alto-header) - var(--hueco-marco) - var(--barra-inferior, 52px) - env(safe-area-inset-bottom, 0px)); }
+}
+.ui-pie-panel { min-width: 0; margin-top: var(--hueco-marco); overflow: clip; }
 .ui-pie-panel .ui-pie { margin-top: 0; padding-bottom: 20px; border-top: 0; }
 
 /* Lateral "Tus planes" */

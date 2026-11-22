@@ -22,7 +22,9 @@ function Marco({ isDarkMode, toggleTheme }) {
   // /mensajes y /mensajes/:id son pantallas de alto completo (tipo app): sin pie de página
   const enMensajes = useMatch('/mensajes/*') !== null
   // Perfiles (propio y ajeno): el pie va en su propio panel, bajo el pliegue
-  const enPerfil = useMatch('/perfil') !== null || useMatch('/perfil/:username') !== null
+  const propio = useMatch('/perfil')
+  const ajeno = useMatch('/perfil/:username')
+  const enPerfil = propio !== null || ajeno !== null
   return (
     <BusquedaProvider>
       <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} />

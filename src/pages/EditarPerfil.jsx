@@ -15,7 +15,7 @@ import '../css/paginas/configuracion.css'
 import '../css/paginas/perfil.css'
 
 /** Tope de la bio (el servidor valida lo mismo). */
-export const MAX_BIO = 160
+const MAX_BIO = 160
 
 function EditarPerfil() {
   const { usuario, actualizarUsuario, actualizarFotoPerfil } = useAuth()
