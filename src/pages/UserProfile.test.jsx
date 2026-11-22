@@ -12,6 +12,7 @@ vi.mock('../services/UserService', () => ({
     aceptar: vi.fn(),
     rechazar: vi.fn(),
     bloquear: vi.fn(),
+    seguidoresEnComun: vi.fn(),
   },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
@@ -65,7 +66,50 @@ beforeEach(() => {
   useAuth.mockReturnValue({ usuario: yo })
   Object.values(UserService).forEach((fn) => fn.mockReset())
   UserService.perfilPorUsername.mockResolvedValue(ana)
+  UserService.seguidoresEnComun.mockResolvedValue({ total: 0, muestra: [] })
   AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
+})
+
+describe('Seguido por (seguidores en común)', () => {
+  const comunes = { total: 4, muestra: [{ id: 'c1', username: 'carla', fotoPerfil: '' }, { id: 'c2', username: 'beto', fotoPerfil: '' }] }
+
+  it('muestra la línea bajo la bio con el total y enlaza a los seguidores', async () => {
+    UserService.seguidoresEnComun.mockResolvedValue(comunes)
+    renderPagina()
+    const enlace = await screen.findByRole('link', { name: /4 personas que seguís siguen esta cuenta/ })
+    expect(enlace).toHaveAttribute('href', '/perfil/ana/seguidores')
+    expect(UserService.seguidoresEnComun).toHaveBeenCalledWith('u2')
+  })
+
+  it('con 0 en común no muestra nada', async () => {
+    renderPagina()
+    await screen.findByRole('heading', { level: 1, name: 'Ana Pérez' })
+    await waitFor(() => expect(UserService.seguidoresEnComun).toHaveBeenCalled())
+    expect(screen.queryByText(/que seguís sigue/)).not.toBeInTheDocument()
+  })
+
+  it('en una cuenta privada sin seguir muestra el texto pero sin enlace', async () => {
+    UserService.perfilPorUsername.mockResolvedValue(anaPrivada)
+    UserService.seguidoresEnComun.mockResolvedValue({ total: 1, muestra: [comunes.muestra[0]] })
+    renderPagina()
+    expect(await screen.findByText('1 persona que seguís sigue esta cuenta')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /que seguís sigue/ })).not.toBeInTheDocument()
+  })
+
+  it('sin sesión no consulta ni muestra la línea', async () => {
+    useAuth.mockReturnValue({ usuario: null })
+    renderPagina()
+    await screen.findByRole('heading', { level: 1, name: 'Ana Pérez' })
+    expect(UserService.seguidoresEnComun).not.toHaveBeenCalled()
+  })
+
+  it('si la consulta falla se oculta en silencio', async () => {
+    UserService.seguidoresEnComun.mockRejectedValue(new Error('x'))
+    renderPagina()
+    await screen.findByRole('heading', { level: 1, name: 'Ana Pérez' })
+    await waitFor(() => expect(UserService.seguidoresEnComun).toHaveBeenCalled())
+    expect(screen.queryByText(/que seguís sigue/)).not.toBeInTheDocument()
+  })
 })
 
 describe('Perfil ajeno', () => {

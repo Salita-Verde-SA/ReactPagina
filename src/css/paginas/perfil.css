@@ -56,6 +56,7 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
       "avatar usuario"
       "avatar stats"
       "bio bio"
+      "seguido seguido"
       "acciones acciones";
     column-gap: 14px;
     row-gap: 0;
@@ -89,6 +90,7 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-usuario-editor { margin: 2px 0 0; font-size: 13px; }
   .perfil-cabecera__stats { grid-area: stats; justify-content: flex-start; align-self: start; margin-top: 4px; gap: 0 14px; font-size: 13px; }
   .perfil-stat { min-height: 24px; gap: 4px; }
+  .perfil-cabecera .perfil-seguido-por { grid-area: seguido; }
   .perfil-cabecera .perfil-bio { grid-area: bio; max-width: none; margin: 12px 0 0; }
   .perfil-cabecera__acciones { grid-area: acciones; justify-content: flex-start; gap: 8px; margin-top: 14px; }
   .perfil-cabecera__acciones > * { flex: 1 1 auto; justify-content: center; }
@@ -160,3 +162,20 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-usuario-editor .ui-circular { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
   .perfil-usuario-editor .ui-circular .ui-icono { width: 15px; height: 15px; }
 }
+
+/* "Seguido por": avatares de 20 px superpuestos con anillo del color del panel y texto chico en tinta suave */
+.perfil-seguido-por {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 8px 0 0;
+  color: var(--tinta-suave);
+  font-size: 13px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+a.perfil-seguido-por:hover .perfil-seguido-por__texto { color: var(--tinta); text-decoration: underline; }
+.perfil-seguido-por__avatares { display: inline-flex; flex: none; }
+.perfil-seguido-por__avatares .ui-avatar { box-shadow: 0 0 0 2px var(--panel); }
+.perfil-seguido-por__avatares .ui-avatar + .ui-avatar { margin-left: -6px; }

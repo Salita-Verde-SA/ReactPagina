@@ -12,6 +12,7 @@
   object-fit: cover;
   box-shadow: var(--filo);
 }
+.ui-avatar--xxs { width: 20px; height: 20px; font-size: 9px; }
 .ui-avatar--xs { width: 26px; height: 26px; font-size: 11px; }
 .ui-avatar--sm { width: 36px; height: 36px; font-size: 13px; }
 .ui-avatar--md { width: 48px; height: 48px; font-size: 16px; }

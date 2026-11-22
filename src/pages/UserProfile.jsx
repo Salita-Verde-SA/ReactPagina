@@ -15,6 +15,7 @@ import { useToast } from '../components/feedback/Toast';
 import Alerta from '../components/ui/Alerta';
 import Esqueleto from '../components/ui/Esqueleto';
 import PerfilBloqueado from '../components/ui/PerfilBloqueado';
+import SeguidoPor from '../components/social/SeguidoPor';
 import SeccionActividad from '../components/social/SeccionActividad';
 import '../css/paginas/perfil.css';
 
@@ -32,6 +33,7 @@ function UserProfile() {
   const [error, setError] = useState(null);
   const [delta, setDelta] = useState(0);
   const [intento, setIntento] = useState(0);
+  const [enComun, setEnComun] = useState(null);
 
   useEffect(() => {
     let vigente = true;
@@ -49,6 +51,21 @@ function UserProfile() {
       vigente = false;
     };
   }, [username, navigate, intento]);
+
+  // "Seguido por": solo con sesión y en perfiles ajenos; si falla simplemente no se muestra
+  const perfilId = perfil?.id;
+  const miId = currentUser?.id;
+  useEffect(() => {
+    setEnComun(null);
+    if (!perfilId || !miId || perfilId === miId) return undefined;
+    let vigente = true;
+    Promise.resolve(UserService.seguidoresEnComun(perfilId))
+      .then((datos) => vigente && setEnComun(datos))
+      .catch(() => {});
+    return () => {
+      vigente = false;
+    };
+  }, [perfilId, miId]);
 
   const alCambiarSeguidores = useCallback((d) => setDelta(d), []);
 
@@ -118,6 +135,13 @@ function UserProfile() {
         foto={foto}
         esGerente={esGerente(perfil)}
         estado={perfil.estadoActividad}
+        seguidoPor={
+          <SeguidoPor
+            total={enComun?.total}
+            muestra={enComun?.muestra}
+            to={restringido ? undefined : `/perfil/${username}/seguidores`}
+          />
+        }
         estadisticas={{
           seguidores: (perfil.cantidadSeguidores + delta).toLocaleString(),
           seguidos: perfil.cantidadSeguidos,

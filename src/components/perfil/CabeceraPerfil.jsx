@@ -14,6 +14,7 @@ import '../../css/paginas/perfil.css'
  * - `onCambiarFoto`: si existe, el avatar es un botón "Cambiar foto de perfil" (perfil propio).
  * - `verificado`: tick de cuenta verificada junto al @usuario.
  * - `bio`: presentación (texto plano, máx. 3 líneas) bajo el @usuario.
+ * - `seguidoPor`: ranura bajo la bio (`SeguidoPor`, solo perfiles ajenos).
  * - `usuarioEditor`: nodo que reemplaza la línea `@usuario` (edición en el lugar).
  * - `accion`: ranura de la acción principal (`Boton` de editar perfil o `BotonSeguir`).
  */
@@ -32,6 +33,7 @@ function CabeceraPerfil({
   onCambiarFoto,
   bio,
   verificado = false,
+  seguidoPor,
 }) {
   const avatar = <Avatar src={foto} nombre={nombre} tamanio="lg" estado={estado} />
   const valor = (dato) => (estadisticas.cargando ? '…' : dato)
@@ -70,6 +72,7 @@ function CabeceraPerfil({
           )}
         </div>
         <BioPerfil bio={bio} />
+        {seguidoPor}
 
         <div className="perfil-cabecera__stats">
           {hrefSeguidores ? (

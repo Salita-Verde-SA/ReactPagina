@@ -28,6 +28,7 @@ describe('UserService (red social)', () => {
     ['seguir', () => UserService.seguir('u2'), '/api/usuarios/u2/seguimiento', 'POST'],
     ['dejarDeSeguir', () => UserService.dejarDeSeguir('u2'), '/api/usuarios/u2/seguimiento', 'DELETE'],
     ['relacion', () => UserService.relacion('u2'), '/api/usuarios/u2/relacion', 'GET'],
+    ['seguidoresEnComun', () => UserService.seguidoresEnComun('u2'), '/api/usuarios/u2/seguidores-en-comun', 'GET'],
     ['quitarSeguidor', () => UserService.quitarSeguidor('u3'), '/api/usuarios/me/seguidores/u3', 'DELETE'],
     ['aceptar', () => UserService.aceptar('s1'), '/api/solicitudes/s1/aceptar', 'POST'],
     ['rechazar', () => UserService.rechazar('s1'), '/api/solicitudes/s1/rechazar', 'POST'],

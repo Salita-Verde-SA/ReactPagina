@@ -82,6 +82,11 @@ export class UserService {
     return api.get(`/usuarios/${encodeURIComponent(id)}/relacion`)
   }
 
+  /** Seguidores del perfil que yo sigo: `{ total, muestra: [{ id, username, fotoPerfil }] }` (hasta 3). Solo con sesión. */
+  static seguidoresEnComun(id) {
+    return api.get(`/usuarios/${encodeURIComponent(id)}/seguidores-en-comun`)
+  }
+
   static seguidores(id, page = 0, size) {
     return api.get(`/usuarios/${encodeURIComponent(id)}/seguidores${consulta({ page, size })}`)
   }
