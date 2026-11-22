@@ -32,9 +32,9 @@
 .ui-auth__cabecera--logo .ui-auth__logo { width: 72px; height: 72px; margin: 0; filter: var(--glow-logo); }
 .ui-auth__enlace--centro { justify-self: center; }
 
-/* Aire simétrico: 40 px del borde superior de la tarjeta al logo y 40 px del logo al primer campo
-   (el grid ya aporta 20 px de separación, por eso el margen inferior es de 20 px). */
-.ui-auth__cabecera--logo { margin-bottom: 20px; }
+/* Aire simétrico: 56 px del borde superior del bloque al logo y 56 px del logo al primer campo
+   (el grid ya aporta 20 px de separación, por eso el margen inferior es de 36 px). */
+.ui-auth__cabecera--logo { margin-bottom: 36px; }
 
 /* Casillas de auth más compactas (48 px) con la etiqueta flotante ajustada */
 .ui-auth .ui-campo.ui-campo--flotante { min-height: 50px; height: 50px; padding-top: 20px; padding-bottom: 2px; font-size: 15px; line-height: 1.2; }
@@ -64,5 +64,5 @@
 }
 .ui-auth .ui-boton--salida { background: transparent; }
 
-/* Logo a 40 px del borde superior del bloque de auth */
-.ui-auth.ui-auth--logo { padding-top: 40px; }
+/* Logo a 56 px del borde superior del bloque de auth */
+.ui-auth.ui-auth--logo { padding-top: 56px; }
