@@ -15,6 +15,7 @@ vi.mock('../services/UserService', () => ({
   },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
+vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
@@ -22,6 +23,7 @@ vi.mock('../context/ModalContext', async () => {
 })
 
 import { UserService } from '../services/UserService'
+import { AsistenciaService } from '../services/asistenciaService'
 import { useAuth } from '../context/AuthContext'
 import { ModalContext } from '../context/ModalContext'
 import { ConfirmarProvider } from '../components/feedback/Confirmar'
@@ -63,6 +65,7 @@ beforeEach(() => {
   useAuth.mockReturnValue({ usuario: yo })
   Object.values(UserService).forEach((fn) => fn.mockReset())
   UserService.perfilPorUsername.mockResolvedValue(ana)
+  AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
 })
 
 describe('Perfil ajeno', () => {
@@ -124,10 +127,27 @@ describe('Perfil ajeno', () => {
     expect(screen.getByRole('status', { name: /Cargando perfil/ })).toBeInTheDocument()
   })
 
-  it('sin actividad visible avisa que no la comparte', async () => {
-    UserService.perfilPorUsername.mockResolvedValue({ ...ana, actividadVisible: false })
+  it('sin actividad visible avisa que no la comparte, sin pedirla ni mostrar el contador', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({ ...ana, actividadVisible: false, cantidadEventosAsistidos: null })
     renderPagina()
     expect(await screen.findByText(/no comparte su actividad/i)).toBeInTheDocument()
+    expect(AsistenciaService.actividad).not.toHaveBeenCalled()
+    expect(screen.queryByText(/Check-ins/)).toBeNull()
+  })
+
+  it('con actividad visible muestra las salidas reales de esa persona y ninguna sección de ejemplo', async () => {
+    AsistenciaService.actividad.mockImplementation((id, { tipo }) =>
+      Promise.resolve({
+        contenido: tipo === 'pasadas' ? [] : [{ publicacion: { id: 'e1', titulo: 'Techno Fest', fechaEvento: '2026-12-05T22:00:00', imagenPortada: '' }, oculta: false }],
+        pagina: 0, tamanio: 12, totalElementos: 1, totalPaginas: 1,
+      })
+    )
+    renderPagina()
+    expect(await screen.findByRole('heading', { name: 'Próximas salidas' })).toBeInTheDocument()
+    expect(await screen.findByText('Techno Fest')).toBeInTheDocument()
+    expect(AsistenciaService.actividad).toHaveBeenCalledWith('u2', expect.objectContaining({ tipo: 'proximas' }))
+    expect(screen.queryByText(/Lugares favoritos/)).toBeNull()
+    expect(screen.getByText(/Check-ins/).closest('.perfil-stat')).toHaveTextContent('2')
   })
 })
 

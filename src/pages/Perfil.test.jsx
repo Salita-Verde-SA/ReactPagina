@@ -7,6 +7,7 @@ vi.mock('../services/UserService', () => ({
   UserService: { contarSeguidoresYSeguidos: vi.fn() },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
+vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
@@ -17,6 +18,7 @@ vi.mock('../components/ProfilePicModal.jsx', () => ({
 }))
 
 import { UserService } from '../services/UserService'
+import { AsistenciaService } from '../services/asistenciaService'
 import { useAuth } from '../context/AuthContext'
 import { ModalContext } from '../context/ModalContext'
 import Perfil from './Perfil'
@@ -38,6 +40,7 @@ function renderPagina(usr = usuario) {
 beforeEach(() => {
   actualizarUsername.mockReset().mockResolvedValue({ exito: true })
   UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 12, siguiendo: 7 })
+  AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
 })
 
 describe('Perfil propio', () => {
@@ -99,3 +102,34 @@ describe('Perfil propio', () => {
     for (const img of container.querySelectorAll('img')) expect(img).toHaveAttribute('alt')
   })
 })
+
+describe('Perfil propio: actividad real', () => {
+  it('muestra Próximas salidas y Fui reales y ninguna sección de ejemplo', async () => {
+    AsistenciaService.actividad.mockImplementation((id, { tipo }) =>
+      Promise.resolve({
+        contenido: tipo === 'pasadas'
+          ? [{ publicacion: { id: 'p1', titulo: 'Noche Retro', fechaEvento: '2026-10-01T22:00:00', imagenPortada: '' }, oculta: false }]
+          : [{ publicacion: { id: 'e1', titulo: 'Techno Fest', fechaEvento: '2026-12-05T22:00:00', imagenPortada: '' }, oculta: true }],
+        pagina: 0, tamanio: 12, totalElementos: 1, totalPaginas: 1,
+      })
+    )
+    renderPagina()
+    expect(await screen.findByRole('heading', { name: 'Próximas salidas' })).toBeInTheDocument()
+    expect(await screen.findByText('Techno Fest')).toBeInTheDocument()
+    expect(await screen.findByText('Noche Retro')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Oculta para los demás' })).toBeInTheDocument()
+    expect(AsistenciaService.actividad).toHaveBeenCalledWith('u1', expect.objectContaining({ tipo: 'proximas' }))
+    for (const falso of ['Tus lugares favoritos', 'Actividad fijada', 'Actividad reciente']) {
+      expect(screen.queryByText(falso)).toBeNull()
+    }
+  })
+
+  it('el contador de check-ins sale de los eventos pasados reales', async () => {
+    AsistenciaService.actividad.mockImplementation((id, { tipo }) =>
+      Promise.resolve({ contenido: [], pagina: 0, tamanio: 12, totalElementos: tipo === 'pasadas' ? 9 : 0, totalPaginas: 0 })
+    )
+    renderPagina()
+    await waitFor(() => expect(screen.getByText(/Check-ins/).closest('.perfil-stat')).toHaveTextContent('9'))
+  })
+})
+

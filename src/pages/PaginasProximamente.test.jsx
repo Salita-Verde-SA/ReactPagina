@@ -8,7 +8,6 @@ import AutenticacionDosFactores from './AutenticacionDosFactores'
 import DispositivosConectados from './DispositivosConectados'
 import NotificacionesConfig from './NotificacionesConfig'
 import IdiomaRegion from './IdiomaRegion'
-import Favoritos from './Favoritos'
 import MiCalendario from './MiCalendario'
 import Mensajes from './Mensajes'
 
@@ -19,7 +18,6 @@ const paginas = [
   ['DispositivosConectados', <DispositivosConectados />],
   ['NotificacionesConfig', <NotificacionesConfig />],
   ['IdiomaRegion', <IdiomaRegion />],
-  ['Favoritos', <Favoritos />],
   ['MiCalendario', <MiCalendario />],
   ['Mensajes', <Mensajes />],
 ]

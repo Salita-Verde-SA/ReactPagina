@@ -15,7 +15,7 @@ import { useToast } from '../components/feedback/Toast';
 import Alerta from '../components/ui/Alerta';
 import Esqueleto from '../components/ui/Esqueleto';
 import PerfilBloqueado from '../components/ui/PerfilBloqueado';
-import SeccionCabecera from '../components/ui/SeccionCabecera';
+import SeccionActividad from '../components/social/SeccionActividad';
 import '../css/paginas/perfil.css';
 
 /** Perfil de otro usuario. El servidor decide el nivel (COMPLETO | RESTRINGIDO); aquí solo se muestra. */
@@ -119,7 +119,7 @@ function UserProfile() {
         estadisticas={{
           seguidores: (perfil.cantidadSeguidores + delta).toLocaleString(),
           seguidos: perfil.cantidadSeguidos,
-          checkIns: perfil.cantidadEventosAsistidos || 0,
+          checkIns: perfil.cantidadEventosAsistidos,
         }}
         hrefSeguidores={restringido ? undefined : `/perfil/${username}/seguidores`}
         hrefSeguidos={restringido ? undefined : `/perfil/${username}/seguidos`}
@@ -157,19 +157,11 @@ function UserProfile() {
         <PerfilBloqueado />
       ) : (
         <>
-          <section className="perfil-seccion" aria-labelledby="perfil-lugares">
-            <SeccionCabecera id="perfil-lugares" titulo={`Lugares favoritos de ${nombre.split(' ')[0]}`} />
-            <p className="perfil-vacio">Aún no tiene lugares favoritos.</p>
-          </section>
-
-          <section className="perfil-seccion" aria-labelledby="perfil-actividad">
-            <SeccionCabecera id="perfil-actividad" titulo="Actividad" />
-            <p className="perfil-vacio">
-              {perfil.actividadVisible
-                ? 'Todavía no hay actividad para mostrar.'
-                : `${nombre.split(' ')[0]} no comparte su actividad.`}
-            </p>
-          </section>
+          {perfil.actividadVisible ? (
+            <SeccionActividad usuarioId={perfil.id} nombre={nombre} />
+          ) : (
+            <p className="perfil-vacio">{nombre.split(' ')[0]} no comparte su actividad.</p>
+          )}
         </>
       )}
     </div>

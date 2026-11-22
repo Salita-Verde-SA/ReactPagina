@@ -50,4 +50,18 @@ describe('planesDesdeCarrito', () => {
     expect(planesDesdeCarrito([], eventos, hoy)).toEqual([])
     expect(planesDesdeCarrito([{ publicacionId: 'a', tipoEntrada: 'G', cantidad: 1 }], eventos, hoy)[0].imagen).toBe('/img/a.png')
   })
+
+  it('suma las asistencias: "Voy" solo, y con entradas del mismo evento un único plan', () => {
+    const items = [{ publicacionId: 'b', tipoEntrada: 'G', cantidad: 2 }]
+    const planes = planesDesdeCarrito(items, eventos, hoy, [eventos.a, eventos.b])
+    expect(planes.map((p) => p.id)).toEqual(['a', 'b'])
+    expect(planes[0].etiqueta).toBe('Hoy · Voy')
+    expect(planes[1].etiqueta).toBe('Dom 20/09 · Voy · 2 entradas')
+  })
+
+  it('las asistencias a eventos pasados no aparecen y sin carrito alcanzan para armar planes', () => {
+    expect(planesDesdeCarrito([], {}, hoy, [eventos.c])).toEqual([])
+    const [plan] = planesDesdeCarrito(undefined, {}, hoy, [eventos.b])
+    expect(plan).toMatchObject({ id: 'b', etiqueta: 'Dom 20/09 · Voy', activo: true })
+  })
 })

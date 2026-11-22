@@ -8,33 +8,10 @@ import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
 import Boton from '../components/ui/Boton';
 import BotonCircular from '../components/ui/BotonCircular';
 import Campo from '../components/ui/Campo';
-import SeccionCabecera from '../components/ui/SeccionCabecera';
+import SeccionActividad from '../components/social/SeccionActividad';
 import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
-
-// --- DATOS (LOS MISMOS QUE TENÍAS) ---
-const favoritePlaces = [
-  { img: '/img/Lugares/Wabi.jpg', alt: 'Wabi', label: 'Wabi', link: '#' },
-  { img: '/img/Lugares/Wabi.jpg', alt: 'Bodega Santa Ana', label: 'Bodega Santa Ana', link: '#' },
-  { img: '/img/Lugares/Wabi.jpg', alt: 'Teatro Mendoza', label: 'Teatro Mendoza', link: '#' },
-  { img: '/img/Lugares/Wabi.jpg', alt: 'Maldito Perro', label: 'Maldito Perro', link: '#' },
-  { img: '/img/Lugares/Wabi.jpg', alt: 'Brader', label: 'Brader', link: '#' },
-];
-
-const pinnedActivity = [
-  { id: 1, img: '/img/Lugares/Wabi.jpg', title: 'Mi noche en Wabi', type: 'Reseña Destacada' },
-  { id: 2, img: '/img/Lugares/Wabi.jpg', title: 'Imperdible: Teatro', type: 'Check-in Favorito' },
-  { id: 3, img: '/img/Lugares/Wabi.jpg', title: 'Tragos con amigos', type: 'Recuerdo' },
-];
-
-const recentActivity = [
-  { id: 1, img: '/img/Lugares/Wabi.jpg', title: 'Degustación', type: 'Check-in' },
-  { id: 2, img: '/img/Lugares/Wabi.jpg', title: 'Concierto en vivo', type: 'Foto' },
-  { id: 3, img: '/img/Lugares/Wabi.jpg', title: 'After office', type: 'Foto' },
-  { id: 4, img: '/img/Lugares/Wabi.jpg', title: 'Noche en Wabi', type: 'Reseña' },
-  { id: 5, img: '/img/Lugares/Wabi.jpg', title: 'Tarde de Teatro', type: 'Check-in' },
-];
 
 // 2. DATOS PARA LAS FOTOS PREDEFINIDAS DEL MODAL
 const predefinedPics = [
@@ -67,8 +44,9 @@ function Perfil() {
   const [stats, setStats] = useState({
     followers: '0',
     following: 0,
-    checkIns: 88 // Keep checkIns static for now or get from usuario.cantidadEventosAsistidos
   });
+  // Check-ins = eventos pasados a los que fui (lo informa SeccionActividad desde el servidor)
+  const [checkIns, setCheckIns] = useState(0);
 
   const [profilePic, setProfilePic] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -86,13 +64,9 @@ function Perfil() {
           // Get followers and following counts
           const { seguidores, siguiendo } = await UserService.contarSeguidoresYSeguidos(usuario.id);
           
-          // Get checkIns from user data if available
-          const checkIns = usuario.cantidadEventosAsistidos || 0;
-
           setStats({
             followers: seguidores.toLocaleString(), // Format with commas for large numbers
             following: siguiendo,
-            checkIns: checkIns
           });
         } catch (error) {
           console.error('Error al cargar estadísticas:', error);
@@ -251,7 +225,7 @@ function Perfil() {
         nombre={nombreCompleto}
         foto={profilePic}
         esGerente={mostrarBadgeAdmin}
-        estadisticas={{ seguidores: stats.followers, seguidos: stats.following, checkIns: stats.checkIns, cargando: isLoadingStats }}
+        estadisticas={{ seguidores: stats.followers, seguidos: stats.following, checkIns, cargando: isLoadingStats }}
         hrefSeguidores="/conexiones/seguidores"
         hrefSeguidos="/conexiones/seguidos"
         usuarioEditor={editorUsuario}
@@ -260,45 +234,7 @@ function Perfil() {
         accion={<Boton variante="secundario" to="/editar-perfil">Editar perfil</Boton>}
       />
 
-      <section className="perfil-seccion" aria-labelledby="perfil-lugares">
-        <SeccionCabecera id="perfil-lugares" titulo="Tus lugares favoritos" />
-        <ul className="perfil-grilla">
-          {favoritePlaces.map((lugar) => (
-            <li key={lugar.label} className="perfil-tarjeta">
-              <img src={lugar.img} alt={lugar.alt} />
-              <strong>{lugar.label}</strong>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="perfil-seccion" aria-labelledby="perfil-fijada">
-        <SeccionCabecera id="perfil-fijada" titulo="Actividad fijada" />
-        <ul className="perfil-grilla">
-          {pinnedActivity.map((activity) => (
-            <li key={activity.id} className="perfil-tarjeta">
-              <img src={activity.img} alt={activity.title} />
-              <strong>{activity.title}</strong>
-              <span>{activity.type}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="perfil-seccion" aria-labelledby="perfil-reciente">
-        <SeccionCabecera id="perfil-reciente" titulo="Actividad reciente" />
-        <ul className="perfil-lista">
-          {recentActivity.map((activity) => (
-            <li key={activity.id} className="perfil-fila">
-              <img src={activity.img} alt={activity.title} />
-              <div>
-                <strong>{activity.title}</strong>
-                <span>{activity.type}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SeccionActividad usuarioId={usuario?.id} nombre={nombreCompleto} propia onTotales={(t) => setCheckIns(t.pasadas)} />
 
       <ProfilePicModal
         isOpen={isModalOpen}

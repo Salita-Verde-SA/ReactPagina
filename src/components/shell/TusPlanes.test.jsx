@@ -15,6 +15,11 @@ vi.mock('../../context/AuthContext', () => ({
 }))
 vi.mock('../../services/carritoLocal', () => ({ leer: () => itemsCarrito }))
 vi.mock('../../services/eventosService', () => ({ obtenerEvento: (id) => Promise.resolve(eventos[id]) }))
+let proximasAsistencias = []
+let actividadFalla = false
+vi.mock('../../services/asistenciaService', () => ({
+  AsistenciaService: { actividad: () => (actividadFalla ? Promise.reject(new Error('x')) : Promise.resolve({ contenido: proximasAsistencias.map((e) => ({ publicacion: e, oculta: false })) })) },
+}))
 
 import TusPlanes from './TusPlanes'
 
@@ -23,6 +28,8 @@ const renderPlanes = () => render(<MemoryRouter><TusPlanes /></MemoryRouter>)
 beforeEach(() => {
   usuarioActual = { id: 'u1', roles: ['USER'] }
   itemsCarrito = []
+  proximasAsistencias = []
+  actividadFalla = false
 })
 
 describe('TusPlanes', () => {
@@ -57,5 +64,21 @@ describe('TusPlanes', () => {
     expect(primero).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('link', { name: /techno night/i })).not.toHaveAttribute('aria-current')
     expect(screen.queryByRole('link', { name: /armá tu primera salida/i })).not.toBeInTheDocument()
+  })
+
+  it('incluye los eventos a los que voy aunque no haya entradas en el carrito', async () => {
+    proximasAsistencias = [eventos.b]
+    renderPlanes()
+    const enlace = await screen.findByRole('link', { name: /techno night/i })
+    expect(enlace).toHaveAttribute('href', '/evento/b')
+    expect(enlace).toHaveTextContent('Voy')
+    expect(screen.queryByRole('link', { name: /armá tu primera salida/i })).not.toBeInTheDocument()
+  })
+
+  it('si falla la consulta de asistencias igual muestra el carrito', async () => {
+    actividadFalla = true
+    itemsCarrito = [{ publicacionId: 'a', tipoEntrada: 'G', cantidad: 1 }]
+    renderPlanes()
+    expect(await screen.findByRole('link', { name: /peña córdoba/i })).toBeInTheDocument()
   })
 })

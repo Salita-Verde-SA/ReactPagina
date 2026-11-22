@@ -73,9 +73,11 @@ function CabeceraPerfil({
               <strong>{valor(estadisticas.seguidos)}</strong> Siguiendo
             </span>
           )}
-          <span className="perfil-stat">
-            <strong>{valor(estadisticas.checkIns)}</strong> Check-ins
-          </span>
+          {estadisticas.checkIns !== null && estadisticas.checkIns !== undefined && (
+            <span className="perfil-stat">
+              <strong>{valor(estadisticas.checkIns)}</strong> Check-ins
+            </span>
+          )}
         </div>
 
         <div className="perfil-cabecera__acciones">

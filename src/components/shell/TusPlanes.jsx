@@ -3,11 +3,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { leer } from '../../services/carritoLocal'
 import { obtenerEvento } from '../../services/eventosService'
+import { AsistenciaService } from '../../services/asistenciaService'
 import { esGerente } from '../../utils/roles'
 import FilaAccion from '../ui/FilaAccion'
 import { planesDesdeCarrito } from './planes'
 
-/** Panel lateral "Tus planes": eventos del carrito local, o invitaciones a empezar. Se relee al cambiar de ruta. */
+/** Panel lateral "Tus planes": eventos del carrito local y a los que voy, o invitaciones a empezar. Se relee al cambiar de ruta. */
 function TusPlanes() {
   const { usuario } = useAuth()
   const { pathname } = useLocation()
@@ -21,8 +22,13 @@ function TusPlanes() {
     }
     const items = leer()
     const ids = [...new Set(items.map((i) => i.publicacionId))]
-    Promise.all(ids.map((id) => obtenerEvento(id).then((e) => [id, e]).catch(() => [id, null]))).then((pares) => {
-      if (vigente) setPlanes(planesDesdeCarrito(items, Object.fromEntries(pares)))
+    const delCarrito = Promise.all(ids.map((id) => obtenerEvento(id).then((e) => [id, e]).catch(() => [id, null])))
+    // Mis próximas asistencias (si falla, los planes siguen siendo los del carrito)
+    const asistencias = AsistenciaService.actividad(usuario.id, { tipo: 'proximas', size: 10 })
+      .then((pagina) => (pagina?.contenido ?? []).map((item) => item.publicacion))
+      .catch(() => [])
+    Promise.all([delCarrito, asistencias]).then(([pares, voy]) => {
+      if (vigente) setPlanes(planesDesdeCarrito(items, Object.fromEntries(pares), new Date(), voy))
     })
     return () => {
       vigente = false
