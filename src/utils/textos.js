@@ -62,6 +62,24 @@ export const TEXTOS = {
 }
 
 /**
+ * Chat: eliminar mensajes (copy simple, sin humor). `{nombre}` se reemplaza por el nombre del otro participante.
+ * Va aparte de `TEXTOS` porque no son estados con `texto`/`accion`.
+ */
+export const chatBorrado = {
+  masOpciones: 'Más opciones',
+  menu: 'Opciones del mensaje',
+  paraTodos: 'Eliminar para todos',
+  paraMi: 'Eliminar para mí',
+  lapidaOtro: 'Se eliminó este mensaje',
+  lapidaPropia: 'Eliminaste este mensaje',
+  confirmarTodosTitulo: '¿Eliminar para todos?',
+  confirmarTodosMensaje: 'Se va a borrar para vos y para {nombre}.',
+  confirmarMiTitulo: '¿Eliminar para vos?',
+  confirmarMiMensaje: '{nombre} lo va a seguir viendo.',
+  errorEliminar: 'No pudimos eliminar el mensaje. Probá de nuevo.',
+}
+
+/**
  * Texto para mostrar ante un error de una petición: sin conexión (fallo de red), servidor caído (5xx) o sesión
  * vencida (401) con el copy del producto; en otros casos, el mensaje del error o el `respaldo`.
  */

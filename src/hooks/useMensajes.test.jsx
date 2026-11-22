@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
 vi.mock('../services/chatService', () => ({
-  chatService: { mensajes: vi.fn(), enviar: vi.fn(), marcarLeidos: vi.fn(), escribiendo: vi.fn() },
+  chatService: { mensajes: vi.fn(), enviar: vi.fn(), marcarLeidos: vi.fn(), escribiendo: vi.fn(), eliminar: vi.fn() },
 }))
 
 import { chatService } from '../services/chatService'
@@ -22,6 +22,7 @@ beforeEach(() => {
   chatService.enviar.mockReset()
   chatService.marcarLeidos.mockReset().mockResolvedValue(0)
   chatService.escribiendo.mockReset().mockResolvedValue(undefined)
+  chatService.eliminar.mockReset().mockResolvedValue(null)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -262,5 +263,95 @@ describe('useMensajes', () => {
     chatService.escribiendo.mockRejectedValue(new Error('429'))
     await act(async () => { result.current.avisarEscribiendo() })
     expect(chatService.escribiendo).toHaveBeenCalledWith('c1')
+  })
+})
+
+describe('useMensajes: eliminar y sincronización de eliminados', () => {
+  const MARCA_1 = '2026-11-22T12:00:00Z'
+  const MARCA_2 = '2026-11-22T12:00:02Z'
+
+  it('guarda la marca y la envía como cambiosDesde en el sondeo, no en la carga inicial', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'otro')], { marca: MARCA_1, eliminados: [] }))
+    montar()
+    await act(async () => {})
+    expect(chatService.mensajes.mock.calls[0][1]).toEqual({ tamanio: 30 })
+    chatService.mensajes.mockResolvedValue(resp([], { marca: MARCA_2, eliminados: [] }))
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(chatService.mensajes).toHaveBeenLastCalledWith('c1', { despuesDe: '1', cambiosDesde: MARCA_1 }, expect.anything())
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(chatService.mensajes).toHaveBeenLastCalledWith('c1', { despuesDe: '1', cambiosDesde: MARCA_2 }, expect.anything())
+  })
+
+  it('aplica los eliminados como lápidas e ignora ids no cargados', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'otro', 'hola'), msg('2', 'yo', 'chau')], { marca: MARCA_1 }))
+    const { result } = montar()
+    await act(async () => {})
+    chatService.mensajes.mockResolvedValue(resp([], { marca: MARCA_2, eliminados: ['1', '77'] }))
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(result.current.mensajes[0]).toMatchObject({ id: '1', eliminado: true, texto: null })
+    expect(result.current.mensajes[1].texto).toBe('chau')
+    expect(result.current.mensajes).toHaveLength(2)
+  })
+
+  it('ahoraServidor aplica el desfase entre la marca del servidor y el reloj local', async () => {
+    const marca = new Date(Date.now() + 90000).toISOString() // el servidor va 90 s adelantado
+    chatService.mensajes.mockResolvedValueOnce(resp([], { marca }))
+    const { result } = montar()
+    await act(async () => {})
+    expect(Math.abs(result.current.ahoraServidor() - (Date.now() + 90000))).toBeLessThan(50)
+    await act(async () => { vi.advanceTimersByTime(1000) })
+    expect(Math.abs(result.current.ahoraServidor() - (Date.now() + 90000))).toBeLessThan(2100)
+  })
+
+  it('eliminar para todos pone la lápida enseguida y conserva la respuesta del servidor', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'yo', 'hola')], { marca: MARCA_1 }))
+    const { result } = montar()
+    await act(async () => {})
+    let resolver
+    chatService.eliminar.mockReturnValue(new Promise((r) => { resolver = r }))
+    let promesa
+    act(() => { promesa = result.current.eliminar(result.current.mensajes[0], 'todos') })
+    expect(result.current.mensajes[0]).toMatchObject({ eliminado: true, texto: null })
+    expect(chatService.eliminar).toHaveBeenCalledWith('c1', '1', 'todos')
+    await act(async () => { resolver({ id: '1', autorId: 'yo', texto: null, eliminado: true, borrableHasta: null, creado: 'x' }); await promesa })
+    expect(result.current.mensajes[0]).toMatchObject({ eliminado: true, texto: null })
+  })
+
+  it('eliminar para mí quita el mensaje enseguida', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'otro'), msg('2', 'otro')], { marca: MARCA_1 }))
+    const { result } = montar()
+    await act(async () => {})
+    await act(async () => { await result.current.eliminar(result.current.mensajes[0], 'mi') })
+    expect(chatService.eliminar).toHaveBeenCalledWith('c1', '1', 'mi')
+    expect(result.current.mensajes.map((m) => m.id)).toEqual(['2'])
+  })
+
+  it('si el servidor rechaza revierte la lápida y relanza el error', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'yo', 'hola')], { marca: MARCA_1 }))
+    const { result } = montar()
+    await act(async () => {})
+    chatService.eliminar.mockRejectedValue(Object.assign(new Error('Ya pasaron 5 minutos'), { status: 409 }))
+    let error
+    await act(async () => {
+      try {
+        await result.current.eliminar(result.current.mensajes[0], 'todos')
+      } catch (e) {
+        error = e
+      }
+    })
+    expect(error.status).toBe(409)
+    expect(result.current.mensajes[0]).toMatchObject({ id: '1', texto: 'hola' })
+    expect(result.current.mensajes[0].eliminado).toBeFalsy()
+  })
+
+  it('si el servidor rechaza ocultar, el mensaje vuelve a su lugar', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'otro'), msg('2', 'otro'), msg('3', 'yo')], { marca: MARCA_1 }))
+    const { result } = montar()
+    await act(async () => {})
+    chatService.eliminar.mockRejectedValue(Object.assign(new Error('x'), { status: 500 }))
+    await act(async () => {
+      await result.current.eliminar(result.current.mensajes[1], 'mi').catch(() => {})
+    })
+    expect(result.current.mensajes.map((m) => m.id)).toEqual(['1', '2', '3'])
   })
 })

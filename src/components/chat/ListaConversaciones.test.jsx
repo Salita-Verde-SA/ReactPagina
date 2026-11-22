@@ -62,4 +62,21 @@ describe('ListaConversaciones', () => {
     renderLista([conv('c1', { usuario: { id: 'u', username: 'b', nombre: 'Bea', apellido: '', fotoPerfil: '', estadoActividad: { enLinea: true } } })])
     expect(screen.getByText(/en línea/i)).toBeInTheDocument()
   })
+
+  it('una vista previa eliminada muestra la lápida sin texto, según quién la escribió', () => {
+    renderLista([
+      conv('c1', { ultimoMensaje: { autorId: 'u-c1', texto: null, eliminado: true, creado: '2026-11-22T12:00:00Z' } }),
+      conv('c2', { ultimoMensaje: { autorId: 'yo', texto: null, eliminado: true, creado: '2026-11-22T12:00:00Z' } }),
+    ])
+    expect(screen.getByText('Se eliminó este mensaje')).toBeInTheDocument()
+    expect(screen.getByText('Eliminaste este mensaje')).toBeInTheDocument()
+    expect(screen.queryByText(/Vos:/)).not.toBeInTheDocument()
+  })
+
+  it('una conversación sin vista previa (todo oculto) no rompe la fila', () => {
+    renderLista([conv('c1', { ultimoMensaje: null })])
+    const enlace = screen.getByRole('link', { name: /Bea Paz/ })
+    expect(enlace).toHaveAttribute('href', '/mensajes/c1')
+    expect(enlace.querySelector('.chat-lista__previa')).toHaveTextContent('')
+  })
 })

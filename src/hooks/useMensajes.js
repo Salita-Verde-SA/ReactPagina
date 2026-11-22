@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { chatService } from '../services/chatService'
-import { avisarNoLeidosChat } from './useNoLeidosChat'
+import { aLapida, aplicarEliminados } from '../utils/borradoMensajes'
+import { avisarNoLeidosChat, EVENTO_CHAT } from './useNoLeidosChat'
 
 export const INTERVALO_MENSAJES_MS = 2000
 /** Tras 2 minutos sin novedades ni actividad se sondea más despacio, hasta que algo vuelva a moverse. */
@@ -23,7 +24,8 @@ function unir(actuales, nuevos) {
  * novedad (mensaje, "escribiendo", teclado/puntero/foco). Sin pestaña visible no hace peticiones (aborta la que
  * esté en vuelo) y al volver pide de inmediato. Nunca solapa dos sondeos y aborta lo pendiente al desmontar o
  * cambiar de conversación. Expone `otroEscribiendo` (viene en cada respuesta del sondeo). Marca como leídos los mensajes del otro (una vez por
- * mensaje nuevo) solo con la pestaña visible.
+ * mensaje nuevo) solo con la pestaña visible. Cada respuesta trae la `marca` del servidor; el sondeo la reenvía como
+ * `cambiosDesde` y los `eliminados` que vuelven se convierten en lápidas. `eliminar` es optimista y se revierte si falla.
  */
 export function useMensajes(conversacionId, usuarioId) {
   const [estado, setEstado] = useState(INICIAL)
@@ -31,6 +33,8 @@ export function useMensajes(conversacionId, usuarioId) {
   const [visible, setVisible] = useState(() => !document.hidden)
   const marcado = useRef(null)
   const acciones = useRef({})
+  const marca = useRef(null) // última marca del servidor: se reenvía como `cambiosDesde`
+  const desfase = useRef(0) // hora del servidor - hora local, para decidir "Eliminar para todos"
   const usuarioIdRef = useRef(usuarioId)
   usuarioIdRef.current = usuarioId
 
@@ -55,12 +59,22 @@ export function useMensajes(conversacionId, usuarioId) {
     let temporizador = null
     let controlSondeo = null
     marcado.current = null
+    marca.current = null
+    desfase.current = 0
     poner(INICIAL)
 
-    const aplicar = (respuesta, esUltimos) =>
+    const recordarMarca = (respuesta) => {
+      if (!respuesta.marca) return
+      marca.current = respuesta.marca
+      const hora = Date.parse(respuesta.marca)
+      if (!Number.isNaN(hora)) desfase.current = hora - Date.now()
+    }
+
+    const aplicar = (respuesta, esUltimos) => {
+      recordarMarca(respuesta)
       poner((e) => ({
         ...e,
-        mensajes: unir(esUltimos ? [] : e.mensajes, respuesta.mensajes ?? []),
+        mensajes: aplicarEliminados(unir(esUltimos ? [] : e.mensajes, respuesta.mensajes ?? []), respuesta.eliminados),
         hayMas: esUltimos ? Boolean(respuesta.hayMas) : e.hayMas,
         vistoHastaId: respuesta.vistoHastaId ?? null,
         soloLectura: Boolean(respuesta.soloLectura),
@@ -68,6 +82,7 @@ export function useMensajes(conversacionId, usuarioId) {
         cargando: false,
         error: null,
       }))
+    }
 
     const cargarUltimos = async () => {
       enVuelo = true
@@ -94,7 +109,7 @@ export function useMensajes(conversacionId, usuarioId) {
         const ultimo = estadoRef.current.mensajes.at(-1)
         const respuesta = await chatService.mensajes(
           conversacionId,
-          ultimo ? { despuesDe: ultimo.id } : { tamanio: TAMANIO },
+          ultimo ? { despuesDe: ultimo.id, cambiosDesde: marca.current ?? undefined } : { tamanio: TAMANIO },
           { signal: propio.signal }
         )
         if (propio.signal.aborted) return
@@ -140,8 +155,34 @@ export function useMensajes(conversacionId, usuarioId) {
         const mensaje = await chatService.enviar(conversacionId, texto)
         alActividad()
         poner((e) => ({ ...e, mensajes: unir(e.mensajes, [mensaje]) }))
-        window.dispatchEvent(new CustomEvent('rumble:chat-no-leidos'))
+        window.dispatchEvent(new CustomEvent(EVENTO_CHAT))
         return mensaje
+      },
+      async eliminar(mensaje, alcance) {
+        const restaurar = () =>
+          poner((e) => ({
+            ...e,
+            mensajes: e.mensajes.some((m) => m.id === mensaje.id)
+              ? e.mensajes.map((m) => (m.id === mensaje.id ? mensaje : m))
+              : unir(e.mensajes, [mensaje]),
+          }))
+        poner((e) => ({
+          ...e,
+          mensajes:
+            alcance === 'mi'
+              ? e.mensajes.filter((m) => m.id !== mensaje.id)
+              : e.mensajes.map((m) => (m.id === mensaje.id ? aLapida(m) : m)),
+        }))
+        try {
+          const respuesta = await chatService.eliminar(conversacionId, mensaje.id, alcance)
+          if (alcance === 'todos' && respuesta) {
+            poner((e) => ({ ...e, mensajes: e.mensajes.map((m) => (m.id === mensaje.id ? { ...m, ...respuesta } : m)) }))
+          }
+          window.dispatchEvent(new CustomEvent(EVENTO_CHAT)) // ocultar un mensaje sin leer baja mi contador
+        } catch (error) {
+          restaurar()
+          throw error
+        }
       },
     }
 
@@ -183,6 +224,8 @@ export function useMensajes(conversacionId, usuarioId) {
   const reintentar = useCallback(() => acciones.current.reintentar?.(), [])
   const cargarAnteriores = useCallback(() => acciones.current.cargarAnteriores?.(), [])
   const enviar = useCallback((texto) => acciones.current.enviar(texto), [])
+  const eliminar = useCallback((mensaje, alcance) => acciones.current.eliminar(mensaje, alcance), [])
+  const ahoraServidor = useCallback(() => Date.now() + desfase.current, [])
 
   const avisarActividad = useCallback(() => acciones.current.actividad?.(), [])
   const avisarEscribiendo = useCallback(() => {
@@ -190,5 +233,5 @@ export function useMensajes(conversacionId, usuarioId) {
     if (conversacionId) chatService.escribiendo(conversacionId).catch(() => {})
   }, [conversacionId])
 
-  return { ...estado, reintentar, cargarAnteriores, enviar, avisarActividad, avisarEscribiendo }
+  return { ...estado, reintentar, cargarAnteriores, enviar, eliminar, ahoraServidor, avisarActividad, avisarEscribiendo }
 }

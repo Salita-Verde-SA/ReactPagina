@@ -225,6 +225,66 @@
 .chat-burbuja__meta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; color: var(--tinta-suave); font-size: 12px; }
 .chat-burbuja__visto { font-weight: 700; }
 
+/* Eliminar mensajes: botón "Más opciones" al lado de la burbuja, lápida y menú de vidrio */
+.chat-burbuja { position: relative; }
+.chat-burbuja--lapida {
+  background: transparent;
+  border: 1px solid var(--borde-panel);
+  color: var(--tinta-suave);
+}
+.chat-burbuja__texto--lapida { display: flex; align-items: center; gap: 6px; font-style: italic; }
+.chat-burbuja__texto--lapida .ui-icono { flex: none; width: 14px; height: 14px; }
+.chat-burbuja .chat-menu__boton.ui-circular {
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  background: transparent;
+  box-shadow: none;
+  color: var(--tinta-suave);
+  opacity: 0;
+}
+.chat-burbuja--mia .chat-menu__boton { right: 100%; margin-right: 4px; }
+.chat-burbuja--ajena .chat-menu__boton { left: 100%; margin-left: 4px; }
+.chat-burbuja .chat-menu__boton .ui-icono { width: 16px; height: 16px; }
+.chat-burbuja:hover .chat-menu__boton,
+.chat-burbuja:focus-within .chat-menu__boton,
+.chat-burbuja--menu .chat-menu__boton { opacity: 1; }
+.chat-burbuja .chat-menu__boton:hover { color: var(--tinta); background: var(--elevado-hover); }
+/* En táctil el menú se abre con pulsación larga: el botón sobra */
+@media (hover: none) and (pointer: coarse) {
+  .chat-burbuja .chat-menu__boton { display: none; }
+}
+
+.chat-menu {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: grid;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 16px;
+  animation: ui-desplegable-entrar 0.16s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-menu { animation: none; }
+}
+.chat-menu__item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--tinta);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-menu__item:hover,
+.chat-menu__item:focus-visible { background: var(--elevado-hover); }
+
 /* "escribiendo…": tres puntos animados; con movimiento reducido, texto estático */
 .chat-escribiendo { display: flex; align-items: center; gap: 4px; padding: 12px 14px; }
 .chat-escribiendo__punto {

@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 vi.mock('../../hooks/useMensajes', () => ({ useMensajes: vi.fn() }))
 
 import { useMensajes } from '../../hooks/useMensajes'
+import { ConfirmarProvider } from '../feedback/Confirmar'
 import { ToastProvider } from '../feedback/Toast'
 import HiloMensajes from './HiloMensajes'
 
@@ -34,6 +35,8 @@ beforeEach(() => {
     otroEscribiendo: false,
     avisarEscribiendo: vi.fn(),
     avisarActividad: vi.fn(),
+    eliminar: vi.fn().mockResolvedValue(undefined),
+    ahoraServidor: () => Date.parse('2026-11-22T12:03:00Z'),
   }
   useMensajes.mockImplementation(() => hook)
 })
@@ -42,7 +45,9 @@ const renderHilo = (props = {}) =>
   render(
     <MemoryRouter>
       <ToastProvider>
-        <HiloMensajes conversacion={conversacion} usuarioId="yo" {...props} />
+        <ConfirmarProvider>
+          <HiloMensajes conversacion={conversacion} usuarioId="yo" {...props} />
+        </ConfirmarProvider>
       </ToastProvider>
     </MemoryRouter>
   )
@@ -208,6 +213,103 @@ describe('HiloMensajes', () => {
       renderEn({ conVolver: true })
       await userEvent.keyboard('{Escape}')
       expect(screen.getByTestId('ruta')).toHaveTextContent('/mensajes/c1')
+    })
+  })
+
+  describe('eliminar mensajes', () => {
+    const lapida = (id, autorId) => ({ id, autorId, texto: null, eliminado: true, borrableHasta: null, creado: iso(10, 5) })
+    const vigente = (id, texto) => ({ ...msg(id, 'yo', texto), eliminado: false, borrableHasta: '2026-11-22T12:05:00Z' })
+
+    it('la lápida del otro dice "Se eliminó este mensaje" y la propia "Eliminaste este mensaje", sin texto original', () => {
+      hook.mensajes = [lapida('1', 'u2'), lapida('2', 'yo')]
+      renderHilo()
+      expect(screen.getByText('Se eliminó este mensaje').closest('.chat-burbuja')).toHaveClass('chat-burbuja--lapida', 'chat-burbuja--ajena')
+      expect(screen.getByText('Eliminaste este mensaje').closest('.chat-burbuja')).toHaveClass('chat-burbuja--lapida', 'chat-burbuja--mia')
+    })
+
+    it('una lápida solo ofrece "Eliminar para mí"', async () => {
+      hook.mensajes = [lapida('1', 'yo')]
+      renderHilo()
+      await userEvent.click(screen.getByRole('button', { name: 'Más opciones' }))
+      expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Eliminar para mí'])
+    })
+
+    it('"Eliminar para todos" solo aparece en mis mensajes vigentes y no en los ajenos', async () => {
+      hook.mensajes = [msg('1', 'u2', 'del otro'), vigente('2', 'mio')]
+      renderHilo()
+      const botones = screen.getAllByRole('button', { name: 'Más opciones' })
+      await userEvent.click(botones[0])
+      expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Eliminar para mí'])
+      await userEvent.keyboard('{Escape}')
+      await userEvent.click(botones[1])
+      expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Eliminar para todos', 'Eliminar para mí'])
+    })
+
+    it('un mensaje propio vencido según la hora del servidor ya no ofrece "para todos"', async () => {
+      hook.ahoraServidor = () => Date.parse('2026-11-22T12:06:00Z')
+      hook.mensajes = [vigente('1', 'mio')]
+      renderHilo()
+      await userEvent.click(screen.getByRole('button', { name: 'Más opciones' }))
+      expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Eliminar para mí'])
+    })
+
+    it('pide confirmación y, al confirmar, elimina para todos por el hook', async () => {
+      hook.mensajes = [vigente('1', 'mio')]
+      renderHilo()
+      await userEvent.click(screen.getByRole('button', { name: 'Más opciones' }))
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar para todos' }))
+      const dialogo = await screen.findByRole('dialog', { name: '¿Eliminar para todos?' })
+      expect(within(dialogo).getByText('Se va a borrar para vos y para Bea.')).toBeInTheDocument()
+      expect(hook.eliminar).not.toHaveBeenCalled()
+      await userEvent.click(within(dialogo).getByRole('button', { name: 'Eliminar' }))
+      expect(hook.eliminar).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }), 'todos')
+    })
+
+    it('cancelar la confirmación no llama al servicio', async () => {
+      hook.mensajes = [msg('1', 'u2', 'hola')]
+      renderHilo()
+      await userEvent.click(screen.getByRole('button', { name: 'Más opciones' }))
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar para mí' }))
+      const dialogo = await screen.findByRole('dialog', { name: '¿Eliminar para vos?' })
+      expect(within(dialogo).getByText('Bea lo va a seguir viendo.')).toBeInTheDocument()
+      await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+      expect(hook.eliminar).not.toHaveBeenCalled()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('confirmar "Eliminar para mí" elimina con alcance mi', async () => {
+      hook.mensajes = [msg('1', 'u2', 'hola')]
+      renderHilo()
+      await userEvent.click(screen.getByRole('button', { name: 'Más opciones' }))
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar para mí' }))
+      await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }))
+      expect(hook.eliminar).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }), 'mi')
+    })
+
+    it('si el servidor falla muestra un Toast con el error', async () => {
+      hook.eliminar.mockRejectedValue(Object.assign(new Error('x'), { status: 409, message: 'Ya pasaron 5 minutos: solo podés eliminarlo para vos.' }))
+      hook.mensajes = [vigente('1', 'mio')]
+      renderHilo()
+      await userEvent.click(screen.getByRole('button', { name: 'Más opciones' }))
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar para todos' }))
+      await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }))
+      expect(await screen.findByText(/Ya pasaron 5 minutos/)).toBeInTheDocument()
+    })
+
+    it('la pulsación larga (500 ms, táctil) abre el menú', () => {
+      vi.useFakeTimers()
+      try {
+        hook.mensajes = [msg('1', 'u2', 'hola')]
+        renderHilo()
+        const burbuja = screen.getByText('hola').closest('.chat-burbuja')
+        fireEvent.pointerDown(burbuja, { pointerType: 'touch', clientX: 10, clientY: 10 })
+        act(() => { vi.advanceTimersByTime(499) })
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+        act(() => { vi.advanceTimersByTime(1) })
+        expect(screen.getByRole('menu', { name: 'Opciones del mensaje' })).toBeInTheDocument()
+      } finally {
+        vi.useRealTimers()
+      }
     })
   })
 })

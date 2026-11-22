@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { TEXTOS, textoDeError } from './textos'
+import { TEXTOS, chatBorrado, textoDeError } from './textos'
 
 describe('TEXTOS: copy centralizado', () => {
   it('los estados de error y borde con humor tienen exactamente el copy acordado', () => {
@@ -64,5 +64,16 @@ describe('textoDeError()', () => {
     expect(textoDeError({ status: 409, message: 'El email ya existe' })).toBe('El email ya existe')
     expect(textoDeError({ status: 400 }, 'No se pudo guardar')).toBe('No se pudo guardar')
     expect(textoDeError(null, 'Respaldo')).toBe('Respaldo')
+  })
+
+  it('el copy de borrado de mensajes es simple, en voseo y con el nombre como marcador', () => {
+    expect(chatBorrado.lapidaOtro).toBe('Se eliminó este mensaje')
+    expect(chatBorrado.lapidaPropia).toBe('Eliminaste este mensaje')
+    expect(chatBorrado.confirmarTodosMensaje).toContain('{nombre}')
+    expect(chatBorrado.confirmarMiMensaje).toContain('{nombre}')
+    for (const [clave, texto] of Object.entries(chatBorrado)) {
+      expect(texto.length, clave).toBeGreaterThan(0)
+      expect(texto, clave).not.toMatch(/perd[óo]n|lo sentimos|disculp/i)
+    }
   })
 })

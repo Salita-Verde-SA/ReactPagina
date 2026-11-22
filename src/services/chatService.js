@@ -8,14 +8,17 @@ export const chatService = {
   obtener: (id, opciones) => api.get(`/conversaciones/${id}`, opciones),
   /** Obtiene o crea la conversación con un amigo. */
   iniciar: (usuarioId) => api.post('/conversaciones', { usuarioId }),
-  mensajes(id, { antesDe, despuesDe, tamanio } = {}, opciones) {
+  mensajes(id, { antesDe, despuesDe, tamanio, cambiosDesde } = {}, opciones) {
     const consulta = new URLSearchParams()
     if (antesDe) consulta.set('antesDe', antesDe)
     if (despuesDe) consulta.set('despuesDe', despuesDe)
     if (tamanio) consulta.set('tamanio', String(tamanio))
+    if (cambiosDesde) consulta.set('cambiosDesde', cambiosDesde)
     const texto = consulta.toString()
     return api.get(`/conversaciones/${id}/mensajes${texto ? `?${texto}` : ''}`, opciones)
   },
+  /** Elimina un mensaje: `alcance` 'todos' devuelve la lápida (200); 'mi' lo oculta solo para mí (204, `null`). */
+  eliminar: (id, mensajeId, alcance) => api.delete(`/conversaciones/${id}/mensajes/${mensajeId}?alcance=${alcance}`),
   enviar: (id, texto) => api.post(`/conversaciones/${id}/mensajes`, { texto }),
   /** Avisa "estoy escribiendo" (el servidor lo recuerda ~5 s en memoria). */
   escribiendo: (id) => api.post(`/conversaciones/${id}/escribiendo`),

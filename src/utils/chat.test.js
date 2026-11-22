@@ -73,3 +73,15 @@ describe('etiquetaNoLeidos y textoContador', () => {
     expect(MAX_MENSAJE).toBe(1000)
   })
 })
+
+describe('vistaPreviaLista con mensaje eliminado', () => {
+  it('muestra la lápida sin texto, distinta para el autor y para el otro', () => {
+    expect(vistaPreviaLista({ autorId: 'b', texto: null, eliminado: true }, 'yo')).toBe('Se eliminó este mensaje')
+    expect(vistaPreviaLista({ autorId: 'yo', texto: null, eliminado: true }, 'yo')).toBe('Eliminaste este mensaje')
+  })
+
+  it('sin vista previa devuelve vacío y un mensaje normal no cambia', () => {
+    expect(vistaPreviaLista(null, 'yo')).toBe('')
+    expect(vistaPreviaLista({ autorId: 'yo', texto: 'hola', eliminado: false }, 'yo')).toBe('Vos: hola')
+  })
+})

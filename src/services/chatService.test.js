@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-vi.mock('./api', () => ({ api: { get: vi.fn(), post: vi.fn() } }))
+vi.mock('./api', () => ({ api: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 
 import { api } from './api'
 import { chatService } from './chatService'
@@ -8,6 +8,7 @@ import { chatService } from './chatService'
 beforeEach(() => {
   api.get.mockReset().mockResolvedValue({})
   api.post.mockReset().mockResolvedValue({})
+  api.delete.mockReset().mockResolvedValue(null)
 })
 
 describe('chatService', () => {
@@ -29,6 +30,22 @@ describe('chatService', () => {
     expect(api.get).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes?antesDe=m9&tamanio=30', { signal: 's' })
     await chatService.mensajes('c1', { despuesDe: 'm9' })
     expect(api.get).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes?despuesDe=m9', undefined)
+  })
+
+  it('agrega cambiosDesde a la consulta de mensajes', async () => {
+    await chatService.mensajes('c1', { despuesDe: 'm9', cambiosDesde: '2026-11-22T12:00:00Z' })
+    expect(api.get).toHaveBeenLastCalledWith(
+      '/conversaciones/c1/mensajes?despuesDe=m9&cambiosDesde=2026-11-22T12%3A00%3A00Z',
+      undefined
+    )
+  })
+
+  it('eliminar usa DELETE con el alcance como parámetro y devuelve la respuesta', async () => {
+    api.delete.mockResolvedValueOnce({ id: 'm1', eliminado: true })
+    expect(await chatService.eliminar('c1', 'm1', 'todos')).toEqual({ id: 'm1', eliminado: true })
+    expect(api.delete).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes/m1?alcance=todos')
+    expect(await chatService.eliminar('c1', 'm2', 'mi')).toBeNull()
+    expect(api.delete).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes/m2?alcance=mi')
   })
 
   it('envía el texto tal cual, sin escapar', async () => {

@@ -1,4 +1,5 @@
 /** Funciones puras del chat: fechas, agrupación por día, vistas previas y etiquetas. */
+import { chatBorrado } from './textos'
 
 export const MAX_MENSAJE = 1000
 /** Desde cuántos caracteres restantes el compositor muestra el contador. */
@@ -48,9 +49,12 @@ export function fechaLista(iso, ahora = new Date()) {
   return `${fecha.getDate()}/${fecha.getMonth() + 1}`
 }
 
-/** Vista previa del último mensaje; lo propio lleva "Vos: ". */
+/** Vista previa del último mensaje; lo propio lleva "Vos: ". Una lápida no lleva texto original ni prefijo. */
 export function vistaPreviaLista(ultimoMensaje, usuarioId) {
   if (!ultimoMensaje) return ''
+  if (ultimoMensaje.eliminado) {
+    return ultimoMensaje.autorId === usuarioId ? chatBorrado.lapidaPropia : chatBorrado.lapidaOtro
+  }
   return ultimoMensaje.autorId === usuarioId ? `Vos: ${ultimoMensaje.texto}` : ultimoMensaje.texto
 }
 
