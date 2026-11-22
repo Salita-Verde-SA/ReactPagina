@@ -37,10 +37,10 @@
 .ui-auth__enlace--centro { justify-self: center; }
 
 /* Más aire entre el logo y el formulario */
-.ui-auth__cabecera--logo { margin-bottom: 16px; }
+.ui-auth__cabecera--logo { margin-bottom: 32px; }
 
 /* Casillas de auth más compactas (48 px) con la etiqueta flotante ajustada */
-.ui-auth .ui-campo.ui-campo--flotante { min-height: 48px; padding-top: 17px; padding-bottom: 3px; font-size: 15px; }
+.ui-auth .ui-campo.ui-campo--flotante { min-height: 50px; height: 50px; padding-top: 20px; padding-bottom: 2px; font-size: 15px; line-height: 1.2; }
 .ui-auth .ui-campo--flotante:focus ~ .ui-campo-etiqueta--flotante,
 .ui-auth .ui-campo--flotante:not(:placeholder-shown) ~ .ui-campo-etiqueta--flotante,
 .ui-auth .ui-campo--flotante:-webkit-autofill ~ .ui-campo-etiqueta--flotante,
@@ -60,3 +60,22 @@
     backdrop-filter: var(--blur-vidrio);
   }
 }
+
+/* Campos integrados con el contenedor: mismo color de fondo que la tarjeta (transparente), solo el hundido
+   y una línea fina los recortan; al enfocar, la línea se aclara. El autocompletado usa el color del contenedor. */
+.ui-auth { --fondo-auth: var(--panel); }
+@media (min-width: 768px) { .ui-auth { --fondo-auth: var(--elevado); } }
+.ui-auth .ui-campo {
+  background: transparent;
+  border-color: var(--borde-vidrio);
+  box-shadow: var(--hundido);
+}
+.ui-auth .ui-campo:hover { border-color: var(--borde-control); }
+.ui-auth .ui-campo:focus { border-color: var(--tinta-suave); }
+.ui-auth .ui-campo:-webkit-autofill,
+.ui-auth .ui-campo:-webkit-autofill:hover,
+.ui-auth .ui-campo:-webkit-autofill:focus {
+  -webkit-box-shadow: inset 0 0 0 1000px var(--fondo-auth), var(--hundido);
+  box-shadow: inset 0 0 0 1000px var(--fondo-auth), var(--hundido);
+}
+.ui-auth .ui-boton--salida { background: transparent; }
