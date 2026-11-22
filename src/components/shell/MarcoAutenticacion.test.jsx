@@ -33,4 +33,13 @@ describe('MarcoAutenticacion', () => {
     expect(screen.getByText('Registro')).toBeInTheDocument()
     expect(document.querySelector('iframe[title="Reproductor de Spotify"]')).toBe(iframe)
   })
+
+  it('debajo de la marca "Rumble" de la esquina va el lema chiquito', () => {
+    render(<App />)
+    const marca = screen.getByRole('link', { name: 'Rumble, inicio' })
+    const lema = screen.getByText('¿Qué hacemos hoy?')
+    expect(lema).toHaveClass('ui-marco-auth__lema')
+    expect(lema.parentElement).toBe(marca.parentElement)
+    expect(Boolean(marca.compareDocumentPosition(lema) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+  })
 })

@@ -13,9 +13,12 @@ const ENLACE_SPOTIFY_AUTH = import.meta.env.VITE_SPOTIFY_LOGIN || 'https://open.
 function MarcoAutenticacion() {
   return (
     <div className="ui-marco-auth">
-      <Link to="/" className="ui-header__marca ui-marco-auth__marca" aria-label="Rumble, inicio">
-        Rumble
-      </Link>
+      <div className="ui-marco-auth__marca-bloque">
+        <Link to="/" className="ui-header__marca ui-marco-auth__marca" aria-label="Rumble, inicio">
+          Rumble
+        </Link>
+        <p className="ui-marco-auth__lema">¿Qué hacemos hoy?</p>
+      </div>
       <ReproductorSpotify enlace={ENLACE_SPOTIFY_AUTH} />
       <main className="ui-panel ui-principal ui-marco-auth__panel">
         <Outlet />
