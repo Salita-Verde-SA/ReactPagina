@@ -94,6 +94,11 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-cabecera .perfil-bio { grid-area: bio; max-width: none; margin: 12px 0 0; }
   .perfil-cabecera__acciones { grid-area: acciones; justify-content: flex-start; gap: 8px; margin-top: 14px; }
   .perfil-cabecera__acciones > * { flex: 1 1 auto; justify-content: center; }
+  .perfil-cabecera__acciones > .perfil-menu { flex: none; }
+  .perfil-cabecera__acciones .ui-seguir-grupo > * { flex: 1 1 0; min-width: 0; }
+  /* Mismo borde que el selector de localidad: rectángulo redondeado con filo de vidrio, no píldora ni círculo */
+  .perfil-cabecera__acciones .ui-boton,
+  .perfil-cabecera__acciones .ui-circular { border-radius: var(--radio-control); border: 1px solid var(--borde-vidrio); }
   .perfil-cabecera__avatar { grid-row: 1 / span 3; }
 }
 

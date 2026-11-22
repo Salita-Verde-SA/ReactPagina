@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -277,3 +277,27 @@ describe('Bloquear desde el perfil', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Ana Pérez' })).toBeInTheDocument()
   })
 })
+
+describe('Compartir en celular', () => {
+  const anchoOriginal = window.innerWidth
+  const fijarAncho = (ancho) => Object.defineProperty(window, 'innerWidth', { configurable: true, value: ancho })
+  afterEach(() => fijarAncho(anchoOriginal))
+
+  it('en celular "Compartir" sale del encabezado y vive en el menú de los 3 puntos', async () => {
+    fijarAncho(390)
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Más opciones' }))
+    expect(screen.queryByRole('button', { name: /^compartir$/i })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Compartir perfil' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Bloquear a Ana Pérez' })).toBeInTheDocument()
+  })
+
+  it('en escritorio "Compartir" sigue como botón y no se repite en el menú', async () => {
+    fijarAncho(1280)
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Más opciones' }))
+    expect(screen.getByRole('button', { name: /^compartir$/i })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Compartir perfil' })).toBeNull()
+  })
+})
+
