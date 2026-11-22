@@ -186,6 +186,132 @@ body.claro {
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
 }
 
+/*
+ * Login de escritorio con video: siempre oscuro, aunque el usuario tenga el tema claro.
+ * FondoVideoAuth solo se monta en >= 1024 px, así que :has(.ui-fondo-video) limita esto al escritorio.
+ */
+.ui-marco-auth:has(.ui-fondo-video) {
+  /* Superficies */
+  --marco: #000000;
+  --panel: #121212;
+  --elevado: #1f1f1f;
+  --elevado-hover: #2a2a2a;
+
+  /* Texto */
+  --tinta: #ffffff;
+  --tinta-suave: #b3b3b3;
+  --verde-texto: #3be27a;
+  --peligro-texto: #ff6b6b;
+  --aviso-texto: #f5a524;
+  --info-texto: #7db8ff;
+  --tinta-sobre-foto: #ffffff;
+  --tinta-sobre-foto-suave: #dcdcdc;
+
+  /* Marca */
+  --verde: #2ad46a;
+  --verde-tinta: #04210f;
+  --peligro: #c62828;
+  --peligro-tinta: #ffffff;
+
+  /* Límites */
+  --borde-control: #8a8a8a;
+  --separador: rgba(255, 255, 255, 0.08);
+  --foco: #2ad46a;
+
+  /* Relieve (neumorphism, solo controles) */
+  --luz: #262626;
+  --sombra: #000000;
+  --relieve: 6px 6px 14px var(--sombra), -5px -5px 12px var(--luz);
+  --relieve-sm: 4px 4px 9px var(--sombra), -3px -3px 8px var(--luz);
+  --hundido: inset 3px 3px 7px var(--sombra), inset -2px -2px 6px var(--luz);
+  --glow: 0 8px 22px rgba(42, 212, 106, 0.38), inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+  --glow-logo: drop-shadow(0 2px 10px rgba(42, 212, 106, 0.35));
+  --filo: inset 1px 1px 0 rgba(255, 255, 255, 0.06);
+  --anillo-activo: 0 0 0 0 transparent;
+  --led: radial-gradient(circle at 35% 30%, #c8f7d8 0 18%, var(--verde) 48%, #14903f 100%);
+
+  /* Vidrio (solo capas flotantes) */
+  --vidrio: rgba(18, 18, 18, 0.62);
+  --borde-vidrio: rgba(255, 255, 255, 0.1);
+  --vidrio-foto: rgba(18, 18, 18, 0.72);
+  --borde-vidrio-foto: rgba(255, 255, 255, 0.14);
+  --blur-vidrio: blur(16px) saturate(150%);
+  /* Tarjetas horizontales del móvil: vidrio liviano para que el resplandor se asome */
+  --vidrio-tarjeta: rgba(18, 18, 18, 0.4);
+  --borde-tarjeta: rgba(255, 255, 255, 0.08);
+  --blur-tarjeta: blur(10px);
+  /* Paneles del escritorio: translúcidos para que se asome el resplandor del fondo */
+  --panel-vidrio: rgba(18, 18, 18, 0.76);
+  /* Filtros y Tus planes: opacos casi del todo para que el resplandor no dibuje un degradé visible */
+  --panel-vidrio-fuerte: rgba(18, 18, 18, 0.92);
+  --borde-panel: rgba(255, 255, 255, 0.06);
+  --blur-panel: blur(20px) saturate(140%);
+  --vidrio-tarjeta-panel: rgba(255, 255, 255, 0.05);
+  --vidrio-tarjeta-panel-hover: rgba(255, 255, 255, 0.09);
+  --vidrio-solido: #1a1a1a;
+  --vidrio-foto-solido: #1a1a1a;
+  --velo: rgba(0, 0, 0, 0.6);
+  /* Header y barra de filtros: mismo tratamiento siempre (no cambian al hacer scroll) */
+  --vidrio-barra: rgba(10, 10, 10, 0.82);
+  /* Header: más translúcido para que el contenido que pasa por debajo se vea desenfocado */
+  --vidrio-header: rgba(10, 10, 10, 0.62);
+  --blur-header: blur(18px) saturate(150%);
+  /* Menús y listas flotantes (avatar, localidad): vidrio con desenfoque fuerte */
+  --vidrio-menu: rgba(8, 8, 8, 0.86);
+  --borde-menu: rgba(255, 255, 255, 0.14);
+  --blur-menu: blur(28px) saturate(160%);
+  --vidrio-menu-solido: #1a1a1a;
+  --sombra-flotante: 0 18px 48px rgba(0, 0, 0, 0.45);
+
+  /* Halos de color difuminados detrás de los paneles (verde de marca y violeta frío, muy bajos) */
+  --halo-verde-pico: rgba(42, 212, 106, 0.1);
+  --halo-frio-pico: rgba(120, 110, 255, 0.1);
+  /* Resplandor fijo detrás de todo: verde arriba a la izquierda (junto al header) y violeta abajo a la derecha */
+  --halo-marco-verde-pico: rgba(42, 212, 106, 0.3);
+  --halo-marco-frio-pico: rgba(124, 92, 255, 0.28);
+  --halo-marco: radial-gradient(130vmin 95vmin at 0% 0%, var(--halo-marco-verde-pico), transparent 72%),
+    radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
+  --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
+    radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
+
+  /* Forma */
+  --radio-foto: 6px;
+  --radio-tarjeta: 8px;
+  --radio-panel: 10px;
+  --radio-control: 14px;
+  /* Campo interior de un control con borde de 3-4 px: concéntrico con --radio-control (14 - 4) */
+  --radio-campo: 10px;
+  --radio-tile: 18px;
+  --radio-pildora: 999px;
+
+  /* Tipografía */
+  --fuente-texto: "Figtree", system-ui, sans-serif;
+  --fuente-marca: "Unbounded", "Figtree", system-ui, sans-serif;
+  --peso-titulo: 800;
+  --tracking-titulo: -0.025em;
+
+  /* Medidas, capas y movimiento */
+  --alto-header: 72px;
+  --hueco-marco: 16px;
+  --ancho-lateral: 300px;
+  --z-barra: 20;
+  --z-header: 100;
+  --z-menu: 200;
+  --z-modal: 1000;
+  --dur-rapida: 0.15s;
+  --dur: 0.18s;
+
+  /*
+   * Breakpoints estándar: 480 / 768 / 1024 px. CSS no admite var() dentro de @media, así que estas
+   * propiedades son solo de referencia: en las @media escribir el valor literal.
+   * Mismo conjunto en JS: src/utils/breakpoints.js
+   */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+
+}
+
 /* Celular: header fino (48 px; los botones de 44 px caben) */
 @media (max-width: 767px) {
   :root { --alto-header: 48px; }

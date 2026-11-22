@@ -187,3 +187,6 @@
 .ui-auth .ui-boton--primario.ui-boton--salida:hover,
 .ui-auth .ui-boton--primario.ui-boton--salida:focus-visible { box-shadow: none; }
 .ui-auth .ui-boton--primario.ui-boton--salida:active { box-shadow: var(--hundido); }
+
+/* Login de escritorio con video: fondo y texto del tema oscuro (los tokens oscuros se fuerzan en tokens.css) */
+.ui-marco-auth:has(.ui-fondo-video) { background: var(--marco); color: var(--tinta); color-scheme: dark; }
