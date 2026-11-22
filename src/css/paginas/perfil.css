@@ -72,7 +72,18 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-cabecera__lapiz .ui-icono { width: 14px; height: 14px; }
   .perfil-cabecera__info { display: contents; }
   .perfil-cabecera__nombre { grid-area: nombre; justify-content: flex-start; align-self: end; gap: 4px 8px; }
-  .perfil-cabecera h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
+  /* `.ui-pagina h1` (28 px) llega después y empata en especificidad: se antepone `.ui-pagina` para ganar */
+  .ui-pagina .perfil-cabecera h1 {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .perfil-cabecera__usuario-fila { grid-area: usuario; min-width: 0; }
   .perfil-cabecera__usuario,
   .perfil-usuario-editor { margin: 2px 0 0; font-size: 13px; }
