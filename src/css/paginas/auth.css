@@ -98,7 +98,7 @@
     object-fit: cover;
     /* recorta las franjas negras de cine del archivo */
     transform: scale(1.32);
-    filter: brightness(0.65) saturate(0.95);
+    filter: brightness(1) saturate(1.05);
   }
   /* fundido hacia el lado del formulario y viñeta suave arriba/abajo */
   .ui-fondo-video::after {
@@ -106,9 +106,9 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, transparent 0%, var(--fondo-escena) 92%),
-      linear-gradient(180deg, var(--fondo-escena) 0%, transparent 28%, transparent 72%, var(--fondo-escena) 100%),
-      radial-gradient(ellipse 90% 80% at 30% 50%, transparent 35%, var(--fondo-escena) 100%);
+      linear-gradient(90deg, transparent 30%, var(--fondo-escena) 96%),
+      linear-gradient(180deg, var(--fondo-escena) 0%, transparent 22%, transparent 78%, var(--fondo-escena) 100%),
+      radial-gradient(ellipse 95% 85% at 32% 50%, transparent 55%, var(--fondo-escena) 100%);
   }
   /* El login queda centrado en la pantalla, por encima del video y su difuminado */
   .ui-auth.ui-auth--con-video {
