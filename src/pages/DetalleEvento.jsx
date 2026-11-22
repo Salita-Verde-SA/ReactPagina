@@ -198,7 +198,7 @@ function DetalleEvento() {
   ]
 
   return (
-    <div className={`ui-pagina ui-evento-detalle${esEscritorio ? '' : ' ui-evento-detalle--con-barra'}`}>
+    <div className={`ui-pagina ui-evento-detalle${esEscritorio ? '' : ` ui-evento-detalle--con-barra${autenticado ? '' : ' ui-evento-detalle--abajo'}`}`}>
       <div className="ui-evento-detalle__layout">
         <div className="ui-evento-detalle__principal">
           <div className="ui-evento-portada">
@@ -293,7 +293,7 @@ function DetalleEvento() {
       </div>
 
       {!esEscritorio && (
-        <BarraAccionEvento evento={evento} totalTexto={totalTexto} sinEntradas={sinEntradas} onAgregar={handleAddToCart} tema={tema} />
+        <BarraAccionEvento evento={evento} totalTexto={totalTexto} sinEntradas={sinEntradas} onAgregar={handleAddToCart} tema={tema} sinBarraInferior={!autenticado} />
       )}
     </div>
   )

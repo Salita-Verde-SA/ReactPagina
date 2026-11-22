@@ -31,8 +31,8 @@
   .ui-lugar-video__boton { background: var(--vidrio-foto-solido); }
 }
 
-.ui-lugar-detalle__cabecera { display: flex; align-items: flex-end; gap: 14px; margin-top: -44px; padding: 0 12px; position: relative; }
-.ui-lugar-detalle__cabecera > div { display: grid; gap: 4px; justify-items: start; min-width: 0; padding-bottom: 4px; }
+.ui-lugar-detalle__cabecera { display: flex; align-items: flex-start; gap: 14px; padding: 0 12px; position: relative; }
+.ui-lugar-detalle__cabecera > div { display: grid; gap: 4px; justify-items: start; min-width: 0; padding-top: 8px; }
 .ui-lugar-detalle__logo {
   width: 72px;
   height: 72px;
@@ -41,6 +41,7 @@
   object-fit: cover;
   background: var(--elevado);
   box-shadow: var(--relieve-sm);
+  margin-top: -36px; /* el disco pisa la portada por la mitad; el texto queda debajo */
 }
 .ui-lugar-detalle__logo--icono { display: grid; place-items: center; color: var(--tinta-suave); }
 .ui-lugar-detalle__sub { margin: 0; color: var(--tinta-suave); }
@@ -74,8 +75,7 @@
 .ui-lugar-detalle__fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radio-foto); object-fit: cover; }
 
 @media (min-width: 768px) {
-  .ui-lugar-detalle__logo { width: 96px; height: 96px; }
-  .ui-lugar-detalle__cabecera { margin-top: -56px; }
+  .ui-lugar-detalle__logo { width: 96px; height: 96px; margin-top: -48px; }
 }
 @media (min-width: 1024px) {
   .ui-lugar-portada,

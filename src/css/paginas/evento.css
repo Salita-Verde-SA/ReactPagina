@@ -148,6 +148,9 @@
 }
 /* Espacio para que la barra fija (y la inferior) no tapen el final de la página */
 .ui-evento-detalle--con-barra { padding-bottom: calc(64px + var(--barra-inferior, 52px) + 24px); }
+/* Sin sesión no hay barra inferior del shell: la barra de acción va pegada abajo */
+.ui-barra-evento--abajo { bottom: env(safe-area-inset-bottom, 0px); }
+.ui-evento-detalle--abajo { padding-bottom: calc(64px + 24px); }
 @media (min-width: 768px) {
   .ui-barra-evento { bottom: 0; }
   .ui-evento-detalle--con-barra { padding-bottom: 88px; }
