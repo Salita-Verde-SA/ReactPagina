@@ -193,8 +193,8 @@
 
 /* Mini reproductor de Spotify (escritorio): pestaña pegada al borde derecho con el logo; el panel se desliza desde el borde */
 .ui-reproductor {
-  position: absolute;
-  top: 24px;
+  position: fixed;
+  top: 84px;
   right: 0;
   z-index: 2;
   display: flex;
