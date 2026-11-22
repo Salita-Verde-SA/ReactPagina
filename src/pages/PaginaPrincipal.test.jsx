@@ -242,7 +242,9 @@ describe('PaginaPrincipal: amigos', () => {
     expect(within(seccion).getByRole('link', { name: /Fiesta Amiga/ })).toHaveAttribute('href', '/evento/a1')
     expect(seccion.querySelectorAll('.Amigos-que-asistiran .ui-avatar')).toHaveLength(2)
     expect(container.innerHTML).not.toMatch(/pravatar|data-demo/)
-    expect(AsistenciaService.amigosVanInicio).toHaveBeenCalledWith(expect.objectContaining({ localidad: 'CAPITAL' }), expect.anything())
+    // Los planes de amigos no se filtran por la localidad actual: interesan aunque sean en otra localidad
+    const [params] = AsistenciaService.amigosVanInicio.mock.calls.at(-1)
+    expect(params).not.toHaveProperty('localidad')
   })
 
   it('muestra "+N" cuando van más amigos que los avatares de la tarjeta', async () => {

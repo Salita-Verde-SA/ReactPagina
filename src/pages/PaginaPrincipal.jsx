@@ -57,15 +57,15 @@ function useLugaresPopulares() {
     return lugares;
 }
 
-/** Eventos próximos a los que van mis amigos (`GET /inicio/amigos-van`). Sin sesión no consulta nada. */
-function useAmigosIran(activo, localidad) {
+/** Eventos próximos a los que van mis amigos (`GET /inicio/amigos-van`), por fecha y sin filtrar por localidad. Sin sesión no consulta nada. */
+function useAmigosIran(activo) {
     const [estado, setEstado] = useState({ items: [], cargando: true, error: null });
     const [intento, setIntento] = useState(0);
     useEffect(() => {
         if (!activo) return undefined;
         const controlador = new AbortController();
         setEstado((previo) => ({ ...previo, cargando: true, error: null }));
-        AsistenciaService.amigosVanInicio({ localidad, size: 10 }, { signal: controlador.signal })
+        AsistenciaService.amigosVanInicio({ size: 10 }, { signal: controlador.signal })
             .then((pagina) => {
                 if (!controlador.signal.aborted) setEstado({ items: pagina?.contenido ?? [], cargando: false, error: null });
             })
@@ -74,7 +74,7 @@ function useAmigosIran(activo, localidad) {
                 setEstado({ items: [], cargando: false, error: textoDeError(error, 'No pudimos cargar los planes de tus amigos.') });
             });
         return () => controlador.abort();
-    }, [activo, localidad, intento]);
+    }, [activo, intento]);
     const reintentar = useCallback(() => setIntento((n) => n + 1), []);
     return { ...estado, reintentar };
 }
@@ -146,6 +146,9 @@ function IniciarPrincipal() {
     const recomendados = useEventos({ ...filtrosServidor, ...localidadRecomendados, orden: 'fecha', size: 10 });
     // Más likeados.
     const likeados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'likes', size: 8 });
+    const recomendacionesServidor = useRecomendaciones(autenticado, PARAMS_RECOMENDACIONES);
+    // Con filtros activos (tipo, género, fechas, precio, localidad) se respeta el filtro: listado del servidor de eventos.
+    const conRecomendaciones = autenticado && !hayFiltros && recomendacionesServidor.items.length > 0;
 
     // Amigos que van (datos reales; el servidor filtra por privacidad). Solo con sesión.
     const amigosIran = useAmigosIran(autenticado, localidadRecomendados.localidad);
