@@ -222,7 +222,7 @@
   background: color-mix(in srgb, var(--verde) 20%, var(--elevado));
 }
 .chat-burbuja__texto { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.chat-burbuja__meta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; color: var(--tinta-suave); font-size: 11px; }
+.chat-burbuja__meta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; color: var(--tinta-suave); font-size: 12px; }
 .chat-burbuja__visto { font-weight: 700; }
 
 /* "escribiendo…": tres puntos animados; con movimiento reducido, texto estático */
