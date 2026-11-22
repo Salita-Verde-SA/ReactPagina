@@ -8,6 +8,7 @@ export function usePaginada(cargar, clave) {
   const [items, setItems] = useState([])
   const [pagina, setPagina] = useState(0)
   const [totalPaginas, setTotalPaginas] = useState(0)
+  const [total, setTotal] = useState(0)
   const [cargando, setCargando] = useState(true)
   const [cargandoMas, setCargandoMas] = useState(false)
   const [error, setError] = useState(null)
@@ -24,12 +25,14 @@ export function usePaginada(cargar, clave) {
     setItems([])
     setPagina(0)
     setTotalPaginas(0)
+    setTotal(0)
     cargarRef
       .current(0)
       .then((datos) => {
         if (!vigente) return
         setItems(datos?.contenido ?? [])
         setTotalPaginas(datos?.totalPaginas ?? 0)
+        setTotal(datos?.totalElementos ?? datos?.contenido?.length ?? 0)
       })
       .catch((e) => vigente && setError(e))
       .finally(() => vigente && setCargando(false))
@@ -56,5 +59,5 @@ export function usePaginada(cargar, clave) {
   const quitar = useCallback((predicado) => setItems((previos) => previos.filter((i) => !predicado(i))), [])
   const reintentar = useCallback(() => setIntento((n) => n + 1), [])
 
-  return { items, cargando, cargandoMas, error, hayMas: pagina + 1 < totalPaginas, verMas, quitar, reintentar }
+  return { items, total, cargando, cargandoMas, error, hayMas: pagina + 1 < totalPaginas, verMas, quitar, reintentar }
 }
