@@ -167,3 +167,17 @@
 @media (min-width: 1024px) and (max-height: 720px) {
   .ui-auth-escena { padding-bottom: 6vh; }
 }
+
+/* Hover del botón principal en auth: el fondo sigue negro; se enciende el borde y el brillo del recuadro verde */
+.ui-auth .ui-boton--primario.ui-boton--salida:hover,
+.ui-auth .ui-boton--primario.ui-boton--salida:focus-visible {
+  background: var(--fondo-auth);
+  border-color: var(--verde-texto);
+  color: var(--verde-texto);
+}
+.ui-auth .ui-boton--salida:hover .ui-boton__disco,
+.ui-auth .ui-boton--salida:focus-visible .ui-boton__disco {
+  box-shadow: var(--glow), 0 0 18px var(--verde);
+}
+.ui-auth .ui-boton--salida .ui-boton__disco { transition: box-shadow var(--dur) ease; }
+.ui-auth .ui-boton--primario.ui-boton--salida { transition: border-color var(--dur) ease, box-shadow var(--dur-rapida) ease; }
