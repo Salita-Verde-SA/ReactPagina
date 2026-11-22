@@ -190,3 +190,31 @@
 
 /* Login de escritorio con video: fondo y texto del tema oscuro (los tokens oscuros se fuerzan en tokens.css) */
 .ui-marco-auth:has(.ui-fondo-video) { background: var(--marco); color: var(--tinta); color-scheme: dark; }
+
+/* Mini reproductor de Spotify (escritorio): esquina superior derecha de la escena; se despliega al pasar el mouse */
+.ui-reproductor {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.ui-reproductor__boton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: color var(--dur) ease, box-shadow var(--dur) ease;
+}
+.ui-reproductor__boton .ui-icono { width: 20px; height: 20px; }
+.ui-reproductor--abierto .ui-reproductor__boton { color: var(--verde-texto); box-shadow: var(--glow); }
+.ui-reproductor__panel { padding: 8px; border-radius: var(--radio-panel); animation: ui-desplegable-entrar 0.16s ease-out; transform-origin: top right; }
+.ui-reproductor__panel[hidden] { display: none; }
+.ui-reproductor__panel iframe { display: block; border: 0; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .ui-reproductor__panel { animation: none; } }

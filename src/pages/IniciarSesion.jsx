@@ -5,6 +5,10 @@ import { useAuth } from '../context/AuthContext';
 import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
 import FondoVideoAuth from '../components/ui/FondoVideoAuth';
+import ReproductorSpotify from '../components/ui/ReproductorSpotify';
+
+/** Enlace de Spotify (track, playlist o álbum) del reproductor del login. Vacío = no se muestra. */
+const ENLACE_SPOTIFY_LOGIN = import.meta.env.VITE_SPOTIFY_LOGIN || 'https://open.spotify.com/intl-es/track/0vbtURX4qv1l7besfwmnD8';
 import Campo from '../components/ui/Campo';
 import CampoContrasena from '../components/ui/CampoContrasena';
 import BotonSalida from '../components/ui/BotonSalida';
@@ -57,6 +61,7 @@ function IniciarSesion() {
     return (
         <div className="ui-auth-escena">
         <FondoVideoAuth />
+        <ReproductorSpotify enlace={ENLACE_SPOTIFY_LOGIN} />
         <TarjetaAuth
             className="ui-auth--con-video"
             soloLogo
