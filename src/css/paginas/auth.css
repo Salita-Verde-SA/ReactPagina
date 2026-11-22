@@ -204,9 +204,9 @@
 .ui-reproductor__pestana {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 52px;
-  padding: 0 10px 0 8px;
+  gap: 0;
+  height: 44px;
+  padding: 0 6px 0 4px;
   border-right: 0;
   border-radius: 14px 0 0 14px;
   color: var(--tinta-suave);
@@ -215,10 +215,10 @@
 }
 .ui-reproductor .ui-reproductor__pestana.ui-vidrio-menu { border-right-width: 0; }
 .ui-reproductor__pestana:hover,
-.ui-reproductor--abierto .ui-reproductor__pestana { color: var(--tinta); padding-right: 14px; }
-.ui-reproductor__flecha { width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--dur) ease; }
+.ui-reproductor--abierto .ui-reproductor__pestana { color: var(--tinta); padding-right: 8px; }
+.ui-reproductor__flecha { width: 12px; height: 12px; margin-right: -1px; transform: rotate(180deg); transition: transform var(--dur) ease; }
 .ui-reproductor--abierto .ui-reproductor__flecha { transform: rotate(0deg); }
-.ui-reproductor__logo { width: 24px; height: 24px; color: var(--spotify); }
+.ui-reproductor__logo { width: 22px; height: 22px; color: var(--spotify); }
 .ui-reproductor__logo .ui-spotify__ondas { stroke: var(--marco); fill: none; }
 .ui-reproductor__panel {
   margin-right: 8px;
