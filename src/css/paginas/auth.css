@@ -15,10 +15,6 @@
 .ui-auth__nota .ui-icono { flex: none; width: 18px; height: 18px; margin-top: 2px; }
 .ui-auth__texto { margin: 0; line-height: 1.5; }
 
-/* >= 768 px: el panel de auth se ve como tarjeta sobre el panel principal */
-@media (min-width: 768px) {
-  .ui-auth { margin: 24px auto; padding: 32px; border-radius: var(--radio-panel); background: var(--elevado); }
-}
 .ui-auth__paso { margin: 0; font: 800 18px/1.25 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
 .ui-auth__subtitulo { margin: 8px 0 0; font: 800 16px/1.25 var(--fuente-texto); }
 .ui-auth__par { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -48,24 +44,11 @@
 .ui-auth .ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 6px; }
 .ui-auth .ui-boton--salida { min-height: 44px; }
 
-/* Celular: el formulario va en una tarjeta de vidrio sobre el resplandor para integrarse con el fondo */
-@media (max-width: 767px) {
-  .ui-auth {
-    width: auto;
-    margin: 16px;
-    padding: 28px 18px 24px;
-    border: 1px solid var(--borde-vidrio);
-    border-radius: var(--radio-panel);
-    background: var(--vidrio);
-    -webkit-backdrop-filter: var(--blur-vidrio);
-    backdrop-filter: var(--blur-vidrio);
-  }
-}
-
-/* Campos integrados con el contenedor: mismo color de fondo que la tarjeta (transparente), solo el hundido
+/* Sin contenedor: logo, campos y botones van directo sobre el fondo (sin fondo, borde, vidrio ni sombra).
+   Campos integrados con el fondo (transparentes), solo el hundido
    y una línea fina los recortan; al enfocar, la línea se aclara. El autocompletado usa el color del contenedor. */
-.ui-auth { --fondo-auth: var(--panel); }
-@media (min-width: 768px) { .ui-auth { --fondo-auth: var(--elevado); } }
+.ui-auth { --fondo-auth: var(--marco); }
+@media (min-width: 1024px) { .ui-auth { --fondo-auth: var(--panel); } }
 .ui-auth .ui-campo {
   background: transparent;
   border-color: var(--borde-vidrio);
@@ -81,6 +64,5 @@
 }
 .ui-auth .ui-boton--salida { background: transparent; }
 
-/* Logo a 40 px del borde superior de la tarjeta (escritorio y vidrio móvil) */
+/* Logo a 40 px del borde superior del bloque de auth */
 .ui-auth.ui-auth--logo { padding-top: 40px; }
-@media (max-width: 767px) { .ui-auth.ui-auth--logo { padding-top: 39px; } } /* + 1 px de borde del vidrio */
