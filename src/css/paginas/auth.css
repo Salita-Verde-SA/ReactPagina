@@ -122,3 +122,20 @@
 @media (min-width: 1024px) {
   .ui-auth-escena .ui-auth { --fondo-auth: var(--marco); }
 }
+
+/* Login con video (escritorio): todo el panel, incluido el footer, en negro como la escena */
+@media (min-width: 1024px) {
+  .ui-marco-auth__panel:has(.ui-auth-escena) {
+    background: var(--marco);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: transparent;
+  }
+}
+
+/* Botón principal de auth: vidrio con desenfoque sobre el fondo/video */
+.ui-auth .ui-boton--primario.ui-boton--salida {
+  background: var(--vidrio);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+}
