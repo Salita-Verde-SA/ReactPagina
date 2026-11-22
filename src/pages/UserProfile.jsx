@@ -9,7 +9,6 @@ import { esGerente } from '../utils/roles';
 
 import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
 import SeguirUsuario from '../components/social/SeguirUsuario';
-import { useEsMovil } from '../hooks/useEsMovil';
 import BotonCircular from '../components/ui/BotonCircular';
 import { useConfirmar } from '../components/feedback/Confirmar';
 import { useToast } from '../components/feedback/Toast';
@@ -30,8 +29,6 @@ function UserProfile() {
   const { avisar } = useToast();
 
   const [menuAbierto, setMenuAbierto] = useState(false);
-  // En celular "Compartir" vive en el menú de los 3 puntos para no ocupar una fila entera
-  const movil = useEsMovil();
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState(null);
   const [delta, setDelta] = useState(0);
@@ -152,7 +149,6 @@ function UserProfile() {
         }}
         hrefSeguidores={restringido ? undefined : `/perfil/${username}/seguidores`}
         hrefSeguidos={restringido ? undefined : `/perfil/${username}/seguidos`}
-        onCompartir={movil ? undefined : compartir}
         accion={
           <>
             <SeguirUsuario
@@ -173,11 +169,10 @@ function UserProfile() {
               />
               {menuAbierto && (
                 <div role="menu" className="perfil-menu__lista ui-vidrio">
-                  {movil && (
-                    <button type="button" role="menuitem" className="perfil-menu__item perfil-menu__item--neutro" onClick={() => { setMenuAbierto(false); compartir(); }}>
-                      Compartir perfil
-                    </button>
-                  )}
+                  {/* "Compartir" vive en el menú (celular y escritorio) para no ocupar lugar en la fila de acciones */}
+                  <button type="button" role="menuitem" className="perfil-menu__item perfil-menu__item--neutro" onClick={() => { setMenuAbierto(false); compartir(); }}>
+                    Compartir perfil
+                  </button>
                   <button type="button" role="menuitem" className="perfil-menu__item" onClick={() => bloquear(nombre)}>
                     Bloquear a {nombre}
                   </button>

@@ -278,7 +278,7 @@ describe('Bloquear desde el perfil', () => {
   })
 })
 
-describe('Compartir en celular', () => {
+describe('Compartir en el perfil ajeno', () => {
   const anchoOriginal = window.innerWidth
   const fijarAncho = (ancho) => Object.defineProperty(window, 'innerWidth', { configurable: true, value: ancho })
   afterEach(() => fijarAncho(anchoOriginal))
@@ -292,12 +292,12 @@ describe('Compartir en celular', () => {
     expect(screen.getByRole('menuitem', { name: 'Bloquear a Ana Pérez' })).toBeInTheDocument()
   })
 
-  it('en escritorio "Compartir" sigue como botón y no se repite en el menú', async () => {
+  it('en escritorio también: "Compartir" vive en el menú de los 3 puntos', async () => {
     fijarAncho(1280)
     renderPagina()
     await userEvent.click(await screen.findByRole('button', { name: 'Más opciones' }))
-    expect(screen.getByRole('button', { name: /^compartir$/i })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Compartir perfil' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^compartir$/i })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Compartir perfil' })).toBeInTheDocument()
   })
 })
 
