@@ -15,6 +15,7 @@ import Boton from '../components/ui/Boton';
 import BotonCircular from '../components/ui/BotonCircular';
 import Campo from '../components/ui/Campo';
 import CampoArchivo from '../components/ui/CampoArchivo';
+import FilaVideoLugar from '../components/lugar/FilaVideoLugar';
 import Icono from '../components/ui/Icono';
 import Insignia from '../components/ui/Insignia';
 import Spinner from '../components/ui/Spinner';
@@ -365,6 +366,10 @@ function VistaAdminBoliche() {
                     Estadísticas
                   </Boton>
                 )}
+                <FilaVideoLugar
+                  lugar={lugar}
+                  onCambio={(actualizado) => setLugares((previos) => previos.map((l) => (l.id === actualizado.id ? { ...l, ...actualizado } : l)))}
+                />
               </li>
             ))}
           </ul>

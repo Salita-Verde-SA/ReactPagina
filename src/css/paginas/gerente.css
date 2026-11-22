@@ -26,3 +26,13 @@
 /* Alta de lugar */
 .gerente-form { display: grid; gap: 16px; max-width: 640px; }
 @media (min-width: 768px) { .gerente-metricas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Video del lugar: vista previa en círculo + selector y botones, debajo de la fila del lugar */
+.gerente-fila--lugar { flex-wrap: wrap; }
+.ui-video-fila { flex: 1 0 100%; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; padding-top: 12px; border-top: 1px solid var(--separador); }
+.ui-video-fila__circulo { width: 96px; }
+.ui-video-fila__controles { display: grid; gap: 10px; min-width: 0; }
+.ui-video-fila__botones { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 479px) {
+  .ui-video-fila { grid-template-columns: 1fr; }
+}
