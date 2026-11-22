@@ -1,6 +1,6 @@
 /* /evento/:id: portada con resplandor, datos clave, entradas, barra de acción (< 1024) y tarjeta lateral (>= 1024). */
-.ui-evento-detalle__layout { display: grid; gap: 18px; }
-.ui-evento-detalle__principal { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.ui-evento-detalle__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.ui-evento-detalle__principal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; min-width: 0; }
 .ui-evento-detalle h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; line-height: 30px; letter-spacing: var(--tracking-titulo); }
 .ui-evento-detalle h2 { margin: 0; }
 
@@ -26,7 +26,9 @@
   overflow: hidden;
   background: var(--elevado);
 }
-.ui-evento-portada__foto > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* La foto va posicionada: si fluyera, el mínimo automático de la caja con aspect-ratio convertiría su alto natural
+   en un ancho mínimo (una portada de 700 px de alto exigía 1256 px de ancho y desbordaba la página) */
+.ui-evento-portada__foto > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .ui-evento-portada__acciones { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 8px; }
 .ui-evento-portada__acciones .ui-me-gusta,
 .ui-evento-portada__acciones .ui-circular {
