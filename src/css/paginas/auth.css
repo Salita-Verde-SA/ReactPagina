@@ -83,7 +83,7 @@
 /* Login en escritorio (>= 1024 px): video en la mitad izquierda del panel, oscurecido y fundido hacia el
    formulario, que queda centrado en la mitad derecha. El video es decorativo (FondoVideoAuth). */
 @media (min-width: 1024px) {
-  .ui-auth-escena { position: relative; min-height: calc(100vh - 120px); display: flex; align-items: center; overflow: hidden; border-radius: var(--radio-panel) var(--radio-panel) 0 0; }
+  .ui-auth-escena { --fondo-escena: var(--marco); background: var(--fondo-escena); position: relative; min-height: calc(100vh - 120px); display: flex; align-items: center; overflow: hidden; border-radius: var(--radio-panel) var(--radio-panel) 0 0; }
   .ui-fondo-video {
     position: absolute;
     inset: 0 50% 0 0;
@@ -106,8 +106,9 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, transparent 45%, var(--panel) 100%),
-      linear-gradient(180deg, var(--panel) 0%, transparent 18%, transparent 82%, var(--panel) 100%);
+      linear-gradient(90deg, transparent 0%, var(--fondo-escena) 92%),
+      linear-gradient(180deg, var(--fondo-escena) 0%, transparent 28%, transparent 72%, var(--fondo-escena) 100%),
+      radial-gradient(ellipse 90% 80% at 30% 50%, transparent 35%, var(--fondo-escena) 100%);
   }
   /* El login queda centrado en la pantalla, por encima del video y su difuminado */
   .ui-auth.ui-auth--con-video {
@@ -115,4 +116,9 @@
     z-index: 1;
     margin: 0 auto;
   }
+}
+
+/* La escena con video es negra: los campos (y su autocompletado) toman ese fondo */
+@media (min-width: 1024px) {
+  .ui-auth-escena .ui-auth { --fondo-auth: var(--marco); }
 }
