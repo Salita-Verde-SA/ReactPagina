@@ -14,8 +14,6 @@ vi.mock('../services/lugaresService', () => ({
 }))
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
 
-vi.mock('metal-fx', () => ({ MetalBadge: ({ children }) => <span data-testid="metal">{children}</span> }))
-
 import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import PaginaLugar from './PaginaLugar'
 
@@ -181,30 +179,21 @@ describe('PaginaLugar: próximos eventos', () => {
   })
 })
 
-describe('PaginaLugar: insignia de verificado', () => {
-  it('un lugar verificado muestra la insignia "Lugar verificado"', async () => {
+describe('PaginaLugar: tick de verificado', () => {
+  it('un lugar verificado muestra el mismo tick verde de las cuentas verificadas junto al nombre', async () => {
     obtenerLugar.mockResolvedValue(lugar({ verificado: true }))
     renderLugar()
-    await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
-    expect(screen.getByText('Lugar verificado')).toBeInTheDocument()
-    expect(screen.getAllByTestId('metal')).toHaveLength(1)
+    const titulo = await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
+    const tick = screen.getByRole('img', { name: 'Cuenta verificada' })
+    expect(tick).toHaveClass('ui-tick')
+    expect(titulo.parentElement).toContainElement(tick)
+    expect(screen.queryByText('Lugar verificado')).not.toBeInTheDocument()
   })
 
-  it('en tema claro la insignia es estática (sin MetalBadge)', async () => {
-    document.body.classList.add('claro')
-    obtenerLugar.mockResolvedValue(lugar({ verificado: true }))
-    renderLugar()
-    await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
-    expect(screen.getByText('Lugar verificado')).toHaveClass('ui-insignia--verificado')
-    expect(screen.queryByTestId('metal')).not.toBeInTheDocument()
-    document.body.classList.remove('claro')
-  })
-
-  it('un lugar no verificado no muestra insignia', async () => {
+  it('un lugar no verificado no muestra tick', async () => {
     obtenerLugar.mockResolvedValue(lugar({ verificado: false }))
     renderLugar()
     await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
-    expect(screen.queryByText('Lugar verificado')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('metal')).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Cuenta verificada' })).not.toBeInTheDocument()
   })
 })

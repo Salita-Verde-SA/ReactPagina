@@ -115,16 +115,6 @@
   .ui-bloques { grid-template-columns: repeat(6, 1fr); }
 }
 
-/* Insignia con metal líquido: la marca (MetalBadge, tamaño fijo) junto al texto */
-.ui-verificado-metal {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--verde-texto);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 /* Flechas del carrusel: solo escritorio con puntero fino; en táctil se desliza con el dedo */
 .ui-seccion-cabecera__acciones { display: flex; align-items: center; gap: 12px; }
 .ui-carrusel-flechas { display: none; gap: 8px; }

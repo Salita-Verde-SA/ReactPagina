@@ -8,7 +8,6 @@ vi.mock('../services/lugaresService', () => ({
   proximosEventosDeLugar: vi.fn(),
   amigosEnLugar: vi.fn(),
 }))
-vi.mock('metal-fx', () => ({ MetalBadge: ({ children }) => <span data-testid="metal">{children}</span> }))
 
 let autenticado = true
 vi.mock('../context/AuthContext', () => ({

@@ -10,7 +10,7 @@ import AgendaEventos from '../components/ui/AgendaEventos'
 import Boton from '../components/ui/Boton'
 import BotonCircular from '../components/ui/BotonCircular'
 import Icono from '../components/ui/Icono'
-import InsigniaVerificado from '../components/ui/InsigniaVerificado'
+import TickVerificado from '../components/ui/TickVerificado'
 import SeccionCabecera from '../components/ui/SeccionCabecera'
 import VideoLugar from '../components/ui/VideoLugar'
 import { lugaresData } from '../utils/catalogos'
@@ -184,9 +184,11 @@ function PaginaLugar() {
           <span className="ui-lugar-detalle__logo ui-lugar-detalle__logo--icono"><Icono nombre={lugar.tipo} tamanio={36} /></span>
         )}
         <div>
-          <h1>{lugar.nombre}</h1>
+          <div className="ui-lugar-detalle__nombre">
+            <h1>{lugar.nombre}</h1>
+            {lugar.verificado && <TickVerificado tamanio="lg" />}
+          </div>
           <p className="ui-lugar-detalle__sub">{[tipo, localidad].filter(Boolean).join(' · ')}</p>
-          {lugar.verificado && <InsigniaVerificado />}
         </div>
       </header>
 
