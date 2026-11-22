@@ -31,7 +31,7 @@ function Burbuja({ mensaje, propia, visto }) {
  */
 function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
   const { avisar } = useToast()
-  const { mensajes, hayMas, vistoHastaId, soloLectura: soloLecturaHilo, cargando, error, reintentar, cargarAnteriores, enviar } =
+  const { mensajes, hayMas, vistoHastaId, soloLectura: soloLecturaHilo, cargando, error, reintentar, cargarAnteriores, enviar, otroEscribiendo, avisarEscribiendo } =
     useMensajes(conversacion.id, usuarioId)
   const soloLectura = cargando ? conversacion.soloLectura : soloLecturaHilo
   const nombre = nombreVisible(conversacion.usuario)
@@ -54,7 +54,7 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
       el.scrollTop = el.scrollHeight
     }
     marca.current = { primero, ultimo, alto: el.scrollHeight }
-  }, [mensajes, cargando])
+  }, [mensajes, cargando, otroEscribiendo])
 
   const alDesplazar = (e) => {
     const el = e.currentTarget
@@ -79,7 +79,7 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
     cuerpo = <p className="chat-hilo__aviso">Todavía no hay mensajes. Saludá a {nombre}.</p>
   } else {
     cuerpo = (
-      <>
+      <div className="chat-hilo__pila">
         {hayMas && (
           <button type="button" className="ui-boton ui-boton--fantasma chat-hilo__anteriores" onClick={cargarAnteriores}>
             Ver mensajes anteriores
@@ -93,7 +93,15 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
             ))}
           </div>
         ))}
-      </>
+        {otroEscribiendo && !soloLectura && (
+          <div className="chat-burbuja chat-burbuja--ajena chat-escribiendo" data-testid="escribiendo" aria-hidden="true">
+            <span className="chat-escribiendo__punto" />
+            <span className="chat-escribiendo__punto" />
+            <span className="chat-escribiendo__punto" />
+            <span className="chat-escribiendo__texto">escribiendo…</span>
+          </div>
+        )}
+      </div>
     )
   }
 
@@ -113,11 +121,14 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
       <div ref={scroll} className="chat-hilo__mensajes" role="log" aria-label="Mensajes" onScroll={alDesplazar}>
         {cuerpo}
       </div>
+      <p role="status" aria-live="polite" className="solo-lectores">
+        {otroEscribiendo && !soloLectura ? `${nombre} está escribiendo` : ''}
+      </p>
       {!error &&
         (soloLectura ? (
           <p className="chat-hilo__solo-lectura">Solo podés escribirle a tus amigos.</p>
         ) : (
-          <Compositor onEnviar={enviar} onError={alErrorEnviar} />
+          <Compositor onEnviar={enviar} onError={alErrorEnviar} onEscribiendo={avisarEscribiendo} />
         ))}
     </section>
   )

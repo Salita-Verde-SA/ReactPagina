@@ -46,4 +46,9 @@ describe('chatService', () => {
     api.get.mockResolvedValue(null)
     expect(await chatService.noLeidos()).toBe(0)
   })
+
+  it('escribiendo avisa por POST sin cuerpo', async () => {
+    await chatService.escribiendo('c1')
+    expect(api.post).toHaveBeenCalledWith('/conversaciones/c1/escribiendo')
+  })
 })

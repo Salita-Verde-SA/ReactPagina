@@ -31,6 +31,9 @@ beforeEach(() => {
     reintentar: vi.fn(),
     cargarAnteriores: vi.fn(),
     enviar: vi.fn().mockResolvedValue({}),
+    otroEscribiendo: false,
+    avisarEscribiendo: vi.fn(),
+    avisarActividad: vi.fn(),
   }
   useMensajes.mockImplementation(() => hook)
 })
@@ -127,5 +130,29 @@ describe('HiloMensajes', () => {
   it('en móvil la cabecera trae el enlace para volver a la lista', () => {
     renderHilo({ conVolver: true })
     expect(screen.getByRole('link', { name: 'Volver a mensajes' })).toHaveAttribute('href', '/mensajes')
+  })
+
+  it('muestra "escribiendo" anunciado en una región aria-live solo cuando el otro escribe', () => {
+    hook.mensajes = [msg('1', 'u2', 'hola')]
+    const { rerender } = renderHilo()
+    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    expect(screen.queryByTestId('escribiendo')).not.toBeInTheDocument()
+    hook.otroEscribiendo = true
+    rerender(
+      <MemoryRouter>
+        <ToastProvider>
+          <HiloMensajes conversacion={conversacion} usuarioId="yo" />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('escribiendo')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Bea Paz está escribiendo')
+  })
+
+  it('el compositor avisa la escritura al hook', async () => {
+    renderHilo()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Escribí un mensaje' }), 'h')
+    expect(hook.avisarEscribiendo).toHaveBeenCalled()
   })
 })

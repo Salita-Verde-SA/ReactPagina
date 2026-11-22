@@ -15,6 +15,8 @@ export const chatService = {
     return api.get(`/conversaciones/${id}/mensajes${texto ? `?${texto}` : ''}`, opciones)
   },
   enviar: (id, texto) => api.post(`/conversaciones/${id}/mensajes`, { texto }),
+  /** Avisa "estoy escribiendo" (el servidor lo recuerda ~5 s en memoria). */
+  escribiendo: (id) => api.post(`/conversaciones/${id}/escribiendo`),
   async marcarLeidos(id) {
     const respuesta = await api.post(`/conversaciones/${id}/leidos`)
     return respuesta?.cantidad ?? 0

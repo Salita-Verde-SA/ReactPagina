@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Compositor from './Compositor'
@@ -72,5 +72,47 @@ describe('Compositor', () => {
     await userEvent.type(campo(), 'hola{Enter}{Enter}')
     expect(onEnviar).toHaveBeenCalledTimes(1)
     resolver({})
+  })
+
+  describe('aviso de escritura', () => {
+    afterEach(() => vi.useRealTimers())
+    const montar = () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      const alEscribir = vi.fn()
+      render(<Compositor onEnviar={vi.fn().mockResolvedValue({})} onEscribiendo={alEscribir} />)
+      return { alEscribir, usuario: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
+    }
+
+    it('avisa al teclear y como mucho una vez cada 3 s', async () => {
+      const { alEscribir, usuario } = montar()
+      await usuario.type(campo(), 'hola')
+      expect(alEscribir).toHaveBeenCalledTimes(1)
+      vi.advanceTimersByTime(3100)
+      await usuario.type(campo(), 'x')
+      expect(alEscribir).toHaveBeenCalledTimes(2)
+    })
+
+    it('no avisa con texto vacío o solo espacios, ni al borrar todo', async () => {
+      const { alEscribir, usuario } = montar()
+      await usuario.type(campo(), '   ')
+      expect(alEscribir).not.toHaveBeenCalled()
+      await usuario.type(campo(), 'a')
+      expect(alEscribir).toHaveBeenCalledTimes(1)
+      vi.advanceTimersByTime(3100)
+      await usuario.clear(campo())
+      expect(alEscribir).toHaveBeenCalledTimes(1)
+    })
+
+    it('tras enviar o desenfocar el siguiente texto avisa de inmediato', async () => {
+      const { alEscribir, usuario } = montar()
+      await usuario.type(campo(), 'a{Enter}')
+      expect(alEscribir).toHaveBeenCalledTimes(1)
+      await usuario.type(campo(), 'b')
+      expect(alEscribir).toHaveBeenCalledTimes(2)
+      await usuario.tab()
+      await usuario.click(campo())
+      await usuario.type(campo(), 'c')
+      expect(alEscribir).toHaveBeenCalledTimes(3)
+    })
   })
 })

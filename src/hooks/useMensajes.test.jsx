@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
 vi.mock('../services/chatService', () => ({
-  chatService: { mensajes: vi.fn(), enviar: vi.fn(), marcarLeidos: vi.fn() },
+  chatService: { mensajes: vi.fn(), enviar: vi.fn(), marcarLeidos: vi.fn(), escribiendo: vi.fn() },
 }))
 
 import { chatService } from '../services/chatService'
@@ -21,6 +21,7 @@ beforeEach(() => {
   chatService.mensajes.mockReset().mockResolvedValue(resp([]))
   chatService.enviar.mockReset()
   chatService.marcarLeidos.mockReset().mockResolvedValue(0)
+  chatService.escribiendo.mockReset().mockResolvedValue(undefined)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -42,12 +43,12 @@ describe('useMensajes', () => {
     expect(result.current.cargando).toBe(false)
   })
 
-  it('cada 4 segundos pide solo los nuevos con despuesDe y los agrega sin duplicar', async () => {
+  it('cada 2 segundos pide solo los nuevos con despuesDe y los agrega sin duplicar', async () => {
     chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'otro')]))
     const { result } = montar()
     await act(async () => {})
     chatService.mensajes.mockResolvedValue(resp([msg('1', 'otro'), msg('2', 'otro')]))
-    await act(async () => { vi.advanceTimersByTime(4000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(chatService.mensajes).toHaveBeenLastCalledWith('c1', { despuesDe: '1' }, expect.anything())
     expect(result.current.mensajes.map((m) => m.id)).toEqual(['1', '2'])
   })
@@ -68,7 +69,7 @@ describe('useMensajes', () => {
     montar()
     await act(async () => {})
     chatService.mensajes.mockImplementation(() => new Promise(() => {}))
-    await act(async () => { vi.advanceTimersByTime(4000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     const n = chatService.mensajes.mock.calls.length
     await act(async () => { vi.advanceTimersByTime(12000) })
     expect(chatService.mensajes).toHaveBeenCalledTimes(n)
@@ -116,7 +117,7 @@ describe('useMensajes', () => {
     expect(chatService.enviar).toHaveBeenCalledWith('c1', 'hola')
     expect(result.current.mensajes.map((m) => m.id)).toEqual(['1', '2'])
     chatService.mensajes.mockResolvedValue(resp([msg('2', 'yo', 'hola')]))
-    await act(async () => { vi.advanceTimersByTime(4000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(result.current.mensajes.map((m) => m.id)).toEqual(['1', '2'])
   })
 
@@ -153,10 +154,10 @@ describe('useMensajes', () => {
     await act(async () => {})
     expect(chatService.marcarLeidos).toHaveBeenCalledTimes(1)
     expect(chatService.marcarLeidos).toHaveBeenCalledWith('c1')
-    await act(async () => { vi.advanceTimersByTime(4000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(chatService.marcarLeidos).toHaveBeenCalledTimes(1)
     chatService.mensajes.mockResolvedValue(resp([msg('2', 'otro')]))
-    await act(async () => { vi.advanceTimersByTime(4000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(chatService.marcarLeidos).toHaveBeenCalledTimes(2)
     expect(result.current.mensajes).toHaveLength(2)
   })
@@ -183,8 +184,83 @@ describe('useMensajes', () => {
     const { result } = montar()
     await act(async () => {})
     chatService.mensajes.mockResolvedValue(resp([], { soloLectura: true, vistoHastaId: '7' }))
-    await act(async () => { vi.advanceTimersByTime(4000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(result.current.soloLectura).toBe(true)
     expect(result.current.vistoHastaId).toBe('7')
+  })
+
+  it('tras 2 minutos sin novedades sondea cada 10 s y vuelve a 2 s con un mensaje nuevo', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'otro')]))
+    const { result } = montar()
+    await act(async () => {})
+    chatService.mensajes.mockResolvedValue(resp([]))
+    await act(async () => { vi.advanceTimersByTime(121000) })
+    const n = chatService.mensajes.mock.calls.length
+    await act(async () => { vi.advanceTimersByTime(5000) })
+    expect(chatService.mensajes).toHaveBeenCalledTimes(n) // ya en modo lento
+    await act(async () => { vi.advanceTimersByTime(5000) })
+    expect(chatService.mensajes).toHaveBeenCalledTimes(n + 1)
+    chatService.mensajes.mockResolvedValue(resp([msg('2', 'otro')]))
+    await act(async () => { vi.advanceTimersByTime(10000) })
+    expect(result.current.mensajes).toHaveLength(2)
+    const m = chatService.mensajes.mock.calls.length
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(chatService.mensajes).toHaveBeenCalledTimes(m + 1) // de nuevo cada 2 s
+  })
+
+  it('la actividad del usuario (avisarActividad) devuelve el ritmo de 2 s', async () => {
+    const { result } = montar()
+    await act(async () => {})
+    await act(async () => { vi.advanceTimersByTime(125000) })
+    await act(async () => { result.current.avisarActividad() })
+    const n = chatService.mensajes.mock.calls.length
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(chatService.mensajes).toHaveBeenCalledTimes(n + 1)
+  })
+
+  it('una pulsación de tecla en la ventana también cuenta como actividad', async () => {
+    montar()
+    await act(async () => {})
+    await act(async () => { vi.advanceTimersByTime(125000) })
+    await act(async () => { window.dispatchEvent(new Event('keydown')) })
+    const n = chatService.mensajes.mock.calls.length
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(chatService.mensajes).toHaveBeenCalledTimes(n + 1)
+  })
+
+  it('al ocultar la pestaña aborta el sondeo en vuelo', async () => {
+    montar()
+    await act(async () => {})
+    let senal
+    chatService.mensajes.mockImplementation((_id, _p, opciones) => {
+      senal = opciones.signal
+      return new Promise(() => {})
+    })
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(senal.aborted).toBe(false)
+    ocultarPestana(true)
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    expect(senal.aborted).toBe(true)
+  })
+
+  it('otroEscribiendo sigue la respuesta y se apaga cuando llega un mensaje del otro', async () => {
+    chatService.mensajes.mockResolvedValueOnce(resp([msg('1', 'yo')]))
+    const { result } = montar()
+    await act(async () => {})
+    expect(result.current.otroEscribiendo).toBe(false)
+    chatService.mensajes.mockResolvedValue(resp([], { otroEscribiendo: true }))
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(result.current.otroEscribiendo).toBe(true)
+    chatService.mensajes.mockResolvedValue(resp([msg('2', 'otro')], { otroEscribiendo: true }))
+    await act(async () => { vi.advanceTimersByTime(2000) })
+    expect(result.current.otroEscribiendo).toBe(false)
+  })
+
+  it('avisarEscribiendo llama al servicio e ignora sus errores', async () => {
+    const { result } = montar()
+    await act(async () => {})
+    chatService.escribiendo.mockRejectedValue(new Error('429'))
+    await act(async () => { result.current.avisarEscribiendo() })
+    expect(chatService.escribiendo).toHaveBeenCalledWith('c1')
   })
 })

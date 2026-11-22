@@ -2,10 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { chatService } from '../services/chatService'
 import { avisarNoLeidosChat } from './useNoLeidosChat'
 
-export const INTERVALO_MENSAJES_MS = 4000
+export const INTERVALO_MENSAJES_MS = 2000
+/** Tras 2 minutos sin novedades ni actividad se sondea más despacio, hasta que algo vuelva a moverse. */
+export const INTERVALO_LENTO_MS = 10000
+export const INACTIVIDAD_MS = 120000
 const TAMANIO = 30
 
-const INICIAL = { mensajes: [], hayMas: false, vistoHastaId: null, soloLectura: false, cargando: true, error: null }
+const INICIAL = { mensajes: [], hayMas: false, vistoHastaId: null, soloLectura: false, otroEscribiendo: false, cargando: true, error: null }
 
 /** Une sin duplicar y en orden cronológico (los ids de mensaje son ObjectId: el orden de texto es el temporal). */
 function unir(actuales, nuevos) {
@@ -15,9 +18,11 @@ function unir(actuales, nuevos) {
 }
 
 /**
- * Mensajes de una conversación. Carga los últimos 30 y, con la pestaña visible, pide cada 4 s solo los nuevos
- * (`despuesDe`); sin pestaña visible no hace peticiones y al volver pide de inmediato. Nunca solapa dos sondeos y
- * aborta lo pendiente al desmontar o cambiar de conversación. Marca como leídos los mensajes del otro (una vez por
+ * Mensajes de una conversación. Carga los últimos 30 y, con la pestaña visible, pide cada 2 s solo los nuevos
+ * (`despuesDe`); tras 2 min sin mensajes ni actividad del usuario baja a 10 s y vuelve a 2 s con cualquier
+ * novedad (mensaje, "escribiendo", teclado/puntero/foco). Sin pestaña visible no hace peticiones (aborta la que
+ * esté en vuelo) y al volver pide de inmediato. Nunca solapa dos sondeos y aborta lo pendiente al desmontar o
+ * cambiar de conversación. Expone `otroEscribiendo` (viene en cada respuesta del sondeo). Marca como leídos los mensajes del otro (una vez por
  * mensaje nuevo) solo con la pestaña visible.
  */
 export function useMensajes(conversacionId, usuarioId) {
@@ -26,6 +31,8 @@ export function useMensajes(conversacionId, usuarioId) {
   const [visible, setVisible] = useState(() => !document.hidden)
   const marcado = useRef(null)
   const acciones = useRef({})
+  const usuarioIdRef = useRef(usuarioId)
+  usuarioIdRef.current = usuarioId
 
   const poner = useCallback((siguiente) => {
     estadoRef.current = typeof siguiente === 'function' ? siguiente(estadoRef.current) : siguiente
@@ -44,6 +51,9 @@ export function useMensajes(conversacionId, usuarioId) {
     const opciones = { signal: control.signal }
     let enVuelo = false
     let cargada = false
+    let ultimaActividad = Date.now()
+    let temporizador = null
+    let controlSondeo = null
     marcado.current = null
     poner(INICIAL)
 
@@ -54,6 +64,7 @@ export function useMensajes(conversacionId, usuarioId) {
         hayMas: esUltimos ? Boolean(respuesta.hayMas) : e.hayMas,
         vistoHastaId: respuesta.vistoHastaId ?? null,
         soloLectura: Boolean(respuesta.soloLectura),
+        otroEscribiendo: Boolean(respuesta.otroEscribiendo) && !(respuesta.mensajes ?? []).some((m) => m.autorId !== usuarioIdRef.current),
         cargando: false,
         error: null,
       }))
@@ -75,19 +86,41 @@ export function useMensajes(conversacionId, usuarioId) {
     const sondear = async () => {
       if (document.hidden || enVuelo || !cargada) return
       enVuelo = true
+      const propio = new AbortController()
+      controlSondeo = propio
+      const alAbortar = () => propio.abort()
+      control.signal.addEventListener('abort', alAbortar)
       try {
         const ultimo = estadoRef.current.mensajes.at(-1)
         const respuesta = await chatService.mensajes(
           conversacionId,
           ultimo ? { despuesDe: ultimo.id } : { tamanio: TAMANIO },
-          opciones
+          { signal: propio.signal }
         )
-        if (!control.signal.aborted) aplicar(respuesta, !ultimo)
+        if (propio.signal.aborted) return
+        if ((respuesta.mensajes ?? []).length > 0 || respuesta.otroEscribiendo) ultimaActividad = Date.now()
+        aplicar(respuesta, !ultimo)
       } catch {
         // se reintenta en el próximo ciclo
       } finally {
+        control.signal.removeEventListener('abort', alAbortar)
+        if (controlSondeo === propio) controlSondeo = null
         enVuelo = false
       }
+    }
+
+    const programar = () => {
+      clearTimeout(temporizador)
+      const lento = Date.now() - ultimaActividad >= INACTIVIDAD_MS
+      temporizador = setTimeout(async () => {
+        await sondear()
+        if (!control.signal.aborted) programar()
+      }, lento ? INTERVALO_LENTO_MS : INTERVALO_MENSAJES_MS)
+    }
+    const alActividad = () => {
+      const estabaLento = Date.now() - ultimaActividad >= INACTIVIDAD_MS
+      ultimaActividad = Date.now()
+      if (estabaLento) programar()
     }
 
     acciones.current = {
@@ -102,8 +135,10 @@ export function useMensajes(conversacionId, usuarioId) {
         if (control.signal.aborted) return
         poner((e) => ({ ...e, mensajes: unir(e.mensajes, respuesta.mensajes ?? []), hayMas: Boolean(respuesta.hayMas) }))
       },
+      actividad: alActividad,
       async enviar(texto) {
         const mensaje = await chatService.enviar(conversacionId, texto)
+        alActividad()
         poner((e) => ({ ...e, mensajes: unir(e.mensajes, [mensaje]) }))
         window.dispatchEvent(new CustomEvent('rumble:chat-no-leidos'))
         return mensaje
@@ -111,15 +146,22 @@ export function useMensajes(conversacionId, usuarioId) {
     }
 
     cargarUltimos()
-    const intervalo = setInterval(sondear, INTERVALO_MENSAJES_MS)
-    const alVolver = () => {
-      if (!document.hidden) sondear()
+    programar()
+    const alCambiarVisibilidad = () => {
+      if (document.hidden) controlSondeo?.abort() // sondeo viejo: no esperar su respuesta
+      else {
+        alActividad()
+        sondear()
+      }
     }
-    document.addEventListener('visibilitychange', alVolver)
+    document.addEventListener('visibilitychange', alCambiarVisibilidad)
+    const eventosActividad = ['keydown', 'pointerdown', 'focus']
+    eventosActividad.forEach((n) => window.addEventListener(n, alActividad))
     return () => {
       control.abort()
-      clearInterval(intervalo)
-      document.removeEventListener('visibilitychange', alVolver)
+      clearTimeout(temporizador)
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad)
+      eventosActividad.forEach((n) => window.removeEventListener(n, alActividad))
     }
   }, [conversacionId, poner])
 
@@ -142,5 +184,11 @@ export function useMensajes(conversacionId, usuarioId) {
   const cargarAnteriores = useCallback(() => acciones.current.cargarAnteriores?.(), [])
   const enviar = useCallback((texto) => acciones.current.enviar(texto), [])
 
-  return { ...estado, reintentar, cargarAnteriores, enviar }
+  const avisarActividad = useCallback(() => acciones.current.actividad?.(), [])
+  const avisarEscribiendo = useCallback(() => {
+    acciones.current.actividad?.()
+    if (conversacionId) chatService.escribiendo(conversacionId).catch(() => {})
+  }, [conversacionId])
+
+  return { ...estado, reintentar, cargarAnteriores, enviar, avisarActividad, avisarEscribiendo }
 }

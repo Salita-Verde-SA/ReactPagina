@@ -21,7 +21,10 @@
   border-right: 1px solid var(--borde-panel);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
 }
+.chat-pagina__lista::-webkit-scrollbar,
+.chat-hilo__mensajes::-webkit-scrollbar { display: none; }
 .chat-pagina__lista > h1 { margin: 0 8px 4px; font: var(--peso-titulo) 22px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
 .chat-pagina__lista > :not(h1) { align-self: start; }
 .chat-pagina__hilo { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
@@ -90,11 +93,13 @@
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 12px;
   padding: 16px 16px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none; /* sigue desplazable; sin barra nativa */
 }
+/* Los mensajes se apilan al fondo: el espacio sobrante queda SOLO arriba del primero */
+.chat-hilo__pila { display: flex; flex-direction: column; gap: 16px; margin-top: auto; }
 .chat-hilo__aviso { margin: auto; color: var(--tinta-suave); text-align: center; }
 .chat-hilo__aviso--centro { height: 100%; display: grid; place-items: center; }
 .chat-hilo__anteriores { align-self: center; }
@@ -126,6 +131,9 @@
   background: var(--elevado);
   color: var(--tinta);
 }
+/* 4px entre burbujas del mismo autor; 12px al cambiar de autor */
+.chat-burbuja--mia + .chat-burbuja--ajena,
+.chat-burbuja--ajena + .chat-burbuja--mia { margin-top: 8px; }
 .chat-burbuja--ajena { align-self: flex-start; border-bottom-left-radius: 6px; }
 .chat-burbuja--mia {
   align-self: flex-end;
@@ -135,6 +143,28 @@
 .chat-burbuja__texto { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .chat-burbuja__meta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; color: var(--tinta-suave); font-size: 11px; }
 .chat-burbuja__visto { font-weight: 700; }
+
+/* "escribiendo…": tres puntos animados; con movimiento reducido, texto estático */
+.chat-escribiendo { display: flex; align-items: center; gap: 4px; padding: 12px 14px; }
+.chat-escribiendo__punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinta-suave);
+  animation: chat-escribiendo 1.2s ease-in-out infinite;
+}
+.chat-escribiendo__punto:nth-child(2) { animation-delay: 0.15s; }
+.chat-escribiendo__punto:nth-child(3) { animation-delay: 0.3s; }
+.chat-escribiendo__texto { display: none; color: var(--tinta-suave); font-size: 13px; }
+@keyframes chat-escribiendo {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-escribiendo { padding: 8px 12px; }
+  .chat-escribiendo__punto { display: none; animation: none; }
+  .chat-escribiendo__texto { display: inline; }
+}
 
 /* ---------- Compositor ---------- */
 .chat-compositor {
