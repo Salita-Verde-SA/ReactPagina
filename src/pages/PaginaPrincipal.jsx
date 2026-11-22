@@ -8,6 +8,7 @@ import { useRailDerecho } from '../context/RailDerechoContext';
 import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
 import { useChatbotScript } from '../hooks/useChatbotScript';
 import { useEventos } from '../hooks/useEventos';
+import { useRecomendaciones } from '../hooks/useRecomendaciones';
 import { listarLugares } from '../services/lugaresService';
 import { AsistenciaService } from '../services/asistenciaService';
 import { textoDeError } from '../utils/textos';
@@ -31,6 +32,7 @@ import '../css/paginas/inicio.css';
 
 const CLAVES_FILTRO = ['tipoLugar', 'genero', 'desde', 'hasta', 'precioMax', 'localidad'];
 
+const PARAMS_RECOMENDACIONES = { page: 0, size: 10 };
 const MENSAJE_SIN_RESULTADOS = TEXTOS.sinEventos.texto;
 const MENSAJE_SIN_EVENTOS = 'Todavía no hay eventos próximos.';
 
@@ -139,19 +141,19 @@ function IniciarPrincipal() {
 
     // Destacados: lo más próximo, sin filtro de localidad (salvo que se elija una).
     const destacados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'fecha', size: 10 });
-    // Recomendados: próximos de la localidad actual (o la elegida; "Todas" no restringe).
-    // PLACEHOLDER (Fase 7): hasta tener el motor de recomendaciones por gustos/historial,
-    // "Recomendados" son simplemente los próximos eventos de la localidad.
+    // Recomendados: con sesión salen de /api/recomendaciones (gustos, señales propias y amigos visibles).
+    // Sin sesión, o si falla o viene vacío, son los próximos eventos de la localidad actual (o la elegida;
+    // "Todas" no restringe).
     const localidadRecomendados = filtrosUrl.localidad === TODAS_LAS_LOCALIDADES ? {} : { localidad: localidadElegida ?? localidadActual.id };
     const recomendados = useEventos({ ...filtrosServidor, ...localidadRecomendados, orden: 'fecha', size: 10 });
-    // Más likeados.
-    const likeados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'likes', size: 8 });
     const recomendacionesServidor = useRecomendaciones(autenticado, PARAMS_RECOMENDACIONES);
     // Con filtros activos (tipo, género, fechas, precio, localidad) se respeta el filtro: listado del servidor de eventos.
     const conRecomendaciones = autenticado && !hayFiltros && recomendacionesServidor.items.length > 0;
+    // Más likeados.
+    const likeados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'likes', size: 8 });
 
     // Amigos que van (datos reales; el servidor filtra por privacidad). Solo con sesión.
-    const amigosIran = useAmigosIran(autenticado, localidadRecomendados.localidad);
+    const amigosIran = useAmigosIran(autenticado);
     const sinSeguidos = usuario?.cantidadSeguidos === 0;
 
     const itemsDe = (consulta) => consulta.datos?.contenido ?? [];
@@ -294,10 +296,18 @@ function IniciarPrincipal() {
             </section>
 
             <Carrusel titulo="Recomendados" subtitulo="Tus eventos favoritos juntos para que puedas disfrutarlos" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
-                <EstadoConsulta {...propsEstado(recomendados)} />
-                {itemsDe(recomendados).map((evento) => (
-                    <EventoCard key={evento.id} evento={evento} variante="horizontal" />
-                ))}
+                {conRecomendaciones ? (
+                    recomendacionesServidor.items.map(({ publicacion, motivos }) => (
+                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" motivos={motivos} />
+                    ))
+                ) : (
+                    <>
+                        <EstadoConsulta {...propsEstado(recomendados)} cargando={recomendados.cargando || recomendacionesServidor.cargando} />
+                        {itemsDe(recomendados).map((evento) => (
+                            <EventoCard key={evento.id} evento={evento} variante="horizontal" />
+                        ))}
+                    </>
+                )}
             </Carrusel>
 
             {autenticado && (

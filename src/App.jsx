@@ -60,6 +60,7 @@ import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 import Solicitudes from "./pages/Solicitudes";
 import Privacidad from "./pages/Privacidad";
+import Gustos from "./pages/Gustos";
 import ElegirPersonas from "./pages/ElegirPersonas";
 import UserProfile from "./pages/UserProfile"; 
 import QuienesSomos from "./pages/QuienesSomos";
@@ -182,6 +183,8 @@ function App() {
               <Route path="/perfil" element={<ProtectedRoute><Perfil /></ProtectedRoute>} />
               <Route path="/perfil/:username/:tab" element={<ProtectedRoute><UserConnections /></ProtectedRoute>} />
               <Route path="/configuracion" element={<ProtectedRoute><Configuraciones /></ProtectedRoute>} />
+              <Route path="/gustos" element={<ProtectedRoute><Gustos /></ProtectedRoute>} />
+              <Route path="/gustos/bienvenida" element={<ProtectedRoute><Gustos onboarding /></ProtectedRoute>} />
               <Route path="/configuracion/privacidad" element={<ProtectedRoute><Privacidad /></ProtectedRoute>} />
               <Route path="/configuracion/privacidad/personas" element={<ProtectedRoute><ElegirPersonas /></ProtectedRoute>} />
               <Route path="/editar-perfil" element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />

@@ -58,7 +58,7 @@ describe('Configuraciones', () => {
     const { container } = renderPagina()
     const baja = screen.getByRole('link', { name: /Dar de baja mi cuenta/ })
     expect(baja).toHaveClass('ui-boton--peligro')
-    expect(container.querySelectorAll('.ui-fila-accion')).toHaveLength(11)
+    expect(container.querySelectorAll('.ui-fila-accion')).toHaveLength(12)
     expect(baja.closest('.ui-fila-accion')).toBeNull()
   })
 })

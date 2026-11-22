@@ -115,6 +115,18 @@
 }
 .ui-evento--horizontal img { width: 64px; height: 64px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
 .ui-evento--horizontal .ui-evento__meta { font-size: 13px; }
+/* Motivos de la recomendación: chips chicos bajo la meta */
+.ui-evento__motivos { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.ui-evento__motivos li {
+  padding: 2px 8px;
+  border-radius: var(--radio-pildora, 999px);
+  background: var(--panel);
+  box-shadow: var(--filo);
+  color: var(--tinta-suave);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
 
 /* Avatares de amigos que van: pila de Avatar xs (26 px) con anillo de 2 px y solape de 8 px */
 .Amigos-que-asistiran { display: flex; align-items: center; margin-top: 6px; }

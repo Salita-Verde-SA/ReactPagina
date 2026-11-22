@@ -7,6 +7,7 @@ vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/eventosService', () => ({ buscarEventos: vi.fn() }))
 vi.mock('../services/lugaresService', () => ({ listarLugares: vi.fn() }))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { amigosVanInicio: vi.fn() } }))
+vi.mock('../services/gustosService', () => ({ listarRecomendaciones: vi.fn().mockResolvedValue({ contenido: [] }), GustosService: {} }))
 vi.mock('../hooks/useChatbotScript', () => ({ useChatbotScript: vi.fn() }))
 
 let autenticado = false

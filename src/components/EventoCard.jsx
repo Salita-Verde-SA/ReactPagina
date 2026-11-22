@@ -9,9 +9,22 @@ import Icono from './ui/Icono'
  * Tarjeta de un evento (publicación de la API). Variantes de presentación:
  * - `bloque` (por defecto): foto plana cuadrada con chip de fecha, título y lugar (grillas y bloques 2x2).
  * - `horizontal`: foto de 64px + texto, para carruseles.
+ * - `motivos`: hasta 2 chips "por qué te lo recomendamos" (solo variante horizontal).
  * El enlace y los datos son los mismos en ambas.
  */
-function EventoCard({ evento, amigos, cantidadAmigos, variante = 'bloque' }) {
+function MotivosRecomendacion({ motivos }) {
+  const visibles = (motivos ?? []).filter((m) => m?.texto).slice(0, 2)
+  if (visibles.length === 0) return null
+  return (
+    <ul className="ui-evento__motivos" aria-label="Por qué te lo recomendamos">
+      {visibles.map((m) => (
+        <li key={m.codigo ?? m.texto}>{m.texto}</li>
+      ))}
+    </ul>
+  )
+}
+
+function EventoCard({ evento, amigos, cantidadAmigos, motivos, variante = 'bloque' }) {
   const portada = urlPortada(evento)
   const conLikes = evento.likes !== undefined && evento.likes !== null
 
@@ -24,6 +37,7 @@ function EventoCard({ evento, amigos, cantidadAmigos, variante = 'bloque' }) {
           <h3>{evento.titulo}</h3>
           {meta && <p className="ui-evento__meta">{meta}</p>}
           {amigos && amigos.length > 0 && <AmigosAsistiran amigos={amigos} total={cantidadAmigos} />}
+          <MotivosRecomendacion motivos={motivos} />
         </div>
       </Link>
     )

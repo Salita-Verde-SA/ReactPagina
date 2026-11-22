@@ -1,0 +1,7 @@
+/* Gustos (onboarding y edición): solo layout. Chip, Boton y DeslizadorPrecio vienen de css/ui. */
+.gustos-grupo { display: grid; gap: 10px; }
+.gustos-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gustos-acciones { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
+@media (max-width: 479px) {
+  .gustos-acciones .ui-boton { flex: 1 1 100%; justify-content: center; }
+}

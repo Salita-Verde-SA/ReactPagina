@@ -119,7 +119,7 @@ function Registrarse() {
           "¡Registro exitoso!",
           "Tu cuenta ha sido creada. Iniciando sesión...",
           "success",
-          () => navigate("/")
+          () => navigate("/gustos/bienvenida")
         );
       } else {
         showModal("Error", "Error de registro\n" + (resultado.mensaje || "Error desconocido"), "error");
