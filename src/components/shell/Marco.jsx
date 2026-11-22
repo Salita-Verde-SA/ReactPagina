@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useMatch } from 'react-router-dom'
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo'
 import { BREAKPOINTS } from '../../utils/breakpoints'
 import { BusquedaProvider } from '../../context/BusquedaContext'
@@ -19,6 +19,8 @@ function Marco({ isDarkMode, toggleTheme }) {
   const conRail = useAnchoMinimo(BREAKPOINTS.lg)
   const conPlanes = useAnchoMinimo(1280)
   const [rail, setRail] = useState(null)
+  // /mensajes y /mensajes/:id son pantallas de alto completo (tipo app): sin pie de página
+  const enMensajes = useMatch('/mensajes/*') !== null
   return (
     <BusquedaProvider>
       <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
@@ -27,7 +29,7 @@ function Marco({ isDarkMode, toggleTheme }) {
           {conRail && <aside ref={setRail} className="ui-panel ui-rail" aria-label="Filtros" />}
           <main className="ui-panel ui-principal">
             <Outlet />
-            <Footer />
+            {!enMensajes && <Footer />}
           </main>
           {conPlanes && <TusPlanes />}
         </div>

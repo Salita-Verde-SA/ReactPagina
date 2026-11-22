@@ -71,7 +71,7 @@ function Mensajes() {
         {hilo}
       </div>
     ) : (
-      <div className="ui-pagina chat-pagina--lista-movil">{panel}</div>
+      <div className="ui-pagina chat-pagina chat-pagina--lista-movil">{panel}</div>
     )
   }
   return (

@@ -30,12 +30,54 @@
 /* Cabecera del panel: título + lupa que se expande en un campo en línea (mismo radio que los controles) */
 .chat-panel__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 8px 4px; }
 .chat-panel__cabecera h1 { margin: 0; font: var(--peso-titulo) 22px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
-/* Mismo aspecto que el buscador del header: caja con relieve, campo hundido y botón cuadrado redondeado */
-.chat-panel__buscador { flex: 1; height: 44px; min-width: 0; padding: 3px; border-color: var(--borde-vidrio); background: var(--panel); }
-.chat-panel__buscador input { padding: 0 12px; font-size: 16px; }
-.chat-panel__boton { width: 34px; height: 34px; background: var(--panel); }
-.chat-panel__boton .ui-icono { width: 18px; height: 18px; }
-.chat-panel__cabecera > .chat-panel__boton { border: 1px solid var(--borde-vidrio); }
+/* Mismo aspecto (colores) que el botón del buscador del header, en tamaño compacto */
+.chat-panel__cabecera { min-height: 32px; }
+.chat-panel__cabecera .chat-panel__buscador {
+  flex: 1;
+  height: 32px;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-campo);
+  background: var(--panel);
+  box-shadow: var(--hundido);
+}
+.chat-panel__cabecera .chat-panel__buscador input {
+  height: 100%;
+  padding: 0 10px;
+  border-radius: var(--radio-campo);
+  background: var(--panel);
+  box-shadow: none;
+  font-size: 14px;
+}
+.chat-panel__cabecera .chat-panel__boton {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-campo);
+  background: var(--panel);
+  box-shadow: var(--relieve-sm), var(--filo);
+  color: var(--tinta);
+}
+.chat-panel__cabecera .chat-panel__buscador .chat-panel__boton { width: 24px; height: 24px; box-shadow: none; border: 0; }
+.chat-panel__cabecera .chat-panel__boton:hover { background: var(--elevado-hover); }
+.chat-panel__cabecera .chat-panel__boton:active { box-shadow: var(--hundido); }
+.chat-panel__cabecera .chat-panel__boton .ui-icono { width: 14px; height: 14px; }
+@media (pointer: coarse), (max-width: 767px) {
+  /* Área táctil de 40 px sin agrandar el botón */
+  .chat-panel__boton::before { content: ''; position: absolute; inset: -6px; }
+}
+.chat-pagina--lista-movil {
+  /* Pantalla completa sobre la barra inferior; la lista se desplaza dentro */
+  box-sizing: border-box;
+  height: calc(100dvh - var(--alto-header) - var(--barra-inferior, 52px) - env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.chat-pagina--lista-movil::-webkit-scrollbar { display: none; }
 .chat-pagina--lista-movil .chat-panel__cabecera { margin: 0 0 12px; }
 .chat-pagina--lista-movil .chat-panel__cabecera h1 { font-size: 24px; }
 .chat-resultados { display: grid; gap: 12px; }
