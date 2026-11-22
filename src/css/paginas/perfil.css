@@ -113,7 +113,8 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
 
 @media (min-width: 768px) {
   .perfil-cabecera { grid-template-columns: auto 1fr; justify-items: start; text-align: left; gap: 28px; align-items: center; }
-  .perfil-cabecera__avatar .ui-avatar { width: 160px; height: 160px; font-size: 52px; }
+  /* 200 px = alto del bloque de info (nombre, @, bio, seguido por, contadores, acciones): ambos quedan alineados arriba y abajo */
+  .perfil-cabecera__avatar .ui-avatar { width: 200px; height: 200px; font-size: 64px; }
   .perfil-cabecera__info { justify-items: start; }
   .perfil-cabecera__nombre,
   .perfil-cabecera__stats,
