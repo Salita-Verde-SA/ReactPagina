@@ -31,6 +31,15 @@
 a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
 .perfil-cabecera__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; }
 
+/* Fototeca: lápiz pegado al título y edición en el lugar */
+.perfil-fototeca .ui-seccion-cabecera { justify-content: flex-start; align-items: center; gap: 4px; }
+.perfil-fototeca__edicion { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 12px; }
+.perfil-fototeca__edicion > :first-child { flex: 1 1 auto; min-width: 0; max-width: 360px; }
+@media (max-width: 767px) {
+  .perfil-fototeca .ui-seccion-cabecera .ui-circular { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+  .perfil-fototeca .ui-seccion-cabecera .ui-circular .ui-icono { width: 15px; height: 15px; }
+}
+
 /* Secciones de contenido */
 .perfil-seccion { display: grid; gap: 4px; }
 .perfil-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 160px)); gap: 12px; margin: 0; padding: 0; list-style: none; }

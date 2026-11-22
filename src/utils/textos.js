@@ -56,6 +56,7 @@ export const TEXTOS = {
   },
   notificacionesVacio: { texto: 'No tenés notificaciones por ahora. Cuando pase algo, te avisamos.' },
   busquedaVacia: { texto: 'No encontramos nada con eso. Probá con otro nombre o género.' },
+  fototecaVacia: { texto: 'Todavía no subiste fotos.' },
   carga: 'Cargando…',
   eventoGuardado: 'Evento guardado.',
 }

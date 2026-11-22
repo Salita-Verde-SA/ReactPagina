@@ -301,3 +301,20 @@ describe('Compartir en celular', () => {
   })
 })
 
+
+describe('Fototeca en perfiles ajenos', () => {
+  it('no se muestra por ahora (aunque el servidor mande el título) ni en cuentas restringidas', async () => {
+    UserService.perfilPorUsername.mockResolvedValue({ ...ana, tituloFototeca: 'Mis fotitos' })
+    const { unmount } = renderPagina()
+    await screen.findByRole('heading', { level: 1, name: 'Ana Pérez' })
+    expect(screen.queryByRole('heading', { name: 'Mis fotitos' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Todavía no subiste fotos.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cambiar el nombre de la sección' })).not.toBeInTheDocument()
+    unmount()
+
+    UserService.perfilPorUsername.mockResolvedValue({ ...anaPrivada, tituloFototeca: null })
+    renderPagina()
+    await screen.findByRole('heading', { level: 1, name: 'Ana Pérez' })
+    expect(screen.queryByRole('heading', { name: /fototeca/i })).not.toBeInTheDocument()
+  })
+})

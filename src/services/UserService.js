@@ -17,6 +17,11 @@ export class UserService {
     return api.put(`/usuarios/${encodeURIComponent(userId)}`, datos);
   }
 
+  /** Renombra la sección Fototeca propia (PATCH /usuarios/me/fototeca); vacío = título por defecto. Devuelve `{ titulo }` efectivo. */
+  static renombrarFototeca(titulo) {
+    return api.patch('/usuarios/me/fototeca', { titulo });
+  }
+
   /** Quita la foto de perfil propia (DELETE, 204): el avatar vuelve a las iniciales. */
   static quitarFotoPerfil(userId) {
     return api.delete(`/usuarios/${encodeURIComponent(userId)}/foto-perfil`);

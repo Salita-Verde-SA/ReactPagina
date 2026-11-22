@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../services/UserService', () => ({
-  UserService: { contarSeguidoresYSeguidos: vi.fn() },
+  UserService: { contarSeguidoresYSeguidos: vi.fn(), renombrarFototeca: vi.fn() },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
@@ -40,6 +40,7 @@ function renderPagina(usr = usuario) {
 beforeEach(() => {
   actualizarUsername.mockReset().mockResolvedValue({ exito: true })
   UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 12, siguiendo: 7 })
+  UserService.renombrarFototeca.mockReset().mockImplementation(async (t) => ({ titulo: t || 'Fototeca' }))
   AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
 })
 
@@ -133,3 +134,36 @@ describe('Perfil propio: actividad real', () => {
   })
 })
 
+
+describe('Perfil propio: Fototeca', () => {
+  const usuarioFoto = { ...usuario, tituloFototeca: 'Mis fotitos' }
+
+  it('muestra la sección con el título del usuario y el estado vacío', () => {
+    renderPagina(usuarioFoto)
+    expect(screen.getByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
+    expect(screen.getByText('Todavía no subiste fotos.')).toBeInTheDocument()
+  })
+
+  it('sin título guardado usa Fototeca', () => {
+    renderPagina({ ...usuario, tituloFototeca: undefined })
+    expect(screen.getByRole('heading', { level: 2, name: 'Fototeca' })).toBeInTheDocument()
+  })
+
+  it('renombrar llama al servicio y actualiza el título', async () => {
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar el nombre de la sección' }))
+    const campo = screen.getByRole('textbox', { name: 'Nombre de la sección' })
+    await userEvent.clear(campo)
+    await userEvent.type(campo, 'Recuerdos{Enter}')
+    await waitFor(() => expect(UserService.renombrarFototeca).toHaveBeenCalledWith('Recuerdos'))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Recuerdos' })).toBeInTheDocument()
+  })
+
+  it('un error del servidor se muestra y no cambia el título', async () => {
+    UserService.renombrarFototeca.mockRejectedValue(new Error('No se pudo guardar'))
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar el nombre de la sección' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nombre de la sección' }), 'x{Enter}')
+    expect(await screen.findByText('No se pudo guardar')).toBeInTheDocument()
+  })
+})

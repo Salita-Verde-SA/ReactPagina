@@ -33,6 +33,7 @@ describe('UserService (red social)', () => {
     ['aceptar', () => UserService.aceptar('s1'), '/api/solicitudes/s1/aceptar', 'POST'],
     ['rechazar', () => UserService.rechazar('s1'), '/api/solicitudes/s1/rechazar', 'POST'],
     ['privacidad', () => UserService.privacidad(), '/api/usuarios/me/privacidad', 'GET'],
+    ['renombrarFototeca', () => UserService.renombrarFototeca('Mis fotitos'), '/api/usuarios/me/fototeca', 'PATCH'],
     ['bloquear', () => UserService.bloquear('u9'), '/api/usuarios/u9/bloqueo', 'POST'],
     ['desbloquear', () => UserService.desbloquear('u9'), '/api/usuarios/u9/bloqueo', 'DELETE'],
   ])('%s usa la URL y el método correctos', async (_nombre, accion, url, metodo) => {
@@ -54,6 +55,11 @@ describe('UserService (red social)', () => {
     fetchMock.mockClear()
     await UserService.solicitudesEnviadas()
     expect(llamada().url).toBe('/api/usuarios/me/solicitudes/enviadas?page=0')
+  })
+
+  it('renombrarFototeca envía el título en el cuerpo', async () => {
+    await UserService.renombrarFototeca('Mis fotitos')
+    expect(llamada().cuerpo).toEqual({ titulo: 'Mis fotitos' })
   })
 
   it('cambiarPrivacidad hace PATCH con solo lo enviado', async () => {

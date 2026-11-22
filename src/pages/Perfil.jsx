@@ -9,6 +9,7 @@ import NombreUsuario from '../components/ui/NombreUsuario';
 import Boton from '../components/ui/Boton';
 import BotonCircular from '../components/ui/BotonCircular';
 import Campo from '../components/ui/Campo';
+import SeccionFototeca from '../components/perfil/SeccionFototeca';
 import SeccionActividad from '../components/social/SeccionActividad';
 import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
@@ -40,6 +41,7 @@ function Perfil() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState('');
   const [errorNombre, setErrorNombre] = useState('');
+  const [tituloFototeca, setTituloFototeca] = useState(usuario?.tituloFototeca || 'Fototeca');
 
   // Updated stats state to use real data
   const [stats, setStats] = useState({
@@ -110,6 +112,12 @@ function Perfil() {
       }
     }
   }, [usuario]);
+
+  // Título de la Fototeca: lo guarda el servidor y devuelve el efectivo (vacío = "Fototeca")
+  const guardarTituloFototeca = async (titulo) => {
+    const { titulo: efectivo } = await UserService.renombrarFototeca(titulo);
+    setTituloFototeca(efectivo);
+  };
 
   const toggleEditName = () => {
     if (!isEditingName) {
@@ -240,6 +248,8 @@ function Perfil() {
       />
 
       <SeccionActividad usuarioId={usuario?.id} nombre={nombreCompleto} propia onTotales={(t) => setCheckIns(t.pasadas)} />
+
+      <SeccionFototeca titulo={tituloFototeca} onGuardar={guardarTituloFototeca} />
 
       <ProfilePicModal
         isOpen={isModalOpen}
