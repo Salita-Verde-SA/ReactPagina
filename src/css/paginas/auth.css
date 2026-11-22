@@ -133,9 +133,9 @@
   }
 }
 
-/* Botón principal de auth: vidrio con desenfoque sobre el fondo/video */
+/* Botón principal de auth: mismo negro que el fondo de la escena (con desenfoque donde pisa el video) */
 .ui-auth .ui-boton--primario.ui-boton--salida {
-  background: var(--vidrio);
+  background: var(--fondo-auth);
   -webkit-backdrop-filter: var(--blur-vidrio);
   backdrop-filter: var(--blur-vidrio);
 }
