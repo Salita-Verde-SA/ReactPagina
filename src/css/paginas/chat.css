@@ -1,0 +1,180 @@
+/* Chat: lista, hilo, burbujas y compositor. Solo layout y tokens (sin colores sueltos). */
+
+/* ---------- Página ---------- */
+.chat-pagina { min-width: 0; }
+/* El chat ocupa el alto de la ventana: sin pie de página debajo */
+.ui-principal:has(.chat-pagina) .ui-pie { display: none; }
+
+.chat-pagina--paneles {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  height: calc(100dvh - var(--alto-header) - var(--hueco-marco) * 2);
+  min-height: 420px;
+}
+.chat-pagina__lista {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  padding: 16px 8px 8px;
+  border-right: 1px solid var(--borde-panel);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chat-pagina__lista > h1 { margin: 0 8px 4px; font: var(--peso-titulo) 22px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
+.chat-pagina__lista > :not(h1) { align-self: start; }
+.chat-pagina__hilo { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+.chat-pagina__hilo > .chat-hilo { flex: 1; }
+
+/* Móvil: el hilo ocupa de debajo del header al borde inferior (sin barra inferior) */
+.chat-pagina--hilo {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--alto-header));
+  min-height: 0;
+}
+.chat-pagina--hilo > .chat-hilo { flex: 1; }
+
+/* ---------- Lista ---------- */
+.chat-lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.chat-lista__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px;
+  border-radius: var(--radio-control);
+  color: var(--tinta);
+  text-decoration: none;
+}
+.chat-lista__fila:hover { background: var(--elevado-hover); }
+.chat-lista__fila--activa { background: var(--elevado); box-shadow: var(--relieve-sm), var(--filo); }
+.chat-lista__textos { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.chat-lista__nombre,
+.chat-lista__previa { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-lista__nombre { font-weight: 600; }
+.chat-lista__previa { color: var(--tinta-suave); font-size: 14px; }
+.chat-lista__fila--nueva .chat-lista__nombre,
+.chat-lista__fila--nueva .chat-lista__previa { font-weight: 800; color: var(--tinta); }
+.chat-lista__meta { display: grid; flex: none; justify-items: end; gap: 4px; }
+.chat-lista__fecha { color: var(--tinta-suave); font-size: 12px; }
+.chat-contador {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radio-pildora);
+  background: var(--verde);
+  color: var(--verde-tinta);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---------- Hilo ---------- */
+.chat-hilo { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+.chat-hilo--aviso { align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+.chat-hilo__cabecera {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--borde-panel);
+}
+.chat-hilo__persona { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--tinta); font-weight: 700; text-decoration: none; }
+.chat-hilo__persona span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-hilo__mensajes {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chat-hilo__aviso { margin: auto; color: var(--tinta-suave); text-align: center; }
+.chat-hilo__aviso--centro { height: 100%; display: grid; place-items: center; }
+.chat-hilo__anteriores { align-self: center; }
+.chat-hilo__solo-lectura {
+  flex: none;
+  margin: 0;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--borde-panel);
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+/* ---------- Burbujas ---------- */
+.chat-dia { display: flex; flex-direction: column; gap: 4px; }
+.chat-dia__etiqueta {
+  align-self: center;
+  margin: 4px 0 8px;
+  padding: 2px 12px;
+  border-radius: var(--radio-pildora);
+  background: var(--elevado);
+  color: var(--tinta-suave);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat-burbuja {
+  max-width: min(78%, 520px);
+  padding: 8px 12px 6px;
+  border-radius: var(--radio-tile);
+  background: var(--elevado);
+  color: var(--tinta);
+}
+.chat-burbuja--ajena { align-self: flex-start; border-bottom-left-radius: 6px; }
+.chat-burbuja--mia {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: color-mix(in srgb, var(--verde) 20%, var(--elevado));
+}
+.chat-burbuja__texto { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat-burbuja__meta { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; color: var(--tinta-suave); font-size: 11px; }
+.chat-burbuja__visto { font-weight: 700; }
+
+/* ---------- Compositor ---------- */
+.chat-compositor {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 4px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm), var(--filo);
+}
+.chat-compositor__campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 132px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: var(--radio-campo);
+  background: var(--elevado);
+  box-shadow: var(--hundido);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  resize: none;
+  caret-color: var(--verde);
+}
+.chat-compositor__campo::placeholder { color: var(--tinta-suave); opacity: 1; }
+.chat-compositor__enviar:disabled { opacity: 0.5; cursor: default; }
+.chat-compositor__contador {
+  position: absolute;
+  right: 58px;
+  bottom: 8px;
+  color: var(--tinta-suave);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

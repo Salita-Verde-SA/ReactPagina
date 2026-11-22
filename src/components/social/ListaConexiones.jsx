@@ -71,7 +71,7 @@ function ListaConexiones({ usuarioId, tipo = 'seguidores', usuarioActualId, prop
               accion={
                 usuario.id === usuarioActualId ? null : propia && tipo === 'seguidores' ? (
                   <div className="ui-seguir-grupo">
-                    <SeguirUsuario usuarioId={usuario.id} nombre={nombreVisible(usuario)} />
+                    <SeguirUsuario usuarioId={usuario.id} nombre={nombreVisible(usuario)} conMensaje />
                     <Boton
                       variante="secundario"
                       aria-label={`Quitar a ${nombreVisible(usuario)} de tus seguidores`}
@@ -81,7 +81,7 @@ function ListaConexiones({ usuarioId, tipo = 'seguidores', usuarioActualId, prop
                     </Boton>
                   </div>
                 ) : (
-                  <SeguirUsuario usuarioId={usuario.id} nombre={nombreVisible(usuario)} />
+                  <SeguirUsuario usuarioId={usuario.id} nombre={nombreVisible(usuario)} conMensaje />
                 )
               }
             />

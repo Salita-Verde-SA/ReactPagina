@@ -1,0 +1,49 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('./api', () => ({ api: { get: vi.fn(), post: vi.fn() } }))
+
+import { api } from './api'
+import { chatService } from './chatService'
+
+beforeEach(() => {
+  api.get.mockReset().mockResolvedValue({})
+  api.post.mockReset().mockResolvedValue({})
+})
+
+describe('chatService', () => {
+  it('lista con página y tamaño y pasa la señal de aborto', async () => {
+    const signal = new AbortController().signal
+    await chatService.listar(2, 20, { signal })
+    expect(api.get).toHaveBeenCalledWith('/conversaciones?page=2&size=20', { signal })
+  })
+
+  it('inicia una conversación enviando solo el usuarioId', async () => {
+    await chatService.iniciar('u1')
+    expect(api.post).toHaveBeenCalledWith('/conversaciones', { usuarioId: 'u1' })
+  })
+
+  it('arma la consulta de mensajes solo con los parámetros dados', async () => {
+    await chatService.mensajes('c1')
+    expect(api.get).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes', undefined)
+    await chatService.mensajes('c1', { antesDe: 'm9', tamanio: 30 }, { signal: 's' })
+    expect(api.get).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes?antesDe=m9&tamanio=30', { signal: 's' })
+    await chatService.mensajes('c1', { despuesDe: 'm9' })
+    expect(api.get).toHaveBeenLastCalledWith('/conversaciones/c1/mensajes?despuesDe=m9', undefined)
+  })
+
+  it('envía el texto tal cual, sin escapar', async () => {
+    await chatService.enviar('c1', '<b>hola</b>')
+    expect(api.post).toHaveBeenCalledWith('/conversaciones/c1/mensajes', { texto: '<b>hola</b>' })
+  })
+
+  it('marcarLeidos y noLeidos devuelven solo la cantidad', async () => {
+    api.post.mockResolvedValue({ cantidad: 4 })
+    api.get.mockResolvedValue({ cantidad: 7 })
+    expect(await chatService.marcarLeidos('c1')).toBe(4)
+    expect(api.post).toHaveBeenCalledWith('/conversaciones/c1/leidos')
+    expect(await chatService.noLeidos()).toBe(7)
+    expect(api.get).toHaveBeenLastCalledWith('/conversaciones/no-leidos', undefined)
+    api.get.mockResolvedValue(null)
+    expect(await chatService.noLeidos()).toBe(0)
+  })
+})

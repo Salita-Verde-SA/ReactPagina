@@ -195,6 +195,7 @@ function App() {
               <Route path="/dispositivos-conectados" element={<ProtectedRoute><DispositivosConectados /></ProtectedRoute>} />
               <Route path="/calendario" element={<ProtectedRoute><MiCalendario /></ProtectedRoute>} />
               <Route path="/mensajes" element={<ProtectedRoute><Mensajes /></ProtectedRoute>} />
+              <Route path="/mensajes/:id" element={<ProtectedRoute><Mensajes /></ProtectedRoute>} />
               <Route path="/favoritos" element={<ProtectedRoute><Favoritos /></ProtectedRoute>} />
               <Route path="/amigos" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />
               <Route path="/conexiones" element={<ProtectedRoute><AmigosBusquedaySolicitudes /></ProtectedRoute>} />

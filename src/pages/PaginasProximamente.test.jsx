@@ -9,7 +9,6 @@ import DispositivosConectados from './DispositivosConectados'
 import NotificacionesConfig from './NotificacionesConfig'
 import IdiomaRegion from './IdiomaRegion'
 import MiCalendario from './MiCalendario'
-import Mensajes from './Mensajes'
 
 const paginas = [
   ['HistorialCompras', <HistorialCompras />],
@@ -19,7 +18,6 @@ const paginas = [
   ['NotificacionesConfig', <NotificacionesConfig />],
   ['IdiomaRegion', <IdiomaRegion />],
   ['MiCalendario', <MiCalendario />],
-  ['Mensajes', <Mensajes />],
 ]
 
 describe.each(paginas.map(([nombre]) => nombre))('%s', (nombre) => {
@@ -33,13 +31,5 @@ describe.each(paginas.map(([nombre]) => nombre))('%s', (nombre) => {
     expect(container.innerHTML).not.toMatch(/\/mis-entradas/)
     expect(container.querySelector('form')).toBeNull()
     expect(container.querySelector('img')).toBeNull()
-  })
-})
-
-describe('Mensajes', () => {
-  it('titula "Mensajes" y promete el chat con amigos', () => {
-    render(<MemoryRouter><Mensajes /></MemoryRouter>)
-    expect(screen.getByRole('heading', { name: 'Mensajes' })).toBeInTheDocument()
-    expect(screen.getByText('Pronto vas a poder chatear con tus amigos desde acá.')).toBeInTheDocument()
   })
 })

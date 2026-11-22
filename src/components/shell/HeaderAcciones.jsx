@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import MenuUsuario from './MenuUsuario'
 import { useNoLeidas } from '../../hooks/useNoLeidas'
+import { useNoLeidosChat } from '../../hooks/useNoLeidosChat'
+import { etiquetaNoLeidos, textoContador } from '../../utils/chat'
 import { etiquetaCarrito } from './etiquetasHeader'
 
 /** Foto de perfil o marcador cuando no hay foto. */
@@ -28,6 +30,7 @@ function HeaderAcciones({
   onLogout,
 }) {
   const noLeidas = useNoLeidas(Boolean(usuario))
+  const mensajesSinLeer = useNoLeidosChat(Boolean(usuario) && !movil)
   const etiquetaNotificaciones = noLeidas > 0 ? `Notificaciones, ${noLeidas} sin leer` : 'Notificaciones'
   return (
     <div className="ui-header__acciones">
@@ -37,8 +40,13 @@ function HeaderAcciones({
         </Link>
       )}
       {!movil && usuario && (
-        <Link to="/mensajes" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Mensajes" title="Mensajes" onClick={onCerrar}>
+        <Link to="/mensajes" className="ui-circular ui-circular--sm ui-circular--plano" aria-label={etiquetaNoLeidos(mensajesSinLeer)} title="Mensajes" onClick={onCerrar}>
           <Icono nombre="chat" />
+          {mensajesSinLeer > 0 && (
+            <span className="ui-contador" aria-hidden="true">
+              {textoContador(mensajesSinLeer)}
+            </span>
+          )}
         </Link>
       )}
       {/* Carrito minimalista: solo aparece cuando hay entradas (el acceso fijo está en el menú de la cuenta) */}

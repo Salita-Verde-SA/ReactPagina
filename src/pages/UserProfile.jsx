@@ -130,6 +130,7 @@ function UserProfile() {
               usuarioId={perfil.id}
               nombre={nombre}
               relacionInicial={perfil.relacion}
+              conMensaje
               onDeltaSeguidores={alCambiarSeguidores}
             />
             <div className="perfil-menu">

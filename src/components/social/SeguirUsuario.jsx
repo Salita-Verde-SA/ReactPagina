@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import BotonSeguir from '../ui/BotonSeguir'
 import Boton from '../ui/Boton'
+import BotonMensaje from '../chat/BotonMensaje'
 import { useConfirmar } from '../feedback/Confirmar'
 import { useToast } from '../feedback/Toast'
 import { useRelacion } from '../../hooks/useRelacion'
@@ -14,10 +15,11 @@ import '../../css/ui/social.css'
  * "Aceptar" / "Eliminar" además del botón de seguir.
  *
  * - `relacionInicial`: la relación que ya trae el perfil; sin ella se consulta `GET /usuarios/{id}/relacion`.
+ * - `conMensaje`: agrega "Mensaje" solo si la relación es mutua (amigos).
  * - `mostrarRespuesta`: con `false` nunca muestra Aceptar/Eliminar (p. ej. en avisos de "nuevo seguidor" o "aceptó tu solicitud").
  * - `onDeltaSeguidores(delta)`: cuánto cambió el contador de seguidores del otro (para ajustar la pantalla).
  */
-function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, mostrarRespuesta = true, className = '' }) {
+function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, mostrarRespuesta = true, conMensaje = false, className = '' }) {
   const confirmar = useConfirmar()
   const { avisar } = useToast()
   const { relacion, cargando, deltaSeguidores, seguir, dejarDeSeguir, aceptar, rechazar } = useRelacion(usuarioId, {
@@ -71,6 +73,7 @@ function SeguirUsuario({ usuarioId, nombre, relacionInicial, onDeltaSeguidores, 
         onSeguir={seguir}
         onDejarDeSeguir={estado.confirma ? pedirDejarDeSeguir : dejarDeSeguir}
       />
+      {conMensaje && relacion.mutuo && <BotonMensaje usuarioId={usuarioId} nombre={nombre} />}
     </div>
   )
 }

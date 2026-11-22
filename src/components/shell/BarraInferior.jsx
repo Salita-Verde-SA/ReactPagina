@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useMatch } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import { etiquetaCarrito } from './etiquetasHeader'
+import { useNoLeidosChat } from '../../hooks/useNoLeidosChat'
+import { etiquetaNoLeidos, textoContador } from '../../utils/chat'
 
 /** Alto de la barra + zona segura: lo publican FAB, avisos y página como `--barra-inferior`. */
 const ALTO = 'calc(52px + env(safe-area-inset-bottom, 0px))'
@@ -16,12 +18,17 @@ function Avatar({ foto }) {
  * (con contador si hay entradas); el avatar abre el menú móvil. No se oculta al desplazarse.
  */
 function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, botonUsuarioRef, onCerrar, buscando, onBuscar, buscarRef }) {
+  // Dentro de un hilo de chat la barra se oculta: el compositor ocupa el borde inferior (D9 del change chat)
+  const enHilo = Boolean(useMatch('/mensajes/:id'))
+  const mensajesSinLeer = useNoLeidosChat(true)
   useEffect(() => {
+    if (enHilo) return undefined
     const raiz = document.documentElement
     raiz.style.setProperty('--barra-inferior', ALTO)
     return () => raiz.style.removeProperty('--barra-inferior')
-  }, [])
+  }, [enHilo])
 
+  if (enHilo) return null
   const clase = ({ isActive }) => `ui-barra-inferior__item${isActive ? ' ui-barra-inferior__item--activo' : ''}`
   return (
     <nav className="ui-barra-inferior" aria-label="Barra inferior">
@@ -35,8 +42,13 @@ function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, bot
       >
         <Icono nombre="buscar" />
       </button>
-      <NavLink to="/mensajes" className={clase} aria-label="Mensajes" onClick={onCerrar}>
+      <NavLink to="/mensajes" className={clase} aria-label={etiquetaNoLeidos(mensajesSinLeer)} onClick={onCerrar}>
         <Icono nombre="chat" />
+        {mensajesSinLeer > 0 && (
+          <span className="ui-contador" aria-hidden="true">
+            {textoContador(mensajesSinLeer)}
+          </span>
+        )}
       </NavLink>
       <NavLink to="/carrito" className={clase} aria-label={etiquetaCarrito(cantidadCarrito)} onClick={onCerrar}>
         <Icono nombre="carrito" />

@@ -1,0 +1,26 @@
+import { api } from './api'
+
+/** Chat 1:1 entre amigos. Todo sobre `api.*`; los errores se propagan como `ApiError`. `opciones` admite `{ signal }`. */
+export const chatService = {
+  listar: (page = 0, size = 50, opciones) => api.get(`/conversaciones?page=${page}&size=${size}`, opciones),
+  obtener: (id, opciones) => api.get(`/conversaciones/${id}`, opciones),
+  /** Obtiene o crea la conversación con un amigo. */
+  iniciar: (usuarioId) => api.post('/conversaciones', { usuarioId }),
+  mensajes(id, { antesDe, despuesDe, tamanio } = {}, opciones) {
+    const consulta = new URLSearchParams()
+    if (antesDe) consulta.set('antesDe', antesDe)
+    if (despuesDe) consulta.set('despuesDe', despuesDe)
+    if (tamanio) consulta.set('tamanio', String(tamanio))
+    const texto = consulta.toString()
+    return api.get(`/conversaciones/${id}/mensajes${texto ? `?${texto}` : ''}`, opciones)
+  },
+  enviar: (id, texto) => api.post(`/conversaciones/${id}/mensajes`, { texto }),
+  async marcarLeidos(id) {
+    const respuesta = await api.post(`/conversaciones/${id}/leidos`)
+    return respuesta?.cantidad ?? 0
+  },
+  async noLeidos(opciones) {
+    const respuesta = await api.get('/conversaciones/no-leidos', opciones)
+    return respuesta?.cantidad ?? 0
+  },
+}
