@@ -35,3 +35,28 @@
 .ui-auth__cabecera--logo { display: grid; justify-items: center; }
 .ui-auth__cabecera--logo .ui-auth__logo { width: 72px; height: 72px; margin: 0; filter: var(--glow-logo); }
 .ui-auth__enlace--centro { justify-self: center; }
+
+/* Más aire entre el logo y el formulario */
+.ui-auth__cabecera--logo { margin-bottom: 16px; }
+
+/* Casillas de auth más compactas (48 px) con la etiqueta flotante ajustada */
+.ui-auth .ui-campo.ui-campo--flotante { min-height: 48px; padding-top: 17px; padding-bottom: 3px; font-size: 15px; }
+.ui-auth .ui-campo--flotante:focus ~ .ui-campo-etiqueta--flotante,
+.ui-auth .ui-campo--flotante:not(:placeholder-shown) ~ .ui-campo-etiqueta--flotante,
+.ui-auth .ui-campo--flotante:-webkit-autofill ~ .ui-campo-etiqueta--flotante,
+.ui-auth .ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 6px; }
+.ui-auth .ui-boton--salida { min-height: 44px; }
+
+/* Celular: el formulario va en una tarjeta de vidrio sobre el resplandor para integrarse con el fondo */
+@media (max-width: 767px) {
+  .ui-auth {
+    width: auto;
+    margin: 16px;
+    padding: 28px 18px 24px;
+    border: 1px solid var(--borde-vidrio);
+    border-radius: var(--radio-panel);
+    background: var(--vidrio);
+    -webkit-backdrop-filter: var(--blur-vidrio);
+    backdrop-filter: var(--blur-vidrio);
+  }
+}
