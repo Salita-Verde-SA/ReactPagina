@@ -36,13 +36,17 @@
    (el grid ya aporta 20 px de separación, por eso el margen inferior es de 36 px). */
 .ui-auth__cabecera--logo { margin-bottom: 36px; }
 
-/* Casillas de auth más compactas (48 px) con la etiqueta flotante ajustada */
-.ui-auth .ui-campo.ui-campo--flotante { min-height: 50px; height: 50px; padding-top: 20px; padding-bottom: 2px; font-size: 15px; line-height: 1.2; }
+/* Casillas de auth de 44 px: etiqueta flotada de 12 px arriba (4 px) y el valor debajo sin pisarla; 16 px evita el zoom de iOS */
+.ui-auth .ui-campo.ui-campo--flotante { min-height: 44px; height: 44px; padding-top: 18px; padding-bottom: 2px; font-size: 16px; line-height: 1.2; }
 .ui-auth .ui-campo--flotante:focus ~ .ui-campo-etiqueta--flotante,
 .ui-auth .ui-campo--flotante:not(:placeholder-shown) ~ .ui-campo-etiqueta--flotante,
 .ui-auth .ui-campo--flotante:-webkit-autofill ~ .ui-campo-etiqueta--flotante,
-.ui-auth .ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 6px; }
-.ui-auth .ui-boton--salida { min-height: 44px; }
+.ui-auth .ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 4px; font-size: 12px; }
+.ui-auth .ui-boton--primario.ui-boton--salida { min-height: 44px; height: 44px; }
+
+/* Columna angosta y centrada: campos, botones y enlaces miden como máximo 340 px (en celular, el ancho menos 48 px).
+   El registro de administrador (ancha) conserva su ancho. */
+.ui-auth:not(.ui-auth--ancha) > :not(.ui-auth__cabecera) { width: min(340px, calc(100% - 16px)); justify-self: center; }
 
 /* Sin contenedor: logo, campos y botones van directo sobre el fondo (sin fondo, borde, vidrio ni sombra).
    Campos integrados con el fondo (transparentes), solo el hundido
