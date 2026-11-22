@@ -17,7 +17,7 @@
   from { opacity: 0; transform: scale(0.96) translateY(-4px); }
 }
 
-/* Cabecera: rótulo + lupa circular que al pasar el puntero (o tocar) se despliega en campo de búsqueda */
+/* Cabecera: rótulo + lupa (cuadrado suave, como el buscador del header) que al pasar el puntero (o tocar) se despliega en campo de búsqueda */
 .ui-desplegable__cabecera {
   position: relative;
   flex: none;
@@ -44,14 +44,14 @@
   width: 32px;
   height: 32px;
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radio-campo);
   background: none;
-  overflow: hidden;
+  overflow: visible;
   transition: width 0.2s ease-out, border-radius 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out;
 }
-.ui-desplegable__cabecera:not(.is-buscando) .ui-desplegable__busqueda:hover { background: var(--elevado-hover); }
+.ui-desplegable__cabecera:not(.is-buscando) .ui-desplegable__lupa:hover { background: var(--elevado); }
 /* Escritorio: la lupa queda "presionada" mientras la caja lateral está abierta; el campo no deforma el panel */
-.is-buscando .ui-desplegable__busqueda { background: var(--elevado-hover); }
+.is-buscando .ui-desplegable__lupa { box-shadow: var(--hundido); }
 .ui-desplegable--hoja .is-buscando .ui-desplegable__busqueda {
   width: 100%;
   border-color: var(--borde-control);
@@ -62,15 +62,18 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: none;
+  /* misma estética que el botón del buscador del header: cuadrado suave, en relieve, color panel */
+  border-radius: var(--radio-campo);
+  background: var(--panel);
+  box-shadow: var(--relieve-sm), var(--filo);
   color: var(--tinta);
   cursor: pointer;
 }
+.ui-desplegable__lupa:active { box-shadow: var(--hundido); }
 .ui-desplegable__lupa .ui-icono { width: 16px; height: 16px; }
 .ui-desplegable--hoja .is-buscando .ui-desplegable__lupa { pointer-events: none; color: var(--tinta-suave); }
 .ui-desplegable__lupa:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
