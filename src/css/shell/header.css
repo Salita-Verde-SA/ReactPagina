@@ -366,3 +366,9 @@
 .ui-header--sin-movimiento .ui-header__izq,
 .ui-header--sin-movimiento .ui-header__marca,
 .ui-header--sin-movimiento .ui-header__acciones { transition: none !important; }
+
+/* Buscador del header con el mismo color y borde que el selector de localidad */
+.ui-header .ui-buscador,
+.ui-header .ui-buscador input,
+.ui-header .ui-buscador__enviar { background: var(--panel); }
+.ui-header .ui-buscador { border-color: var(--borde-vidrio); }
