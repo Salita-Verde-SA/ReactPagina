@@ -32,17 +32,17 @@
 .ui-auth__cabecera--logo .ui-auth__logo { width: 72px; height: 72px; margin: 0; filter: var(--glow-logo); }
 .ui-auth__enlace--centro { justify-self: center; }
 
-/* Aire simétrico: 56 px del borde superior del bloque al logo y 56 px del logo al primer campo
-   (el grid ya aporta 20 px de separación, por eso el margen inferior es de 36 px). */
-.ui-auth__cabecera--logo { margin-bottom: 36px; }
+/* Aire simétrico: 64 px del borde superior del bloque al logo y 64 px del logo al primer campo
+   (el grid ya aporta 20 px de separación, por eso el margen inferior es de 44 px). */
+.ui-auth__cabecera--logo { margin-bottom: 44px; }
 
-/* Casillas de auth de 44 px: etiqueta flotada de 12 px arriba (4 px) y el valor debajo sin pisarla; 16 px evita el zoom de iOS */
-.ui-auth .ui-campo.ui-campo--flotante { min-height: 44px; height: 44px; padding-top: 18px; padding-bottom: 2px; font-size: 16px; line-height: 1.2; }
+/* Casillas de auth de 40 px: etiqueta flotada de 12 px arriba (3 px) y el valor debajo sin pisarla; 16 px evita el zoom de iOS */
+.ui-auth .ui-campo.ui-campo--flotante { min-height: 40px; height: 40px; padding-top: 17px; padding-bottom: 1px; font-size: 16px; line-height: 1.2; }
 .ui-auth .ui-campo--flotante:focus ~ .ui-campo-etiqueta--flotante,
 .ui-auth .ui-campo--flotante:not(:placeholder-shown) ~ .ui-campo-etiqueta--flotante,
 .ui-auth .ui-campo--flotante:-webkit-autofill ~ .ui-campo-etiqueta--flotante,
-.ui-auth .ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 4px; font-size: 12px; }
-.ui-auth .ui-boton--primario.ui-boton--salida { min-height: 44px; height: 44px; }
+.ui-auth .ui-campo--flotante:autofill ~ .ui-campo-etiqueta--flotante { top: 3px; font-size: 12px; }
+.ui-auth .ui-boton--primario.ui-boton--salida { min-height: 40px; height: 40px; }
 
 /* Columna angosta y centrada: campos, botones y enlaces miden como máximo 340 px (en celular, el ancho menos 48 px).
    El registro de administrador (ancha) conserva su ancho. */
@@ -68,5 +68,5 @@
 }
 .ui-auth .ui-boton--salida { background: transparent; }
 
-/* Logo a 56 px del borde superior del bloque de auth */
-.ui-auth.ui-auth--logo { padding-top: 56px; }
+/* Logo a 64 px del borde superior del bloque de auth */
+.ui-auth.ui-auth--logo { padding-top: 64px; }
