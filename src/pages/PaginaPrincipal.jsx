@@ -19,6 +19,7 @@ import Boton from '../components/ui/Boton';
 import BarraFiltrosMovil from '../components/ui/BarraFiltrosMovil';
 import BotonFiltrosFlotante from '../components/ui/BotonFiltrosFlotante';
 import Carrusel from '../components/ui/Carrusel';
+import CirculoLugar from '../components/ui/CirculoLugar';
 import HojaFiltros, { TODAS_LAS_LOCALIDADES } from '../components/ui/HojaFiltros';
 import Chip from '../components/ui/Chip';
 import IconTile from '../components/ui/IconTile';
@@ -27,7 +28,7 @@ import SeccionCabecera from '../components/ui/SeccionCabecera';
 import { lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos';
 import { nombreRangoActivo, rangoFinde, rangoHoy } from '../utils/fechasFiltro';
 import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda';
-import { formatearFechaEvento, urlImagen } from '../utils/imagenes';
+import { formatearFechaEvento } from '../utils/imagenes';
 import '../css/paginas/inicio.css';
 
 const CLAVES_FILTRO = ['tipoLugar', 'genero', 'desde', 'hasta', 'precioMax', 'localidad'];
@@ -49,7 +50,7 @@ function useLugaresPopulares() {
     useEffect(() => {
         let vigente = true;
         Promise.resolve()
-            .then(() => listarLugares({ size: 12 }))
+            .then(() => listarLugares({ size: 12, orden: 'actividad' }))
             .then((pagina) => vigente && setLugares(pagina?.contenido ?? []))
             .catch(() => {});
         return () => {
@@ -348,17 +349,13 @@ function IniciarPrincipal() {
 
             {lugares.length > 0 && (
                 <Carrusel titulo="Lugares populares" subtitulo="Los lugares que más se eligen en tu zona" className="ui-lugares">
-                    {lugares.map((lugar) => {
-                        const logo = urlImagen(lugar.logo);
-                        const tipo = lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label;
-                        return (
-                            <Link key={lugar.id} to={`/lugar/${lugar.id}`} className="ui-lugar">
-                                <span className="ui-lugar__foto">{logo && <img src={logo} alt="" />}</span>
-                                <h3>{lugar.nombre}</h3>
-                                {tipo && <p>{tipo}</p>}
-                            </Link>
-                        );
-                    })}
+                    {lugares.map((lugar) => (
+                        <CirculoLugar
+                            key={lugar.id}
+                            lugar={lugar}
+                            etiquetaTipo={lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label}
+                        />
+                    ))}
                 </Carrusel>
             )}
         </>

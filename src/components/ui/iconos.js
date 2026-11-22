@@ -28,6 +28,7 @@ export const ICONOS = {
   check: [t('path', { d: 'm5 12.5 4.5 4.5L19 7.5' })],
   mas: [t('path', { d: 'M12 5v14M5 12h14' })],
   play: [t('path', { d: 'M8 5v14l11-7z', fill: 'currentColor' })],
+  pausa: [t('path', { d: 'M8 5h3v14H8zM13 5h3v14h-3z', fill: 'currentColor' })],
   // Salir esta noche: persona caminando sobre la calle bajo una luna creciente.
   // Clases para la microinteracción del botón del banner (paso adelante + brillo de la luna).
   salir: [

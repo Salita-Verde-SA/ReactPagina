@@ -1,3 +1,5 @@
+import { construirUrl } from '../services/api'
+
 /** Tope de peso y de duración de un video de lugar (el servidor valida el peso y la duración declarada). */
 export const MAX_BYTES_VIDEO = 15 * 1024 * 1024
 export const MAX_SEGUNDOS_VIDEO = 15
@@ -69,4 +71,10 @@ export async function validarVideoLocal(archivo, leerDuracion = leerDuracionVide
     return { ok: false, mensaje: `El video dura ${Math.round(duracion)} s. El máximo es ${MAX_SEGUNDOS_VIDEO} s.` }
   }
   return { ok: true, duracion }
+}
+
+/** URL del video del lugar con su versión (cambia al reemplazarlo: caché inmutable); `null` si no tiene. */
+export function urlVideoLugar(lugar) {
+  if (!lugar?.video?.version) return null
+  return construirUrl(`/lugares/${encodeURIComponent(lugar.id)}/video?v=${encodeURIComponent(lugar.video.version)}`)
 }

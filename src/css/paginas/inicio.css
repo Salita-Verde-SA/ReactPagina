@@ -156,8 +156,11 @@
 /* ---------- Lugares populares (círculos) ---------- */
 .ui-lugares { gap: 12px; }
 .ui-lugar { width: 132px; color: var(--tinta); text-decoration: none; }
-.ui-lugar__foto { display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--elevado); }
+.ui-lugar__foto { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--elevado); }
 .ui-lugar__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* El video aparece sobre la foto recién cuando empieza a reproducir (evento playing) */
+.ui-lugar__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 180ms ease; pointer-events: none; }
+.ui-lugar__video--visible { opacity: 1; }
 .ui-lugar h3 { margin: 8px 0 0; font: 600 15px/1.3 var(--fuente-texto); }
 .ui-lugar p { margin: 0; color: var(--tinta-suave); font-size: 14px; }
 

@@ -1,4 +1,4 @@
-import { api, construirUrl } from './api'
+import { api } from './api'
 import { armarQuery } from './eventosService'
 
 /** Lugares activos (página pública; `size` opcional). */
@@ -62,8 +62,4 @@ export function amigosEnLugar(id, opciones) {
   return api.get(`/lugares/${encodeURIComponent(id)}/amigos`, opciones)
 }
 
-/** URL del video del lugar con su versión (cambia al reemplazarlo: caché inmutable); `null` si no tiene. */
-export function urlVideoLugar(lugar) {
-  if (!lugar?.video?.version) return null
-  return construirUrl(`/lugares/${encodeURIComponent(lugar.id)}/video?v=${encodeURIComponent(lugar.video.version)}`)
-}
+export { urlVideoLugar } from '../utils/video'
