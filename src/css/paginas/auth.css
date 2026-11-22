@@ -83,7 +83,7 @@
 /* Login en escritorio (>= 1024 px): video en la mitad izquierda del panel, oscurecido y fundido hacia el
    formulario, que queda centrado en la mitad derecha. El video es decorativo (FondoVideoAuth). */
 @media (min-width: 1024px) {
-  .ui-auth-escena { --fondo-escena: var(--marco); background: var(--fondo-escena); position: relative; min-height: calc(100vh - 120px); display: flex; align-items: center; overflow: hidden; border-radius: var(--radio-panel) var(--radio-panel) 0 0; }
+  .ui-auth-escena { --fondo-escena: var(--marco); background: var(--fondo-escena); position: relative; min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); display: flex; align-items: center; overflow: hidden; border-radius: var(--radio-panel) var(--radio-panel) 0 0; }
   .ui-fondo-video {
     position: absolute;
     inset: 0 50% 0 0;
@@ -112,10 +112,11 @@
   }
   /* El login queda centrado en la pantalla, por encima del video y su difuminado */
   .ui-auth.ui-auth--con-video {
-    position: relative;
-    z-index: 1;
+    position: static;
     margin: 0 auto;
   }
+  /* Los hijos quedan sobre el video; el pie se ubica respecto de la escena */
+  .ui-auth.ui-auth--con-video > * { position: relative; z-index: 1; }
 }
 
 /* La escena con video es negra: los campos (y su autocompletado) toman ese fondo */
@@ -138,4 +139,17 @@
   background: var(--fondo-auth);
   -webkit-backdrop-filter: var(--blur-vidrio);
   backdrop-filter: var(--blur-vidrio);
+}
+
+/* Login con video (escritorio): campos más juntos, botón más separado y "Creá una" pegado abajo */
+@media (min-width: 1024px) {
+  .ui-auth-escena .ui-auth__formulario { gap: 10px; }
+  .ui-auth-escena .ui-auth__formulario .ui-boton--salida { margin-top: 14px; }
+  .ui-auth-escena .ui-auth.ui-auth--con-video > .ui-auth__pie {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    z-index: 1;
+  }
 }
