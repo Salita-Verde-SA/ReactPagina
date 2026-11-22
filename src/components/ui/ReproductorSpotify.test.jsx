@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import ReproductorSpotify, { urlEmbedSpotify } from './ReproductorSpotify'
+import ReproductorSpotify from './ReproductorSpotify'
+import { urlEmbedSpotify } from '../../utils/spotify'
 
 const anchoOriginal = window.innerWidth
 const fijarAncho = (ancho) => Object.defineProperty(window, 'innerWidth', { configurable: true, value: ancho })
