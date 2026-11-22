@@ -10,7 +10,9 @@ vi.mock('../services/api', () => ({
 vi.mock('../services/lugaresService', () => ({
   obtenerLugar: vi.fn(),
   proximosEventosDeLugar: vi.fn(),
+  amigosEnLugar: vi.fn(),
 }))
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
 
 vi.mock('metal-fx', () => ({ MetalBadge: ({ children }) => <span data-testid="metal">{children}</span> }))
 

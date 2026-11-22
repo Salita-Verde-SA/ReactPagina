@@ -1,9 +1,65 @@
-/* /lugar/:id: cabecera con logo circular, datos en filas, horarios, fotos y eventos. */
-.ui-lugar-detalle__cabecera { display: flex; align-items: center; gap: 16px; }
-.ui-lugar-detalle__cabecera > div { display: grid; gap: 6px; justify-items: start; min-width: 0; }
-.ui-lugar-detalle__logo { width: 96px; height: 96px; flex: none; border-radius: 50%; object-fit: cover; background: var(--elevado); }
+/* /lugar/:id: portada (video o foto), logo en disco, acciones, datos, horarios con "hoy" y agenda de eventos. */
+.ui-lugar-detalle { display: grid; gap: 16px; }
+.ui-lugar-detalle h1 { margin: 0; overflow-wrap: anywhere; }
+
+/* Portada: 16:10 en celular, 21:9 en escritorio; el logo la pisa por la mitad */
+.ui-lugar-portada,
+.ui-lugar-video {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radio-panel);
+  overflow: hidden;
+  background: var(--elevado);
+}
+.ui-lugar-portada > .ui-lugar-video { aspect-ratio: auto; position: absolute; inset: 0; border-radius: 0; }
+.ui-lugar-portada__img,
+.ui-lugar-video img,
+.ui-lugar-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-lugar-portada__img--logo { object-fit: contain; padding: 12%; filter: blur(0); }
+.ui-lugar-portada__icono { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tinta-suave); }
+.ui-lugar-video__boton {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border: 1px solid var(--borde-vidrio-foto);
+  color: var(--tinta-sobre-foto);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-lugar-video__boton { background: var(--vidrio-foto-solido); }
+}
+
+.ui-lugar-detalle__cabecera { display: flex; align-items: flex-end; gap: 14px; margin-top: -44px; padding: 0 12px; position: relative; }
+.ui-lugar-detalle__cabecera > div { display: grid; gap: 4px; justify-items: start; min-width: 0; padding-bottom: 4px; }
+.ui-lugar-detalle__logo {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm);
+}
+.ui-lugar-detalle__logo--icono { display: grid; place-items: center; color: var(--tinta-suave); }
 .ui-lugar-detalle__sub { margin: 0; color: var(--tinta-suave); }
-.ui-lugar-detalle__descripcion { margin: 0; max-width: 70ch; color: var(--tinta-suave); line-height: 1.55; overflow-wrap: anywhere; }
+
+.ui-lugar-detalle__acciones { display: flex; align-items: center; gap: 8px; }
+.ui-lugar-detalle__amigos { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--tinta-suave); font-weight: 600; }
+
+.ui-lugar-detalle__layout { display: grid; gap: 20px; }
+.ui-lugar-detalle__datos,
+.ui-lugar-detalle__principal { display: grid; gap: 16px; align-content: start; min-width: 0; }
+
+/* Horarios: la fila de hoy destacada y el resto en un desplegable */
+.ui-lugar-detalle__datos > section { display: grid; gap: 8px; padding: 12px 16px; border-radius: var(--radio-tarjeta); background: var(--elevado); }
+.ui-lugar-detalle__hoy { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 16px; }
+.ui-lugar-detalle__hoy strong { color: var(--verde-texto); }
+.ui-lugar-detalle__horarios-detalle summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.ui-lugar-detalle__horarios { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ui-lugar-detalle__horarios li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--separador); }
+.ui-lugar-detalle__horarios span { color: var(--tinta-suave); }
 
 .ui-lugar-detalle__filas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ui-lugar-detalle__filas li {
@@ -13,11 +69,17 @@
   overflow-wrap: anywhere;
 }
 .ui-lugar-detalle__filas a { display: inline-flex; align-items: center; min-height: 32px; color: var(--tinta); font-weight: 700; }
-.ui-lugar-detalle__mapa { justify-self: start; }
-
-.ui-lugar-detalle__horarios { display: grid; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; }
-.ui-lugar-detalle__horarios li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--separador); }
-.ui-lugar-detalle__horarios span { color: var(--tinta-suave); }
 
 .ui-lugar-detalle__fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .ui-lugar-detalle__fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radio-foto); object-fit: cover; }
+
+@media (min-width: 768px) {
+  .ui-lugar-detalle__logo { width: 96px; height: 96px; }
+  .ui-lugar-detalle__cabecera { margin-top: -56px; }
+}
+@media (min-width: 1024px) {
+  .ui-lugar-portada,
+  .ui-lugar-video { aspect-ratio: 21 / 9; }
+  .ui-lugar-detalle__layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  .ui-lugar-detalle__datos { order: 2; position: sticky; top: calc(var(--alto-header) + 16px); }
+}
