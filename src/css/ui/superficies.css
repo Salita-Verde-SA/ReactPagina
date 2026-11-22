@@ -143,3 +143,7 @@
   .ui-seccion-cabecera__sub { margin-top: 1px; font-size: 12px; line-height: 1.35; }
   .ui-seccion-cabecera a { font-size: 13px; }
 }
+
+/* Subtítulo arriba del título (orden visual; en el DOM sigue después del h2 y lo describe) */
+.ui-seccion-cabecera__textos { display: flex; flex-direction: column; }
+.ui-seccion-cabecera__sub { order: -1; margin: 0 0 2px; }
