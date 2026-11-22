@@ -179,3 +179,7 @@
 .ui-tarjeta-compra .ui-asistencia { display: flex; width: 100%; }
 .ui-tarjeta-compra .ui-haz .ui-boton,
 .ui-tarjeta-compra .ui-asistencia > .ui-boton { flex: 1; width: 100%; justify-content: center; }
+
+/* Los carruseles dentro de la columna del detalle ya heredan el margen de la página: sin relleno propio (no se recortan) */
+.ui-evento-detalle__principal .ui-seccion { padding-left: 0; padding-right: 0; min-width: 0; }
+.ui-evento-detalle__principal .ui-seccion-cabecera__acciones { gap: 16px; }

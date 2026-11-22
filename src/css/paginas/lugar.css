@@ -102,3 +102,5 @@
   .ui-lugar-detalle__acciones .ui-boton { min-height: 40px; height: 40px; }
   .ui-lugar-detalle__acciones .ui-circular { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
 }
+
+.ui-lugar-detalle .ui-seccion { padding-left: 0; padding-right: 0; min-width: 0; }
