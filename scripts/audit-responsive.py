@@ -22,7 +22,7 @@ ROUTES = ["/", "/login", "/registro", "/registro-administrador", "/carrito", "/p
           "/notificaciones", "/mensajes", "/mensajes/{conversacion}", "/solicitudes", "/configuracion/privacidad", "/configuracion/privacidad/personas", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
           "/quienes-somos", "/politica-privacidad", "/404", "/buscar?q=techno", "/evento/{evento}",
           "/lugar/{lugar}", "/vista-administrador", "/login-admin", "/editar-perfil",
-          "/cambiar-contrasena", "/eliminar-cuenta", "/historial-compras", "/editar-formas-pago",
+          "/gustos", "/gustos/bienvenida", "/cambiar-contrasena", "/eliminar-cuenta", "/historial-compras", "/editar-formas-pago",
           "/autenticacion-dos-factores", "/dispositivos-conectados", "/notificaciones-config", "/idioma-region",
           "/perfil/{usuario}", "/perfil/{usuario}/seguidores", "/conexiones/seguidores", "/recuperar-contrasena",
           "/editar-evento/{evento}", "/politica-de-devolucion", "/politica-de-servicio", "/403"]
