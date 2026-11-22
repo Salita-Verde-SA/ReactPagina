@@ -79,3 +79,41 @@
   .ui-auth__cabecera { align-self: stretch; }
   .ui-auth__pie { margin-top: auto; padding-top: 16px; }
 }
+
+/* Login en escritorio (>= 1024 px): video en la mitad izquierda del panel, oscurecido y fundido hacia el
+   formulario, que queda centrado en la mitad derecha. El video es decorativo (FondoVideoAuth). */
+@media (min-width: 1024px) {
+  .ui-auth-escena { position: relative; min-height: calc(100vh - 120px); display: flex; align-items: center; overflow: hidden; border-radius: var(--radio-panel) var(--radio-panel) 0 0; }
+  .ui-fondo-video {
+    position: absolute;
+    inset: 0 50% 0 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ui-fondo-video__video,
+  .ui-fondo-video__imagen {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* recorta las franjas negras de cine del archivo */
+    transform: scale(1.32);
+    filter: brightness(0.65) saturate(0.95);
+  }
+  /* fundido hacia el lado del formulario y viñeta suave arriba/abajo */
+  .ui-fondo-video::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent 45%, var(--panel) 100%),
+      linear-gradient(180deg, var(--panel) 0%, transparent 18%, transparent 82%, var(--panel) 100%);
+  }
+  .ui-auth.ui-auth--con-video {
+    position: relative;
+    z-index: 1;
+    width: 50%;
+    max-width: none;
+    margin: 0 0 0 50%;
+  }
+}

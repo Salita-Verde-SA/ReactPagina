@@ -4,6 +4,7 @@ import { rutaRedireccionSegura } from '../utils/redireccion';
 import { useAuth } from '../context/AuthContext';
 import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
+import FondoVideoAuth from '../components/ui/FondoVideoAuth';
 import Campo from '../components/ui/Campo';
 import CampoContrasena from '../components/ui/CampoContrasena';
 import BotonSalida from '../components/ui/BotonSalida';
@@ -54,7 +55,10 @@ function IniciarSesion() {
     };
 
     return (
+        <div className="ui-auth-escena">
+        <FondoVideoAuth />
         <TarjetaAuth
+            className="ui-auth--con-video"
             soloLogo
             titulo="Iniciar sesión"
             pie={<>¿No tenés cuenta? <Link to="/registro">Creá una</Link></>}
@@ -82,6 +86,7 @@ function IniciarSesion() {
                 <Link to="/recuperar-contrasena" className="ui-auth__enlace ui-auth__enlace--centro">Olvidé mi contraseña</Link>
             </form>
         </TarjetaAuth>
+        </div>
     );
 }
 
