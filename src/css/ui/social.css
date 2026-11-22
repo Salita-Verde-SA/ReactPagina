@@ -124,3 +124,78 @@
   cursor: pointer;
 }
 .perfil-menu__item:hover { background: var(--elevado-hover); }
+
+/* Asistencia del detalle de un evento: botón Asistiré / Vas, menú con "Ocultar de mi actividad" y corazón */
+.ui-asistencia { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.ui-asistencia .perfil-menu { position: static; }
+.ui-asistencia__menu { left: 0; right: auto; width: min(300px, calc(100vw - 32px)); min-width: 0; padding: 12px; display: grid; gap: 8px; }
+.ui-asistencia__fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
+.ui-asistencia__nota { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+
+.ui-me-gusta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ui-me-gusta:disabled { opacity: 0.6; cursor: default; }
+.ui-me-gusta .ui-icono { width: 20px; height: 20px; }
+.ui-me-gusta--activo { color: var(--verde-texto); box-shadow: var(--hundido); }
+.ui-me-gusta--activo .ui-icono { fill: currentColor; }
+
+/* "N amigos van": pila de avatares + texto, abre la lista */
+.ui-amigos-van {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px 4px 4px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ui-amigos-van:hover { background: var(--elevado-hover); }
+.ui-amigos-van .Amigos-que-asistiran { margin-top: 0; }
+.ui-amigos-van__lista { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-amigos-van__error { display: grid; gap: 8px; justify-items: start; }
+.ui-amigos-van__error p { margin: 0; }
+
+/* Actividad de un perfil (Próximas salidas / Fui) */
+.ui-actividad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-actividad__item { position: relative; min-width: 0; }
+.ui-actividad__candado {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--vidrio-barra);
+  color: var(--tinta);
+  box-shadow: var(--filo);
+  -webkit-backdrop-filter: var(--blur-tarjeta);
+  backdrop-filter: var(--blur-tarjeta);
+}
+

@@ -68,8 +68,9 @@ describe('EventoCard (variante horizontal)', () => {
   })
 
   it('muestra avatares de amigos cuando se pasan', () => {
-    const amigos = [{ id: 'a1', src: '/img/a.png', alt: 'Ana' }]
+    const amigos = [{ id: 'a1', username: 'ana', nombre: 'Ana', apellido: 'Paz', fotoPerfil: '' }]
     const { container } = renderCard({ variante: 'horizontal', amigos })
-    expect(container.querySelector('.Amigos-que-asistiran img')).toHaveAttribute('alt', 'Ana')
+    expect(container.querySelector('.Amigos-que-asistiran .ui-avatar')).toHaveAttribute('aria-label', 'Ana Paz')
+    expect(screen.getByRole('group', { name: 'Ana Paz va' })).toBeInTheDocument()
   })
 })

@@ -6,13 +6,15 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/eventosService', () => ({ buscarEventos: vi.fn() }))
 vi.mock('../services/lugaresService', () => ({ listarLugares: vi.fn() }))
+vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { amigosVanInicio: vi.fn() } }))
 vi.mock('../hooks/useChatbotScript', () => ({ useChatbotScript: vi.fn() }))
 
 let autenticado = false
+let cantidadSeguidos = 5
 let localidadId = 'CAPITAL'
 const cambiarLocalidad = vi.fn()
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1' } : null }),
+  useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1', cantidadSeguidos } : null }),
 }))
 vi.mock('../context/LocalidadContext', () => ({
   useLocalidad: () => ({
@@ -28,6 +30,7 @@ vi.mock('../context/LocalidadContext', () => ({
 
 import { buscarEventos } from '../services/eventosService'
 import { listarLugares } from '../services/lugaresService'
+import { AsistenciaService } from '../services/asistenciaService'
 import PaginaPrincipal from './PaginaPrincipal'
 import { RailDerechoProvider } from '../context/RailDerechoContext'
 import { rangoHoy } from '../utils/fechasFiltro'
@@ -60,7 +63,9 @@ beforeEach(() => {
   cambiarLocalidad.mockReset()
   listarLugares.mockReset()
   listarLugares.mockResolvedValue(pagina([{ id: 'lg1', nombre: 'Nikki Club', tipo: 'BOLICHE', logo: '/img/LugaresCont/BOLICHE.jpg' }]))
+  AsistenciaService.amigosVanInicio.mockReset().mockResolvedValue(pagina([]))
   autenticado = false
+  cantidadSeguidos = 5
   localidadId = 'CAPITAL'
 })
 
@@ -214,48 +219,76 @@ describe('PaginaPrincipal: estados', () => {
 
 describe('PaginaPrincipal: amigos', () => {
   const seccionAmigos = () => screen.queryByText('Algunos de tus amigos irán')?.closest('section')
+  const tarjeta = (n) => ({ id: `u${n}`, username: `amigo${n}`, nombre: `Amigo${n}`, apellido: 'X', fotoPerfil: '', privada: false })
 
-  it('anónimo: la sección no se muestra', async () => {
+  it('anónimo: la sección no se muestra y no se llama a la API de amigos', async () => {
     respuestaPorOrden()
     renderPagina()
     await screen.findByText(/Destacado Uno/)
     expect(seccionAmigos()).toBeUndefined()
+    expect(AsistenciaService.amigosVanInicio).not.toHaveBeenCalled()
   })
 
-  it('autenticado: título y estado vacío sin avatares', async () => {
-    vi.stubEnv('VITE_DEMO_AMIGOS', 'false')
+  it('autenticado con amigos yendo: tarjetas de la API con avatares y total, sin datos de demo', async () => {
     autenticado = true
     respuestaPorOrden()
+    AsistenciaService.amigosVanInicio.mockResolvedValue(pagina([
+      { publicacion: evento('a1', 'Fiesta Amiga'), amigos: [tarjeta(1), tarjeta(2)], cantidad: 2 },
+    ]))
     const { container } = renderPagina()
     await screen.findByText(/Destacado Uno/)
     const seccion = seccionAmigos()
-    expect(seccion).toBeTruthy()
-    expect(within(seccion).getByText(/Cuando tus amigos confirmen que van a un evento/)).toBeInTheDocument()
-    expect(seccion.querySelector('img')).toBeNull()
-    expect(container.innerHTML).not.toMatch(/pravatar/)
-  })
-})
-
-describe('PaginaPrincipal: amigos (demo de desarrollo)', () => {
-  it('en desarrollo muestra tarjetas reales con pilas de avatares de demo', async () => {
-    autenticado = true
-    respuestaPorOrden()
-    const { container } = renderPagina()
-    await screen.findAllByText(/Destacado Uno/)
-    const celdas = container.querySelectorAll('[data-demo="true"]')
-    expect(celdas.length).toBeGreaterThan(0)
-    expect(celdas[0].querySelector('.Amigos-que-asistiran img')).not.toBeNull()
-    expect(celdas[0].querySelector('a')).toHaveAttribute('href', '/evento/d1')
+    expect(await within(seccion).findByText('Fiesta Amiga')).toBeInTheDocument()
+    expect(within(seccion).getByRole('link', { name: /Fiesta Amiga/ })).toHaveAttribute('href', '/evento/a1')
+    expect(seccion.querySelectorAll('.Amigos-que-asistiran .ui-avatar')).toHaveLength(2)
+    expect(container.innerHTML).not.toMatch(/pravatar|data-demo/)
+    expect(AsistenciaService.amigosVanInicio).toHaveBeenCalledWith(expect.objectContaining({ localidad: 'CAPITAL' }), expect.anything())
   })
 
-  it('en producción (DEV falso) no se usa el demo: queda el estado vacío', async () => {
-    vi.stubEnv('DEV', false)
+  it('muestra "+N" cuando van más amigos que los avatares de la tarjeta', async () => {
     autenticado = true
     respuestaPorOrden()
-    const { container } = renderPagina()
+    AsistenciaService.amigosVanInicio.mockResolvedValue(pagina([
+      { publicacion: evento('a1', 'Fiesta Amiga'), amigos: [tarjeta(1), tarjeta(2), tarjeta(3), tarjeta(4)], cantidad: 7 },
+    ]))
+    renderPagina()
+    const seccion = (await screen.findByText('Fiesta Amiga')).closest('section')
+    expect(within(seccion).getByText('+3')).toBeInTheDocument()
+  })
+
+  it('con amigos pero ninguno yendo: copy simple y sin avatares', async () => {
+    autenticado = true
+    respuestaPorOrden()
+    AsistenciaService.amigosVanInicio.mockResolvedValue(pagina([]))
+    renderPagina()
     await screen.findByText(/Destacado Uno/)
-    expect(container.querySelector('[data-demo="true"]')).toBeNull()
-    expect(screen.getByText(/Cuando tus amigos confirmen/)).toBeInTheDocument()
+    const seccion = seccionAmigos()
+    expect(await within(seccion).findByText('Cuando tus amigos marquen a dónde van, lo vas a ver acá.')).toBeInTheDocument()
+    expect(seccion.querySelector('img')).toBeNull()
+  })
+
+  it('sin seguir a nadie: invita a buscar amigos', async () => {
+    autenticado = true
+    cantidadSeguidos = 0
+    respuestaPorOrden()
+    AsistenciaService.amigosVanInicio.mockResolvedValue(pagina([]))
+    renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    const seccion = seccionAmigos()
+    expect(await within(seccion).findByText('Todavía no seguís a nadie. La noche es mejor acompañado.')).toBeInTheDocument()
+    expect(within(seccion).getByRole('link', { name: 'Buscar amigos' })).toHaveAttribute('href', '/amigos')
+  })
+
+  it('un error de la API no rompe el inicio y ofrece reintentar', async () => {
+    autenticado = true
+    respuestaPorOrden()
+    AsistenciaService.amigosVanInicio.mockRejectedValueOnce(new Error('x'))
+    AsistenciaService.amigosVanInicio.mockResolvedValue(pagina([]))
+    renderPagina()
+    await screen.findByText(/Destacado Uno/)
+    const seccion = seccionAmigos()
+    await userEvent.click(await within(seccion).findByRole('button', { name: 'Reintentar' }))
+    expect(await within(seccion).findByText(/Cuando tus amigos marquen/)).toBeInTheDocument()
   })
 })
 

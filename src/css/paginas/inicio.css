@@ -116,19 +116,19 @@
 .ui-evento--horizontal img { width: 64px; height: 64px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
 .ui-evento--horizontal .ui-evento__meta { font-size: 13px; }
 
-/* Avatares de amigos que asistirán: pila de círculos de 26 px con anillo de 2 px y solape de 8 px */
+/* Avatares de amigos que van: pila de Avatar xs (26 px) con anillo de 2 px y solape de 8 px */
 .Amigos-que-asistiran { display: flex; align-items: center; margin-top: 6px; }
-.Amigos-que-asistiran img,
+.Amigos-que-asistiran > .ui-avatar,
+.Amigos-que-asistiran > .ui-avatar-estado,
+.circulo-amigos-adicionales {
+  margin-left: -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.Amigos-que-asistiran > :first-child { margin-left: 0; }
 .circulo-amigos-adicionales {
   width: 26px;
   height: 26px;
-  margin-left: -8px;
-  border: 2px solid var(--panel);
-  border-radius: 50%;
-}
-.Amigos-que-asistiran img { object-fit: cover; }
-.Amigos-que-asistiran img:first-child { margin-left: 0; }
-.circulo-amigos-adicionales {
   display: grid;
   place-items: center;
   background: var(--elevado-hover);
@@ -136,7 +136,6 @@
   font-size: 12px;
   font-weight: 700;
 }
-.ui-demo-celda { display: block; }
 
 /* ---------- Lugares populares (círculos) ---------- */
 .ui-lugares { gap: 12px; }

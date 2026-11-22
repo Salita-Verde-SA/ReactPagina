@@ -10,6 +10,9 @@ import EstadoConsulta from '../components/EstadoConsulta'
 import EventoCard from '../components/EventoCard'
 import { BorderBeam } from 'border-beam'
 import { useTemaActual } from '../hooks/useTemaActual'
+import AmigosVan from '../components/social/AmigosVan'
+import AsistenciaEvento from '../components/social/AsistenciaEvento'
+import BotonMeGusta from '../components/social/BotonMeGusta'
 import Boton from '../components/ui/Boton'
 import Cantidad from '../components/ui/Cantidad'
 import ChipFecha from '../components/ui/ChipFecha'
@@ -178,6 +181,8 @@ function DetalleEvento() {
           </div>
 
           <div className="ui-evento-detalle__acciones">
+            <AsistenciaEvento evento={evento} />
+            <BotonMeGusta evento={evento} />
             <Boton onClick={handleShare}>Compartir</Boton>
             {mapa && (
               <a className="ui-boton ui-boton--secundario" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Ver ubicación en el mapa">
@@ -185,6 +190,8 @@ function DetalleEvento() {
               </a>
             )}
           </div>
+
+          {autenticado && <AmigosVan eventoId={evento.id} />}
 
           {evento.contenido && (
             <div className="ui-evento-detalle__descripcion">

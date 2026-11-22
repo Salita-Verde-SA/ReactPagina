@@ -9,6 +9,8 @@ import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
 import { useChatbotScript } from '../hooks/useChatbotScript';
 import { useEventos } from '../hooks/useEventos';
 import { listarLugares } from '../services/lugaresService';
+import { AsistenciaService } from '../services/asistenciaService';
+import { textoDeError } from '../utils/textos';
 import EventoCard from '../components/EventoCard';
 import EstadoConsulta from '../components/EstadoConsulta';
 import SelectorLocalidad from '../components/shell/SelectorLocalidad';
@@ -22,7 +24,6 @@ import IconTile from '../components/ui/IconTile';
 import Icono from '../components/ui/Icono';
 import SeccionCabecera from '../components/ui/SeccionCabecera';
 import { lugaresData, subtiposPorLugar, tipoLugarDeId } from '../utils/catalogos';
-import { amigosDemoParaEventos } from '../dev/demoAmigos';
 import { nombreRangoActivo, rangoFinde, rangoHoy } from '../utils/fechasFiltro';
 import { filtrosDesdeParams, paramsDesdeFiltros } from '../utils/filtrosBusqueda';
 import { formatearFechaEvento, urlImagen } from '../utils/imagenes';
@@ -56,9 +57,31 @@ function useLugaresPopulares() {
     return lugares;
 }
 
+/** Eventos próximos a los que van mis amigos (`GET /inicio/amigos-van`). Sin sesión no consulta nada. */
+function useAmigosIran(activo, localidad) {
+    const [estado, setEstado] = useState({ items: [], cargando: true, error: null });
+    const [intento, setIntento] = useState(0);
+    useEffect(() => {
+        if (!activo) return undefined;
+        const controlador = new AbortController();
+        setEstado((previo) => ({ ...previo, cargando: true, error: null }));
+        AsistenciaService.amigosVanInicio({ localidad, size: 10 }, { signal: controlador.signal })
+            .then((pagina) => {
+                if (!controlador.signal.aborted) setEstado({ items: pagina?.contenido ?? [], cargando: false, error: null });
+            })
+            .catch((error) => {
+                if (controlador.signal.aborted || error?.name === 'AbortError') return;
+                setEstado({ items: [], cargando: false, error: textoDeError(error, 'No pudimos cargar los planes de tus amigos.') });
+            });
+        return () => controlador.abort();
+    }, [activo, localidad, intento]);
+    const reintentar = useCallback(() => setIntento((n) => n + 1), []);
+    return { ...estado, reintentar };
+}
+
 function IniciarPrincipal() {
     const { localidadActual, localidades, cambiarLocalidad } = useLocalidad();
-    const { autenticado } = useAuth();
+    const { autenticado, usuario } = useAuth();
     const lugares = useLugaresPopulares();
     const rail = useRailDerecho();
     const anchoRail = useAnchoMinimo(1024);
@@ -124,7 +147,9 @@ function IniciarPrincipal() {
     // Más likeados.
     const likeados = useEventos({ ...filtrosServidor, ...conLocalidad, orden: 'likes', size: 8 });
 
-    const amigosDemo = amigosDemoParaEventos(destacados.datos?.contenido ?? []);
+    // Amigos que van (datos reales; el servidor filtra por privacidad). Solo con sesión.
+    const amigosIran = useAmigosIran(autenticado, localidadRecomendados.localidad);
+    const sinSeguidos = usuario?.cantidadSeguidos === 0;
 
     const itemsDe = (consulta) => consulta.datos?.contenido ?? [];
     const propsEstado = (consulta) => ({
@@ -272,19 +297,26 @@ function IniciarPrincipal() {
                 ))}
             </Carrusel>
 
-            {/* Sin datos de asistencia hasta la Fase 6: en desarrollo se previsualiza con datos de demo (src/dev); si no, estado vacío honesto */}
             {autenticado && (
                 <Carrusel titulo="Algunos de tus amigos irán" subtitulo="Ir con amigos lo hace más inolvidable">
-                    {amigosDemo.length > 0 ? (
-                        amigosDemo.map(({ evento, amigos }) => (
-                            <div key={evento.id} data-demo="true" className="ui-demo-celda">
-                                <EventoCard evento={evento} variante="horizontal" amigos={amigos} />
+                    <EstadoConsulta
+                        cargando={amigosIran.cargando}
+                        error={amigosIran.error}
+                        onReintentar={amigosIran.reintentar}
+                        textoCarga="Cargando…"
+                    />
+                    {amigosIran.items.map(({ publicacion, amigos, cantidad }) => (
+                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" amigos={amigos} cantidadAmigos={cantidad} />
+                    ))}
+                    {!amigosIran.cargando && !amigosIran.error && amigosIran.items.length === 0 && (
+                        sinSeguidos ? (
+                            <div className="estado-consulta">
+                                <p>{TEXTOS.sinAmigos.texto}</p>
+                                <Boton to="/amigos" variante="secundario">{TEXTOS.sinAmigos.accion}</Boton>
                             </div>
-                        ))
-                    ) : (
-                        <p className="estado-consulta">
-                            Cuando tus amigos confirmen que van a un evento, lo vas a ver acá.
-                        </p>
+                        ) : (
+                            <p className="estado-consulta">Cuando tus amigos marquen a dónde van, lo vas a ver acá.</p>
+                        )
                     )}
                 </Carrusel>
             )}

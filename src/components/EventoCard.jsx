@@ -11,7 +11,7 @@ import Icono from './ui/Icono'
  * - `horizontal`: foto de 64px + texto, para carruseles.
  * El enlace y los datos son los mismos en ambas.
  */
-function EventoCard({ evento, amigos, variante = 'bloque' }) {
+function EventoCard({ evento, amigos, cantidadAmigos, variante = 'bloque' }) {
   const portada = urlPortada(evento)
   const conLikes = evento.likes !== undefined && evento.likes !== null
 
@@ -23,7 +23,7 @@ function EventoCard({ evento, amigos, variante = 'bloque' }) {
         <div>
           <h3>{evento.titulo}</h3>
           {meta && <p className="ui-evento__meta">{meta}</p>}
-          {amigos && amigos.length > 0 && <AmigosAsistiran amigos={amigos} />}
+          {amigos && amigos.length > 0 && <AmigosAsistiran amigos={amigos} total={cantidadAmigos} />}
         </div>
       </Link>
     )
@@ -46,7 +46,7 @@ function EventoCard({ evento, amigos, variante = 'bloque' }) {
           )}
         </p>
       )}
-      {amigos && amigos.length > 0 && <AmigosAsistiran amigos={amigos} />}
+      {amigos && amigos.length > 0 && <AmigosAsistiran amigos={amigos} total={cantidadAmigos} />}
     </Link>
   )
 }

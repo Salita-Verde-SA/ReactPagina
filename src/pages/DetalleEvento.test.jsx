@@ -11,6 +11,12 @@ vi.mock('../services/api', () => ({
 }))
 vi.mock('../services/eventosService', () => ({ obtenerEvento: vi.fn(), buscarEventos: vi.fn() }))
 vi.mock('../services/lugaresService', () => ({ obtenerLugar: vi.fn() }))
+vi.mock('../services/asistenciaService', () => ({
+  AsistenciaService: {
+    mia: vi.fn(), marcar: vi.fn(), quitar: vi.fn(), ocultar: vi.fn(), amigosVan: vi.fn(),
+    meGusta: vi.fn(), darMeGusta: vi.fn(), quitarMeGusta: vi.fn(),
+  },
+}))
 vi.mock('border-beam', () => ({
   BorderBeam: ({ children, active, size, colorVariant, theme }) => (
     <div data-testid="haz-cta" data-active={String(active)} data-size={size} data-color={colorVariant} data-theme={theme}>{children}</div>
@@ -26,6 +32,7 @@ import { ApiError } from '../services/api'
 import { obtenerEvento, buscarEventos } from '../services/eventosService'
 import { obtenerLugar } from '../services/lugaresService'
 import { leer } from '../services/carritoLocal'
+import { AsistenciaService } from '../services/asistenciaService'
 import { ModalContext } from '../context/ModalContext'
 import DetalleEvento from './DetalleEvento'
 
@@ -66,6 +73,10 @@ beforeEach(() => {
   obtenerEvento.mockReset().mockResolvedValue(evento())
   obtenerLugar.mockReset().mockResolvedValue(lugar())
   buscarEventos.mockReset().mockResolvedValue(PAGINA_VACIA)
+  Object.values(AsistenciaService).forEach((fn) => fn.mockReset())
+  AsistenciaService.mia.mockResolvedValue({ voy: false, oculta: false })
+  AsistenciaService.meGusta.mockResolvedValue({ meGusta: false, likes: 5 })
+  AsistenciaService.amigosVan.mockResolvedValue({ contenido: [], pagina: 0, tamanio: 20, totalElementos: 0, totalPaginas: 0 })
 })
 
 describe('DetalleEvento: datos de la API', () => {
@@ -167,12 +178,11 @@ describe('DetalleEvento: mapa', () => {
 })
 
 describe('DetalleEvento: sin interacciones simuladas', () => {
-  it('no hay botones Asistiré ni Favorito ni contador de asistentes', async () => {
+  it('no hay contador de asistentes totales ni textos de favorito simulados', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    expect(screen.queryByText(/Asistiré/i)).toBeNull()
-    expect(screen.queryByText(/Favorito/i)).toBeNull()
     expect(screen.queryByText(/Asistentes/i)).toBeNull()
+    expect(screen.queryByText(/Favorito/i)).toBeNull()
   })
 })
 
@@ -249,3 +259,32 @@ describe('DetalleEvento: efecto del CTA', () => {
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'General', cantidad: 1 }])
   })
 })
+
+describe('DetalleEvento: controles sociales', () => {
+  it('con sesión muestra Asistiré y el corazón con el conteo, y consulta amigos que van', async () => {
+    renderDetalle()
+    expect(await screen.findByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Me gusta/ })).toHaveTextContent('5')
+    await waitFor(() => expect(AsistenciaService.amigosVan).toHaveBeenCalledWith('abc', expect.anything(), expect.anything()))
+  })
+
+  it('anónimo: los botones están pero no se consulta la API social', async () => {
+    autenticado = false
+    renderDetalle()
+    expect(await screen.findByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
+    expect(AsistenciaService.mia).not.toHaveBeenCalled()
+    expect(AsistenciaService.amigosVan).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Asistiré' }))
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/login?redirect=/evento/abc')
+  })
+
+  it('muestra "N amigos van" cuando la API devuelve amigos visibles', async () => {
+    AsistenciaService.amigosVan.mockResolvedValue({
+      contenido: [{ id: 'u2', username: 'ana', nombre: 'Ana', apellido: 'P', fotoPerfil: '', privada: false }],
+      pagina: 0, tamanio: 20, totalElementos: 1, totalPaginas: 1,
+    })
+    renderDetalle()
+    expect(await screen.findByRole('button', { name: /1 amigo va/ })).toBeInTheDocument()
+  })
+})
+
