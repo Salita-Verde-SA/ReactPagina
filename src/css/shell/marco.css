@@ -156,3 +156,14 @@
   .ui-lateral .ui-fila-accion__ir { width: 32px; height: 32px; }
   .ui-lateral .ui-fila-accion__ir .ui-icono { width: 16px; height: 16px; }
 }
+
+/*
+ * Autenticación en celular (< 768 px): la pantalla ocupa todo el alto (100dvh) y el pie del sitio no se muestra
+ * (queda disponible en escritorio y tablet). El enlace final ("¿No tenés cuenta?") se ancla al borde inferior con
+ * margin-top: auto; en pantallas bajas la columna crece y se desplaza en lugar de superponerse.
+ */
+@media (max-width: 767px) {
+  .ui-marco-auth { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .ui-marco-auth .ui-marco-auth__panel { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .ui-marco-auth .ui-pie { display: none; }
+}

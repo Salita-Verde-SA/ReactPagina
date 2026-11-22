@@ -237,7 +237,7 @@ function Registrarse() {
     <TarjetaAuth
       soloLogo
       titulo="Crear cuenta"
-      pie={<Link to="/login">Ya tengo cuenta</Link>}
+      pie={<>¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link></>}
     >
       <Pasos pasos={["Datos", "Contacto", "Clave", "Perfil"]} actual={currentStep - 1} />
       <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>

@@ -70,3 +70,12 @@
 
 /* Logo a 96 px del borde superior del bloque de auth */
 .ui-auth.ui-auth--logo { padding-top: 96px; }
+
+/* Celular: el bloque de auth llena el alto disponible y el enlace final queda al pie, a ~20 px del borde inferior */
+@media (max-width: 767px) {
+  .ui-auth { display: flex; flex-direction: column; flex: 1 0 auto; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .ui-auth > * { align-self: center; }
+  .ui-auth--ancha > * { align-self: stretch; }
+  .ui-auth__cabecera { align-self: stretch; }
+  .ui-auth__pie { margin-top: auto; padding-top: 16px; }
+}

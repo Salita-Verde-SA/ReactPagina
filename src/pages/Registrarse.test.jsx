@@ -113,8 +113,8 @@ describe('Registrarse', () => {
     expect(screen.getByLabelText('Localidad')).toHaveValue('MAIPU')
   })
 
-  it('hay un enlace "Ya tengo cuenta" hacia /login', () => {
+  it('hay un enlace "Iniciá sesión" hacia /login', () => {
     renderPagina()
-    expect(screen.getByRole('link', { name: 'Ya tengo cuenta' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: "Iniciá sesión" })).toHaveAttribute('href', '/login')
   })
 })

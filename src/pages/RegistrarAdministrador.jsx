@@ -454,7 +454,7 @@ function RegistrarAdministrador() {
       ancha
       soloLogo
       titulo="Registro de administrador"
-      pie={<Link to="/login">Ya tengo cuenta</Link>}
+      pie={<>¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link></>}
     >
       <Pasos pasos={["Personal", "Organización", "Contacto", "Cuenta"]} actual={currentStep - 1} />
       <form className="ui-auth__formulario" onSubmit={handleSubmit} noValidate>
