@@ -210,13 +210,11 @@ function PaginaLugar() {
           {horarios.length > 0 && (
             <section aria-labelledby="titulo-horarios">
               <h2 id="titulo-horarios" className="solo-lectores">Horarios de atención</h2>
-              {hoy && (
-                <p className="ui-lugar-detalle__hoy">
-                  <strong>Hoy</strong> <span>{textoHorario(hoy)}</span>
-                </p>
-              )}
+              <p className="ui-lugar-detalle__hoy">
+                <strong>Hoy</strong> <span>{hoy ? textoHorario(hoy) : 'Cerrado'}</span>
+              </p>
               <details className="ui-lugar-detalle__horarios-detalle">
-                <summary>Horarios</summary>
+                <summary>Ver todos los horarios</summary>
                 <ul className="ui-lugar-detalle__horarios" aria-label="Horarios">
                   {horarios.map((h) => (
                     <li key={`${h.dia}-${h.apertura}`}>

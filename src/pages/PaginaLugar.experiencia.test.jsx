@@ -111,16 +111,16 @@ describe('PaginaLugar: horarios', () => {
     await screen.findByRole('heading', { level: 1, name: 'Nikki Club' })
     expect(container.querySelector('.ui-lugar-detalle__hoy')).toHaveTextContent('Hoy 23:30 – 06:30')
     const detalle = container.querySelector('details')
-    expect(within(detalle).getByText('Horarios')).toBeInTheDocument()
+    expect(within(detalle).getByText('Ver todos los horarios')).toBeInTheDocument()
     expect(within(detalle).getAllByRole('listitem')).toHaveLength(4)
   })
 
-  it('si hoy no abre no hay fila de hoy pero sí el listado', async () => {
+  it('si hoy no abre dice "Hoy Cerrado" (la tarjeta nunca queda vacía) y deja el listado', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 10, 18, 12, 0)) // miércoles: no abre
     const { container } = montar()
     await screen.findByRole('heading', { level: 1 })
-    expect(container.querySelector('.ui-lugar-detalle__hoy')).toBeNull()
+    expect(container.querySelector('.ui-lugar-detalle__hoy')).toHaveTextContent('Hoy Cerrado')
     expect(screen.getByRole('list', { name: 'Horarios' })).toBeInTheDocument()
   })
 })

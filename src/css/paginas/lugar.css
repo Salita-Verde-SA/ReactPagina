@@ -1,5 +1,5 @@
 /* /lugar/:id: portada (video o foto), logo en disco, acciones, datos, horarios con "hoy" y agenda de eventos. */
-.ui-lugar-detalle { display: grid; gap: 16px; }
+.ui-lugar-detalle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ui-lugar-detalle h1 { margin: 0; overflow-wrap: anywhere; }
 
 /* Portada: 16:10 en celular, 21:9 en escritorio; el logo la pisa por la mitad */
@@ -14,7 +14,7 @@
 .ui-lugar-portada > .ui-lugar-video { aspect-ratio: auto; position: absolute; inset: 0; border-radius: 0; }
 .ui-lugar-portada__img,
 .ui-lugar-video img,
-.ui-lugar-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-lugar-video video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .ui-lugar-portada__img--logo { object-fit: contain; padding: 12%; filter: blur(0); }
 .ui-lugar-portada__icono { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tinta-suave); }
 .ui-lugar-video__boton {
@@ -44,13 +44,16 @@
   margin-top: -36px; /* el disco pisa la portada por la mitad; el texto queda debajo */
 }
 .ui-lugar-detalle__logo--icono { display: grid; place-items: center; color: var(--tinta-suave); }
-.ui-lugar-detalle__nombre { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-lugar-detalle__nombre { display: block; min-width: 0; }
+.ui-lugar-detalle__nombre h1 { display: inline; font-size: 24px; line-height: 1.2; }
+/* El tick va en línea, pegado a la última palabra del nombre */
+.ui-lugar-detalle__nombre .ui-tick { display: inline-block; vertical-align: -4px; margin-left: 6px; }
 .ui-lugar-detalle__sub { margin: 0; color: var(--tinta-suave); }
 
 .ui-lugar-detalle__acciones { display: flex; align-items: center; gap: 8px; }
 .ui-lugar-detalle__amigos { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--tinta-suave); font-weight: 600; }
 
-.ui-lugar-detalle__layout { display: grid; gap: 20px; }
+.ui-lugar-detalle__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .ui-lugar-detalle__datos,
 .ui-lugar-detalle__principal { display: grid; gap: 16px; align-content: start; min-width: 0; }
 
@@ -76,6 +79,7 @@
 .ui-lugar-detalle__fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radio-foto); object-fit: cover; }
 
 @media (min-width: 768px) {
+  .ui-lugar-detalle__nombre h1 { font-size: 32px; }
   .ui-lugar-detalle__logo { width: 96px; height: 96px; margin-top: -48px; }
 }
 @media (min-width: 1024px) {
@@ -83,4 +87,18 @@
   .ui-lugar-video { aspect-ratio: 21 / 9; }
   .ui-lugar-detalle__layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
   .ui-lugar-detalle__datos { order: 2; position: sticky; top: calc(var(--alto-header) + 16px); }
+}
+
+/* Botones de acción con la misma forma que los del perfil: rectángulo redondeado con borde de vidrio */
+.ui-lugar-detalle__acciones .ui-boton,
+.ui-lugar-detalle__acciones .ui-circular { border-radius: var(--radio-control); border: 1px solid var(--borde-vidrio); }
+/* La agenda del lugar va en una columna: los títulos se leen enteros */
+.ui-lugar-detalle__principal .ui-agenda { grid-template-columns: minmax(0, 1fr); }
+/* Acciones compactas: mismo alto para "Cómo llegar" y el botón de compartir (cuadrado, ícono de 18 px) */
+.ui-lugar-detalle__acciones .ui-boton { min-height: 36px; height: 36px; padding-block: 0; }
+.ui-lugar-detalle__acciones .ui-circular { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; }
+.ui-lugar-detalle__acciones .ui-circular .ui-icono { width: 18px; height: 18px; }
+@media (min-width: 768px) {
+  .ui-lugar-detalle__acciones .ui-boton { min-height: 40px; height: 40px; }
+  .ui-lugar-detalle__acciones .ui-circular { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
 }
