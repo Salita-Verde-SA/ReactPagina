@@ -7,7 +7,7 @@ import HojaDialogo from '../ui/HojaDialogo'
 import TarjetaUsuario from './TarjetaUsuario'
 import '../../css/ui/social.css'
 
-const TAMANIO_PILA = 4
+const TAMANIO_PILA = 5
 const TAMANIO_LISTA = 20
 
 /** Lista completa de amigos que van (se pide al abrir la hoja). */

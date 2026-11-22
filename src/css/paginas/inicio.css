@@ -113,7 +113,7 @@
   width: 300px;
   padding: 8px;
 }
-.ui-evento--horizontal img { width: 64px; height: 64px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
+.ui-evento--horizontal > img { width: 64px; height: 64px; flex: none; border-radius: var(--radio-foto); object-fit: cover; }
 .ui-evento--horizontal .ui-evento__meta { font-size: 13px; }
 /* Motivos de la recomendación: chips chicos bajo la meta */
 .ui-evento__motivos { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0; padding: 0; list-style: none; }
@@ -135,18 +135,22 @@
 .circulo-amigos-adicionales {
   margin-left: -8px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--panel);
+  box-shadow: 0 0 0 2px var(--anillo-amigos, var(--panel));
 }
+.Amigos-que-asistiran > .ui-avatar-estado { --anillo-estado: var(--anillo-amigos, var(--panel)); }
+/* A este tamaño el punto de presencia no se dibuja */
+.Amigos-que-asistiran .ui-avatar__estado { display: none; }
+.ui-evento--horizontal { --anillo-amigos: var(--elevado); }
 .Amigos-que-asistiran > :first-child { margin-left: 0; }
 .circulo-amigos-adicionales {
   width: 26px;
   height: 26px;
   display: grid;
   place-items: center;
-  background: var(--elevado-hover);
+  background: var(--elevado);
   color: var(--tinta);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 /* ---------- Lugares populares (círculos) ---------- */

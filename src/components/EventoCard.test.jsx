@@ -71,6 +71,6 @@ describe('EventoCard (variante horizontal)', () => {
     const amigos = [{ id: 'a1', username: 'ana', nombre: 'Ana', apellido: 'Paz', fotoPerfil: '' }]
     const { container } = renderCard({ variante: 'horizontal', amigos })
     expect(container.querySelector('.Amigos-que-asistiran .ui-avatar')).toHaveAttribute('aria-label', 'Ana Paz')
-    expect(screen.getByRole('group', { name: 'Ana Paz va' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Va Ana Paz' })).toBeInTheDocument()
   })
 })
