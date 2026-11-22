@@ -47,4 +47,12 @@ describe('todosLosGeneros', () => {
     expect(ids).toEqual(expect.arrayContaining(['techno', 'rock', 'cerveceria', 'sushi', 'folklore']))
     generos.forEach((g) => expect(g).toEqual({ id: expect.any(String), label: expect.any(String) }))
   })
+
+  it('degustaciones suma el subtipo maridaje sin repetir ids en el selector de filtros', () => {
+    expect(subtiposPorLugar.degustaciones.map((s) => s.id)).toEqual(['vinos', 'cervezas', 'quesos', 'maridaje'])
+    const ids = todosLosGeneros().map((g) => g.id)
+    expect(ids).toContain('maridaje')
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(todosLosGeneros().find((g) => g.id === 'maridaje').label).toBe('Maridaje')
+  })
 })

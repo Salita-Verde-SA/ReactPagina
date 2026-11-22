@@ -67,6 +67,7 @@ export const subtiposPorLugar = {
         { id: 'vinos', img: '/img/Subtipos/vinos.jpg', label: 'Vinos', type: 'subtipo-degustacion' },
         { id: 'cervezas', img: '/img/Subtipos/cervezas.jpg', label: 'Cervezas', type: 'subtipo-degustacion' },
         { id: 'quesos', img: '/img/Subtipos/quesos.jpg', label: 'Quesos', type: 'subtipo-degustacion' },
+        { id: 'maridaje', img: '/img/Subtipos/quesos.jpg', label: 'Maridaje', type: 'subtipo-degustacion' },
     ],
     restaurantes: [
         { id: 'parrilla', img: '/img/Subtipos/parrilla.jpg', label: 'Parrilla', type: 'subtipo-restaurante' },

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('./api', () => ({
-  api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn() },
+  api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  construirUrl: (ruta) => `/api${ruta}`,
 }))
 
 import { api } from './api'
@@ -15,6 +16,10 @@ import {
   subirComprobanteLugar,
   lugaresPendientes,
   verificarLugar,
+  subirVideoLugar,
+  borrarVideoLugar,
+  amigosEnLugar,
+  urlVideoLugar,
 } from './lugaresService'
 
 beforeEach(() => {
@@ -81,5 +86,37 @@ describe('lugaresService', () => {
     expect(api.get).toHaveBeenCalledWith('/lugares?size=12', undefined)
     await listarLugares()
     expect(api.get).toHaveBeenLastCalledWith('/lugares', undefined)
+  })
+})
+
+describe('lugaresService: video y amigos', () => {
+  it('subirVideoLugar manda archivo y duración como multipart', async () => {
+    api.post.mockResolvedValue({ id: 'l1' })
+    const archivo = new File(['x'], 'v.mp4', { type: 'video/mp4' })
+    await subirVideoLugar('l1', archivo, 12.4)
+    const [ruta, cuerpo] = api.post.mock.calls[0]
+    expect(ruta).toBe('/lugares/l1/video')
+    expect(cuerpo).toBeInstanceOf(FormData)
+    expect(cuerpo.get('archivo')).toBe(archivo)
+    expect(cuerpo.get('duracion')).toBe('12.4')
+  })
+
+  it('borrarVideoLugar llama DELETE /lugares/{id}/video', async () => {
+    api.delete.mockResolvedValue(null)
+    await borrarVideoLugar('l/1')
+    expect(api.delete).toHaveBeenCalledWith('/lugares/l%2F1/video')
+  })
+
+  it('amigosEnLugar pide /lugares/{id}/amigos', async () => {
+    api.get.mockResolvedValue({ van: 1, fueron: 3 })
+    expect(await amigosEnLugar('l1')).toEqual({ van: 1, fueron: 3 })
+    expect(api.get).toHaveBeenCalledWith('/lugares/l1/amigos', undefined)
+  })
+
+  it('urlVideoLugar usa la base de la API y la versión; null sin video', () => {
+    expect(urlVideoLugar({ id: 'l1', video: { version: 'abc123def456' } })).toMatch(/\/api\/lugares\/l1\/video\?v=abc123def456$/)
+    expect(urlVideoLugar({ id: 'l1', video: null })).toBeNull()
+    expect(urlVideoLugar({ id: 'l1' })).toBeNull()
+    expect(urlVideoLugar(null)).toBeNull()
   })
 })

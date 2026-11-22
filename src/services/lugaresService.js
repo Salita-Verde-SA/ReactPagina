@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, construirUrl } from './api'
 import { armarQuery } from './eventosService'
 
 /** Lugares activos (página pública; `size` opcional). */
@@ -43,4 +43,27 @@ export function lugaresPendientes(page = 0, opciones) {
 /** Marca un lugar como verificado (solo ADMIN). */
 export function verificarLugar(id) {
   return api.patch(`/lugares/${encodeURIComponent(id)}/verificar`)
+}
+
+/** Sube o reemplaza el video del lugar (MP4/WebM); `duracion` en segundos, ya verificada en el cliente. */
+export function subirVideoLugar(id, archivo, duracion) {
+  const formData = new FormData()
+  formData.append('archivo', archivo)
+  formData.append('duracion', String(duracion))
+  return api.post(`/lugares/${encodeURIComponent(id)}/video`, formData)
+}
+
+export function borrarVideoLugar(id) {
+  return api.delete(`/lugares/${encodeURIComponent(id)}/video`)
+}
+
+/** `{ van, fueron }`: amigos que van a eventos del lugar y que fueron (agregado; requiere sesión). */
+export function amigosEnLugar(id, opciones) {
+  return api.get(`/lugares/${encodeURIComponent(id)}/amigos`, opciones)
+}
+
+/** URL del video del lugar con su versión (cambia al reemplazarlo: caché inmutable); `null` si no tiene. */
+export function urlVideoLugar(lugar) {
+  if (!lugar?.video?.version) return null
+  return construirUrl(`/lugares/${encodeURIComponent(lugar.id)}/video?v=${encodeURIComponent(lugar.video.version)}`)
 }
