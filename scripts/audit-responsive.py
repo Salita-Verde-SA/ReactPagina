@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 
 ROUTES = ["/", "/login", "/registro", "/registro-administrador", "/carrito", "/perfil",
           "/configuracion", "/calendario", "/favoritos", "/vista-previa", "/amigos",
-          "/notificaciones", "/solicitudes", "/configuracion/privacidad", "/configuracion/privacidad/personas", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
+          "/notificaciones", "/mensajes", "/mensajes/{conversacion}", "/solicitudes", "/configuracion/privacidad", "/configuracion/privacidad/personas", "/localidades", "/vista-admin-boliche", "/crear-evento-boliche",
           "/quienes-somos", "/politica-privacidad", "/404", "/buscar?q=techno", "/evento/{evento}",
           "/lugar/{lugar}", "/vista-administrador", "/login-admin", "/editar-perfil",
           "/cambiar-contrasena", "/eliminar-cuenta", "/historial-compras", "/editar-formas-pago",
@@ -100,7 +100,6 @@ def main():
                 ids[clave] = json.load(r0)["contenido"][0]["id"]
     except Exception as e:  # sin backend sembrado esas rutas dan 404/estado vacio
         print("aviso: no se pudieron resolver ids de evento/lugar:", e)
-    routes = [rt.format(**{"evento": ids.get("evento", "x"), "lugar": ids.get("lugar", "x"), "usuario": user}) for rt in routes]
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context()
@@ -113,6 +112,13 @@ def main():
                 "dni": "40111222", "nombre": "Test", "apellido": "Audit", "email": "audit@test.com",
                 "username": user, "password": pwd, "localidad": "CAPITAL"})
         print("auth", r.status)
+        try:  # {conversacion}: la primera conversacion del usuario de auditoria (si tiene)
+            rc = ctx.request.get(a.api_url + "/api/conversaciones?size=1")
+            ids["conversacion"] = rc.json()["contenido"][0]["id"] if rc.ok else "x"
+        except Exception:
+            ids["conversacion"] = "x"
+        routes = [rt.format(**{"evento": ids.get("evento", "x"), "lugar": ids.get("lugar", "x"), "usuario": user,
+                               "conversacion": ids.get("conversacion", "x")}) for rt in routes]
         for tema in themes:
             for w in widths:
                 d = out / tema / str(w)
