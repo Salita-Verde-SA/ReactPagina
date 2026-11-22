@@ -123,6 +123,13 @@ export const ICONOS = {
   edificio: [t('path', { d: 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3' })],
   tienda: [t('path', { d: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2' })],
   musica: [t('circle', { cx: 8, cy: 17, r: 3 }), t('path', { d: 'M11 17V4c0 3 4 3 6 6' })],
+  // Spotify (marca): círculo lleno + tres ondas; las ondas toman el color de fondo vía CSS (.ui-spotify__ondas)
+  spotify: [
+    t('circle', { cx: 12, cy: 12, r: 10, fill: 'currentColor', stroke: 'none' }),
+    t('path', { className: 'ui-spotify__ondas', d: 'M7 9.4c3.4-1 7.2-.7 10.2 1', strokeWidth: 1.9 }),
+    t('path', { className: 'ui-spotify__ondas', d: 'M7.6 12.6c2.8-.8 5.8-.5 8.3.9', strokeWidth: 1.6 }),
+    t('path', { className: 'ui-spotify__ondas', d: 'M8.2 15.5c2.2-.6 4.4-.4 6.4.7', strokeWidth: 1.35 }),
+  ],
   microfono: [t('circle', { cx: 15.5, cy: 8.5, r: 4.5 }), t('path', { d: 'm12.3 11.7-7 7a1.5 1.5 0 0 0 2 2l7-7' })],
   etiqueta: [t('path', { d: 'M3 12V4h8l10 10-8 8z' }), t('circle', { cx: 7.5, cy: 8.5, r: 1.2 })],
   qr: [

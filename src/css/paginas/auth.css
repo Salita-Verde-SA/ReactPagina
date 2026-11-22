@@ -191,30 +191,45 @@
 /* Login de escritorio con video: fondo y texto del tema oscuro (los tokens oscuros se fuerzan en tokens.css) */
 .ui-marco-auth:has(.ui-fondo-video) { background: var(--marco); color: var(--tinta); color-scheme: dark; }
 
-/* Mini reproductor de Spotify (escritorio): esquina superior derecha de la escena; se despliega al pasar el mouse */
+/* Mini reproductor de Spotify (escritorio): pestaña pegada al borde derecho con el logo; el panel se desliza desde el borde */
 .ui-reproductor {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 24px;
+  right: 0;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  flex-direction: row-reverse;
+  align-items: flex-start;
 }
-.ui-reproductor__boton {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--tinta);
+.ui-reproductor__pestana {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 10px 0 8px;
+  border-right: 0;
+  border-radius: 14px 0 0 14px;
+  color: var(--tinta-suave);
   cursor: pointer;
-  transition: color var(--dur) ease, box-shadow var(--dur) ease;
+  transition: color var(--dur) ease, padding var(--dur) ease;
 }
-.ui-reproductor__boton .ui-icono { width: 20px; height: 20px; }
-.ui-reproductor--abierto .ui-reproductor__boton { color: var(--verde-texto); box-shadow: var(--glow); }
-.ui-reproductor__panel { padding: 8px; border-radius: var(--radio-panel); animation: ui-desplegable-entrar 0.16s ease-out; transform-origin: top right; }
+.ui-reproductor .ui-reproductor__pestana.ui-vidrio-menu { border-right-width: 0; }
+.ui-reproductor__pestana:hover,
+.ui-reproductor--abierto .ui-reproductor__pestana { color: var(--tinta); padding-right: 14px; }
+.ui-reproductor__flecha { width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--dur) ease; }
+.ui-reproductor--abierto .ui-reproductor__flecha { transform: rotate(0deg); }
+.ui-reproductor__logo { width: 24px; height: 24px; color: var(--spotify); }
+.ui-reproductor__logo .ui-spotify__ondas { stroke: var(--marco); fill: none; }
+.ui-reproductor__panel {
+  margin-right: 8px;
+  padding: 8px;
+  border-radius: var(--radio-panel);
+  animation: ui-reproductor-entrar 0.22s ease-out;
+}
 .ui-reproductor__panel[hidden] { display: none; }
 .ui-reproductor__panel iframe { display: block; border: 0; border-radius: 12px; }
-@media (prefers-reduced-motion: reduce) { .ui-reproductor__panel { animation: none; } }
+@keyframes ui-reproductor-entrar { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-reproductor__panel { animation: none; }
+  .ui-reproductor__flecha, .ui-reproductor__pestana { transition: none; }
+}
