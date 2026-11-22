@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, BrowserRouter, useLocation } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/busquedaService', () => ({ buscarTodo: vi.fn() }))
@@ -222,5 +222,52 @@ describe('Header móvil: buscador en línea que entra desde la izquierda', () =>
     expect(cabecera(container)).not.toHaveClass('ui-header--buscando')
     expect(campoPagina).toHaveFocus()
     campoPagina.remove()
+  })
+
+  describe('botón "atrás" con el buscador abierto', () => {
+    it('abrir agrega un marcador al historial y popstate lo cierra sin navegar', async () => {
+      const push = vi.spyOn(window.history, 'pushState')
+      const { container } = renderHeader({ ruta: '/' })
+      await userEvent.click(lupa())
+      expect(push).toHaveBeenCalledWith(expect.objectContaining({ buscadorAbierto: true }), '')
+      act(() => {
+        window.history.replaceState({}, '')
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      })
+      expect(cabecera(container)).not.toHaveClass('ui-header--buscando')
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/$/)
+      push.mockRestore()
+    })
+
+    it('Cancelar retira el marcador con history.back()', async () => {
+      const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+      renderHeader()
+      await userEvent.click(lupa())
+      await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+      expect(back).toHaveBeenCalledTimes(1)
+      back.mockRestore()
+    })
+
+    it('elegir un resultado (BrowserRouter real) reemplaza el marcador: no llama history.back() ni deja una entrada extra', async () => {
+      window.history.replaceState({}, '', '/')
+      window.innerWidth = 375
+      const largo = window.history.length
+      const back = vi.spyOn(window.history, 'back')
+      render(
+        <BrowserRouter>
+          <Header isDarkMode toggleTheme={vi.fn()} />
+          <Ubicacion />
+        </BrowserRouter>
+      )
+      await userEvent.click(lupa())
+      expect(window.history.length).toBe(largo + 1)
+      await userEvent.type(screen.getByRole('combobox'), 'ana')
+      await userEvent.click(await screen.findByRole('option', { name: /Anabella/ }))
+      expect(screen.getByTestId('ubicacion')).toHaveTextContent('/lugar/l1')
+      expect(back).not.toHaveBeenCalled()
+      expect(window.history.length).toBe(largo + 1)
+      expect(window.history.state.buscadorAbierto).toBeUndefined()
+      back.mockRestore()
+    })
   })
 })

@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { useAuth } from "../context/AuthContext";
 import { useLocalidad } from "../context/LocalidadContext";
 import { useEsMovil } from "../hooks/useEsMovil";
+import { useCierreConAtras } from "../hooks/useCierreConAtras";
 import { useFotoPerfil } from "../hooks/useFotoPerfil";
 import { useCantidadCarrito } from "../hooks/useCantidadCarrito";
 import { useDesplazado } from "../hooks/useDesplazado";
@@ -66,6 +67,9 @@ function Header({ isDarkMode, toggleTheme }) {
     // El foco se devuelve tras el render: mientras está expandido la lupa está oculta (visibility) y no puede recibirlo.
     focoALupa.current = devolverFoco;
   }, []);
+
+  // "Atrás" del navegador/celular cierra el buscador móvil en vez de abandonar la página.
+  const marcadorActivo = useCierreConAtras(buscando, () => setBuscarAbierto(false));
 
   const cerrarTodo = useCallback((devolverFoco = false) => {
     setMenuUsuario(false);
@@ -131,7 +135,7 @@ function Header({ isDarkMode, toggleTheme }) {
   }, [usuario, cargandoLocalidad]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const buscar = (q) => {
-    navigate(`/buscar?${new URLSearchParams({ q, tipo: "todo" }).toString()}`);
+    navigate(`/buscar?${new URLSearchParams({ q, tipo: "todo" }).toString()}`, { replace: marcadorActivo() });
     setBuscarAbierto(false);
   };
 
@@ -230,6 +234,7 @@ function Header({ isDarkMode, toggleTheme }) {
               onCambio={setTexto}
               onEnviar={buscar}
               onSeleccion={() => setBuscarAbierto(false)}
+              reemplazar={marcadorActivo}
               variante="linea"
               limpiable
               anclaPanelRef={cabeceraRef}

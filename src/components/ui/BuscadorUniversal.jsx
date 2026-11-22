@@ -15,10 +15,10 @@ const MARGEN = 12
  * Buscador del header como combobox ARIA (listbox con grupos): con 2 o más caracteres consulta la búsqueda
  * unificada (debounce y abort en `useBusquedaUniversal`) y muestra Personas, Lugares y Eventos en un menú de
  * vidrio. Flechas recorren todas las filas (y "Ver todos"), Enter abre la activa (sin activa envía el texto),
- * Escape cierra y el clic fuera también. `onSeleccion` avisa al contenedor (p. ej. cerrar el buscador móvil).
+ * Escape cierra y el clic fuera también. `onSeleccion` avisa al contenedor (p. ej. cerrar el buscador móvil); `reemplazar()` (opcional) indica si navegar con `replace`.
  * Con `anclaPanelRef` (el header en móvil) el panel ocupa todo el ancho de la ventana justo debajo de ese elemento.
  */
-function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, inputRef, etiqueta, anclaPanelRef, ...resto }) {
+function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, reemplazar, inputRef, etiqueta, anclaPanelRef, ...resto }) {
   const navigate = useNavigate()
   const id = useId()
   const idLista = `${id}-lista`
@@ -89,7 +89,7 @@ function BuscadorUniversal({ valor, onCambio, onEnviar, onSeleccion, inputRef, e
 
   const ir = (destino) => {
     setCerrado(true)
-    navigate(destino)
+    navigate(destino, { replace: Boolean(reemplazar?.()) })
     onSeleccion?.()
   }
 
