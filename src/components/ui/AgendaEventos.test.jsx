@@ -54,4 +54,18 @@ describe('AgendaEventos', () => {
     montar([])
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
+
+  it('cada fila muestra la foto del evento (alt = título, carga diferida) y el lugar', () => {
+    montar([evento('e1', 'Techno Underground', { imagenPortada: '/img/techno.jpg' })])
+    const foto = screen.getByRole('img', { name: 'Techno Underground' })
+    expect(foto).toHaveAttribute('src', '/img/techno.jpg')
+    expect(foto).toHaveAttribute('loading', 'lazy')
+    expect(foto.closest('a')).toHaveAttribute('href', '/evento/e1')
+    expect(screen.getByText('Nikki Club')).toBeInTheDocument()
+  })
+
+  it('sin imagen propia usa la portada por defecto del sitio', () => {
+    montar([evento('e2', 'Sin foto', { imagenPortada: '' })])
+    expect(screen.getByRole('img', { name: 'Sin foto' })).toHaveAttribute('src')
+  })
 })

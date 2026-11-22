@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatearPrecio } from '../../utils/entradas'
+import { urlPortada } from '../../utils/imagenes'
 import ChipFecha from './ChipFecha'
 
 const POR_DEFECTO = 5
@@ -27,10 +28,18 @@ function AgendaEventos({ eventos, maximo = POR_DEFECTO }) {
         return (
           <li key={evento.id}>
             <Link to={`/evento/${evento.id}`} className="ui-agenda__fila">
-              <ChipFecha fecha={evento.fechaEvento} />
+              <span className="ui-agenda__foto">
+                <img src={urlPortada(evento)} alt={evento.titulo} loading="lazy" />
+              </span>
               <span className="ui-agenda__texto">
+                <span className="ui-agenda__fecha"><ChipFecha fecha={evento.fechaEvento} /></span>
                 <span className="ui-agenda__titulo">{evento.titulo}</span>
-                {evento.horaEvento && <span className="ui-agenda__hora">{evento.horaEvento} h</span>}
+                {(evento.horaEvento || evento.lugarNombre) && (
+                  <span className="ui-agenda__hora">
+                    {evento.horaEvento && <span>{evento.horaEvento} h</span>}
+                    {evento.lugarNombre && <span className="ui-agenda__lugar">{evento.lugarNombre}</span>}
+                  </span>
+                )}
               </span>
               {precio && <span className="ui-agenda__precio">{precio}</span>}
             </Link>
