@@ -5,7 +5,7 @@
  */
 function TarjetaAuth({ titulo, subtitulo, ancha = false, soloLogo = false, pie, children, className = '' }) {
   return (
-    <section className={`ui-auth ${ancha ? 'ui-auth--ancha' : ''} ${className}`.trim()}>
+    <section className={`ui-auth ${ancha ? 'ui-auth--ancha' : ''} ${soloLogo ? 'ui-auth--logo' : ''} ${className}`.replace(/\s+/g, ' ').trim()}>
       {soloLogo ? (
         /* Solo el logo centrado; el h1 queda para lectores de pantalla */
         <header className="ui-auth__cabecera ui-auth__cabecera--logo">

@@ -34,4 +34,11 @@ describe('TarjetaAuth — soloLogo', () => {
     expect(h1).toHaveClass('solo-lectores')
     expect(container.querySelector('.ui-auth__cabecera p')).toBeNull()
   })
+
+  it('soloLogo agrega el modificador ui-auth--logo (padding superior simétrico) y el modo normal no', () => {
+    const a = render(<TarjetaAuth titulo="Login" soloLogo>x</TarjetaAuth>)
+    expect(a.container.querySelector('section')).toHaveClass('ui-auth', 'ui-auth--logo')
+    const b = render(<TarjetaAuth titulo="Registro">x</TarjetaAuth>)
+    expect(b.container.querySelector('section')).not.toHaveClass('ui-auth--logo')
+  })
 })
