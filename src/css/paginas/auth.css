@@ -32,9 +32,9 @@
 .ui-auth__cabecera--logo .ui-auth__logo { width: 72px; height: 72px; margin: 0; filter: var(--glow-logo); }
 .ui-auth__enlace--centro { justify-self: center; }
 
-/* Aire simétrico: 64 px del borde superior del bloque al logo y 64 px del logo al primer campo
-   (el grid ya aporta 20 px de separación, por eso el margen inferior es de 44 px). */
-.ui-auth__cabecera--logo { margin-bottom: 44px; }
+/* Aire simétrico: 96 px del borde superior del bloque al logo y 96 px del logo al primer campo
+   (el grid ya aporta 20 px de separación, por eso el margen inferior es de 76 px). */
+.ui-auth__cabecera--logo { margin-bottom: 76px; }
 
 /* Casillas de auth de 40 px: etiqueta flotada de 12 px arriba (3 px) y el valor debajo sin pisarla; 16 px evita el zoom de iOS */
 .ui-auth .ui-campo.ui-campo--flotante { min-height: 40px; height: 40px; padding-top: 17px; padding-bottom: 1px; font-size: 16px; line-height: 1.2; }
@@ -68,5 +68,5 @@
 }
 .ui-auth .ui-boton--salida { background: transparent; }
 
-/* Logo a 64 px del borde superior del bloque de auth */
-.ui-auth.ui-auth--logo { padding-top: 64px; }
+/* Logo a 96 px del borde superior del bloque de auth */
+.ui-auth.ui-auth--logo { padding-top: 96px; }
