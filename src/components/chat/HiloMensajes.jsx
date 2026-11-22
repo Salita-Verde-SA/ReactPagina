@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useMensajes } from '../../hooks/useMensajes'
 import { agruparPorDia, horaMensaje } from '../../utils/chat'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
@@ -31,6 +31,7 @@ function Burbuja({ mensaje, propia, visto }) {
  */
 function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
   const { avisar } = useToast()
+  const navegar = useNavigate()
   const { mensajes, hayMas, vistoHastaId, soloLectura: soloLecturaHilo, cargando, error, reintentar, cargarAnteriores, enviar, otroEscribiendo, avisarEscribiendo } =
     useMensajes(conversacion.id, usuarioId)
   const soloLectura = cargando ? conversacion.soloLectura : soloLecturaHilo
@@ -38,6 +39,19 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
   const grupos = useMemo(() => agruparPorDia(mensajes), [mensajes])
   const ultimoPropio = [...mensajes].reverse().find((m) => m.autorId === usuarioId)
   const visto = Boolean(ultimoPropio && vistoHastaId && ultimoPropio.id <= vistoHastaId)
+
+  // Escritorio: Escape cierra la conversación salvo que se esté escribiendo un mensaje en el compositor
+  useEffect(() => {
+    if (conVolver) return undefined
+    const alTeclear = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      const destino = e.target
+      if (destino instanceof HTMLTextAreaElement && destino.value.trim()) return
+      navegar('/mensajes')
+    }
+    document.addEventListener('keydown', alTeclear)
+    return () => document.removeEventListener('keydown', alTeclear)
+  }, [conVolver, navegar])
 
   const scroll = useRef(null)
   const pegado = useRef(true)
@@ -109,14 +123,19 @@ function HiloMensajes({ conversacion, usuarioId, conVolver = false }) {
     <section className="chat-hilo" aria-label={`Conversación con ${nombre}`}>
       <header className="chat-hilo__cabecera">
         {conVolver && (
-          <Link to="/mensajes" className="ui-circular ui-circular--sm ui-circular--plano" aria-label="Volver a mensajes">
-            <Icono nombre="volver" />
+          <Link to="/mensajes" className="chat-cierre" aria-label="Volver a mensajes">
+            <Icono nombre="chevron-izq" />
           </Link>
         )}
         <Link to={`/perfil/${conversacion.usuario.username}`} className="chat-hilo__persona">
           <Avatar src={urlFotoUsuario(conversacion.usuario)} nombre={nombre} tamanio="sm" estado={conversacion.usuario.estadoActividad} />
           <span>{nombre}</span>
         </Link>
+        {!conVolver && (
+          <button type="button" className="chat-cierre chat-cierre--der" aria-label="Cerrar conversación" onClick={() => navegar('/mensajes')}>
+            <Icono nombre="cerrar" />
+          </button>
+        )}
       </header>
       <div ref={scroll} className="chat-hilo__mensajes" role="log" aria-label="Mensajes" onScroll={alDesplazar}>
         {cuerpo}

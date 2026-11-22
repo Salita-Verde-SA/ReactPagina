@@ -15,6 +15,7 @@ function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
           <li key={c.id}>
             <Link
               to={`/mensajes/${c.id}`}
+              data-conversacion={c.id}
               className={`chat-lista__fila${activa ? ' chat-lista__fila--activa' : ''}${c.noLeidos > 0 ? ' chat-lista__fila--nueva' : ''}`}
               aria-current={activa ? 'page' : undefined}
             >

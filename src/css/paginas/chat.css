@@ -168,6 +168,31 @@
   text-align: center;
 }
 
+/* Cerrar / volver: misma familia que la lupa (cuadrado redondeado, panel, relieve) */
+.chat-cierre {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-campo);
+  background: var(--panel);
+  box-shadow: var(--relieve-sm), var(--filo);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.chat-cierre:hover { background: var(--elevado-hover); }
+.chat-cierre:active { box-shadow: var(--hundido); }
+.chat-cierre:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.chat-cierre .ui-icono { width: 16px; height: 16px; }
+.chat-cierre--der { margin-left: auto; }
+@media (pointer: coarse), (max-width: 767px) {
+  .chat-cierre::before { content: ''; position: absolute; inset: -4px; } /* área táctil de 40 px */
+}
+
 /* ---------- Burbujas ---------- */
 .chat-dia { display: flex; flex-direction: column; gap: 4px; }
 .chat-dia__etiqueta {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 vi.mock('../../hooks/useMensajes', () => ({ useMensajes: vi.fn() }))
 
@@ -154,5 +154,60 @@ describe('HiloMensajes', () => {
     renderHilo()
     await userEvent.type(screen.getByRole('textbox', { name: 'Escribí un mensaje' }), 'h')
     expect(hook.avisarEscribiendo).toHaveBeenCalled()
+  })
+
+  describe('cierre de la conversación', () => {
+    function Ruta() {
+      return <p data-testid="ruta">{useLocation().pathname}</p>
+    }
+    const renderEn = (props = {}) =>
+      render(
+        <MemoryRouter initialEntries={['/mensajes/c1']}>
+          <ToastProvider>
+            <Routes>
+              <Route path="*" element={<><HiloMensajes conversacion={conversacion} usuarioId="yo" {...props} /><Ruta /></>} />
+            </Routes>
+          </ToastProvider>
+        </MemoryRouter>
+      )
+
+    it('escritorio: botón × "Cerrar conversación" que navega a /mensajes, sin enlace de volver', async () => {
+      renderEn()
+      expect(screen.queryByRole('link', { name: 'Volver a mensajes' })).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Cerrar conversación' }))
+      expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/mensajes$/)
+    })
+
+    it('móvil: chevron "Volver a mensajes" a la izquierda y sin botón ×', () => {
+      renderEn({ conVolver: true })
+      const volver = screen.getByRole('link', { name: 'Volver a mensajes' })
+      expect(volver).toHaveAttribute('href', '/mensajes')
+      expect(volver).toHaveClass('chat-cierre')
+      expect(screen.queryByRole('button', { name: 'Cerrar conversación' })).not.toBeInTheDocument()
+      expect(volver.compareDocumentPosition(screen.getByRole('link', { name: /Bea Paz/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('escritorio: Escape cierra si el foco no está en el compositor con texto', async () => {
+      renderEn()
+      await userEvent.keyboard('{Escape}')
+      expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/mensajes$/)
+    })
+
+    it('escritorio: Escape no cierra mientras se escribe un mensaje, pero sí con el compositor vacío', async () => {
+      renderEn()
+      const campo = screen.getByRole('textbox', { name: 'Escribí un mensaje' })
+      await userEvent.type(campo, 'hola')
+      await userEvent.keyboard('{Escape}')
+      expect(screen.getByTestId('ruta')).toHaveTextContent('/mensajes/c1')
+      await userEvent.clear(campo)
+      await userEvent.keyboard('{Escape}')
+      expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/mensajes$/)
+    })
+
+    it('móvil: Escape no hace nada', async () => {
+      renderEn({ conVolver: true })
+      await userEvent.keyboard('{Escape}')
+      expect(screen.getByTestId('ruta')).toHaveTextContent('/mensajes/c1')
+    })
   })
 })

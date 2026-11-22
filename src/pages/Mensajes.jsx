@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useAnchoMinimo } from '../hooks/useAnchoMinimo'
@@ -31,6 +31,14 @@ function Mensajes() {
   const dosPaneles = useAnchoMinimo(BREAKPOINTS.md)
   const { conversaciones, cargando, error, reintentar } = useConversaciones(true)
   const abierta = useConversacion(id)
+
+  // Al cerrar una conversación el foco vuelve a su fila en la lista
+  const previa = useRef(id)
+  useEffect(() => {
+    const cerrada = previa.current
+    previa.current = id
+    if (cerrada && !id) document.querySelector(`[data-conversacion="${cerrada}"]`)?.focus()
+  }, [id])
 
   const panel = (
     <PanelConversaciones

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import userEvent from '@testing-library/user-event'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 
 vi.mock('../hooks/useConversaciones', () => ({ useConversaciones: vi.fn() }))
 vi.mock('../services/chatService', () => ({ chatService: { obtener: vi.fn() } }))
@@ -10,6 +11,7 @@ vi.mock('../components/chat/HiloMensajes', () => ({
     <div data-testid="hilo">
       hilo {conversacion.id}
       {conVolver ? ' con-volver' : ''}
+      <Link to="/mensajes">Cerrar</Link>
     </div>
   ),
 }))
@@ -110,5 +112,14 @@ describe('Mensajes', () => {
     useConversaciones.mockReturnValue({ conversaciones: [], cargando: true, error: null, reintentar: vi.fn() })
     renderPagina('/mensajes')
     expect(screen.getByRole('status')).toBeInTheDocument()
+  })
+
+  it('al cerrar la conversación el foco vuelve a su fila en la lista', async () => {
+    ancho(1280)
+    renderPagina('/mensajes/c1')
+    await screen.findByTestId('hilo')
+    await userEvent.click(screen.getByRole('link', { name: 'Cerrar' }))
+    expect(screen.queryByTestId('hilo')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Nombrec1/ })).toHaveFocus()
   })
 })
