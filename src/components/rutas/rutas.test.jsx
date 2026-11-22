@@ -22,6 +22,7 @@ function renderRuta(Guarda, entrada) {
     <MemoryRouter initialEntries={[entrada]}>
       <Routes>
         <Route path="/" element={<div>Inicio</div>} />
+        <Route path="/403" element={<div>Prohibido</div>} />
         <Route
           path="/login"
           element={
@@ -79,10 +80,11 @@ describe('ProtectedRoute', () => {
 })
 
 describe('GerenteRoute', () => {
-  it('USER va a /', () => {
+  it('USER autenticado va a /403', () => {
     renderRuta(GerenteRoute, '/protegida')
-    expect(screen.getByText('Inicio')).toBeInTheDocument()
+    expect(screen.getByText('Prohibido')).toBeInTheDocument()
     expect(screen.queryByText('Contenido protegido')).not.toBeInTheDocument()
+    expect(screen.queryByText('Inicio')).not.toBeInTheDocument()
   })
 
   it('GERENTE pasa', () => {
@@ -97,23 +99,23 @@ describe('GerenteRoute', () => {
     expect(screen.getByText('Contenido protegido')).toBeInTheDocument()
   })
 
-  it('ignora el campo legacy admin: true', () => {
+  it('ignora el campo legacy admin: true (va a /403)', () => {
     estadoAuth.usuario = { id: 'u1', admin: true, roles: ['USER'] }
     renderRuta(GerenteRoute, '/protegida')
-    expect(screen.getByText('Inicio')).toBeInTheDocument()
+    expect(screen.getByText('Prohibido')).toBeInTheDocument()
   })
 })
 
 describe('AdminRoute', () => {
-  it('USER va a /', () => {
+  it('USER autenticado va a /403', () => {
     renderRuta(AdminRoute, '/protegida')
-    expect(screen.getByText('Inicio')).toBeInTheDocument()
+    expect(screen.getByText('Prohibido')).toBeInTheDocument()
   })
 
-  it('GERENTE va a / (no es ADMIN)', () => {
+  it('GERENTE autenticado va a /403 (no es ADMIN)', () => {
     estadoAuth.usuario = usuarioCon('USER', 'GERENTE')
     renderRuta(AdminRoute, '/protegida')
-    expect(screen.getByText('Inicio')).toBeInTheDocument()
+    expect(screen.getByText('Prohibido')).toBeInTheDocument()
     expect(screen.queryByText('Contenido protegido')).not.toBeInTheDocument()
   })
 

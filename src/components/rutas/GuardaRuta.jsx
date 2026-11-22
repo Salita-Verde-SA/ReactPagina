@@ -6,9 +6,9 @@ import CargaRumble from '../ui/CargaRumble'
  * Base de las guardas de ruta.
  * - cargando: indicador (no se decide nada hasta conocer la sesión)
  * - anónimo: `/login?redirect=<ruta actual>`
- * - sin el rol que cumple `permitido(usuario)`: `/` con un mensaje en el state
+ * - autenticado sin el rol que cumple `permitido(usuario)`: `/403` ("Esta zona es VIP…")
  */
-export default function GuardaRuta({ children, permitido, mensaje = 'No tenés permiso para ver esa página.' }) {
+export default function GuardaRuta({ children, permitido }) {
   const { autenticado, cargando, usuario } = useAuth()
   const location = useLocation()
 
@@ -26,7 +26,7 @@ export default function GuardaRuta({ children, permitido, mensaje = 'No tenés p
   }
 
   if (permitido && !permitido(usuario)) {
-    return <Navigate to="/" replace state={{ mensaje }} />
+    return <Navigate to="/403" replace />
   }
 
   return children
