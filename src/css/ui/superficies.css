@@ -112,7 +112,7 @@
 }
 @media (min-width: 1024px) {
   .ui-seccion { padding-left: 24px; padding-right: 24px; }
-  .ui-bloques { grid-template-columns: repeat(5, 1fr); }
+  .ui-bloques { grid-template-columns: repeat(6, 1fr); }
 }
 
 /* Insignia con metal líquido: la marca (MetalBadge, tamaño fijo) junto al texto */

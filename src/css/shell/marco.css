@@ -101,8 +101,8 @@
   .ui-rail:not(:empty)::-webkit-scrollbar { display: none; }
   .ui-marco { grid-template-columns: minmax(0, 1fr); }
   .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: var(--ancho-rail) minmax(0, 1fr); }
-  /* con carril el contenido queda más angosto: 4 columnas de bloques */
-  .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* con carril: 5 columnas de tarjetas (más chicas) */
+  .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 /* >= 1280 px: "Tus planes" pasa a la columna derecha */
 @media (min-width: 1280px) {
@@ -110,7 +110,7 @@
   .ui-marco:has(.ui-rail:not(:empty)) { grid-template-columns: var(--ancho-rail) minmax(0, 1fr) var(--ancho-lateral); }
 }
 @media (min-width: 1536px) {
-  .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ui-marco:has(.ui-rail:not(:empty)) .ui-bloques { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /*

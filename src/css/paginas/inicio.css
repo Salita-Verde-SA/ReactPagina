@@ -192,3 +192,23 @@
 .ui-banner a:focus-visible .ui-salir__caminante { transform: translateX(2px); }
 .ui-banner a:hover .ui-salir__luna,
 .ui-banner a:focus-visible .ui-salir__luna { transform: rotate(-18deg) scale(1.08); }
+
+/* Tarjetas en bloque: título en máximo 2 líneas y lugar en 1 línea con "…" (no se estiran las tarjetas chicas) */
+.ui-evento--bloque h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ui-evento--bloque .ui-evento__meta { align-items: center; min-width: 0; }
+.ui-evento--bloque .ui-evento__meta > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui-evento--bloque .ui-evento__likes { flex: none; }
+@media (min-width: 1024px) {
+  .ui-evento--bloque h3 { font-size: 14px; }
+  .ui-evento--bloque .ui-evento__meta { font-size: 13px; }
+}
