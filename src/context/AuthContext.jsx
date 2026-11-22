@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { apiFetch } from '../services/api';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import { apiFetch, alRecibir401 } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -24,6 +24,24 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [autenticado, setAutenticado] = useState(false);
+  // Se vence una sesión que estaba iniciada (401 o /auth/validate inválido); nunca para quien no había iniciado.
+  const [sesionVencida, setSesionVencida] = useState(false);
+  const autenticadoRef = useRef(false);
+  useEffect(() => {
+    autenticadoRef.current = autenticado;
+  }, [autenticado]);
+
+  const vencerSesion = useCallback(() => {
+    if (!autenticadoRef.current) return;
+    autenticadoRef.current = false;
+    setUsuario(null);
+    setAutenticado(false);
+    setSesionVencida(true);
+  }, []);
+  const reconocerSesionVencida = useCallback(() => setSesionVencida(false), []);
+
+  // Un 401 en cualquier petición de la app con la sesión iniciada la da por vencida
+  useEffect(() => alRecibir401(vencerSesion), [vencerSesion]);
 
   // Validar token al cargar la app
   useEffect(() => {
@@ -31,6 +49,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const validarSesion = async () => {
+    const habiaSesion = autenticadoRef.current;
     try {
       const response = await apiFetch(`/auth/validate`, {
         credentials: 'include'
@@ -42,10 +61,12 @@ export function AuthProvider({ children }) {
           setUsuario(data.usuario);
           setAutenticado(true);
         } else {
+          if (habiaSesion) setSesionVencida(true);
           setUsuario(null);
           setAutenticado(false);
         }
       } else {
+        if (habiaSesion && response.status === 401) setSesionVencida(true);
         setUsuario(null);
         setAutenticado(false);
       }
@@ -365,6 +386,8 @@ export function AuthProvider({ children }) {
         usuario,
         roles: Array.isArray(usuario?.roles) ? usuario.roles : [],
         autenticado,
+        sesionVencida,
+        reconocerSesionVencida,
         cargando,
         login,
         logout,

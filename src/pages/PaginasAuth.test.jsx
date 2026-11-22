@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -16,7 +17,13 @@ import RecuperarContrasena from './RecuperarContrasena'
 import IniciarSesionAdmin from './IniciarSesionAdmin'
 import RegistrarAdministrador from './RegistrarAdministrador'
 
-const montar = (Pagina) => render(<MemoryRouter><Pagina /></MemoryRouter>)
+function montar(Pagina) {
+  return render(
+    <MemoryRouter>
+      {createElement(Pagina)}
+    </MemoryRouter>
+  )
+}
 
 describe.each([
   ['Registrarse', Registrarse],

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { AuthProvider, useAuth } from './AuthContext'
+import { apiFetch } from '../services/api'
 
 function respuesta(status, cuerpo) {
   return Promise.resolve({
@@ -131,5 +132,89 @@ describe('AuthContext.actualizarUsuario', () => {
     const { result } = await renderAuth()
     act(() => result.current.actualizarUsuario(null))
     expect(result.current.usuario).toEqual({ id: 'u1', roles: ['USER'] })
+  })
+})
+
+describe('AuthContext: sesión vencida', () => {
+  const USUARIO = { id: 'u1', roles: ['USER'] }
+  const conSesion = () => {
+    rutas['/auth/validate'] = () => respuesta(200, { valido: true, usuario: USUARIO })
+  }
+
+  it('un 401 con sesión iniciada limpia el estado y marca sesionVencida', async () => {
+    conSesion()
+    rutas['/carrito'] = () => respuesta(401, {})
+    const { result } = await renderAuth()
+    expect(result.current.autenticado).toBe(true)
+
+    await act(async () => {
+      await apiFetch('/carrito')
+    })
+
+    expect(result.current.usuario).toBeNull()
+    expect(result.current.autenticado).toBe(false)
+    expect(result.current.sesionVencida).toBe(true)
+  })
+
+  it('reconocerSesionVencida baja la marca', async () => {
+    conSesion()
+    rutas['/carrito'] = () => respuesta(401, {})
+    const { result } = await renderAuth()
+    await act(async () => {
+      await apiFetch('/carrito')
+    })
+    act(() => result.current.reconocerSesionVencida())
+    expect(result.current.sesionVencida).toBe(false)
+  })
+
+  it('un 401 sin haber iniciado sesión no marca sesionVencida', async () => {
+    rutas['/auth/validate'] = () => respuesta(401, { valido: false })
+    rutas['/carrito'] = () => respuesta(401, {})
+    const { result } = await renderAuth()
+    await act(async () => {
+      await apiFetch('/carrito')
+    })
+    expect(result.current.sesionVencida).toBe(false)
+  })
+
+  it('el arranque con /auth/validate inválido (nunca hubo usuario) no marca sesionVencida', async () => {
+    rutas['/auth/validate'] = () => respuesta(401, { valido: false })
+    const { result } = await renderAuth()
+    expect(result.current.sesionVencida).toBe(false)
+  })
+
+  it('validarSesion que falla (401 o valido:false) con usuario previo marca sesionVencida', async () => {
+    conSesion()
+    const { result } = await renderAuth()
+    rutas['/auth/validate'] = () => respuesta(200, { valido: false })
+    await act(async () => {
+      await result.current.validarSesion()
+    })
+    expect(result.current.autenticado).toBe(false)
+    expect(result.current.sesionVencida).toBe(true)
+  })
+
+  it('un error de red en validarSesion no se considera sesión vencida', async () => {
+    conSesion()
+    const { result } = await renderAuth()
+    rutas['/auth/validate'] = () => Promise.reject(new TypeError('Failed to fetch'))
+    await act(async () => {
+      await result.current.validarSesion()
+    })
+    expect(result.current.sesionVencida).toBe(false)
+  })
+
+  it('cerrar sesión a propósito no marca sesionVencida aunque llegue un 401 después', async () => {
+    conSesion()
+    rutas['/auth/logout'] = () => respuesta(200, {})
+    rutas['/carrito'] = () => respuesta(401, {})
+    const { result } = await renderAuth()
+    await act(async () => {
+      await result.current.logout()
+    })
+    await act(async () => {
+      await apiFetch('/carrito')
+    })
+    expect(result.current.sesionVencida).toBe(false)
   })
 })

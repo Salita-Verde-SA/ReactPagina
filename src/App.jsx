@@ -12,6 +12,7 @@ import { rutaRedireccionSegura } from "./utils/redireccion";
 // Importa el nuevo hook y el componente Modal
 import { ModalProvider } from "./context/ModalContext";
 import { ToastProvider } from "./components/feedback/Toast";
+import AvisoSesionVencida from "./components/feedback/AvisoSesionVencida";
 import { ConfirmarProvider } from "./components/feedback/Confirmar";
 import ProtectedRoute from "./components/rutas/ProtectedRoute";
 import GerenteRoute from "./components/rutas/GerenteRoute";
@@ -157,6 +158,7 @@ function App() {
         <ToastProvider>
         <ConfirmarProvider>
         <Router>
+          <AvisoSesionVencida />
           <Routes>
 
             <Route element={<AppLayout />}>

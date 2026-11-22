@@ -25,10 +25,24 @@ export function construirUrl(ruta) {
 
 /**
  * Reemplazo directo de `fetch` para la API: agrega `credentials: 'include'` y devuelve
- * el `Response` crudo. No lanza por el status HTTP.
+ * el `Response` crudo. No lanza por el status HTTP; un 401 fuera de `/auth/*` avisa a los oyentes de `alRecibir401`.
  */
-export function apiFetch(ruta, opciones = {}) {
-  return fetch(construirUrl(ruta), { ...opciones, credentials: 'include' })
+export async function apiFetch(ruta, opciones = {}) {
+  const response = await fetch(construirUrl(ruta), { ...opciones, credentials: 'include' })
+  if (response?.status === 401 && !esRutaDeAuth(ruta)) oyentes401.forEach((oyente) => oyente(ruta))
+  return response
+}
+
+const oyentes401 = new Set()
+const esRutaDeAuth = (ruta) => /^\/?auth\//.test(ruta)
+
+/**
+ * Registra un oyente que se llama cuando una petición fuera de `/auth/*` devuelve 401 (la sesión dejó de valer).
+ * Devuelve la función para darlo de baja.
+ */
+export function alRecibir401(oyente) {
+  oyentes401.add(oyente)
+  return () => oyentes401.delete(oyente)
 }
 
 /** Error de una respuesta HTTP no exitosa. */

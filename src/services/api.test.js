@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, apiFetch, construirUrl } from './api'
+import { api, ApiError, apiFetch, construirUrl, alRecibir401 } from './api'
 
 function respuesta(cuerpo, { status = 200, tipo = 'application/json' } = {}) {
   return new Response(cuerpo, { status, headers: tipo ? { 'Content-Type': tipo } : {} })
@@ -154,5 +154,44 @@ describe('api.* (helpers JSON)', () => {
     expect(error.status).toBe(500)
     expect(error.datos).toBe('Boom interno')
     expect(error.message).toContain('500')
+  })
+})
+
+describe('alRecibir401', () => {
+  let fetchMock
+  beforeEach(() => {
+    vi.stubEnv('VITE_API_URL', '')
+    fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+
+  it('avisa a los oyentes cuando una petición fuera de /auth devuelve 401 y sigue devolviendo la respuesta', async () => {
+    fetchMock.mockResolvedValue(respuesta('{}', { status: 401 }))
+    const oyente = vi.fn()
+    const baja = alRecibir401(oyente)
+    const r = await apiFetch('/carrito')
+    expect(r.status).toBe(401)
+    expect(oyente).toHaveBeenCalledTimes(1)
+    baja()
+  })
+
+  it.each(['/auth/login', '/auth/validate', '/auth/register'])('no avisa por 401 en %s', async (ruta) => {
+    fetchMock.mockResolvedValue(respuesta('{}', { status: 401 }))
+    const oyente = vi.fn()
+    const baja = alRecibir401(oyente)
+    await apiFetch(ruta)
+    expect(oyente).not.toHaveBeenCalled()
+    baja()
+  })
+
+  it('no avisa con otros estados ni después de darse de baja', async () => {
+    const oyente = vi.fn()
+    const baja = alRecibir401(oyente)
+    fetchMock.mockResolvedValueOnce(respuesta('{}', { status: 403 }))
+    await apiFetch('/x')
+    baja()
+    fetchMock.mockResolvedValueOnce(respuesta('{}', { status: 401 }))
+    await apiFetch('/x')
+    expect(oyente).not.toHaveBeenCalled()
   })
 })
