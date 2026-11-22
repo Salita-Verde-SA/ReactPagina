@@ -153,3 +153,8 @@
     z-index: 1;
   }
 }
+
+/* Escritorio: el bloque (logo, campos, botón y "Olvidé") un poco más arriba del centro */
+@media (min-width: 1024px) {
+  .ui-auth-escena { padding-bottom: 12vh; }
+}
