@@ -48,3 +48,22 @@
 .ui-fila-seleccion__textos strong { font-weight: 800; }
 .ui-fila-seleccion__textos span { color: var(--tinta-suave); font-size: 13px; }
 .ui-fila-seleccion__check { flex: none; }
+
+/* Editar perfil: foto y bio */
+.editar-foto { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.editar-foto__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.editar-foto__acciones .ui-boton { justify-self: auto; }
+.editar-foto__ayuda { flex-basis: 100%; margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.editar-bio { display: grid; gap: 4px; }
+.editar-bio textarea { min-height: 84px; resize: vertical; }
+.editar-bio__contador { margin: 0; color: var(--tinta-suave); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.editar-previa {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px dashed var(--borde-control);
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+}
+.editar-previa__titulo { margin: 0 0 6px; color: var(--tinta-suave); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.editar-previa__usuario { color: var(--tinta-suave); font-size: 14px; font-weight: 600; }

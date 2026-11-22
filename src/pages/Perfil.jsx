@@ -229,6 +229,7 @@ function Perfil() {
         hrefSeguidores="/conexiones/seguidores"
         hrefSeguidos="/conexiones/seguidos"
         usuarioEditor={editorUsuario}
+        bio={usuario?.bio}
         onCompartir={handleShareProfile}
         onCambiarFoto={handleOpenModal}
         accion={<Boton variante="secundario" to="/editar-perfil">Editar perfil</Boton>}

@@ -10,11 +10,16 @@ function consulta(parametros) {
 
 export class UserService {
   /**
-   * Actualiza los datos propios del usuario (PUT /usuarios/{id}: nombre, apellido, email, localidad).
+   * Actualiza los datos propios del usuario (PUT /usuarios/{id}: nombre, apellido, email, localidad, bio).
    * Lanza `ApiError` con el mensaje del backend (p. ej. 409 si el email ya existe).
    */
   static actualizarUsuario(userId, datos) {
     return api.put(`/usuarios/${encodeURIComponent(userId)}`, datos);
+  }
+
+  /** Quita la foto de perfil propia (DELETE, 204): el avatar vuelve a las iniciales. */
+  static quitarFotoPerfil(userId) {
+    return api.delete(`/usuarios/${encodeURIComponent(userId)}/foto-perfil`);
   }
 
   static async obtenerUsuario(userId) {

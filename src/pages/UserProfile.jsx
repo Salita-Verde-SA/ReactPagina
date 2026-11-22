@@ -113,6 +113,7 @@ function UserProfile() {
       <CabeceraPerfil
         nombre={nombre}
         username={perfil.username}
+        bio={perfil.bio}
         foto={foto}
         esGerente={esGerente(perfil)}
         estado={perfil.estadoActividad}

@@ -55,3 +55,22 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-cabecera__acciones { justify-content: flex-start; }
   .perfil-cabecera h1 { font-size: 32px; }
 }
+
+/* Bio: 12-14 px, tinta suave, respeta saltos de línea y se corta a 3 líneas */
+.perfil-bio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-width: 52ch;
+  margin: 6px 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  color: var(--tinta-suave);
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (max-width: 479px) {
+  .perfil-bio { font-size: 13px; }
+}
