@@ -109,11 +109,10 @@
       linear-gradient(90deg, transparent 45%, var(--panel) 100%),
       linear-gradient(180deg, var(--panel) 0%, transparent 18%, transparent 82%, var(--panel) 100%);
   }
+  /* El login queda centrado en la pantalla, por encima del video y su difuminado */
   .ui-auth.ui-auth--con-video {
     position: relative;
     z-index: 1;
-    width: 50%;
-    max-width: none;
-    margin: 0 0 0 50%;
+    margin: 0 auto;
   }
 }
