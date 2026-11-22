@@ -181,3 +181,9 @@
 }
 .ui-auth .ui-boton--salida .ui-boton__disco { transition: box-shadow var(--dur) ease; }
 .ui-auth .ui-boton--primario.ui-boton--salida { transition: border-color var(--dur) ease, box-shadow var(--dur-rapida) ease; }
+
+/* Botón principal de auth sin sombra exterior (solo se hunde al presionar) */
+.ui-auth .ui-boton--primario.ui-boton--salida,
+.ui-auth .ui-boton--primario.ui-boton--salida:hover,
+.ui-auth .ui-boton--primario.ui-boton--salida:focus-visible { box-shadow: none; }
+.ui-auth .ui-boton--primario.ui-boton--salida:active { box-shadow: var(--hundido); }
