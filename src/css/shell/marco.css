@@ -21,6 +21,8 @@
 }
 @media (max-width: 767px) {
   .ui-principal--perfil { min-height: calc(100dvh - var(--alto-header) - var(--hueco-marco) - var(--barra-inferior, 52px) - env(safe-area-inset-bottom, 0px)); }
+  /* El pie arranca bajo el pliegue: debajo de la barra de vidrio no se debe asomar ni un píxel del pie. */
+  .ui-principal--perfil + .ui-pie-panel { margin-top: calc(var(--barra-inferior, 52px) + var(--hueco-marco) + env(safe-area-inset-bottom, 0px)); }
 }
 .ui-pie-panel { min-width: 0; margin-top: var(--hueco-marco); overflow: clip; }
 .ui-pie-panel .ui-pie { margin-top: 0; padding-bottom: 20px; border-top: 0; }
