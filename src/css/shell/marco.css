@@ -12,6 +12,15 @@
   overflow: clip;
 }
 
+/* Perfiles: el contenido llena el primer pliegue y el pie queda en su propio panel debajo */
+.ui-marco__columna { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.ui-principal--perfil { min-height: calc(100vh - var(--alto-header) - var(--hueco-marco)); }
+@supports (height: 100dvh) {
+  .ui-principal--perfil { min-height: calc(100dvh - var(--alto-header) - var(--hueco-marco)); }
+}
+.ui-pie-panel { min-width: 0; overflow: clip; }
+.ui-pie-panel .ui-pie { margin-top: 0; padding-bottom: 20px; border-top: 0; }
+
 /* Lateral "Tus planes" */
 .ui-lateral {
   display: flex;

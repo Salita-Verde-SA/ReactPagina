@@ -21,16 +21,29 @@ function Marco({ isDarkMode, toggleTheme }) {
   const [rail, setRail] = useState(null)
   // /mensajes y /mensajes/:id son pantallas de alto completo (tipo app): sin pie de página
   const enMensajes = useMatch('/mensajes/*') !== null
+  // Perfiles (propio y ajeno): el pie va en su propio panel, bajo el pliegue
+  const enPerfil = useMatch('/perfil') !== null || useMatch('/perfil/:username') !== null
   return (
     <BusquedaProvider>
       <Header isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
       <RailDerechoProvider elemento={rail}>
         <div className="ui-marco">
           {conRail && <aside ref={setRail} className="ui-panel ui-rail" aria-label="Filtros" />}
-          <main className="ui-panel ui-principal">
-            <Outlet />
-            {!enMensajes && <Footer />}
-          </main>
+          {enPerfil ? (
+            <div className="ui-marco__columna">
+              <main className="ui-panel ui-principal ui-principal--perfil">
+                <Outlet />
+              </main>
+              <div className="ui-panel ui-pie-panel" data-testid="pie-panel">
+                <Footer />
+              </div>
+            </div>
+          ) : (
+            <main className="ui-panel ui-principal">
+              <Outlet />
+              {!enMensajes && <Footer />}
+            </main>
+          )}
           {conPlanes && <TusPlanes />}
         </div>
       </RailDerechoProvider>
