@@ -14,7 +14,8 @@ function MenuMovil({ usuario, isDarkMode, toggleTheme, localidad, onCerrar, onLo
     { to: '/', texto: 'Inicio' },
     { to: '/amigos', texto: 'Amigos' },
     { to: '/carrito', texto: 'Carrito' },
-    ...enlacesCuenta(usuario),
+    // Perfil no va: el avatar de la barra inferior ya lleva al perfil
+    ...enlacesCuenta(usuario).filter(({ to }) => to !== '/perfil'),
   ]
   return createPortal(
     <div className="ui-menu-movil__fondo" onClick={(e) => e.target === e.currentTarget && onCerrar()}>

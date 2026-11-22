@@ -167,8 +167,9 @@ describe('Header: tratamiento constante', () => {
 })
 
 describe('Header < 768 px', () => {
-  const abrirMenu = async (container) => {
-    await userEvent.click(container.querySelector('button#usuario'))
+  // En el celular el menú de cuenta se abre desde la hamburguesa del header, que solo aparece en /perfil
+  const abrirMenu = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Menú de tu cuenta' }))
     return screen.getByRole('dialog', { name: /menú/i })
   }
 
@@ -183,13 +184,15 @@ describe('Header < 768 px', () => {
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
   })
 
-  it('no hay botón hamburguesa y el avatar abre el menú con aria-expanded', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    expect(screen.queryByRole('button', { name: /abrir menú/i })).not.toBeInTheDocument()
-    const avatar = container.querySelector('button#usuario')
-    expect(avatar).toHaveAttribute('aria-expanded', 'false')
-    const menu = await abrirMenu(container)
-    expect(avatar).toHaveAttribute('aria-expanded', 'true')
+  it('fuera del perfil no hay hamburguesa; en /perfil la hamburguesa abre el menú con aria-expanded', async () => {
+    const { unmount } = renderHeader({ ancho: 375 })
+    expect(screen.queryByRole('button', { name: 'Menú de tu cuenta' })).not.toBeInTheDocument()
+    unmount()
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    const hamburguesa = screen.getByRole('button', { name: 'Menú de tu cuenta' })
+    expect(hamburguesa).toHaveAttribute('aria-expanded', 'false')
+    const menu = await abrirMenu()
+    expect(hamburguesa).toHaveAttribute('aria-expanded', 'true')
     expect(document.body.style.overflow).toBe('hidden')
     expect(within(menu).getByRole('button', { name: /^localidad:/i })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')
@@ -197,33 +200,40 @@ describe('Header < 768 px', () => {
     expect(within(menu).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/')
   })
 
+  it('el menú móvil no repite Perfil (el avatar de la barra ya lleva ahí)', async () => {
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    const menu = await abrirMenu()
+    expect(within(menu).queryByRole('link', { name: 'Perfil' })).toBeNull()
+    expect(within(menu).getByRole('link', { name: 'Calendario' })).toHaveAttribute('href', '/calendario')
+  })
+
   it('cambiar la localidad en el menú llama al mismo handler', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    const menu = await abrirMenu(container)
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    const menu = await abrirMenu()
     await userEvent.click(within(menu).getByRole('button', { name: /^localidad:/i }))
     await userEvent.click(screen.getByRole('option', { name: 'Maipú' }))
     expect(cambiarLocalidad).toHaveBeenCalledWith('MAIPU')
   })
 
   it('el menú tiene el interruptor de tema', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    const menu = await abrirMenu(container)
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    const menu = await abrirMenu()
     await userEvent.click(within(menu).getByRole('switch', { name: /tema claro/i }))
     expect(toggleTheme).toHaveBeenCalledTimes(1)
   })
 
   it('Escape cierra el menú, restablece el scroll del body y devuelve el foco', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    await abrirMenu(container)
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    await abrirMenu()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(document.body.style.overflow).toBe('')
-    expect(container.querySelector('button#usuario')).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Menú de tu cuenta' })).toHaveFocus()
   })
 
   it('al agrandar la ventana a 1024 px el menú se cierra y se restaura el scroll', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    await abrirMenu(container)
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    await abrirMenu()
     window.innerWidth = 1024
     fireEvent(window, new Event('resize'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -231,16 +241,16 @@ describe('Header < 768 px', () => {
   })
 
   it('un resize que sigue siendo móvil no cierra el menú', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    await abrirMenu(container)
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    await abrirMenu()
     window.innerWidth = 500
     fireEvent(window, new Event('resize'))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('no duplica ids con el menú abierto y no hay filas vacías', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    const menu = await abrirMenu(container)
+    renderHeader({ ancho: 375, ruta: '/perfil' })
+    const menu = await abrirMenu()
     const ids = [...document.querySelectorAll('[id]')].map((e) => e.id)
     expect(new Set(ids).size).toBe(ids.length)
     within(menu).getAllByRole('link').forEach((a) => expect(a.textContent.trim()).not.toBe(''))
@@ -330,7 +340,7 @@ describe('Header minimalista: marca, chat y carrito', () => {
     expect(within(barra).getByRole('button', { name: 'Buscar' })).toBeInTheDocument()
     expect(within(barra).getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '/mensajes')
     expect(within(barra).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')
-    expect(barra.querySelector('button#usuario')).not.toBeNull()
+    expect(within(barra).getByRole('link', { name: 'Tu perfil' })).toHaveAttribute('href', '/perfil')
   })
 
   it('móvil anónimo: buscar, wordmark e "Ingresar"; sin chat ni campana', () => {
@@ -416,13 +426,20 @@ describe('Header móvil: se oculta al bajar y barra inferior', () => {
     expect(within(barra).getByRole('link', { name: 'Carrito' })).not.toHaveAttribute('aria-current')
   })
 
-  it('el avatar de la barra abre el menú móvil y el header se queda visible', async () => {
-    const { container } = renderHeader({ ancho: 375 })
-    const avatar = container.querySelector('button#usuario')
+  it('el avatar de la barra lleva al perfil (no abre menú) y queda marcado como activo', async () => {
+    renderHeader({ ancho: 375 })
+    const barra = screen.getByRole('navigation', { name: 'Barra inferior' })
+    await userEvent.click(within(barra).getByRole('link', { name: 'Tu perfil' }))
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/perfil')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(within(barra).getByRole('link', { name: 'Tu perfil' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('en /perfil el menú de la hamburguesa mantiene el header visible aunque se haya desplazado', async () => {
+    const { container } = renderHeader({ ancho: 375, ruta: '/perfil' })
     desplazar(300)
-    await userEvent.click(avatar)
+    await userEvent.click(screen.getByRole('button', { name: 'Menú de tu cuenta' }))
     expect(screen.getByRole('dialog', { name: /menú/i })).toBeInTheDocument()
-    expect(avatar).toHaveAttribute('aria-expanded', 'true')
     expect(container.querySelector('header')).not.toHaveClass('ui-header--oculto')
   })
 })

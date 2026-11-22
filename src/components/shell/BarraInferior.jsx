@@ -15,9 +15,9 @@ function Avatar({ foto }) {
 /**
  * Barra inferior fija del celular (< 768 px, con sesión): buscar, chat, carrito y perfil (4 columnas iguales).
  * Buscar abre el campo dentro del header (`buscando` = activo). El carrito siempre está
- * (con contador si hay entradas); el avatar abre el menú móvil. No se oculta al desplazarse.
+ * (con contador si hay entradas); el avatar lleva a /perfil. No se oculta al desplazarse.
  */
-function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, botonUsuarioRef, onCerrar, buscando, onBuscar, buscarRef }) {
+function BarraInferior({ foto, cantidadCarrito, onCerrar, buscando, onBuscar, buscarRef }) {
   // Dentro de un hilo de chat la barra se oculta: el compositor ocupa el borde inferior (D9 del change chat)
   const enHilo = Boolean(useMatch('/mensajes/:id'))
   const mensajesSinLeer = useNoLeidosChat(true)
@@ -58,23 +58,15 @@ function BarraInferior({ foto, cantidadCarrito, menuAbierto, onAlternarMenu, bot
           </span>
         )}
       </NavLink>
-      <button
-        type="button"
-        id="usuario"
-        ref={botonUsuarioRef}
-        className={`ui-barra-inferior__item ui-barra-inferior__perfil${menuAbierto ? ' ui-barra-inferior__item--activo' : ''}`}
-        aria-label="Tu cuenta"
-        aria-haspopup="dialog"
-        aria-expanded={menuAbierto}
-        onClick={onAlternarMenu}
-      >
+      {/* El avatar lleva al perfil; el menú de cuenta se abre desde la hamburguesa del header en /perfil */}
+      <NavLink to="/perfil" end id="usuario" className={(p) => `${clase(p)} ui-barra-inferior__perfil`} aria-label="Tu perfil" onClick={onCerrar}>
         <span className="ui-header__avatar">
           <Avatar foto={foto} />
           {/* Presencia propia: mientras haya sesión, siempre en línea */}
           <span className="ui-avatar__estado ui-avatar__estado--en-linea" aria-hidden="true" />
         </span>
         <span className="solo-lectores">En línea</span>
-      </button>
+      </NavLink>
     </nav>
   )
 }

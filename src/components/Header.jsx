@@ -44,6 +44,7 @@ function Header({ isDarkMode, toggleTheme }) {
 
   // El campo del header refleja la consulta de /buscar (design D12).
   const enBusqueda = pathname === "/buscar";
+  const enPerfilPropio = pathname === "/perfil";
   const consulta = enBusqueda ? params.get("q") ?? "" : null;
   const [texto, setTexto] = useState(consulta ?? "");
   useEffect(() => {
@@ -184,6 +185,20 @@ function Header({ isDarkMode, toggleTheme }) {
         {movil && (
           <div className="ui-header__izq">
             {/* Con sesión la lupa vive en la barra inferior; sin sesión (no hay barra) queda aquí */}
+            {/* En el perfil propio, la hamburguesa abre el menú de cuenta (el avatar de la barra lleva al perfil) */}
+            {autenticado && enPerfilPropio && (
+              <button
+                type="button"
+                ref={botonUsuarioRef}
+                className="ui-circular ui-circular--sm ui-circular--plano"
+                aria-label="Menú de tu cuenta"
+                aria-haspopup="dialog"
+                aria-expanded={menuMovil}
+                onClick={alternarMenu}
+              >
+                <Icono nombre="menu" />
+              </button>
+            )}
             {!autenticado && !enBusqueda && (
               <button
                 type="button"
@@ -252,9 +267,6 @@ function Header({ isDarkMode, toggleTheme }) {
         <BarraInferior
           foto={foto}
           cantidadCarrito={cantidadCarrito}
-          menuAbierto={menuMovil}
-          onAlternarMenu={alternarMenu}
-          botonUsuarioRef={botonUsuarioRef}
           onCerrar={() => cerrarTodo()}
           buscando={buscando}
           onBuscar={alternarBuscar}
