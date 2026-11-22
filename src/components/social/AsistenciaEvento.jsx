@@ -57,7 +57,7 @@ function AsistenciaEvento({ evento }) {
   return (
     <div className="ui-asistencia">
       <Boton
-        variante={asistencia.voy ? 'secundario' : 'primario'}
+        variante="secundario"
         presionado={asistencia.voy}
         onClick={alternar}
         disabled={autenticado && !asistencia.listo}

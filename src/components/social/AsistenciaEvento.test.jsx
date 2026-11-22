@@ -146,3 +146,12 @@ describe('BotonMeGusta', () => {
     expect(screen.getByRole('button', { name: /Me gusta/ })).toHaveTextContent('3')
   })
 })
+
+describe('AsistenciaEvento: un solo primario por vista', () => {
+  it('"Asistiré" es siempre un botón secundario (el primario es la compra)', async () => {
+    renderEn(<AsistenciaEvento evento={{ id: 'e1' }} />)
+    const boton = await botonListo('Asistiré')
+    expect(boton).toHaveClass('ui-boton--secundario')
+    expect(boton).not.toHaveClass('ui-boton--primario')
+  })
+})
