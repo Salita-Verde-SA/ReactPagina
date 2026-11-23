@@ -24,6 +24,16 @@
     border-bottom-color: var(--borde-panel);
   }
 }
+/* Celular, arriba del todo: header integrado al fondo (transparente, sin desenfoque ni borde); al desplazarse
+   aparece el vidrio con su borde para separarlo del contenido. Buscando, siempre vidrio (el panel de resultados va debajo). */
+@media (max-width: 767px) {
+  .ui-header--arriba:not(.ui-header--buscando) {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ui-header { transition: none; }
 }
