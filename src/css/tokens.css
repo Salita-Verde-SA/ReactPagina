@@ -86,9 +86,9 @@
   /* Resplandor fijo detrás de todo: verde arriba a la izquierda (junto al header) y violeta abajo a la derecha */
   --halo-marco-verde-pico: rgba(42, 212, 106, 0.3);
   --halo-marco-frio-pico: rgba(124, 92, 255, 0.28);
-  /* Celular: lavanda (abajo a la derecha) + verde salvia (arriba a la izquierda), tenues */
-  --halo-movil-lavanda: rgba(182, 160, 240, 0.24);
-  --halo-movil-salvia: rgba(142, 176, 132, 0.2);
+  /* Celular: violeta intenso (abajo a la derecha) + verde esmeralda (arriba a la izquierda) */
+  --halo-movil-violeta: rgba(122, 54, 255, 0.26);
+  --halo-movil-esmeralda: rgba(16, 185, 129, 0.18);
   --halo-marco: radial-gradient(130vmin 95vmin at 0% 0%, var(--halo-marco-verde-pico), transparent 72%),
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
@@ -364,9 +364,9 @@ body.claro {
      body.claro redeclara --halo-marco, así que el tema claro no cambia. Para volver atrás, borrar --halo-marco de este bloque. */
   :root {
     --alto-header: 48px;
-    /* Lavanda + verde salvia, tenues pero amplios, sobre el mate; base.css los hace derivar despacio */
-    --halo-marco: radial-gradient(70% 55% at 78% 82%, var(--halo-movil-lavanda), transparent 70%),
-      radial-gradient(55% 42% at 18% 28%, var(--halo-movil-salvia), transparent 70%),
+    /* Violeta intenso + verde esmeralda, amplios, sobre el mate; base.css los hace derivar despacio */
+    --halo-marco: radial-gradient(70% 55% at 78% 82%, var(--halo-movil-violeta), transparent 70%),
+      radial-gradient(55% 42% at 18% 28%, var(--halo-movil-esmeralda), transparent 70%),
       linear-gradient(var(--panel), var(--panel));
   }
 }
