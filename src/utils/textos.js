@@ -127,6 +127,43 @@ export const chatBorrado = {
   errorEliminar: 'No pudimos eliminar el mensaje. Probá de nuevo.',
 }
 
+/** Compartir un evento (hoja "Compartir este evento"): copy simple, sin humor. */
+export const compartirEvento = {
+  titulo: 'Compartir este evento',
+  copiar: 'Copiar enlace',
+  copiado: 'Enlace copiado',
+  pegalo: 'Pegalo donde quieras',
+  copiarDesdeAca: 'Copiá el enlace desde acá.',
+  campoEnlace: 'Enlace del evento',
+  otrasApps: 'Otras apps',
+  otrasAppsDetalle: 'WhatsApp, Instagram…',
+  buscar: 'Buscar amigos',
+  enviarPorMensaje: 'Enviar por mensaje',
+  sinAmigos: 'Todavía no tenés amigos para enviarle esto.',
+  sinResultados: 'No encontramos amigos con ese nombre.',
+  errorCargar: 'No pudimos cargar tus amigos. Probá de nuevo.',
+  tope: (n) => `Podés enviarlo a ${n} personas por vez.`,
+  mensaje: 'Mensaje (opcional)',
+  enviar: 'Enviar',
+  enviarA: (n) => `Enviar a ${n} ${n === 1 ? 'amigo' : 'amigos'}`,
+  enviando: 'Enviando…',
+  enviadoA: (nombre) => `Enviado a ${nombre}`,
+  enviadoAVarios: (n) => `Enviado a ${n} amigos`,
+  noSePudo: (n) => `No se pudo enviar a ${n}.`,
+  ningunoEnviado: 'No pudimos enviarlo. Solo podés escribirle a tus amigos.',
+  errorEnviar: 'No pudimos enviarlo. Probá de nuevo.',
+  errorOtrasApps: 'No pudimos abrir las otras apps. Probá copiando el enlace.',
+}
+
+/** Chat: evento compartido en el hilo y en la lista (copy simple, sin humor). */
+export const chatEvento = {
+  ver: 'Ver evento',
+  pasado: 'Ya pasó',
+  noDisponible: 'Este evento ya no está disponible.',
+  teCompartio: 'Te compartió un evento',
+  compartiste: 'Compartiste un evento',
+}
+
 /**
  * Texto para mostrar ante un error de una petición: sin conexión (fallo de red), servidor caído (5xx) o sesión
  * vencida (401) con el copy del producto; en otros casos, el mensaje del error o el `respaldo`.

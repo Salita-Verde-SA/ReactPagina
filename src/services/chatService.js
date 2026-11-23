@@ -20,6 +20,15 @@ export const chatService = {
   /** Elimina un mensaje: `alcance` 'todos' devuelve la lápida (200); 'mi' lo oculta solo para mí (204, `null`). */
   eliminar: (id, mensajeId, alcance) => api.delete(`/conversaciones/${id}/mensajes/${mensajeId}?alcance=${alcance}`),
   enviar: (id, texto) => api.post(`/conversaciones/${id}/mensajes`, { texto }),
+  /**
+   * Comparte un evento por mensaje privado con hasta 7 amigos: `{ enviados: [{usuarioId, conversacionId}], noEnviados }`.
+   * `texto` es opcional (sin texto o en blanco no se envía).
+   */
+  compartirEvento(publicacionId, destinatarios, texto) {
+    const cuerpo = { destinatarios }
+    if (typeof texto === 'string' && texto.trim()) cuerpo.texto = texto
+    return api.post(`/publicaciones/${publicacionId}/compartir`, cuerpo)
+  },
   /** Avisa "estoy escribiendo" (el servidor lo recuerda ~5 s en memoria). */
   escribiendo: (id) => api.post(`/conversaciones/${id}/escribiendo`),
   async marcarLeidos(id) {

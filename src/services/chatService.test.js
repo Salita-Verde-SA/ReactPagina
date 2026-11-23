@@ -74,4 +74,18 @@ describe('chatService', () => {
     await chatService.candidatos('jo sé&x', { signal })
     expect(api.get).toHaveBeenCalledWith('/conversaciones/candidatos?q=jo%20s%C3%A9%26x&size=10', { signal })
   })
+
+  it('comparte un evento con varios amigos con un solo POST a la publicación', async () => {
+    api.post.mockResolvedValue({ enviados: [{ usuarioId: 'u2', conversacionId: 'c1' }], noEnviados: [] })
+    const respuesta = await chatService.compartirEvento('e1', ['u2', 'u3'], '¿Vamos?')
+    expect(api.post).toHaveBeenCalledWith('/publicaciones/e1/compartir', { destinatarios: ['u2', 'u3'], texto: '¿Vamos?' })
+    expect(respuesta.enviados).toHaveLength(1)
+  })
+
+  it('el texto es opcional: vacío o en blanco no se envía', async () => {
+    await chatService.compartirEvento('e1', ['u2'])
+    expect(api.post).toHaveBeenLastCalledWith('/publicaciones/e1/compartir', { destinatarios: ['u2'] })
+    await chatService.compartirEvento('e1', ['u2'], '   ')
+    expect(api.post).toHaveBeenLastCalledWith('/publicaciones/e1/compartir', { destinatarios: ['u2'] })
+  })
 })
