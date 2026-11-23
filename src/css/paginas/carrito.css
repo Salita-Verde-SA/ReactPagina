@@ -1,35 +1,80 @@
-/* Carrito: solo layout. Controles y superficies vienen de css/ui (Boton, Campo, Cantidad, Pasos, EstadoVacio). */
+/* Carrito: talón por evento, recibo y barra fija (maquetas carrito-*.html). Controles y superficies vienen de css/ui. */
 .ui-pagina.carrito { max-width: 1040px; }
 .carrito .ui-pasos { max-width: 640px; width: 100%; margin: 0 auto; }
 .carrito section[hidden] { display: none; }
 
-/* Orden: ítems + resumen */
-.carrito-grilla { display: grid; gap: 20px; align-items: start; }
-.carrito-items { display: grid; gap: 12px; min-width: 0; }
+/* Orden: talones + recibo */
+.carrito-grilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.carrito-items { display: grid; gap: 14px; min-width: 0; }
 .carrito-lateral { display: grid; gap: 12px; }
-.carrito-lateral .ui-boton { width: 100%; }
 
-.carrito-item { display: grid; gap: 14px; padding: 14px; border-radius: var(--radio-tarjeta); background: var(--elevado); }
-.carrito-item__cabecera { display: flex; gap: 14px; align-items: center; min-width: 0; }
-.carrito-item__foto { flex: none; width: 72px; height: 72px; border-radius: var(--radio-foto); object-fit: cover; background: var(--elevado-hover); }
+/* Talón del evento: cabecera, corte horizontal perforado con muescas a los lados y líneas sobre el troquel */
+.ui-talon--corte.talon-carrito {
+  --corte: 92px;
+  display: grid;
+  min-height: 0;
+  background: var(--talon-fondo);
+  -webkit-mask:
+    radial-gradient(circle var(--muesca) at 0 var(--corte), transparent 98%, var(--mascara)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% var(--corte), transparent 98%, var(--mascara)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--muesca) at 0 var(--corte), transparent 98%, var(--mascara)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% var(--corte), transparent 98%, var(--mascara)) right / 51% 100% no-repeat;
+}
+.talon-carrito__cabecera { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; height: var(--corte); padding: 0 14px; overflow: hidden; }
+.carrito-item__foto { width: 64px; height: 64px; border-radius: var(--radio-foto); object-fit: cover; background: var(--elevado-hover); }
 .carrito-item__info { min-width: 0; }
-.carrito-item__info h3 { margin: 0 0 2px; font: 800 17px/1.25 var(--fuente-texto); letter-spacing: var(--tracking-titulo); overflow-wrap: anywhere; }
-.carrito-item__info p { margin: 0; color: var(--tinta-suave); font-size: 14px; }
-.carrito-item__tipos { display: grid; gap: 10px; }
-.carrito-tipo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--separador); }
-.carrito-tipo__texto { display: grid; min-width: 0; }
-.carrito-tipo__nombre { font-weight: 800; overflow-wrap: anywhere; }
-.carrito-tipo__precio { color: var(--tinta-suave); font-size: 14px; }
-.carrito-item--agotado { justify-items: start; }
-.carrito-item--agotado p { margin: 0; }
+.carrito-item__info h3 { margin: 0 0 2px; font: 800 16px/1.25 var(--fuente-texto); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.carrito-item__info p { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.carrito-talon__lugar { display: none; }
+.talon-carrito__corte { height: 0; margin: 0 calc(var(--muesca) + 6px); border-top: 2px dashed var(--perforacion); }
+.talon-carrito__lineas { display: grid; padding: 4px 14px 10px; background: var(--talon-troquel); border-radius: 0 0 var(--radio-control) var(--radio-control); }
+.linea-entrada { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 56px; }
+.linea-entrada + .linea-entrada { border-top: 1px solid var(--separador); }
+.linea-entrada__texto { display: grid; min-width: 0; }
+.linea-entrada__nombre { font-weight: 800; overflow-wrap: anywhere; }
+.linea-entrada__texto span { color: var(--tinta-suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+.linea-entrada__acciones { display: flex; align-items: center; gap: 14px; }
+.linea-entrada__subtotal { display: none; min-width: 74px; text-align: right; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
 
-/* Resumen: panel */
-.carrito-resumen { display: grid; gap: 10px; padding: 16px; border-radius: var(--radio-panel); background: var(--elevado); }
-.carrito-resumen h2 { margin: 0 0 4px; font: 800 18px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
-.carrito-resumen__eventos { display: grid; gap: 10px; }
-.carrito-resumen__nombre { margin: 0 0 2px; font-weight: 800; overflow-wrap: anywhere; }
-.carrito-resumen__linea { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--tinta-suave); font-size: 14px; }
-.carrito-resumen__total { padding-top: 10px; border-top: 1px solid var(--separador); color: var(--tinta); font-size: 17px; font-weight: 800; }
+/* Evento que ya no existe: aviso plano, fuera del total */
+.carrito-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: var(--radio-control); background: var(--elevado); }
+.carrito-aviso p { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.carrito-aviso .carrito-aviso__titulo { color: var(--tinta); font-size: 15px; font-weight: 800; }
+.carrito-seguir { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.carrito-seguir a { color: var(--verde-texto); font-weight: 700; text-decoration: none; }
+
+/* Recibo */
+.recibo { display: grid; gap: 10px; padding: 16px; border-radius: var(--radio-panel); background: var(--elevado); }
+.recibo h2 { margin: 0 0 2px; font: 800 18px/1.2 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
+.carrito-resumen__eventos { display: grid; gap: 8px; }
+.carrito-resumen__linea { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--tinta-suave); font-size: 14px; font-variant-numeric: tabular-nums; }
+.carrito-resumen__linea b { color: var(--tinta); font-weight: 600; }
+.recibo__total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-top: 10px; border-top: 2px dashed var(--perforacion); }
+.recibo__total strong { font: 800 26px/1 var(--fuente-texto); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.recibo__nota { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+
+/* Barra fija de vidrio (< 1024 px): cantidad, total y "Continuar" encima de la barra inferior */
+.ui-barra-carrito {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--barra-inferior, 52px) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-barra);
+  padding: 9px 16px;
+  background: var(--vidrio-barra);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border-top: 1px solid var(--borde-vidrio);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-barra-carrito { background: var(--vidrio-solido); }
+}
+.carrito--con-barra { padding-bottom: calc(76px + var(--barra-inferior, 52px) + 24px); }
+@media (min-width: 768px) {
+  .ui-barra-carrito { bottom: 0; }
+  .carrito--con-barra { padding-bottom: 100px; }
+}
 
 /* Envío y confirmación */
 .carrito-formulario { display: grid; gap: 16px; max-width: 640px; margin: 0 auto; }
@@ -53,7 +98,15 @@
 @media (max-width: 479px) {
   .carrito-acciones .ui-boton { flex: 1 1 100%; }
 }
+
+
 @media (min-width: 1024px) {
-  .carrito-grilla { grid-template-columns: minmax(0, 1fr) 340px; }
+  .carrito-grilla { grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; }
   .carrito-lateral { position: sticky; top: calc(var(--alto-header) + 16px); }
+  .ui-talon--corte.talon-carrito { --corte: 104px; }
+  .talon-carrito__cabecera { grid-template-columns: 80px minmax(0, 1fr) auto; }
+  .carrito-item__foto { width: 80px; height: 80px; }
+  .carrito-talon__lugar { display: block; }
+  .talon-carrito__lineas { padding: 4px 18px 10px; }
+  .linea-entrada__subtotal { display: block; }
 }

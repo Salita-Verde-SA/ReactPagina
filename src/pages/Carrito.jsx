@@ -1,7 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
+import { Link } from "react-router-dom";
 import CabeceraPagina from "../components/ui/CabeceraPagina";
 import Pasos from "../components/ui/Pasos";
-import Cantidad from "../components/ui/Cantidad";
+import CtaTalon from "../components/evento/CtaTalon";
+import Talon from "../components/ui/Talon";
+import { useAnchoMinimo } from "../hooks/useAnchoMinimo";
 import Campo from "../components/ui/Campo";
 import Boton from "../components/ui/Boton";
 import BotonCircular from "../components/ui/BotonCircular";
@@ -13,14 +16,15 @@ import { TEXTOS } from "../utils/textos";
 import "../css/paginas/carrito.css";
 import { obtenerEvento } from "../services/eventosService";
 import * as carritoLocal from "../services/carritoLocal";
-import { urlPortada, formatearFechaEvento } from "../utils/imagenes";
+import { urlPortada } from "../utils/imagenes";
+import { fechaDatoClave } from "../utils/fechasUi";
+import { formatearPrecio } from "../utils/entradas";
 
-const formatearPrecio = (valor) =>
-  valor.toLocaleString("es-AR", { style: "currency", currency: "ARS" });
-
-/** Texto de precio de una entrada: monto, "Gratis" o "No disponible" si el tipo ya no existe en el evento. */
+/** Texto de precio unitario: "$9.000 c/u", "Gratis" o "No disponible" si el tipo ya no existe en el evento. */
 const textoPrecio = (precio) =>
-  precio === null ? "No disponible" : precio === 0 ? "Gratis" : formatearPrecio(precio);
+  precio === null ? "No disponible" : precio === 0 ? "Gratis" : `${formatearPrecio(precio)} c/u`;
+
+const MAX_POR_LINEA = 99;
 
 const SECCIONES = ["orden", "envio", "confirmacion"];
 
@@ -32,6 +36,7 @@ const slug = (texto) => texto.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 function Carrito() {
   // Estado para la sección activa
   const [seccionActiva, setSeccionActiva] = useState("orden"); // 'orden', 'envio', 'confirmacion'
+  const esEscritorio = useAnchoMinimo(1024);
 
   // Ítems del carrito local: { publicacionId, tipoEntrada, cantidad }
   const [items, setItems] = useState(() => carritoLocal.leer());
@@ -89,8 +94,8 @@ function Carrito() {
           id,
           disponible: true,
           nombre: detalle.titulo,
-          fecha: formatearFechaEvento(detalle.fechaEvento),
-          horario: detalle.horaEvento ? `Horario: ${detalle.horaEvento} hs` : "",
+          fecha: [fechaDatoClave(detalle.fechaEvento), detalle.horaEvento].filter(Boolean).join(", "),
+          lugar: detalle.lugarNombre ?? "",
           img: urlPortada(detalle),
           tipos: lista.map((item) => {
             const definicion = (detalle.tiposEntrada ?? []).find((t) => t.nombre === item.tipoEntrada);
@@ -233,38 +238,44 @@ function Carrito() {
   const indicePaso = Math.max(0, SECCIONES.indexOf(seccionActiva));
   const hayEntradas = resumenCompra.cantidadTotal > 0;
 
+  const entradasTexto = `${resumenCompra.cantidadTotal} ${resumenCompra.cantidadTotal === 1 ? "entrada" : "entradas"}`;
+  const ctaContinuar = esEscritorio
+    ? { resumen: "Siguiente paso", valor: "Envío", accion: "Continuar", nombre: "Continuar al paso Envío", icono: "siguiente" }
+    : { resumen: entradasTexto, valor: formatearPrecio(resumenCompra.total), accion: "Continuar", nombre: "Continuar al paso Envío", icono: "siguiente" };
+  const botonContinuar = (
+    <CtaTalon {...ctaContinuar} deshabilitado={!resumenCompra.canProceed} onClick={() => goToNextSection("envio")} />
+  );
+
+  // Recibo: una línea por tipo, separador perforado y el total grande. En escritorio lleva el CTA dentro.
   const resumen = (
-    <aside className="carrito-resumen" id="resumenFactura" aria-labelledby="titulo-resumen">
-      <h2 id="titulo-resumen">Resumen de compra</h2>
+    <aside className="carrito-resumen recibo" id="resumenFactura" aria-labelledby="titulo-resumen">
+      <h2 id="titulo-resumen">Resumen</h2>
       <div id="detalleFacturaEventos" className="carrito-resumen__eventos">
-        {resumenCompra.detalleEventos.map((evento) => (
-          <div className="carrito-resumen__evento" key={evento.id}>
-            <p className="carrito-resumen__nombre">{evento.nombre}</p>
-            {evento.entradas.map((e) => (
-              <p className="carrito-resumen__linea" key={e.id}>
-                <span>
-                  {e.cantidad} × {e.tipo}
-                </span>
-                <span>{formatearPrecio(e.subtotal)}</span>
-              </p>
-            ))}
-          </div>
-        ))}
+        {resumenCompra.detalleEventos.map((evento) =>
+          evento.entradas.map((e) => (
+            <p className="carrito-resumen__linea" key={e.id}>
+              <span>
+                {e.cantidad} × {e.tipo}
+              </span>
+              <b>{e.subtotal === 0 ? "Gratis" : formatearPrecio(e.subtotal)}</b>
+            </p>
+          ))
+        )}
       </div>
-      <p className="carrito-resumen__linea">
-        <span>Cantidad total</span>
-        <span id="cantidadTotal">{resumenCompra.cantidadTotal}</span>
+      <p className="recibo__total">
+        <span>Total</span>
+        <strong id="totalFactura">{formatearPrecio(resumenCompra.total)}</strong>
       </p>
-      <p className="carrito-resumen__linea carrito-resumen__total">
-        <span>Total a pagar</span>
-        <span id="totalFactura">{formatearPrecio(resumenCompra.total)}</span>
-      </p>
+      {esEscritorio && botonContinuar}
+      <p className="recibo__nota">El pago llega pronto. Mientras tanto podés dejar todo listo.</p>
     </aside>
   );
 
+  const mostrarBarra = !esEscritorio && seccionActiva === "orden" && hayEntradas && !cargando;
+
   return (
-    <div className="ui-pagina carrito">
-      <CabeceraPagina titulo="Carrito" />
+    <div className={`ui-pagina carrito${mostrarBarra ? " carrito--con-barra" : ""}`}>
+      <CabeceraPagina titulo="Tu carrito" />
       <Pasos pasos={pasos} actual={indicePaso} />
 
       {/* --- SECCIÓN 1: ORDEN --- */}
@@ -284,55 +295,82 @@ function Carrito() {
             <div className="carrito-items">
               {eventos.map((evento) =>
                 evento.disponible ? (
-                  <article className="carrito-item" key={evento.id}>
-                    <div className="carrito-item__cabecera">
+                  <Talon variante="corte" role="group" aria-label={evento.nombre} className="talon-carrito" key={evento.id}>
+                    <div className="talon-carrito__cabecera">
                       <img src={evento.img} alt={evento.nombre} className="carrito-item__foto" />
                       <div className="carrito-item__info">
                         <h3>{evento.nombre}</h3>
                         <p>{evento.fecha}</p>
-                        {evento.horario && <p>{evento.horario}</p>}
+                        {evento.lugar && <p className="carrito-talon__lugar">{evento.lugar}</p>}
                       </div>
+                      <BotonCircular
+                        etiqueta={`Quitar ${evento.nombre} del carrito`}
+                        icono="papelera"
+                        tamanio="sm"
+                        className="ui-circular--plano"
+                        onClick={() => quitarEvento(evento.id)}
+                      />
                     </div>
-                    <div className="carrito-item__tipos">
+                    <div className="talon-carrito__corte" aria-hidden="true" />
+                    <div className="talon-carrito__lineas">
                       {evento.tipos.map((tipo) => (
-                        <div className="carrito-tipo" key={tipo.id}>
-                          <div className="carrito-tipo__texto">
-                            <span className="carrito-tipo__nombre">{tipo.nombre}</span>
-                            <span className="carrito-tipo__precio">{textoPrecio(tipo.precio)}</span>
+                        <div className="linea-entrada" key={tipo.id}>
+                          <div className="linea-entrada__texto">
+                            <b className="linea-entrada__nombre">{tipo.nombre}</b>
+                            <span>{textoPrecio(tipo.precio)}</span>
                           </div>
-                          <Cantidad
-                            valor={tipo.cantidad}
-                            min={0}
-                            max={99}
-                            etiqueta={tipo.nombre}
-                            onCambio={(nueva) => cambiarCantidad(evento.id, tipo.nombre, nueva - tipo.cantidad)}
-                          />
+                          <div className="linea-entrada__acciones">
+                            {tipo.precio !== null && (
+                              <span className="linea-entrada__subtotal">
+                                {tipo.precio === 0 ? "Gratis" : formatearPrecio(tipo.precio * tipo.cantidad)}
+                              </span>
+                            )}
+                            <div className="ui-paso">
+                              <button type="button" aria-label={`Quitar una ${tipo.nombre}`} onClick={() => cambiarCantidad(evento.id, tipo.nombre, -1)}>
+                                <Icono nombre="menos" tamanio={16} />
+                              </button>
+                              <output aria-live="polite">{tipo.cantidad}</output>
+                              <button
+                                type="button"
+                                aria-label={`Sumar una ${tipo.nombre}`}
+                                disabled={tipo.cantidad >= MAX_POR_LINEA}
+                                onClick={() => cambiarCantidad(evento.id, tipo.nombre, 1)}
+                              >
+                                <Icono nombre="mas" tamanio={16} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>
-                  </article>
+                  </Talon>
                 ) : (
-                  <article className="carrito-item carrito-item--agotado" key={evento.id}>
-                    <p>Este evento ya no está disponible.</p>
+                  <article className="carrito-aviso" key={evento.id}>
+                    <div>
+                      <p className="carrito-aviso__titulo">Un evento ya no está disponible</p>
+                      <p>Lo quitamos del total. Podés sacarlo del carrito.</p>
+                    </div>
                     <Boton variante="secundario" onClick={() => quitarEvento(evento.id)}>
-                      Quitar del carrito
+                      Quitar
                     </Boton>
                   </article>
                 )
               )}
+              <p className="carrito-seguir">
+                ¿Te falta algo? <Link to="/buscar">Seguir buscando eventos</Link>
+              </p>
             </div>
 
-            {hayEntradas && (
-              <div className="carrito-lateral">
-                {resumen}
-                <Boton variante="primario" onClick={() => goToNextSection("envio")} disabled={!resumenCompra.canProceed}>
-                  Siguiente <Icono nombre="siguiente" />
-                </Boton>
-              </div>
-            )}
+            {hayEntradas && <div className="carrito-lateral">{resumen}</div>}
           </div>
         )}
       </section>
+
+      {mostrarBarra && (
+        <div className="ui-barra-carrito" role="region" aria-label="Resumen y continuar">
+          {botonContinuar}
+        </div>
+      )}
 
       {/* --- SECCIÓN 2: ENVÍO --- */}
       <section id="envio" hidden={seccionActiva !== "envio"}>
@@ -425,7 +463,7 @@ function Carrito() {
                       {entrada.cantidad} × {entrada.tipo}
                     </span>
                   </div>
-                  <span>{formatearPrecio(entrada.precio * entrada.cantidad)}</span>
+                  <span>{entrada.precio === 0 ? "Gratis" : formatearPrecio(entrada.precio * entrada.cantidad)}</span>
                 </div>
               ))
             ) : (
