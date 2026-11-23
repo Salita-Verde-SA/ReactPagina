@@ -86,6 +86,8 @@
   /* Resplandor fijo detrás de todo: verde arriba a la izquierda (junto al header) y violeta abajo a la derecha */
   --halo-marco-verde-pico: rgba(42, 212, 106, 0.3);
   --halo-marco-frio-pico: rgba(124, 92, 255, 0.28);
+  --halo-movil-violeta: rgba(124, 92, 255, 0.17);
+  --halo-movil-violeta-suave: rgba(124, 92, 255, 0.08);
   --halo-marco: radial-gradient(130vmin 95vmin at 0% 0%, var(--halo-marco-verde-pico), transparent 72%),
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
@@ -357,11 +359,13 @@ body.claro {
 
 /* Celular: header fino (48 px; los botones de 44 px caben) */
 @media (max-width: 767px) {
-  /* Prueba (2026-11-23): fondo mate (--panel, #121212) en celular con tema oscuro, con el resplandor violeta abajo y sin el verde.
+  /* Prueba (2026-11-23): fondo mate (--panel, #121212) en celular con tema oscuro, con resplandor violeta tenue que deriva y sin el verde.
      body.claro redeclara --halo-marco, así que el tema claro no cambia. Para volver atrás, borrar --halo-marco de este bloque. */
   :root {
     --alto-header: 48px;
-    --halo-marco: radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%),
+    /* Violeta tenue pero amplio (dos manchas) sobre el mate; base.css lo hace derivar despacio */
+    --halo-marco: radial-gradient(70% 55% at 78% 82%, var(--halo-movil-violeta), transparent 70%),
+      radial-gradient(55% 42% at 18% 28%, var(--halo-movil-violeta-suave), transparent 70%),
       linear-gradient(var(--panel), var(--panel));
   }
 }

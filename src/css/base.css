@@ -69,6 +69,19 @@ body::before {
   pointer-events: none;
 }
 
+/* Celular: el resplandor deriva muy despacio (solo transform; capa agrandada para que nunca se vea el borde) */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  body::before {
+    inset: -30%;
+    animation: deriva-halo 20s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+}
+@keyframes deriva-halo {
+  from { transform: translate3d(-7%, -5%, 0) scale(1); }
+  to { transform: translate3d(7%, 6%, 0) scale(1.1); }
+}
+
 /* Escritorio: fondo negro liso (sin resplandor); los paneles mantienen su estilo */
 @media (min-width: 1024px) {
   body::before {
