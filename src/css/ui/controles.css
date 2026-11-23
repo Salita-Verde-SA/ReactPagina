@@ -372,11 +372,6 @@ select.ui-campo.ui-campo--flotante { padding-top: 22px; }
 .ui-haz { border-radius: var(--radio-pildora); }
 .ui-haz-buscador .ui-haz { border-radius: var(--radio-control); }
 .ui-haz .ui-buscador { box-shadow: var(--relieve-sm), var(--filo); }
-.ui-haz--cta { width: fit-content; box-shadow: var(--glow); }
-.ui-haz--cta .ui-boton { box-shadow: none; }
-@media (max-width: 479px) {
-  .ui-haz--cta { width: 100%; }
-}
 
 /* ---------- Campo de archivo (subida con vista previa) ---------- */
 .ui-archivo { display: grid; gap: 6px; min-width: 0; }

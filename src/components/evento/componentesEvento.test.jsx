@@ -11,7 +11,6 @@ vi.mock('../social/AsistenciaEvento', () => ({ default: () => <button type="butt
 import TextoExpandible from './TextoExpandible'
 import DatosClave from './DatosClave'
 import BarraAccionEvento from './BarraAccionEvento'
-import SelectorEntradas from './SelectorEntradas'
 import TarjetaCompra from './TarjetaCompra'
 
 const medidas = { scrollHeight: 0, clientHeight: 0 }
@@ -70,78 +69,78 @@ describe('DatosClave', () => {
   })
 })
 
-const montarBarra = (props) =>
+const CTA = { resumen: '2 entradas', valor: '$18.000', accion: 'Agregar', nombre: 'Agregar 2 entradas al carrito por $18.000' }
+
+const montarBarra = (props = {}) =>
   render(
     <MemoryRouter>
-      <BarraAccionEvento evento={{ id: 'e1' }} onAgregar={props.onAgregar ?? vi.fn()} tema="dark" {...props} />
+      <BarraAccionEvento evento={{ id: 'e1' }} cta={CTA} tema="dark" {...props} />
     </MemoryRouter>
   )
 
 describe('BarraAccionEvento', () => {
-  it('es una región "Acciones del evento" con Asistiré y el CTA con el total', () => {
-    montarBarra({ totalTexto: '$18.000' })
+  it('es una región "Acciones del evento" con Asistiré y el CTA talón con el total', () => {
+    montarBarra()
     const region = screen.getByRole('region', { name: 'Acciones del evento' })
     expect(within(region).getByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
-    expect(within(region).getByText('Agregar · $18.000')).toBeInTheDocument()
-    expect(within(region).getByRole('button', { name: /Agregar al carrito/ })).toBeEnabled()
+    const cta = within(region).getByRole('button', { name: 'Agregar 2 entradas al carrito por $18.000' })
+    expect(cta).toBeEnabled()
+    expect(within(region).getByText('2 entradas')).toBeInTheDocument()
     expect(screen.getByTestId('haz-cta')).toHaveAttribute('data-size', 'pulse-inner')
+    expect(screen.getByTestId('haz-cta')).toContainElement(cta)
   })
 
-  it('evento gratuito dice "Agregar · Gratis"', () => {
-    montarBarra({ totalTexto: 'Gratis' })
-    expect(screen.getByText('Agregar · Gratis')).toBeInTheDocument()
+  it('evento gratuito: el CTA muestra "Gratis"', () => {
+    montarBarra({ cta: { ...CTA, resumen: '1 entrada', valor: 'Gratis', nombre: 'Agregar 1 entrada al carrito, gratis' } })
+    expect(screen.getByRole('button', { name: 'Agregar 1 entrada al carrito, gratis' })).toBeEnabled()
+    expect(screen.getAllByText('Gratis').length).toBeGreaterThan(0)
   })
 
-  it('sin entradas: botón deshabilitado con "Sin entradas" y haz inactivo', () => {
-    montarBarra({ totalTexto: '$0', sinEntradas: true })
-    const boton = screen.getByRole('button', { name: 'Sin entradas' })
-    expect(boton).toBeDisabled()
+  it('sin selección o sin entradas el CTA está deshabilitado y el haz inactivo', () => {
+    montarBarra({ cta: { resumen: 'Todavía no hay entradas', valor: '—', accion: 'Sin entradas', nombre: 'Sin entradas', deshabilitado: true } })
+    expect(screen.getByRole('button', { name: 'Sin entradas' })).toBeDisabled()
     expect(screen.getByTestId('haz-cta')).toHaveAttribute('data-active', 'false')
   })
 
-  it('al tocar el CTA llama a onAgregar', async () => {
-    const onAgregar = vi.fn()
-    montarBarra({ totalTexto: '$1', onAgregar })
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
-    expect(onAgregar).toHaveBeenCalledTimes(1)
+  it('al tocar el CTA llama a su onClick', async () => {
+    const onClick = vi.fn()
+    montarBarra({ cta: { ...CTA, onClick } })
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 2 entradas/ }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('en la barra el único primario es el CTA: no hay "Agregar al carrito" aparte', () => {
+    montarBarra()
+    expect(screen.getAllByRole('button')).toHaveLength(2) // Asistiré y el CTA
   })
 })
 
 const OPCIONES = [{ nombre: 'General', precio: 6000 }, { nombre: 'VIP', precio: 9000 }]
 
-describe('SelectorEntradas', () => {
-  it('muestra cada tipo con precio y marca el elegido con aria-pressed', async () => {
-    const onElegir = vi.fn()
-    render(<SelectorEntradas opciones={OPCIONES} gratis={false} elegida="General" onElegir={onElegir} cantidad={1} onCantidad={vi.fn()} />)
-    expect(screen.getByRole('button', { name: /General/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /VIP/ })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: /VIP/ }).textContent).toMatch(/\$9\.000/)
-    await userEvent.click(screen.getByRole('button', { name: /VIP/ }))
-    expect(onElegir).toHaveBeenCalledWith('VIP')
-  })
-
-  it('evento gratis: "Gratis" en vez de precios', () => {
-    render(<SelectorEntradas opciones={[{ nombre: 'General', precio: 0 }]} gratis elegida="General" onElegir={vi.fn()} cantidad={1} onCantidad={vi.fn()} />)
-    expect(screen.getByText('Gratis')).toBeInTheDocument()
-    expect(screen.queryByText(/\$/)).not.toBeInTheDocument()
-  })
-})
-
 describe('TarjetaCompra', () => {
-  const base = { opciones: OPCIONES, gratis: false, elegida: 'VIP', onElegir: vi.fn(), cantidad: 2, onCantidad: vi.fn(), totalTexto: '$18.000', evento: { id: 'e1' }, tema: 'dark', onAgregar: vi.fn() }
+  const base = { opciones: OPCIONES, gratis: false, cantidades: { VIP: 2 }, onCambiar: vi.fn(), cta: CTA, evento: { id: 'e1' }, tema: 'dark' }
 
-  it('contiene entradas, cantidad, total, CTA con haz y Asistiré', () => {
+  it('contiene el título "Entradas", los talones, el CTA talón con haz y Asistiré', () => {
     render(<MemoryRouter><TarjetaCompra {...base} /></MemoryRouter>)
-    expect(screen.getByRole('button', { name: /VIP/ })).toBeInTheDocument()
-    expect(screen.getByText('$18.000')).toBeInTheDocument()
-    const cta = screen.getByRole('button', { name: 'Agregar al carrito' })
+    expect(screen.getByRole('heading', { name: 'Entradas' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'VIP' })).toHaveAttribute('data-elegido')
+    expect(screen.getByRole('group', { name: 'General' })).not.toHaveAttribute('data-elegido')
+    const cta = screen.getByRole('button', { name: CTA.nombre })
     expect(screen.getByTestId('haz-cta')).toContainElement(cta)
     expect(screen.getByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
   })
 
-  it('sin selección posible el CTA está deshabilitado y el haz inactivo', () => {
-    render(<MemoryRouter><TarjetaCompra {...base} opciones={[]} elegida={null} sinEntradas /></MemoryRouter>)
-    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled()
+  it('los talones de la tarjeta piden cambios de cantidad', async () => {
+    const onCambiar = vi.fn()
+    render(<MemoryRouter><TarjetaCompra {...base} onCambiar={onCambiar} /></MemoryRouter>)
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
+    expect(onCambiar).toHaveBeenCalledWith('General', 1)
+  })
+
+  it('sin tipos el CTA está deshabilitado y el haz inactivo', () => {
+    const cta = { resumen: 'Todavía no hay entradas', valor: '—', accion: 'Sin entradas', nombre: 'Sin entradas', deshabilitado: true }
+    render(<MemoryRouter><TarjetaCompra {...base} opciones={[]} cantidades={{}} cta={cta} /></MemoryRouter>)
+    expect(screen.getByRole('button', { name: 'Sin entradas' })).toBeDisabled()
     expect(screen.getByTestId('haz-cta')).toHaveAttribute('data-active', 'false')
   })
 })

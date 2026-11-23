@@ -1,0 +1,168 @@
+/*
+ * Talón: entradas del detalle, CTA de compra y odómetro del total. Las muescas son recortes de máscara (se ve el
+ * fondo real: halo, vidrio, tema claro u oscuro) y la perforación es un borde punteado decorativo. Valores de las
+ * maquetas de openspec/changes/rediseno-evento-carrito/mockups/base.css.
+ */
+.ui-talones { display: grid; gap: 10px; }
+
+.ui-talon {
+  position: relative;
+  min-height: 76px;
+  border-radius: var(--radio-control);
+  color: var(--tinta);
+}
+
+/* Talón horizontal: cuerpo + troquel a la derecha, muescas arriba y abajo de la línea perforada */
+.ui-talon--horizontal {
+  --troquel: 112px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--troquel);
+  background: linear-gradient(90deg, var(--talon-fondo) 0 calc(100% - var(--troquel)), var(--talon-troquel) 0);
+  -webkit-mask:
+    radial-gradient(circle var(--muesca) at calc(100% - var(--troquel)) 0, transparent 98%, var(--mascara)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at calc(100% - var(--troquel)) 100%, transparent 98%, var(--mascara)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--muesca) at calc(100% - var(--troquel)) 0, transparent 98%, var(--mascara)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at calc(100% - var(--troquel)) 100%, transparent 98%, var(--mascara)) bottom / 100% 51% no-repeat;
+}
+.ui-talon--horizontal::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--muesca) + 4px);
+  bottom: calc(var(--muesca) + 4px);
+  right: var(--troquel);
+  border-left: 2px dashed var(--perforacion);
+  pointer-events: none;
+}
+.ui-talon--horizontal[data-elegido] {
+  background: linear-gradient(90deg, var(--elevado-hover) 0 calc(100% - var(--troquel)), var(--talon-troquel) 0);
+}
+.ui-talon--horizontal[data-agotado] { color: var(--tinta-suave); }
+
+.ui-talon__cuerpo { position: relative; display: grid; align-content: center; gap: 2px; min-width: 0; padding: 12px 14px 12px 18px; }
+.ui-talon__nombre { font: 800 16px/1.2 var(--fuente-texto); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ui-talon__precio { font: 700 14px/1.2 var(--fuente-texto); color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.ui-talon__sub { font-size: 12px; color: var(--verde-texto); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ui-talon__troquel { display: grid; place-items: center; padding: 8px; }
+
+/* Elegido: franja LED a la izquierda y el precio a tinta plena */
+.ui-talon--horizontal[data-elegido] .ui-talon__cuerpo::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 3px 3px 0;
+  background: var(--led);
+}
+.ui-talon--horizontal[data-elegido] .ui-talon__precio { color: var(--tinta); }
+
+/* Contador del troquel: botones con relieve y número entre ellos */
+.ui-paso { display: grid; grid-template-columns: 30px 30px 30px; align-items: center; gap: 2px; }
+.ui-paso button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: 9px;
+  background: var(--elevado-hover);
+  box-shadow: var(--relieve-sm);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.ui-paso button:disabled { box-shadow: none; opacity: 0.35; cursor: default; }
+.ui-paso output { text-align: center; font: 800 17px/1 var(--fuente-texto); font-variant-numeric: tabular-nums; }
+.ui-talon[data-elegido] .ui-paso output { color: var(--verde-texto); }
+.ui-sumar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: 10px;
+  background: var(--elevado-hover);
+  box-shadow: var(--relieve-sm);
+  color: var(--tinta);
+  font: 700 14px/1 var(--fuente-texto);
+  cursor: pointer;
+}
+
+/* ---------- CTA talón ---------- */
+.ui-cta-talon__envoltorio { display: block; width: 100%; border-radius: var(--radio-control); }
+/* La máscara de las muescas recortaría el anillo de foco del botón: se dibuja en el envoltorio */
+.ui-cta-talon__envoltorio:has(.ui-cta-talon:focus-visible) { outline: 2px solid var(--foco); outline-offset: 3px; }
+.ui-cta-talon {
+  --punta: 132px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--punta);
+  align-items: stretch;
+  width: 100%;
+  min-height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: linear-gradient(90deg, var(--elevado-hover) 0 calc(100% - var(--punta)), transparent 0), var(--punta-cta);
+  box-shadow: var(--relieve-sm), var(--glow);
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+  -webkit-mask:
+    radial-gradient(circle 7px at calc(100% - var(--punta)) 0, transparent 98%, var(--mascara)) top / 100% 51% no-repeat,
+    radial-gradient(circle 7px at calc(100% - var(--punta)) 100%, transparent 98%, var(--mascara)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 7px at calc(100% - var(--punta)) 0, transparent 98%, var(--mascara)) top / 100% 51% no-repeat,
+    radial-gradient(circle 7px at calc(100% - var(--punta)) 100%, transparent 98%, var(--mascara)) bottom / 100% 51% no-repeat;
+}
+.ui-cta-talon::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: var(--punta);
+  border-left: 2px dashed var(--perforacion-cta);
+  pointer-events: none;
+}
+.ui-cta-talon__resumen { display: grid; align-content: center; gap: 1px; min-width: 0; padding: 8px 14px; }
+.ui-cta-talon__cuantas { color: var(--tinta-suave); font: 600 12px/1.2 var(--fuente-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-cta-talon__total { display: inline-flex; height: 1.1em; overflow: hidden; font: 800 21px/1.1 var(--fuente-texto); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-cta-talon__accion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 8px;
+  color: var(--verde-tinta);
+  font: 800 15px/1 var(--fuente-texto);
+  text-shadow: 0 1px 0 var(--brillo-cta);
+  white-space: nowrap;
+}
+.ui-cta-talon:disabled { cursor: default; box-shadow: none; background: linear-gradient(90deg, var(--elevado) 0 calc(100% - var(--punta)), var(--elevado-hover) 0); }
+.ui-cta-talon:disabled .ui-cta-talon__accion { color: var(--tinta-suave); text-shadow: none; }
+.ui-cta-talon:disabled::after { border-left-color: var(--perforacion); }
+/* Recién agregado: la punta se hunde y el resumen confirma en verde */
+.ui-cta-talon[data-confirmado] {
+  background: linear-gradient(90deg, var(--panel) 0 calc(100% - var(--punta)), var(--elevado-hover) 0);
+  box-shadow: var(--hundido);
+}
+.ui-cta-talon[data-confirmado] .ui-cta-talon__cuantas { color: var(--verde-texto); }
+.ui-cta-talon[data-confirmado] .ui-cta-talon__accion { color: var(--tinta); text-shadow: none; }
+.ui-cta-talon[data-confirmado]::after { border-left-color: var(--perforacion); }
+
+/* El haz pulse-inner de BorderBeam rodea al envoltorio */
+.ui-haz.ui-haz--cta { display: block; width: 100%; border-radius: var(--radio-control); box-shadow: none; }
+
+/* ---------- Odómetro: cada dígito es una columna 0-9 que rueda ---------- */
+.ui-odometro { display: inline-flex; height: 1em; line-height: 1; }
+.ui-odometro__digitos { display: inline-flex; height: 1em; overflow: hidden; }
+.ui-odometro__fijo { display: inline-block; height: 1em; }
+.ui-odometro__ventana { display: inline-block; height: 1em; overflow: hidden; }
+.ui-odometro__columna { display: block; transition: transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ui-odometro__columna > span { display: block; height: 1em; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-odometro__columna { transition: none; }
+}

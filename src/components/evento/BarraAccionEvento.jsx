@@ -3,27 +3,14 @@ import BotonComprar from './BotonComprar'
 
 /**
  * Barra fija de vidrio de acciones del evento (< 1024 px), encima de la barra inferior del shell: "Asistiré"
- * (secundario) y el único botón primario "Agregar · $total" (o "Gratis" / "Sin entradas" deshabilitado).
+ * (secundario, columna fija de 104 px) y el único primario, el CTA talón con la cantidad y el total elegidos.
+ * `cta` son las props del `CtaTalon` (`estadoCta`).
  */
-function BarraAccionEvento({ evento, totalTexto, sinEntradas = false, onAgregar, tema, sinBarraInferior = false }) {
+function BarraAccionEvento({ evento, cta, tema, sinBarraInferior = false }) {
   return (
     <div className={`ui-barra-evento${sinBarraInferior ? ' ui-barra-evento--abajo' : ''}`} role="region" aria-label="Acciones del evento">
       <AsistenciaEvento evento={evento} />
-      {sinEntradas ? (
-        <BotonComprar tema={tema} activo={false} deshabilitado className="ui-barra-evento__cta">
-          Sin entradas
-        </BotonComprar>
-      ) : (
-        <BotonComprar
-          tema={tema}
-          activo
-          onClick={onAgregar}
-          className="ui-barra-evento__cta"
-          nombre={`Agregar al carrito · ${totalTexto}`}
-        >
-          <span aria-hidden="true">Agregar · {totalTexto}</span>
-        </BotonComprar>
-      )}
+      <BotonComprar tema={tema} {...cta} />
     </div>
   )
 }

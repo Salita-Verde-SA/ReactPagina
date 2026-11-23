@@ -1,16 +1,15 @@
 import { BorderBeam } from 'border-beam'
+import CtaTalon from './CtaTalon'
 
 /**
- * CTA primario de la compra con el haz existente (una sola instancia por pantalla). `texto` es lo visible;
- * `nombre` (opcional) es el nombre accesible completo cuando el texto visible es una versión corta.
+ * CTA primario de la compra del detalle: el `CtaTalon` dentro del haz existente (una sola instancia por pantalla).
+ * El haz está activo solo si el botón está habilitado y no está confirmando "recién agregado".
  */
-function BotonComprar({ tema, activo, deshabilitado, onClick, className = '', children, nombre }) {
+function BotonComprar({ tema, ...cta }) {
+  const activo = !cta.deshabilitado && !cta.confirmado
   return (
     <BorderBeam size="pulse-inner" colorVariant="mono" strength={0.7} theme={tema} active={activo} className="ui-haz ui-haz--cta">
-      <button type="button" className={`ui-boton ui-boton--primario ${className}`.trim()} onClick={onClick} disabled={deshabilitado}>
-        {children}
-        {nombre && <span className="solo-lectores">{nombre}</span>}
-      </button>
+      <CtaTalon {...cta} />
     </BorderBeam>
   )
 }
