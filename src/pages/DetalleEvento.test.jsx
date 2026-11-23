@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 
@@ -26,6 +26,15 @@ vi.mock('border-beam', () => ({
 let autenticado = true
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1' } : null }),
+}))
+
+vi.mock('../components/evento/HojaCompartir', () => ({
+  default: ({ evento, lugarNombre, onCerrar }) => (
+    <div role="dialog" aria-label="Compartir este evento">
+      <span>{`hoja:${evento.id}:${lugarNombre ?? ''}`}</span>
+      <button type="button" onClick={onCerrar}>Cerrar hoja</button>
+    </div>
+  ),
 }))
 
 import { ApiError } from '../services/api'
@@ -85,8 +94,8 @@ describe('DetalleEvento: datos de la API', () => {
     renderDetalle()
     expect(await screen.findByRole('heading', { name: 'Noche Techno' })).toBeInTheDocument()
     expect(obtenerEvento).toHaveBeenCalledWith('abc', expect.anything())
-    expect(screen.getByText(/5 de diciembre/)).toBeInTheDocument()
-    expect(screen.getByText(/22:00/)).toBeInTheDocument()
+    expect(screen.getByText('Sáb 5 dic')).toBeInTheDocument()
+    expect(screen.getAllByText(/22:00/).length).toBeGreaterThan(0) // pila y datos clave
     expect(screen.getByText('Una noche inolvidable')).toBeInTheDocument()
     expect(screen.getAllByText(/\+18/).length).toBeGreaterThan(0) // chip sobre la foto y dato clave de edad
   })
@@ -97,11 +106,11 @@ describe('DetalleEvento: datos de la API', () => {
     expect(enlace).toHaveAttribute('href', '/lugar/l1')
   })
 
-  it('muestra los tipos de entrada reales con su precio', async () => {
+  it('muestra los tipos de entrada reales como talones con su precio', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    const general = screen.getByRole('button', { name: /General/ })
-    const vip = screen.getByRole('button', { name: /VIP/ })
+    const general = screen.getByRole('group', { name: 'General' })
+    const vip = screen.getByRole('group', { name: 'VIP' })
     expect(general.textContent).toMatch(/20\.000/)
     expect(vip.textContent).toMatch(/32\.000/)
     expect(screen.queryByText(/WABI/i)).toBeNull()
@@ -177,76 +186,178 @@ describe('DetalleEvento: sin interacciones simuladas', () => {
 })
 
 describe('DetalleEvento: agregar al carrito', () => {
-  it('guarda id real, tipo elegido y cantidad, y avisa con el modal', async () => {
+  const sumar = (nombre) => userEvent.click(screen.getByRole('button', { name: `Sumar una ${nombre}` }))
+
+  it('al cargar no hay nada elegido: el CTA está deshabilitado con "Elegí tus entradas"', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    await userEvent.click(screen.getByRole('button', { name: /VIP/ }))
-    await userEvent.click(screen.getByRole('button', { name: /aumentar/i }))
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
-    expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 2 }])
-    expect(showModal).toHaveBeenCalledWith(expect.stringMatching(/Agregado/), expect.stringContaining('Noche Techno'), 'success')
+    expect(screen.getByRole('button', { name: 'Elegí tus entradas' })).toBeDisabled()
   })
 
-  it('agregar dos veces el mismo tipo suma las cantidades', async () => {
+  it('guarda id real, tipo y cantidad elegidos y confirma en el CTA (sin modal)', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    await sumar('VIP')
+    await sumar('VIP')
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar 2 entradas al carrito por $64.000' }))
+    expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 2 }])
+    expect(screen.getByRole('button', { name: 'Listo, están en tu carrito. Ver carrito' })).toBeInTheDocument()
+    expect(showModal).not.toHaveBeenCalled()
+    // las cantidades vuelven a 0
+    expect(screen.queryByRole('button', { name: /Quitar una/ })).toBeNull()
+  })
+
+  it('agrega varios tipos a la vez, uno por tipo', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await sumar('General')
+    await sumar('General')
+    await sumar('VIP')
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar 3 entradas al carrito por $72.000' }))
+    expect(leer()).toEqual([
+      { publicacionId: 'abc', tipoEntrada: 'General', cantidad: 2 },
+      { publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 1 },
+    ])
+  })
+
+  it('agregar dos veces el mismo tipo suma las cantidades en el carrito', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await sumar('General')
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
+    await sumar('General')
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'General', cantidad: 2 }])
   })
 
-  it('anónimo: lleva a /login?redirect=/evento/abc y no escribe el carrito', async () => {
+  it('anónimo con entradas elegidas: lleva a /login?redirect=/evento/abc y no escribe el carrito', async () => {
     autenticado = false
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    await sumar('General')
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/login?redirect=/evento/abc')
     expect(leer()).toEqual([])
+  })
+
+  it('un evento gratis suma entradas y el CTA dice "Gratis"', async () => {
+    obtenerEvento.mockResolvedValue(evento({ cobraEntrada: false, tiposEntrada: [] }))
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await sumar('General')
+    expect(screen.getByRole('button', { name: 'Agregar 1 entrada al carrito, gratis' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
+    expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'General', cantidad: 1 }])
+  })
+
+  it('recién agregado dura 3 s y luego el CTA vuelve a "Elegí tus entradas"', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      renderDetalle()
+      await screen.findByRole('heading', { name: 'Noche Techno' })
+      await sumar('General')
+      await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
+      expect(screen.getByRole('button', { name: /Listo, están en tu carrito/ })).toBeInTheDocument()
+      await act(async () => { vi.advanceTimersByTime(2900) })
+      expect(screen.getByRole('button', { name: /Listo, están en tu carrito/ })).toBeInTheDocument()
+      await act(async () => { vi.advanceTimersByTime(200) })
+      expect(screen.getByRole('button', { name: 'Elegí tus entradas' })).toBeDisabled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('"Ver carrito" lleva a /carrito', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await sumar('General')
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Listo, están en tu carrito. Ver carrito' }))
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/carrito')
+  })
+
+  it('elegir otra cantidad mientras está confirmado vuelve a mostrar la selección', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await sumar('General')
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
+    await sumar('VIP')
+    expect(screen.getByRole('button', { name: 'Agregar 1 entrada al carrito por $32.000' })).toBeEnabled()
   })
 })
 
 describe('DetalleEvento: presentación', () => {
-  it('muestra la fecha corta sobre la foto y los tipos de entrada como opciones con aria-pressed', async () => {
+  it('muestra la pila de fotos con la fecha y los tipos de entrada como talones sin elegir', async () => {
     const { container } = renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    expect(container.querySelector('.ui-chip-fecha')).not.toBeNull()
-    expect(screen.getByRole('button', { name: /General/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /VIP/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(container.querySelector('.ui-pila')).not.toBeNull()
+    expect(container.querySelector('.ui-pila__fecha')).toHaveTextContent('5')
+    expect(container.querySelector('.ui-chip-fecha')).toBeNull()
+    expect(screen.getByRole('group', { name: 'General' })).not.toHaveAttribute('data-elegido')
+    expect(screen.getByRole('group', { name: 'VIP' })).not.toHaveAttribute('data-elegido')
   })
 
-  it('la cantidad se limita al mínimo 1 y no baja de ahí', async () => {
+  it('las cantidades suben y bajan por tipo y el talón queda elegido; el máximo es 10', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    expect(screen.getByRole('button', { name: /disminuir/i })).toBeDisabled()
-    await userEvent.click(screen.getByRole('button', { name: /aumentar/i }))
-    expect(screen.getByRole('button', { name: /disminuir/i })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
+    expect(screen.getByRole('group', { name: 'General' })).toHaveAttribute('data-elegido')
+    for (let i = 0; i < 9; i += 1) await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
+    expect(screen.getByRole('button', { name: 'Sumar una General' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar una General' }))
+    expect(screen.getByRole('button', { name: 'Sumar una General' })).toBeEnabled()
   })
 })
 
 describe('DetalleEvento: efecto del CTA', () => {
-  it('el CTA está dentro de un beam pulse-inner mono, activo cuando está habilitado', async () => {
+  it('el CTA está dentro de un beam pulse-inner mono, activo solo cuando está habilitado', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
     const haz = screen.getByTestId('haz-cta')
     expect(haz).toHaveAttribute('data-size', 'pulse-inner')
     expect(haz).toHaveAttribute('data-color', 'mono')
+    expect(haz).toHaveAttribute('data-active', 'false') // todavía sin entradas elegidas
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
     expect(haz).toHaveAttribute('data-active', 'true')
-    expect(haz).toContainElement(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    expect(haz).toContainElement(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
   })
 
-  it('sin entradas elegibles el CTA está deshabilitado y el beam inactivo', async () => {
+  it('sin entradas elegibles el CTA dice "Sin entradas", está deshabilitado y el beam inactivo', async () => {
     obtenerEvento.mockResolvedValue(evento({ cobraEntrada: true, tiposEntrada: [] }))
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    expect(screen.getByRole('button', { name: /Agregar al carrito/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Sin entradas' })).toBeDisabled()
     expect(screen.getByTestId('haz-cta')).toHaveAttribute('data-active', 'false')
   })
 
-  it('el clic dentro del beam sigue ejecutando la acción existente', async () => {
+  it('el clic dentro del beam ejecuta la acción de agregar', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'General', cantidad: 1 }])
+  })
+})
+
+describe('DetalleEvento: compartir', () => {
+  it('"Compartir" abre la hoja con el evento y el lugar, y se cierra desde la hoja', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Compartir' }))
+    expect(screen.getByRole('dialog', { name: 'Compartir este evento' })).toBeInTheDocument()
+    expect(screen.getByText('hoja:abc:Club Uno')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar hoja' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(showModal).not.toHaveBeenCalled()
+  })
+
+  it('anónimo también puede abrir la hoja (para copiar el enlace)', async () => {
+    autenticado = false
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    await userEvent.click(screen.getByRole('button', { name: 'Compartir' }))
+    expect(screen.getByRole('dialog', { name: 'Compartir este evento' })).toBeInTheDocument()
   })
 })
 

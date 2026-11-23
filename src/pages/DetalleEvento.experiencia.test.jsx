@@ -16,6 +16,7 @@ vi.mock('../services/asistenciaService', () => ({
   },
 }))
 vi.mock('border-beam', () => ({ BorderBeam: ({ children }) => <div>{children}</div> }))
+vi.mock('../components/evento/HojaCompartir', () => ({ default: () => <div role="dialog" aria-label="Compartir este evento" /> }))
 
 let autenticado = true
 vi.mock('../context/AuthContext', () => ({
@@ -80,17 +81,22 @@ beforeEach(() => {
 afterEach(() => fijarAncho(anchoOriginal))
 
 describe('DetalleEvento: arquitectura de información', () => {
-  it('portada con chips de vidrio (fecha, tipo de lugar y edad), me gusta y compartir', async () => {
+  it('hero: pila de fotos, chips de tipo, género y edad, y me gusta y compartir fuera de la pila', async () => {
     const { container } = montar()
     await screen.findByRole('heading', { level: 1, name: 'Techno Underground' })
-    const portada = container.querySelector('.ui-evento-portada')
-    expect(within(portada).getByText('Boliches')).toBeInTheDocument()
-    expect(within(portada).getByText('+18')).toBeInTheDocument()
-    expect(portada.querySelector('.ui-chip-fecha')).not.toBeNull()
-    expect(within(portada).getByRole('button', { name: /Me gusta/ })).toBeInTheDocument()
-    expect(within(portada).getByRole('button', { name: 'Compartir' })).toBeInTheDocument()
-    // el resplandor es decorativo
-    expect(portada.querySelector('.ui-evento-portada__resplandor')).toHaveAttribute('aria-hidden', 'true')
+    const pila = container.querySelector('.ui-pila')
+    expect(pila).not.toBeNull()
+    const chips = container.querySelector('.ui-evento-hero__chips')
+    expect(within(chips).getByText('Boliches')).toBeInTheDocument()
+    expect(within(chips).getByText('Techno')).toBeInTheDocument()
+    expect(within(chips).getByText('+18')).toBeInTheDocument()
+    expect(container.querySelector('.ui-chip-fecha')).toBeNull()
+    const par = container.querySelector('.ui-acciones-par')
+    expect(within(par).getByRole('button', { name: /Me gusta/ })).toBeInTheDocument()
+    expect(within(par).getByRole('button', { name: 'Compartir' })).toBeInTheDocument()
+    // ningún control encima de las fotos
+    expect(pila.contains(par)).toBe(false)
+    expect(container.querySelector('.ui-evento-portada')).toBeNull()
   })
 
   it('lugar con enlace y tick de verificado solo si el lugar es verificado', async () => {
@@ -198,14 +204,15 @@ describe('DetalleEvento: más en el lugar y parecidos', () => {
 })
 
 describe('DetalleEvento: escritorio (>= 1024 px)', () => {
-  it('tarjeta lateral con entradas y CTA, sin barra fija ni sección de entradas repetida', async () => {
+  it('tarjeta lateral con talones y CTA talón, sin barra fija ni sección de entradas repetida', async () => {
     const { container } = montar()
     await screen.findByRole('heading', { level: 1 })
     const lateral = screen.getByRole('complementary', { name: 'Comprar entradas' })
-    expect(within(lateral).getByRole('button', { name: /VIP/ })).toBeInTheDocument()
-    expect(within(lateral).getByRole('button', { name: 'Agregar al carrito' })).toBeInTheDocument()
+    expect(within(lateral).getByRole('group', { name: 'VIP' })).toBeInTheDocument()
+    expect(within(lateral).getByRole('button', { name: 'Elegí tus entradas' })).toBeDisabled()
+    expect(within(lateral).getByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Acciones del evento' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /VIP/ })).toHaveLength(1)
+    expect(screen.getAllByRole('group', { name: 'VIP' })).toHaveLength(1)
     expect(container.querySelectorAll('.ui-entradas')).toHaveLength(1)
   })
 })
@@ -213,32 +220,35 @@ describe('DetalleEvento: escritorio (>= 1024 px)', () => {
 describe('DetalleEvento: celular (< 1024 px)', () => {
   beforeEach(() => fijarAncho(390))
 
-  it('barra de acción con Asistiré y "Agregar · $total" y la sección de entradas sin botón propio', async () => {
+  it('barra de acción con Asistiré y el CTA talón, y la sección de talones sin botón propio', async () => {
     montar()
     await screen.findByRole('heading', { level: 1 })
     const barra = screen.getByRole('region', { name: 'Acciones del evento' })
     expect(within(barra).getByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
-    expect(within(barra).getByText('Agregar · $6.000')).toBeInTheDocument()
+    expect(within(barra).getByRole('button', { name: 'Elegí tus entradas' })).toBeDisabled()
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-    const entradas = screen.getByRole('region', { name: 'Seleccioná tus entradas' })
+    const entradas = screen.getByRole('region', { name: 'Elegí tus entradas' })
+    expect(within(entradas).getByRole('group', { name: 'VIP' })).toBeInTheDocument()
     expect(within(entradas).queryByRole('button', { name: /Agregar/ })).toBeNull()
   })
 
   it('el total sigue la selección: VIP x 2 = $18.000 y agrega al carrito local', async () => {
     montar()
     await screen.findByRole('heading', { level: 1 })
-    await userEvent.click(screen.getByRole('button', { name: /VIP/ }))
-    await userEvent.click(screen.getByRole('button', { name: /aumentar/i }))
-    expect(screen.getByText('Agregar · $18.000')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una VIP' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una VIP' }))
+    const cta = screen.getByRole('button', { name: 'Agregar 2 entradas al carrito por $18.000' })
+    expect(within(cta).getByText('2 entradas')).toBeInTheDocument()
+    await userEvent.click(cta)
     expect(leer()).toEqual([{ publicacionId: 'abc', tipoEntrada: 'VIP', cantidad: 2 }])
   })
 
-  it('evento gratis: "Agregar · Gratis"', async () => {
+  it('evento gratis: el CTA muestra "Gratis" al elegir', async () => {
     obtenerEvento.mockResolvedValue(evento({ cobraEntrada: false, tiposEntrada: [] }))
     montar()
     await screen.findByRole('heading', { level: 1 })
-    expect(screen.getByText('Agregar · Gratis')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
+    expect(screen.getByRole('button', { name: 'Agregar 1 entrada al carrito, gratis' })).toBeEnabled()
   })
 
   it('evento pago sin tipos: botón "Sin entradas" deshabilitado', async () => {
@@ -248,12 +258,20 @@ describe('DetalleEvento: celular (< 1024 px)', () => {
     expect(screen.getByRole('button', { name: 'Sin entradas' })).toBeDisabled()
   })
 
-  it('anónimo: el botón de la barra lleva a /login?redirect=/evento/abc', async () => {
+  it('anónimo: el CTA de la barra lleva a /login?redirect=/evento/abc', async () => {
     autenticado = false
     montar()
     await screen.findByRole('heading', { level: 1 })
-    await userEvent.click(screen.getByRole('button', { name: /Agregar al carrito/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Sumar una General' }))
+    await userEvent.click(screen.getByRole('button', { name: /Agregar 1 entrada/ }))
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/login?redirect=/evento/abc')
     expect(leer()).toEqual([])
+  })
+
+  it('el hero está centrado: el contenedor es la misma estructura que en escritorio (la alineación es CSS)', async () => {
+    const { container } = montar()
+    await screen.findByRole('heading', { level: 1 })
+    expect(container.querySelector('.ui-evento-hero')).not.toBeNull()
+    expect(container.querySelector('.ui-evento-hero__info h1')).not.toBeNull()
   })
 })

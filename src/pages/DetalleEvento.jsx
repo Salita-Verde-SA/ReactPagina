@@ -1,6 +1,5 @@
-import { useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ModalContext } from '../context/ModalContext'
 import { useAuth } from '../context/AuthContext'
 import { buscarEventos, obtenerEvento } from '../services/eventosService'
 import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
@@ -13,23 +12,25 @@ import AmigosVan from '../components/social/AmigosVan'
 import BotonMeGusta from '../components/social/BotonMeGusta'
 import BarraAccionEvento from '../components/evento/BarraAccionEvento'
 import DatosClave from '../components/evento/DatosClave'
+import HojaCompartir from '../components/evento/HojaCompartir'
+import PilaFotos from '../components/evento/PilaFotos'
 import SelectorEntradas from '../components/evento/SelectorEntradas'
 import TarjetaCompra from '../components/evento/TarjetaCompra'
 import TextoExpandible from '../components/evento/TextoExpandible'
 import Boton from '../components/ui/Boton'
-import BotonCircular from '../components/ui/BotonCircular'
 import Carrusel from '../components/ui/Carrusel'
-import ChipFecha from '../components/ui/ChipFecha'
 import Icono from '../components/ui/Icono'
 import TickVerificado from '../components/ui/TickVerificado'
-import { lugaresData } from '../utils/catalogos'
-import { formatearPrecio, opcionesDeEntrada, precioDesde, totalEntradas } from '../utils/entradas'
-import { formatearFechaEvento, urlPortada } from '../utils/imagenes'
+import { generosData, lugaresData } from '../utils/catalogos'
+import { cantidadSeleccion, estadoCta, formatearPrecio, itemsSeleccion, opcionesDeEntrada, precioDesde, totalSeleccion } from '../utils/entradas'
+import { fechaDatoClave } from '../utils/fechasUi'
 
 import '../css/ui/pagina.css'
 import '../css/paginas/evento.css'
 
 const RELACIONADOS = 8
+/** Cuánto dura el estado "recién agregado" del CTA. */
+const DURACION_AGREGADO_MS = 3000
 
 /** Enlace del mapa: `linkUbicacion`, o las coordenadas del lugar; `null` si no hay ninguno. */
 function urlMapa(evento, lugar) {
@@ -93,7 +94,6 @@ function EventosRelacionados({ evento, nombreLugar }) {
 
 function DetalleEvento() {
   const { id } = useParams()
-  const { showModal } = useContext(ModalContext)
   const { autenticado } = useAuth()
   const navigate = useNavigate()
   const tema = useTemaActual()
@@ -102,8 +102,12 @@ function DetalleEvento() {
   const [estado, setEstado] = useState({ evento: null, cargando: true, error: null, noEncontrado: false })
   const [lugar, setLugar] = useState(null)
   const [intento, setIntento] = useState(0)
-  const [tipoElegido, setTipoElegido] = useState(null)
-  const [quantity, setQuantity] = useState(1)
+  const [cantidades, setCantidades] = useState({})
+  const [agregado, setAgregado] = useState(null)
+  const [compartirAbierto, setCompartirAbierto] = useState(false)
+  const temporizadorAgregado = useRef(null)
+
+  useEffect(() => () => clearTimeout(temporizadorAgregado.current), [])
 
   useEffect(() => {
     const controlador = new AbortController()
@@ -113,8 +117,8 @@ function DetalleEvento() {
       .then((evento) => {
         if (controlador.signal.aborted) return
         setEstado({ evento, cargando: false, error: null, noEncontrado: false })
-        setTipoElegido(opcionesDeEntrada(evento)[0]?.nombre ?? null)
-        setQuantity(1)
+        setCantidades({})
+        setAgregado(null)
         if (evento.lugarId) {
           obtenerLugar(evento.lugarId, { signal: controlador.signal })
             .then((datos) => !controlador.signal.aborted && setLugar(datos))
@@ -158,41 +162,44 @@ function DetalleEvento() {
   }
 
   const opciones = opcionesDeEntrada(evento)
-  const seleccionada = opciones.find((o) => o.nombre === tipoElegido)
   const gratis = !evento.cobraEntrada
   const sinEntradas = !gratis && opciones.length === 0
-  const total = totalEntradas(opciones, tipoElegido, quantity)
-  const totalTexto = gratis ? 'Gratis' : formatearPrecio(total)
+  const cantidad = cantidadSeleccion(opciones, cantidades)
+  const cta = estadoCta({ cantidad, total: totalSeleccion(opciones, cantidades), gratis, sinEntradas, agregado })
   const mapa = urlMapa(evento, lugar)
   const nombreLugar = lugar?.nombre || evento.lugarNombre
   const tipoLugar = lugaresData.find((l) => l.tipoLugar === evento.tipoLugar)
   const conEdad = evento.verificacionEdad && evento.edadMinima > 0
   const desde = precioDesde(evento)
 
-  const handleShare = () => {
-    navigator.clipboard
-      .writeText(window.location.href)
-      .then(() => showModal('Enlace Copiado', '¡El enlace del evento ha sido copiado al portapapeles!', 'info'))
-      .catch(() => showModal('Error al Copiar', 'No se pudo copiar el enlace automáticamente.', 'error'))
+  const cambiarCantidad = (nombre, nueva) => {
+    clearTimeout(temporizadorAgregado.current)
+    setAgregado(null)
+    setCantidades((actuales) => ({ ...actuales, [nombre]: nueva }))
   }
 
-  const handleAddToCart = () => {
+  const alPulsarCta = () => {
+    if (agregado) {
+      navigate('/carrito')
+      return
+    }
     if (!autenticado) {
       navigate(`/login?redirect=/evento/${evento.id}`)
       return
     }
-    if (!seleccionada) return
-    agregar({ publicacionId: evento.id, tipoEntrada: seleccionada.nombre, cantidad: quantity })
-    showModal(
-      '¡Agregado al Carrito!',
-      `${quantity} x ${seleccionada.nombre} para ${evento.titulo} añadido correctamente.`,
-      'success'
-    )
-    setQuantity(1)
+    const items = itemsSeleccion(evento.id, opciones, cantidades)
+    if (items.length === 0) return
+    items.forEach(agregar)
+    setCantidades({})
+    setAgregado(items.length === 1 ? `${items[0].cantidad} × ${items[0].tipoEntrada}` : `${cantidad} entradas`)
+    clearTimeout(temporizadorAgregado.current)
+    temporizadorAgregado.current = setTimeout(() => setAgregado(null), DURACION_AGREGADO_MS)
   }
+  const ctaConAccion = { ...cta, onClick: alPulsarCta }
+  const generoChip = evento.genero ? generosData.find((g) => g.id === evento.genero)?.label ?? evento.genero : null
 
   const celdas = [
-    { etiqueta: 'Cuándo', valor: formatearFechaEvento(evento.fechaEvento), detalle: evento.horaEvento ? `${evento.horaEvento} h` : null },
+    { etiqueta: 'Cuándo', valor: fechaDatoClave(evento.fechaEvento), detalle: evento.horaEvento ? `${evento.horaEvento} h` : null },
     { etiqueta: 'Entrada', valor: desde === null ? null : desde === 0 ? 'Gratis' : `desde ${formatearPrecio(desde)}` },
     { etiqueta: 'Edad', valor: conEdad ? `+${evento.edadMinima}` : 'Todo público' },
   ]
@@ -201,39 +208,42 @@ function DetalleEvento() {
     <div className={`ui-pagina ui-evento-detalle${esEscritorio ? '' : ` ui-evento-detalle--con-barra${autenticado ? '' : ' ui-evento-detalle--abajo'}`}`}>
       <div className="ui-evento-detalle__layout">
         <div className="ui-evento-detalle__principal">
-          <div className="ui-evento-portada">
-            <img className="ui-evento-portada__resplandor" src={urlPortada(evento)} alt="" aria-hidden="true" />
-            <div className="ui-evento-portada__foto">
-              <img src={urlPortada(evento)} alt={evento.titulo} />
-              <div className="ui-evento-portada__acciones">
-                <BotonMeGusta evento={evento} />
-                <BotonCircular etiqueta="Compartir" icono="compartir" tamanio="sm" onClick={handleShare} />
-              </div>
-              <div className="ui-evento-portada__chips">
-                <ChipFecha fecha={evento.fechaEvento} />
+          <div className="ui-evento-hero">
+            <PilaFotos evento={evento} />
+            <div className="ui-evento-hero__info">
+              <div className="ui-chips ui-evento-hero__chips">
                 {tipoLugar && (
-                  <span className="ui-chip-vidrio">
+                  <span className="ui-chip-dato">
                     <Icono nombre={tipoLugar.tipoLugar} tamanio={14} />
                     {tipoLugar.label}
                   </span>
                 )}
-                {conEdad && <span className="ui-chip-vidrio">{`+${evento.edadMinima}`}</span>}
+                {generoChip && <span className="ui-chip-dato">{generoChip}</span>}
+                {conEdad && <span className="ui-chip-dato">{`+${evento.edadMinima}`}</span>}
               </div>
+
+              <h1>{evento.titulo}</h1>
+              {nombreLugar && (
+                <p className="ui-evento-detalle__lugar">
+                  <Icono nombre="pin" />
+                  {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
+                  {lugar?.verificado && <TickVerificado tamanio="sm" />}
+                </p>
+              )}
+
+              <DatosClave celdas={celdas} />
+
+              <div className="ui-acciones-par">
+                <BotonMeGusta evento={evento} ancho />
+                <Boton variante="secundario" onClick={() => setCompartirAbierto(true)}>
+                  <Icono nombre="compartir" />
+                  Compartir
+                </Boton>
+              </div>
+
+              {autenticado && <AmigosVan eventoId={evento.id} />}
             </div>
           </div>
-
-          <h1>{evento.titulo}</h1>
-          {nombreLugar && (
-            <p className="ui-evento-detalle__lugar">
-              <Icono nombre="pin" />
-              {evento.lugarId ? <Link to={`/lugar/${evento.lugarId}`}>{nombreLugar}</Link> : nombreLugar}
-              {lugar?.verificado && <TickVerificado tamanio="sm" />}
-            </p>
-          )}
-
-          <DatosClave celdas={celdas} />
-
-          {autenticado && <AmigosVan eventoId={evento.id} />}
 
           {evento.contenido && (
             <section className="ui-evento-detalle__descripcion" aria-labelledby="titulo-descripcion">
@@ -244,15 +254,8 @@ function DetalleEvento() {
 
           {!esEscritorio && (
             <section className="ui-entradas" aria-labelledby="titulo-entradas">
-              <h2 id="titulo-entradas">Seleccioná tus entradas</h2>
-              <SelectorEntradas
-                opciones={opciones}
-                gratis={gratis}
-                elegida={tipoElegido}
-                onElegir={setTipoElegido}
-                cantidad={quantity}
-                onCantidad={setQuantity}
-              />
+              <h2 id="titulo-entradas">Elegí tus entradas</h2>
+              <SelectorEntradas opciones={opciones} gratis={gratis} cantidades={cantidades} onCambiar={cambiarCantidad} />
             </section>
           )}
 
@@ -279,13 +282,9 @@ function DetalleEvento() {
               evento={evento}
               opciones={opciones}
               gratis={gratis}
-              elegida={tipoElegido}
-              onElegir={setTipoElegido}
-              cantidad={quantity}
-              onCantidad={setQuantity}
-              totalTexto={totalTexto}
-              sinEntradas={sinEntradas}
-              onAgregar={handleAddToCart}
+              cantidades={cantidades}
+              onCambiar={cambiarCantidad}
+              cta={ctaConAccion}
               tema={tema}
             />
           </aside>
@@ -293,8 +292,10 @@ function DetalleEvento() {
       </div>
 
       {!esEscritorio && (
-        <BarraAccionEvento evento={evento} totalTexto={totalTexto} sinEntradas={sinEntradas} onAgregar={handleAddToCart} tema={tema} sinBarraInferior={!autenticado} />
+        <BarraAccionEvento evento={evento} cta={ctaConAccion} tema={tema} sinBarraInferior={!autenticado} />
       )}
+
+      {compartirAbierto && <HojaCompartir evento={evento} lugarNombre={nombreLugar} onCerrar={() => setCompartirAbierto(false)} />}
     </div>
   )
 }

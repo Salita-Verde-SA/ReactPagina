@@ -1,77 +1,62 @@
-/* /evento/:id: portada con resplandor, datos clave, entradas, barra de acción (< 1024) y tarjeta lateral (>= 1024). */
+/* /evento/:id: hero con pila de fotos, datos clave, talones de entradas, barra de acción (< 1024) y tarjeta lateral (>= 1024). */
 .ui-evento-detalle__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.ui-evento-detalle__principal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; min-width: 0; }
-.ui-evento-detalle h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; line-height: 30px; letter-spacing: var(--tracking-titulo); }
+.ui-evento-detalle__principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+  /* El hero se acomoda al ancho de SU columna (no al de la ventana): con el carril "Tus planes" y la tarjeta lateral
+     a 1280 px la columna es angosta y la pila y los datos no entrarían lado a lado */
+  container: evento / inline-size;
+}
+.ui-evento-detalle h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; line-height: 1.12; letter-spacing: var(--tracking-titulo); text-wrap: balance; }
 .ui-evento-detalle h2 { margin: 0; }
 
-/* Portada: foto con resplandor ambiental detrás (la misma imagen difuminada) y vidrio encima */
-.ui-evento-portada { position: relative; isolation: isolate; }
-.ui-evento-portada__resplandor {
-  position: absolute;
-  inset: -20px -12px auto;
-  width: calc(100% + 24px);
-  height: 85%;
-  object-fit: cover;
-  filter: blur(48px) saturate(1.2);
-  opacity: var(--resplandor-opacidad);
-  z-index: -1;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, var(--tinta) 45%, transparent);
-  mask-image: linear-gradient(to bottom, var(--tinta) 45%, transparent);
-}
-.ui-evento-portada__foto {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radio-panel);
-  overflow: hidden;
-  background: var(--elevado);
-}
-/* La foto va posicionada: si fluyera, el mínimo automático de la caja con aspect-ratio convertiría su alto natural
-   en un ancho mínimo (una portada de 700 px de alto exigía 1256 px de ancho y desbordaba la página) */
-.ui-evento-portada__foto > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.ui-evento-portada__acciones { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 8px; }
-.ui-evento-portada__acciones .ui-me-gusta,
-.ui-evento-portada__acciones .ui-circular {
-  background: var(--vidrio-foto);
-  -webkit-backdrop-filter: var(--blur-vidrio);
-  backdrop-filter: var(--blur-vidrio);
-  border: 1px solid var(--borde-vidrio-foto);
-  color: var(--tinta-sobre-foto);
-  box-shadow: none;
-}
-.ui-evento-portada__acciones .ui-me-gusta--activo { color: var(--tinta-sobre-foto); }
-.ui-evento-portada__chips { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-.ui-evento-portada__chips .ui-chip-fecha { position: static; }
-.ui-chip-vidrio {
+/* ---------- Hero: pila y datos, simétrico y centrado en celular ---------- */
+.ui-evento-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: center; text-align: center; min-width: 0; }
+.ui-evento-hero__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: center; width: 100%; min-width: 0; }
+.ui-evento-hero__chips { justify-content: center; }
+.ui-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-chip-dato {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 4px 10px;
+  border: 1px solid var(--separador);
   border-radius: var(--radio-pildora);
-  background: var(--vidrio-foto);
-  -webkit-backdrop-filter: var(--blur-vidrio);
-  backdrop-filter: var(--blur-vidrio);
-  border: 1px solid var(--borde-vidrio-foto);
-  color: var(--tinta-sobre-foto);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.3;
+  background: var(--elevado);
+  color: var(--tinta);
+  font: 700 12px/1.3 var(--fuente-texto);
 }
-/* Sin backdrop-filter el vidrio pasa a sólido; con movimiento reducido no hay resplandor */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-chip-vidrio,
-  .ui-evento-portada__acciones .ui-me-gusta,
-  .ui-evento-portada__acciones .ui-circular { background: var(--vidrio-foto-solido); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ui-evento-portada__resplandor { display: none; }
-}
+.ui-evento-detalle__lugar { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--tinta-suave); }
+.ui-evento-detalle__lugar a { display: inline-flex; align-items: center; min-height: 32px; color: var(--tinta); font-weight: 700; text-decoration: none; }
+.ui-evento-detalle__lugar a:hover { text-decoration: underline; }
 
-.ui-evento-detalle__lugar { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--tinta-suave); }
-.ui-evento-detalle__lugar a { display: inline-flex; align-items: center; min-height: 32px; color: var(--tinta); font-weight: 700; }
+/* En celular las acciones van antes de los datos clave (como en las maquetas); en escritorio, después */
+.ui-evento-hero__info > .ui-acciones-par { order: 4; }
+.ui-evento-hero__info > .ui-datos-clave { order: 5; }
+.ui-evento-hero__info > :not(.ui-acciones-par):not(.ui-datos-clave):not(.ui-evento-hero__chips):not(h1):not(.ui-evento-detalle__lugar) { order: 6; }
+
+/* Me gusta y Compartir: misma columna, mismo ancho, fuera de la pila */
+.ui-acciones-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.ui-acciones-par > * { min-width: 0; }
+.ui-acciones-par .ui-me-gusta,
+.ui-acciones-par .ui-boton {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-control);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ui-acciones-par .ui-me-gusta { padding: 0 12px; }
+.ui-me-gusta__conteo { color: var(--tinta-suave); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ui-me-gusta--activo .ui-me-gusta__conteo { color: var(--verde-texto); }
 
 /* Datos clave: fila de celdas en --elevado con separadores */
-.ui-datos-clave { display: grid; grid-template-columns: repeat(var(--celdas, 3), minmax(0, 1fr)); margin: 0; border-radius: var(--radio-control); background: var(--elevado); }
+.ui-datos-clave { display: grid; grid-template-columns: repeat(var(--celdas, 3), minmax(0, 1fr)); width: 100%; margin: 0; border-radius: var(--radio-control); background: var(--elevado); text-align: left; }
 .ui-datos-clave__celda { display: grid; gap: 2px; align-content: start; padding: 12px; min-width: 0; }
 .ui-datos-clave__celda + .ui-datos-clave__celda { border-left: 1px solid var(--separador); }
 .ui-datos-clave dt { color: var(--tinta-suave); font-size: 12px; font-weight: 600; }
@@ -86,38 +71,9 @@
 .ui-texto-expandible__texto--recortado { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
 .ui-texto-expandible__boton { min-height: 44px; padding: 0; border: 0; background: none; color: var(--verde-texto); font: inherit; font-weight: 700; cursor: pointer; }
 
-/* Entradas */
-.ui-entradas { display: grid; gap: 14px; }
-.ui-entradas__tipos { display: grid; gap: 8px; }
-.ui-entrada {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--borde-control);
-  border-radius: var(--radio-control);
-  background: var(--elevado-hover);
-  box-shadow: var(--relieve-sm);
-  color: var(--tinta);
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-.ui-entrada[aria-pressed="true"] {
-  border-color: var(--verde-texto);
-  background: var(--panel);
-  box-shadow: var(--hundido);
-  color: var(--verde-texto);
-}
-.ui-entrada__precio { font-weight: 600; color: var(--tinta-suave); }
-.ui-entrada[aria-pressed="true"] .ui-entrada__precio { color: var(--verde-texto); }
-.ui-entradas__cantidad { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+/* Entradas: los talones viven en css/ui/talon.css */
+.ui-entradas { display: grid; gap: 12px; }
 .ui-entradas__pie { display: grid; gap: 12px; }
-.ui-entradas__total { display: flex; align-items: baseline; justify-content: space-between; margin: 0; }
-.ui-entradas__total strong { font: var(--peso-titulo) 24px/1 var(--fuente-texto); letter-spacing: var(--tracking-titulo); }
-.ui-entradas__cta { width: 100%; }
 
 /* Ubicación */
 .ui-evento-detalle__ubicacion { display: grid; gap: 8px; }
@@ -132,37 +88,43 @@
   bottom: calc(var(--barra-inferior, 52px) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-barra);
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 8px;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
-  height: 64px;
-  padding: 8px 16px;
+  padding: 9px 16px;
   background: var(--vidrio-barra);
   -webkit-backdrop-filter: var(--blur-vidrio);
   backdrop-filter: var(--blur-vidrio);
   border-top: 1px solid var(--borde-vidrio);
 }
-.ui-barra-evento > .ui-boton,
+.ui-barra-evento > .ui-asistencia { display: block; min-width: 0; }
+.ui-barra-evento .ui-asistencia > .ui-boton {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 8px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-control);
+}
 .ui-barra-evento .ui-haz { min-width: 0; }
-.ui-barra-evento .ui-boton { width: 100%; white-space: nowrap; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ui-barra-evento { background: var(--vidrio-solido); }
 }
-/* Espacio para que la barra fija (y la inferior) no tapen el final de la página */
-.ui-evento-detalle--con-barra { padding-bottom: calc(64px + var(--barra-inferior, 52px) + 24px); }
+/* Espacio para que la barra fija (76 px) y la inferior no tapen el final de la página */
+.ui-evento-detalle--con-barra { padding-bottom: calc(76px + var(--barra-inferior, 52px) + 24px); }
 /* Sin sesión no hay barra inferior del shell: la barra de acción va pegada abajo */
 .ui-barra-evento--abajo { bottom: env(safe-area-inset-bottom, 0px); }
-.ui-evento-detalle--abajo { padding-bottom: calc(64px + 24px); }
+.ui-evento-detalle--abajo { padding-bottom: calc(76px + 24px); }
 @media (min-width: 768px) {
   .ui-barra-evento { bottom: 0; }
-  .ui-evento-detalle--con-barra { padding-bottom: 88px; }
-  .ui-evento-portada__foto { aspect-ratio: 16 / 10; }
+  .ui-evento-detalle--con-barra { padding-bottom: 100px; }
 }
 
 @media (min-width: 1024px) {
-  .ui-evento-detalle h1 { font-size: 34px; line-height: 38px; }
+  .ui-evento-detalle h1 { font-size: 34px; line-height: 1.1; }
   .ui-evento-detalle__layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
-  .ui-evento-portada__foto { aspect-ratio: 16 / 9; }
   .ui-evento-detalle__lateral { position: sticky; top: calc(var(--alto-header) + 16px); }
   .ui-tarjeta-compra { padding: 16px; border-radius: var(--radio-panel); background: var(--elevado); }
 }
@@ -170,14 +132,33 @@
   .ui-evento-detalle__layout { grid-template-columns: minmax(0, 1fr) 340px; }
 }
 
-/* Botones con la forma del perfil (rectángulo redondeado + borde de vidrio) y compra a todo el ancho */
+/* Hero de dos columnas cuando la columna del contenido es lo bastante ancha: pila a la izquierda y datos a la derecha,
+   alineados a la izquierda (datos clave antes que las acciones). Más angosta, queda apilado y centrado como en celular. */
+@container evento (min-width: 620px) {
+  .ui-evento-hero { grid-template-columns: 340px minmax(0, 1fr); gap: 24px; justify-items: stretch; align-items: center; text-align: left; }
+  .ui-evento-hero .ui-pila { --alto: 400px; --ancho-foto: 224px; grid-template-columns: 56px minmax(0, 1fr) 52px; }
+  .ui-evento-hero__info { justify-items: start; }
+  .ui-evento-hero__chips { justify-content: flex-start; }
+  .ui-evento-detalle__lugar { justify-content: flex-start; }
+  .ui-evento-hero__info > .ui-datos-clave { order: 4; }
+  .ui-evento-hero__info > .ui-acciones-par { order: 5; }
+}
+@container evento (min-width: 820px) {
+  .ui-evento-hero { grid-template-columns: 420px minmax(0, 1fr); gap: 28px; }
+  .ui-evento-hero .ui-pila { --alto: 440px; --ancho-foto: 262px; grid-template-columns: 72px minmax(0, 1fr) 56px; }
+  .ui-evento-hero__info > .ui-acciones-par { max-width: 380px; }
+}
+
+/* Dentro de la tarjeta lateral (--elevado) los talones se levantan con el cuerpo en --elevado-hover y el troquel hundido */
+.ui-tarjeta-compra .ui-talon--horizontal { background: linear-gradient(90deg, var(--elevado-hover) 0 calc(100% - var(--troquel)), var(--talon-troquel) 0); }
+.ui-tarjeta-compra .ui-talon--horizontal[data-elegido] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--elevado-hover) 85%, var(--tinta)) 0 calc(100% - var(--troquel)), var(--talon-troquel) 0);
+}
+
+/* Botones con la forma del perfil (rectángulo redondeado + borde de vidrio) y "Asistiré" a todo el ancho de la tarjeta */
 .ui-evento-detalle__ubicacion-fila .ui-boton,
-.ui-tarjeta-compra .ui-boton,
-.ui-tarjeta-compra .ui-circular,
-.ui-evento-portada__acciones .ui-circular { border-radius: var(--radio-control); border: 1px solid var(--borde-vidrio); }
-.ui-tarjeta-compra .ui-haz,
+.ui-tarjeta-compra .ui-boton { border-radius: var(--radio-control); border: 1px solid var(--borde-vidrio); }
 .ui-tarjeta-compra .ui-asistencia { display: flex; width: 100%; }
-.ui-tarjeta-compra .ui-haz .ui-boton,
 .ui-tarjeta-compra .ui-asistencia > .ui-boton { flex: 1; width: 100%; justify-content: center; }
 
 /* Los carruseles dentro de la columna del detalle ya heredan el margen de la página: sin relleno propio (no se recortan) */
