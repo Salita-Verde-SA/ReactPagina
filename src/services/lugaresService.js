@@ -62,4 +62,23 @@ export function amigosEnLugar(id, opciones) {
   return api.get(`/lugares/${encodeURIComponent(id)}/amigos`, opciones)
 }
 
+/** `{ siguiendo, seguidores }` propio de un lugar (requiere sesión; el conteo también es público en el lugar). */
+export function relacionLugar(id, opciones) {
+  return api.get(`/lugares/${encodeURIComponent(id)}/relacion`, opciones)
+}
+
+/** Seguir un lugar (directo, idempotente). */
+export function seguirLugar(id) {
+  return api.post(`/lugares/${encodeURIComponent(id)}/seguimiento`)
+}
+
+export function dejarDeSeguirLugar(id) {
+  return api.delete(`/lugares/${encodeURIComponent(id)}/seguimiento`)
+}
+
+/** Lugares que sigue la persona autenticada (página). */
+export function lugaresSeguidosPropios(params = {}, opciones) {
+  return api.get(`/usuarios/me/lugares-seguidos${armarQuery(params)}`, opciones)
+}
+
 export { urlVideoLugar } from '../utils/video'

@@ -61,6 +61,54 @@ export const TEXTOS = {
   eventoGuardado: 'Evento guardado.',
 }
 
+/** Secciones del perfil (copy simple, accionable, sin humor). Aparte de `TEXTOS` porque no son estados `texto`/`accion`. */
+export const perfilSecciones = {
+  vacio: {
+    PROXIMAS: { texto: 'Cuando marques que vas a un evento, aparece acá.' },
+    FUI: { texto: 'Los eventos a los que vayas quedan registrados acá.' },
+    LUGARES_SEGUIDOS: {
+      texto: 'Todavía no seguís ningún lugar. Buscá uno que te guste y tocá "Seguir".',
+      accion: 'Buscar lugares',
+      to: '/buscar?tipo=lugares',
+    },
+    LUGARES_FRECUENTES: { texto: 'Los lugares a los que más vayas aparecen acá.' },
+    SALIDAS_ME_GUSTAN: { texto: 'Tocá el corazón de un evento para guardarlo acá.' },
+    MIS_GENEROS: { texto: 'Todavía no elegiste tus géneros.', accion: 'Elegir mis géneros', to: '/gustos' },
+  },
+  sinActividad: (nombre) => `${nombre} no comparte su actividad.`,
+  errorCarga: 'No pudimos cargar el perfil.',
+  verMas: 'Ver más',
+  cargandoMas: 'Cargando…',
+  candado: 'Oculta para los demás',
+  veces: (n) => (n === 1 ? '1 vez' : `${n} veces`),
+  organizar: {
+    boton: 'Organizar perfil',
+    titulo: 'Organizar perfil',
+    ayuda: 'Elegí qué secciones se ven en tu perfil y en qué orden.',
+    mostrar: 'Mostrar',
+    subir: (seccion) => `Subir ${seccion}`,
+    bajar: (seccion) => `Bajar ${seccion}`,
+    posicion: (seccion, n, total) => `${seccion}, posición ${n} de ${total}`,
+    restablecer: 'Restablecer',
+    guardar: 'Guardar',
+    guardando: 'Guardando…',
+    guardado: 'Listo, tu perfil quedó ordenado.',
+    errorGuardar: 'No pudimos guardar el orden. Probá de nuevo.',
+    errorCargar: 'No pudimos cargar tu configuración. Probá de nuevo.',
+    notaAudiencia: 'Ocultar una sección no cambia quién puede ver tu actividad: eso se elige en Privacidad.',
+    enlaceAudiencia: 'Ir a Privacidad',
+  },
+}
+
+/** Seguir un lugar como un perfil (copy simple). */
+export const seguirLugarTextos = {
+  seguir: 'Seguir',
+  siguiendo: 'Siguiendo',
+  seguidores: (n) => (n === 1 ? '1 seguidor' : `${n.toLocaleString('es-AR')} seguidores`),
+  errorSeguir: 'No pudimos seguir el lugar. Probá de nuevo.',
+  errorDejar: 'No pudimos dejar de seguir el lugar. Probá de nuevo.',
+}
+
 /**
  * Chat: eliminar mensajes (copy simple, sin humor). `{nombre}` se reemplaza por el nombre del otro participante.
  * Va aparte de `TEXTOS` porque no son estados con `texto`/`accion`.
