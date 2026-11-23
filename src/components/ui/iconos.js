@@ -27,6 +27,11 @@ export const ICONOS = {
   'chevron-izq': [t('path', { d: 'm15 6-6 6 6 6' })],
   check: [t('path', { d: 'm5 12.5 4.5 4.5L19 7.5' })],
   mas: [t('path', { d: 'M12 5v14M5 12h14' })],
+  menos: [t('path', { d: 'M5 12h14' })],
+  arriba: [t('path', { d: 'm6 15 6-6 6 6' })],
+  abajo: [t('path', { d: 'm6 9 6 6 6-6' })],
+  enlace: [t('path', { d: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' })],
+  asistire: [t('rect', { x: 4, y: 5, width: 16, height: 15, rx: 2 }), t('path', { d: 'M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4' })],
   play: [t('path', { d: 'M8 5v14l11-7z', fill: 'currentColor' })],
   pausa: [t('path', { d: 'M8 5h3v14H8zM13 5h3v14h-3z', fill: 'currentColor' })],
   // Salir esta noche: persona caminando sobre la calle bajo una luna creciente.

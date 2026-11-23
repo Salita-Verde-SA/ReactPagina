@@ -1,0 +1,105 @@
+/*
+ * Pila vertical 3D de fotos del evento. Reglas que evitan los fallos ya vistos en las maquetas:
+ * - las imágenes van posicionadas en absoluto dentro de cajas con aspect-ratio (en flujo, el alto natural de la foto
+ *   se convertía en un ancho mínimo y desbordaba la página);
+ * - la sombra grande va solo en la foto activa y el atenuado de las vecinas es un velo ::after: un box-shadow o un
+ *   filter sobre elementos con rotateX dibujaban un rectángulo claro detrás de la pila en el tema claro.
+ */
+.ui-pila {
+  --alto: 316px;
+  --ancho-foto: 176px;
+  --paso: 0.8;
+  --giro: 58deg;
+  --hondo: 120px;
+  position: relative;
+  height: var(--alto);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+/* El foco del teclado se dibuja en la pila entera (ningún elemento con máscara lo recorta) */
+.ui-pila:focus-visible { outline: 2px solid var(--foco); outline-offset: 4px; border-radius: var(--radio-panel); }
+
+/* La escena recorta y desvanece arriba y abajo: las vecinas asoman como láminas inclinadas */
+.ui-pila__escena {
+  position: relative;
+  height: 100%;
+  perspective: 640px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--mascara) 7%, var(--mascara) 93%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--mascara) 7%, var(--mascara) 93%, transparent);
+}
+
+.ui-pila__fecha {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+  color: var(--tinta-suave);
+  font: 700 12px/1.2 var(--fuente-texto);
+}
+.ui-pila__fecha b { font: 800 34px/1 var(--fuente-marca); color: var(--tinta); letter-spacing: -0.03em; }
+.ui-pila__fecha span:first-child { color: var(--tinta); }
+
+.ui-pila__foto {
+  --d: 0;
+  --a: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ancho-foto);
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border-radius: var(--radio-panel);
+  overflow: hidden;
+  background: var(--elevado);
+  transform: translate(-50%, -50%) translateY(calc(var(--d) * var(--ancho-foto) * 1.25 * var(--paso)))
+    translateZ(calc(var(--a) * var(--hondo) * -1)) rotateX(calc(var(--d) * var(--giro)));
+  opacity: calc(1 - var(--a) * 0.28);
+  z-index: calc(10 - var(--a));
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.42s;
+}
+.ui-pila__foto > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.ui-pila__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pila-velo);
+  opacity: calc(var(--a) * (1 - var(--pila-atenuado)));
+  pointer-events: none;
+}
+.ui-pila__foto[data-d="0"] {
+  outline: 1px solid var(--borde-vidrio-foto);
+  outline-offset: -1px;
+  box-shadow: var(--sombra-pila);
+  /* El swipe vertical empieza solo sobre la activa: el resto de la pila deja pasar el scroll de la página */
+  touch-action: pan-x;
+}
+
+.ui-pila__lado { display: grid; justify-items: center; align-content: center; gap: 10px; }
+.ui-pila__cuenta { font: 700 13px/1 var(--fuente-texto); color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.ui-pila__cuenta b { color: var(--tinta); font-weight: 800; }
+.ui-pila__riel { display: grid; gap: 5px; max-height: 96px; overflow: hidden; }
+.ui-pila__riel i { width: 3px; height: 10px; border-radius: 2px; background: var(--separador); }
+.ui-pila__riel i.on { height: 22px; background: var(--tinta); }
+
+/* Movimiento reducido: sin giro ni profundidad, fundido de opacidad y vecinas como tiras planas */
+.ui-pila--reducido { --giro: 0deg; --hondo: 0px; --paso: 0.84; }
+.ui-pila--reducido .ui-pila__foto { transition: opacity 0.12s linear; }
+.ui-pila--reducido .ui-pila__foto:not([data-d="0"]) {
+  opacity: 0.35;
+  transform: translate(-50%, -50%) translateY(calc(var(--d) * 64%)) scale(0.86);
+}
+.ui-pila--reducido .ui-pila__foto::after { display: none; }
+@supports not (transform-style: preserve-3d) {
+  .ui-pila { --giro: 0deg; --hondo: 0px; --paso: 0.84; }
+}
+
+@media (min-width: 1024px) {
+  .ui-pila { --alto: 440px; --ancho-foto: 262px; }
+}
