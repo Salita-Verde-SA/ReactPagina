@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import Avatar from '../ui/Avatar'
 import NombreUsuario from '../ui/NombreUsuario'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
-import { fechaLista, textoContador, vistaPreviaLista } from '../../utils/chat'
+import { esEventoCompartido, fechaLista, textoContador, vistaPreviaLista } from '../../utils/chat'
+import Icono from '../ui/Icono'
 import '../../css/paginas/chat.css'
 
 /** Lista de conversaciones: tarjeta del otro (con presencia si el servidor la entrega), vista previa y no leídos. */
@@ -25,7 +26,10 @@ function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
                 <span className="chat-lista__nombre">
                   <NombreUsuario verificado={c.usuario.verificado === true}>{nombre}</NombreUsuario>
                 </span>
-                <span className="chat-lista__previa">{vistaPreviaLista(c.ultimoMensaje, usuarioId)}</span>
+                <span className="chat-lista__previa">
+                  {esEventoCompartido(c.ultimoMensaje) && <Icono nombre="asistire" tamanio={14} />}
+                  {vistaPreviaLista(c.ultimoMensaje, usuarioId)}
+                </span>
               </span>
               <span className="chat-lista__meta">
                 <span className="chat-lista__fecha">{fechaLista(c.ultimoMensaje?.creado)}</span>

@@ -15,6 +15,7 @@ import { useConfirmar } from '../feedback/Confirmar'
 import { useToast } from '../feedback/Toast'
 import Compositor from './Compositor'
 import MenuMensaje from './MenuMensaje'
+import TarjetaEventoChat from './TarjetaEventoChat'
 import '../../css/paginas/chat.css'
 
 /**
@@ -27,9 +28,11 @@ function Burbuja({ mensaje, propia, visto, usuarioId, ahoraServidor, onEliminar 
   const ancla = useRef(null)
   const pulsacion = usePulsacionLarga(() => setMenuAbierto(true))
   const lapida = mensaje.eliminado === true
+  const esEvento = !lapida && mensaje.tipo === 'EVENTO'
   const textos = chatBorrado
   const clases = ['chat-burbuja', propia ? 'chat-burbuja--mia' : 'chat-burbuja--ajena']
   if (lapida) clases.push('chat-burbuja--lapida')
+  if (esEvento) clases.push('chat-burbuja--evento')
   if (menuAbierto) clases.push('chat-burbuja--menu')
   return (
     <div ref={ancla} className={clases.join(' ')} {...pulsacion}>
@@ -38,6 +41,8 @@ function Burbuja({ mensaje, propia, visto, usuarioId, ahoraServidor, onEliminar 
           <Icono nombre="bloquear" />
           {propia ? textos.lapidaPropia : textos.lapidaOtro}
         </p>
+      ) : esEvento ? (
+        <TarjetaEventoChat evento={mensaje.evento ?? null} texto={mensaje.texto} propia={propia} />
       ) : (
         <p className="chat-burbuja__texto">{mensaje.texto}</p>
       )}

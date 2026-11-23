@@ -312,4 +312,55 @@ describe('HiloMensajes', () => {
       }
     })
   })
+
+  describe('mensajes de evento compartido', () => {
+    const evento = (extra = {}) => ({
+      id: 'e1', titulo: 'Neon Nights', fechaEvento: '2099-11-28T23:30:00', horaEvento: '23:30', lugarNombre: 'Club Vértigo', portada: '/img/p.jpg', ...extra,
+    })
+    const mensajeEvento = (id, autorId, extra = {}) => ({ ...msg(id, autorId, null), tipo: 'EVENTO', evento: evento(), ...extra })
+
+    it('un evento compartido se muestra como tarjeta enlazada y no como burbuja de texto', () => {
+      hook.mensajes = [mensajeEvento('1', 'u2', { texto: '¿Vamos?' })]
+      const { container } = renderHilo()
+      const tarjeta = screen.getByRole('link', { name: /Neon Nights/ })
+      expect(tarjeta).toHaveAttribute('href', '/evento/e1')
+      expect(screen.getByText('¿Vamos?')).toBeInTheDocument()
+      expect(container.querySelector('.chat-burbuja')).toHaveClass('chat-burbuja--evento', 'chat-burbuja--ajena')
+      expect(container.querySelector('.chat-burbuja__texto')).toBeNull()
+    })
+
+    it('mantiene la hora, "Visto" y el menú de acciones como cualquier burbuja', () => {
+      hook.mensajes = [mensajeEvento('1', 'yo')]
+      hook.vistoHastaId = '1'
+      const { container } = renderHilo()
+      const burbuja = container.querySelector('.chat-burbuja')
+      expect(burbuja).toHaveClass('chat-burbuja--mia', 'chat-burbuja--evento')
+      expect(within(burbuja).getByText('Visto')).toBeInTheDocument()
+      expect(within(burbuja).getByText('10:05')).toBeInTheDocument()
+      expect(within(burbuja).getByRole('button', { name: 'Más opciones' })).toBeInTheDocument()
+    })
+
+    it('con evento null muestra el reemplazo y no enlaza', () => {
+      hook.mensajes = [mensajeEvento('1', 'u2', { evento: null })]
+      renderHilo()
+      expect(screen.getByText('Este evento ya no está disponible.')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /Neon/ })).toBeNull()
+    })
+
+    it('una lápida de evento es una lápida normal, sin tarjeta', () => {
+      hook.mensajes = [{ ...msg('1', 'yo', null), tipo: 'EVENTO', evento: null, eliminado: true }, { ...msg('2', 'u2', null), tipo: 'EVENTO', evento: null, eliminado: true }]
+      const { container } = renderHilo()
+      expect(screen.getByText('Eliminaste este mensaje')).toBeInTheDocument()
+      expect(screen.getByText('Se eliminó este mensaje')).toBeInTheDocument()
+      expect(container.querySelector('.tarjeta-evento-chat')).toBeNull()
+      expect(container.querySelector('.chat-burbuja--evento')).toBeNull()
+    })
+
+    it('un mensaje sin tipo (anterior a los eventos) sigue siendo texto', () => {
+      hook.mensajes = [msg('1', 'u2', 'hola')]
+      const { container } = renderHilo()
+      expect(container.querySelector('.chat-burbuja')).not.toHaveClass('chat-burbuja--evento')
+      expect(screen.getByText('hola')).toBeInTheDocument()
+    })
+  })
 })

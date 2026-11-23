@@ -79,4 +79,25 @@ describe('ListaConversaciones', () => {
     expect(enlace).toHaveAttribute('href', '/mensajes/c1')
     expect(enlace.querySelector('.chat-lista__previa')).toHaveTextContent('')
   })
+
+  it('la vista previa de un evento compartido no muestra título ni texto y lleva ícono', () => {
+    const { container } = renderLista([
+      conv('c1', { ultimoMensaje: { autorId: 'u-c1', texto: null, tipo: 'EVENTO', creado: '2026-11-22T12:00:00Z' } }),
+      conv('c2', { ultimoMensaje: { autorId: 'yo', texto: null, tipo: 'EVENTO', creado: '2026-11-22T12:00:00Z' } }),
+    ])
+    expect(screen.getByText('Te compartió un evento')).toBeInTheDocument()
+    expect(screen.getByText('Vos: Compartiste un evento')).toBeInTheDocument()
+    expect(container.querySelectorAll('.chat-lista__previa .ui-icono')).toHaveLength(2)
+  })
+
+  it('una vista previa de texto no lleva ícono', () => {
+    const { container } = renderLista([conv('c1')])
+    expect(container.querySelector('.chat-lista__previa .ui-icono')).toBeNull()
+  })
+
+  it('un evento eliminado para todos muestra la lápida y no "compartió un evento"', () => {
+    renderLista([conv('c1', { ultimoMensaje: { autorId: 'u-c1', texto: null, tipo: 'EVENTO', eliminado: true, creado: '2026-11-22T12:00:00Z' } })])
+    expect(screen.getByText('Se eliminó este mensaje')).toBeInTheDocument()
+    expect(screen.queryByText('Te compartió un evento')).toBeNull()
+  })
 })

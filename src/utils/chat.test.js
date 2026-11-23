@@ -5,6 +5,7 @@ import {
   horaMensaje,
   fechaLista,
   vistaPreviaLista,
+  esEventoCompartido,
   etiquetaNoLeidos,
   textoContador,
   MAX_MENSAJE,
@@ -83,5 +84,27 @@ describe('vistaPreviaLista con mensaje eliminado', () => {
   it('sin vista previa devuelve vacío y un mensaje normal no cambia', () => {
     expect(vistaPreviaLista(null, 'yo')).toBe('')
     expect(vistaPreviaLista({ autorId: 'yo', texto: 'hola', eliminado: false }, 'yo')).toBe('Vos: hola')
+  })
+})
+
+describe('vistaPreviaLista con evento compartido', () => {
+  it('dice quién lo compartió y nunca muestra el título ni el texto', () => {
+    expect(vistaPreviaLista({ autorId: 'b', texto: null, tipo: 'EVENTO' }, 'yo')).toBe('Te compartió un evento')
+    expect(vistaPreviaLista({ autorId: 'yo', texto: null, tipo: 'EVENTO' }, 'yo')).toBe('Vos: Compartiste un evento')
+    expect(vistaPreviaLista({ autorId: 'b', texto: 'Neon Nights', tipo: 'EVENTO' }, 'yo')).toBe('Te compartió un evento')
+  })
+
+  it('la lápida tiene prioridad sobre el tipo y un texto sin tipo sigue igual', () => {
+    expect(vistaPreviaLista({ autorId: 'b', texto: null, tipo: 'EVENTO', eliminado: true }, 'yo')).toBe('Se eliminó este mensaje')
+    expect(vistaPreviaLista({ autorId: 'b', texto: 'hola', tipo: 'TEXTO' }, 'yo')).toBe('hola')
+  })
+})
+
+describe('esEventoCompartido', () => {
+  it('es verdadero solo para una vista previa de tipo EVENTO no eliminada', () => {
+    expect(esEventoCompartido({ tipo: 'EVENTO' })).toBe(true)
+    expect(esEventoCompartido({ tipo: 'EVENTO', eliminado: true })).toBe(false)
+    expect(esEventoCompartido({ tipo: 'TEXTO' })).toBe(false)
+    expect(esEventoCompartido(null)).toBe(false)
   })
 })
