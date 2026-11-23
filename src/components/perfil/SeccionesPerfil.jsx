@@ -76,7 +76,17 @@ function SeccionesPerfil({
           case 'MIS_GENEROS':
             return <SeccionGeneros key={s.tipo} titulo={titulo} generos={s.generos} tiposLugar={s.tiposLugar} propia={propia} vacio={vacio} />
           case 'FOTOTECA':
-            return propia ? <SeccionFototeca key={s.tipo} titulo={tituloFototeca ?? s.titulo ?? titulo} onGuardar={onGuardarFototeca} /> : null
+            return (
+              <SeccionFototeca
+                key={s.tipo}
+                titulo={propia ? (tituloFototeca ?? s.titulo ?? titulo) : (s.titulo ?? titulo)}
+                onGuardar={onGuardarFototeca}
+                propia={propia}
+                usuarioId={usuarioId}
+                fotosIniciales={s.fotos}
+                hayMas={s.hayMas}
+              />
+            )
           default:
             return null
         }

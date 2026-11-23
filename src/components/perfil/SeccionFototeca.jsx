@@ -1,27 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
+import { useFototeca } from '../../hooks/useFototeca'
+import { fototecaTextos, textoDeError } from '../../utils/textos'
+import Alerta from '../ui/Alerta'
+import Boton from '../ui/Boton'
 import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
+import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
+import Icono from '../ui/Icono'
 import SeccionCabecera from '../ui/SeccionCabecera'
-import { TEXTOS, textoDeError } from '../../utils/textos'
+import MiniaturaFoto from './MiniaturaFoto'
+import OrganizarFototeca from './OrganizarFototeca'
+import SubirFotos from './SubirFotos'
+import VisorFotos from './VisorFotos'
 import '../../css/paginas/perfil.css'
 
 const MAXIMO = 30
 const ID_TITULO = 'perfil-fototeca'
+const T = fototecaTextos
 
 /**
- * Sección "Fototeca" del perfil propio. El título se renombra en el lugar (lápiz como el del @usuario):
- * Enter o ✓ guarda, Escape o ✕ cancela. `onGuardar(texto)` guarda en el servidor y devuelve el título efectivo
- * (texto vacío = vuelve a "Fototeca"); si lanza, se muestra el error y se sigue editando.
- * Todavía no hay subida de fotos: solo el estado vacío.
+ * Sección "Fototeca" del perfil. Propia: el título se renombra en el lugar (lápiz como el del @usuario: Enter o ✓
+ * guarda, Escape o ✕ cancela; `onGuardar(texto)` devuelve el título efectivo y, si lanza, se muestra el error),
+ * las fotos van en una fila con "Agregar fotos" y "Organizar". Ajena: solo la fila de fotos, y solo si hay (la
+ * privacidad la decide el servidor; si deja de haber acceso, la sección desaparece). `fotosIniciales` son las
+ * primeras que ya trajo `/secciones`; con `hayMas` se completa la lista (hasta 30) por la ruta autorizada.
+ * Tocar una miniatura abre el visor.
  */
-function SeccionFototeca({ titulo, onGuardar }) {
+function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, hayMas = false }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [volverFoco, setVolverFoco] = useState(false)
+  const [visor, setVisor] = useState(null)
+  const [subiendo, setSubiendo] = useState(false)
+  const [organizando, setOrganizando] = useState(false)
   const lapiz = useRef(null)
+
+  const datos = useFototeca(usuarioId, {
+    propia,
+    activo: Boolean(usuarioId) && (propia || hayMas),
+    iniciales: propia ? undefined : fotosIniciales,
+  })
+  const fotos = datos.estado === 'ok' ? datos.fotos : []
+  const libres = Math.max(0, (datos.maximo ?? MAXIMO) - (propia ? datos.cantidad : fotos.length))
 
   useEffect(() => {
     if (!editando && volverFoco) {
@@ -67,27 +90,34 @@ function SeccionFototeca({ titulo, onGuardar }) {
     }
   }
 
-  return (
-    <section className="perfil-seccion perfil-fototeca" aria-labelledby={ID_TITULO}>
-      {editando ? (
-        <form className="perfil-fototeca__edicion" onSubmit={guardar} onKeyDown={alTeclear}>
-          <Campo
-            etiqueta="Nombre de la sección"
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            maxLength={MAXIMO}
-            error={error}
-            disabled={guardando}
-            autoFocus
-          />
-          <BotonCircular etiqueta="Guardar nombre" icono="check" tamanio="sm" type="submit" disabled={guardando} />
-          <BotonCircular etiqueta="Cancelar" icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrar} disabled={guardando} />
-        </form>
-      ) : (
-        <SeccionCabecera
-          id={ID_TITULO}
-          titulo={titulo}
-          acciones={
+  if (!propia && fotos.length === 0) return null
+
+  const cabecera = propia ? (
+    editando ? (
+      <form className="perfil-fototeca__edicion" onSubmit={guardar} onKeyDown={alTeclear}>
+        <Campo
+          etiqueta="Nombre de la sección"
+          value={valor}
+          onChange={(e) => setValor(e.target.value)}
+          maxLength={MAXIMO}
+          error={error}
+          disabled={guardando}
+          autoFocus
+        />
+        <BotonCircular etiqueta="Guardar nombre" icono="check" tamanio="sm" type="submit" disabled={guardando} />
+        <BotonCircular etiqueta="Cancelar" icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrar} disabled={guardando} />
+      </form>
+    ) : (
+      <SeccionCabecera
+        id={ID_TITULO}
+        titulo={titulo}
+        acciones={
+          <>
+            {fotos.length > 0 && (
+              <Boton variante="fantasma" onClick={() => setOrganizando(true)}>
+                {T.organizar}
+              </Boton>
+            )}
             <BotonCircular
               ref={lapiz}
               etiqueta="Cambiar el nombre de la sección"
@@ -96,10 +126,52 @@ function SeccionFototeca({ titulo, onGuardar }) {
               className="ui-circular--plano"
               onClick={abrir}
             />
-          }
-        />
+          </>
+        }
+      />
+    )
+  ) : (
+    <SeccionCabecera id={ID_TITULO} titulo={titulo} />
+  )
+
+  let cuerpo
+  if (datos.cargando) {
+    cuerpo = <Esqueleto variante="tarjeta" lineas={1} etiqueta="Cargando fotos…" />
+  } else if (datos.error) {
+    cuerpo = <Alerta variante="error">{textoDeError(datos.error, T.errorCarga)}</Alerta>
+  } else if (fotos.length === 0) {
+    cuerpo = (
+      <EstadoVacio icono="imagen" texto={T.vacioPropio.texto} accion={{ texto: T.vacioPropio.accion, onClick: () => setSubiendo(true), variante: 'secundario' }} />
+    )
+  } else {
+    cuerpo = (
+      <ul className="ui-carrusel perfil-fototeca__fila" aria-label="Fotos">
+        {propia && libres > 0 && (
+          <li className="perfil-fototeca__item">
+            <button type="button" className="perfil-fototeca__agregar" onClick={() => setSubiendo(true)}>
+              <Icono nombre="mas" />
+              <span>{T.agregar}</span>
+            </button>
+          </li>
+        )}
+        {fotos.map((foto, i) => (
+          <li key={foto.id} className="perfil-fototeca__item">
+            <MiniaturaFoto foto={foto} indice={i} total={fotos.length} onAbrir={setVisor} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <section className="perfil-seccion perfil-fototeca" aria-labelledby={editando ? undefined : ID_TITULO}>
+      {cabecera}
+      {cuerpo}
+      {visor !== null && fotos[visor] && (
+        <VisorFotos fotos={fotos} indice={visor} onCambiar={setVisor} onCerrar={() => setVisor(null)} />
       )}
-      <EstadoVacio icono="imagen" texto={TEXTOS.fototecaVacia.texto} />
+      {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onCerrar={() => setSubiendo(false)} />}
+      {organizando && <OrganizarFototeca fotos={fotos} onCambio={datos.recargar} onCerrar={() => setOrganizando(false)} />}
     </section>
   )
 }

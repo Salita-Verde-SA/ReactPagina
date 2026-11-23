@@ -7,6 +7,7 @@ vi.mock('../services/UserService', () => ({
   UserService: { contarSeguidoresYSeguidos: vi.fn(), renombrarFototeca: vi.fn() },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
+vi.mock('../services/fototecaService', () => ({ FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), urlFoto: (f) => f.url } }))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
 vi.mock('../services/perfilSeccionesService', () => ({
   PerfilSeccionesService: { secciones: vi.fn(), configuracion: vi.fn(), guardar: vi.fn(), salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
@@ -22,6 +23,7 @@ vi.mock('../components/ProfilePicModal.jsx', () => ({
 
 import { UserService } from '../services/UserService'
 import { AsistenciaService } from '../services/asistenciaService'
+import { FototecaService } from '../services/fototecaService'
 import { PerfilSeccionesService } from '../services/perfilSeccionesService'
 import { porDefecto } from '../utils/seccionesPerfil'
 import { useAuth } from '../context/AuthContext'
@@ -47,6 +49,7 @@ beforeEach(() => {
   UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 12, siguiendo: 7, checkIns: 0 })
   UserService.renombrarFototeca.mockReset().mockImplementation(async (t) => ({ titulo: t || 'Fototeca' }))
   AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
+  FototecaService.mia.mockReset().mockResolvedValue({ titulo: 'Fototeca', cantidad: 0, maximo: 30, fotos: [] })
   Object.values(PerfilSeccionesService).forEach((fn) => fn.mockReset())
   PerfilSeccionesService.secciones.mockResolvedValue({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fototeca', hayMas: false }] })
   PerfilSeccionesService.configuracion.mockResolvedValue({ secciones: porDefecto() })
@@ -172,7 +175,7 @@ describe('Perfil propio: Fototeca', () => {
   it('muestra la sección con el título del usuario y el estado vacío', async () => {
     renderPagina(usuarioFoto)
     expect(await screen.findByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
-    expect(screen.getByText('Todavía no subiste fotos.')).toBeInTheDocument()
+    expect(await screen.findByText('Todavía no subiste fotos.')).toBeInTheDocument()
   })
 
   it('sin título guardado usa Fototeca', async () => {

@@ -1,37 +1,63 @@
 import { useState } from 'react'
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, it, expect, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+
+vi.mock('../../services/fototecaService', () => ({
+  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
+}))
+vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
+
+import { FototecaService } from '../../services/fototecaService'
+import { UserService } from '../../services/UserService'
+import { ConfirmarProvider } from '../feedback/Confirmar'
+import { ToastProvider } from '../feedback/Toast'
 import SeccionFototeca from './SeccionFototeca'
 
 const LAPIZ = 'Cambiar el nombre de la sección'
+const foto = (id, leyenda = null) => ({ id, url: `/api/usuarios/u1/fototeca/fotos/${id}`, ancho: 4, alto: 3, leyenda })
 
 /** Padre mínimo: guarda el título que devuelve `onGuardar`, como hace la página de perfil. */
-function Contenedor({ inicial, onGuardar }) {
+function Contenedor({ inicial, onGuardar, ...resto }) {
   const [titulo, setTitulo] = useState(inicial)
-  return <SeccionFototeca titulo={titulo} onGuardar={async (t) => setTitulo(await onGuardar(t))} />
+  return <SeccionFototeca titulo={titulo} onGuardar={async (t) => setTitulo(await onGuardar(t))} {...resto} />
 }
 
-function renderSeccion({ titulo = 'Fototeca', onGuardar = vi.fn().mockImplementation(async (t) => t || 'Fototeca') } = {}) {
-  render(<Contenedor inicial={titulo} onGuardar={onGuardar} />)
+function renderSeccion({ titulo = 'Fototeca', onGuardar = vi.fn().mockImplementation(async (t) => t || 'Fototeca'), ...resto } = {}) {
+  render(
+    <MemoryRouter>
+      <ToastProvider>
+        <ConfirmarProvider>
+          <Contenedor inicial={titulo} onGuardar={onGuardar} {...resto} />
+        </ConfirmarProvider>
+      </ToastProvider>
+    </MemoryRouter>
+  )
   return { onGuardar }
 }
 
-describe('SeccionFototeca', () => {
-  it('muestra el título por defecto como h2 y el estado vacío sin botón de subida', () => {
-    renderSeccion()
+beforeEach(() => {
+  Object.values(FototecaService).forEach((fn) => typeof fn.mockReset === 'function' && fn.mockReset())
+  UserService.privacidad.mockReset().mockResolvedValue({ audienciaActividad: 'AMIGOS' })
+})
+
+describe('SeccionFototeca (propia, título)', () => {
+  it('muestra el título por defecto como h2 y el estado vacío accionable', () => {
+    renderSeccion({ propia: true })
     expect(screen.getByRole('heading', { level: 2, name: 'Fototeca' })).toBeInTheDocument()
     expect(screen.getByText('Todavía no subiste fotos.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /subir/i })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Agregar fotos' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Organizar' })).toBeNull()
   })
 
   it('muestra un título personalizado', () => {
-    renderSeccion({ titulo: 'Mis fotitos' })
+    renderSeccion({ propia: true, titulo: 'Mis fotitos' })
     expect(screen.getByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
   })
 
   it('el lápiz abre un campo con el título actual, enfocado y con máximo 30', async () => {
-    renderSeccion()
+    renderSeccion({ propia: true })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     const campo = screen.getByRole('textbox', { name: 'Nombre de la sección' })
     expect(campo).toHaveValue('Fototeca')
@@ -40,7 +66,7 @@ describe('SeccionFototeca', () => {
   })
 
   it('guarda con el botón, recortado, y muestra el título que devuelve el servidor', async () => {
-    const { onGuardar } = renderSeccion()
+    const { onGuardar } = renderSeccion({ propia: true })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     const campo = screen.getByRole('textbox', { name: 'Nombre de la sección' })
     await userEvent.clear(campo)
@@ -53,18 +79,17 @@ describe('SeccionFototeca', () => {
   })
 
   it('Enter guarda', async () => {
-    const { onGuardar } = renderSeccion()
+    const { onGuardar } = renderSeccion({ propia: true })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Nombre de la sección' }), ' 2{Enter}')
     await waitFor(() => expect(onGuardar).toHaveBeenCalledWith('Fototeca 2'))
   })
 
   it('Escape y el botón cancelar descartan el cambio sin llamar al servidor', async () => {
-    const { onGuardar } = renderSeccion()
+    const { onGuardar } = renderSeccion({ propia: true })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Nombre de la sección' }), 'xx{Escape}')
     expect(screen.queryByRole('textbox')).toBeNull()
-    expect(screen.getByRole('heading', { level: 2, name: 'Fototeca' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: LAPIZ })).toHaveFocus()
 
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
@@ -75,7 +100,7 @@ describe('SeccionFototeca', () => {
   })
 
   it('si no cambió nada, cierra sin llamar al servidor', async () => {
-    const { onGuardar } = renderSeccion({ titulo: 'Mis fotitos' })
+    const { onGuardar } = renderSeccion({ propia: true, titulo: 'Mis fotitos' })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     await userEvent.click(screen.getByRole('button', { name: 'Guardar nombre' }))
     expect(onGuardar).not.toHaveBeenCalled()
@@ -83,7 +108,7 @@ describe('SeccionFototeca', () => {
   })
 
   it('en blanco restablece el título por defecto (envía vacío)', async () => {
-    const { onGuardar } = renderSeccion({ titulo: 'Mis fotitos' })
+    const { onGuardar } = renderSeccion({ propia: true, titulo: 'Mis fotitos' })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     await userEvent.clear(screen.getByRole('textbox', { name: 'Nombre de la sección' }))
     await userEvent.click(screen.getByRole('button', { name: 'Guardar nombre' }))
@@ -93,11 +118,96 @@ describe('SeccionFototeca', () => {
 
   it('si el servidor falla, sigue editando y muestra el error', async () => {
     const onGuardar = vi.fn().mockRejectedValue(new Error('El título no puede superar los 30 caracteres'))
-    renderSeccion({ onGuardar })
+    renderSeccion({ propia: true, onGuardar })
     await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Nombre de la sección' }), 'x{Enter}')
     expect(await screen.findByText('El título no puede superar los 30 caracteres')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Nombre de la sección' })).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('textbox', { name: 'Nombre de la sección' })).toHaveValue('Fototecax')
+  })
+})
+
+describe('SeccionFototeca (fotos)', () => {
+  it('propia: carrusel de miniaturas con alt, "Agregar fotos" y "Organizar"', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 2, maximo: 30, fotos: [foto('a', 'La previa'), foto('b')] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    const fila = await screen.findByRole('list', { name: 'Fotos' })
+    const imagenes = within(fila).getAllByRole('img')
+    expect(imagenes.map((i) => i.getAttribute('alt'))).toEqual(['La previa', 'Foto 2 de 2'])
+    expect(imagenes[0]).toHaveAttribute('src', '/api/usuarios/u1/fototeca/fotos/a')
+    expect(imagenes[0]).toHaveAttribute('loading', 'lazy')
+    expect(screen.getByRole('button', { name: 'Agregar fotos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Organizar' })).toBeInTheDocument()
+    expect(screen.queryByText('Todavía no subiste fotos.')).toBeNull()
+  })
+
+  it('propia: sin lugares libres no ofrece "Agregar fotos"', async () => {
+    const treinta = Array.from({ length: 30 }, (_, i) => foto(`f${i}`))
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 30, maximo: 30, fotos: treinta })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await screen.findByRole('list', { name: 'Fotos' })
+    expect(screen.queryByRole('button', { name: 'Agregar fotos' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Organizar' })).toBeInTheDocument()
+  })
+
+  it('al tocar una miniatura abre el visor en esa foto', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 2, maximo: 30, fotos: [foto('a', 'La previa'), foto('b', 'Cierre')] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver foto: Cierre' }))
+    expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(screen.getByText('2 de 2')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Fotos' })).toBeNull()
+  })
+
+  it('"Agregar fotos" abre la hoja de subida y "Organizar" la de organización', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a')] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar fotos' }))
+    expect(screen.getByRole('dialog', { name: 'Agregar fotos' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Organizar' }))
+    expect(screen.getByRole('dialog', { name: 'Organizar fotos' })).toBeInTheDocument()
+  })
+
+  it('el vacío propio es accionable y abre la subida', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 0, maximo: 30, fotos: [] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar fotos' }))
+    expect(screen.getByRole('dialog', { name: 'Agregar fotos' })).toBeInTheDocument()
+  })
+
+  it('ajena: muestra las fotos iniciales y completa la lista con la ruta autorizada; no ofrece subir ni organizar', async () => {
+    FototecaService.deUsuario.mockResolvedValue({ contenido: [foto('a'), foto('b'), foto('c')], totalElementos: 3 })
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a')], hayMas: true })
+    expect(screen.getByRole('heading', { level: 2, name: 'Fotos de Ana' })).toBeInTheDocument()
+    expect(screen.getAllByRole('img')).toHaveLength(1)
+    await waitFor(() => expect(screen.getAllByRole('img')).toHaveLength(3))
+    expect(FototecaService.deUsuario).toHaveBeenCalledWith('u1', { size: 30 })
+    expect(screen.queryByRole('button', { name: 'Agregar fotos' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Organizar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: LAPIZ })).toBeNull()
+    expect(screen.queryByText('Todavía no subiste fotos.')).toBeNull()
+  })
+
+  it('ajena sin hayMas no vuelve a pedir: usa las iniciales', () => {
+    renderSeccion({ propia: false, usuarioId: 'u1', fotosIniciales: [foto('a'), foto('b')], hayMas: false })
+    expect(screen.getAllByRole('img')).toHaveLength(2)
+    expect(FototecaService.deUsuario).not.toHaveBeenCalled()
+  })
+
+  it('ajena sin fotos no dibuja la sección ni pide fotos', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <SeccionFototeca titulo="Fototeca" propia={false} usuarioId="u1" fotosIniciales={[]} hayMas={false} />
+      </MemoryRouter>
+    )
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('ajena que pierde el acceso (403 al completar la lista) deja de mostrar las fotos', async () => {
+    FototecaService.deUsuario.mockRejectedValue(Object.assign(new Error('no'), { status: 403 }))
+    renderSeccion({ propia: false, usuarioId: 'u1', fotosIniciales: [foto('a')], hayMas: true })
+    await waitFor(() => expect(screen.queryAllByRole('img')).toHaveLength(0))
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

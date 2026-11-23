@@ -111,3 +111,46 @@ export const api = {
   patch: (ruta, body, opciones) => pedirJson('PATCH', ruta, body, opciones),
   delete: (ruta, opciones) => pedirJson('DELETE', ruta, undefined, opciones),
 }
+
+/**
+ * Subida multipart con progreso (`fetch` no informa el progreso de subida). Usa `XMLHttpRequest` con cookies,
+ * la misma `construirUrl` y el mismo `ApiError`. `onProgreso(0..1)` se llama mientras sube; `signal` cancela
+ * (rechaza con `AbortError`). Un fallo de red rechaza con `TypeError`, como `fetch`. Un 401 fuera de `/auth/*`
+ * avisa a los oyentes de `alRecibir401`.
+ */
+api.subirConProgreso = (ruta, formData, { onProgreso, signal } = {}) =>
+  new Promise((resolve, reject) => {
+    const abortado = () => new DOMException('Subida cancelada', 'AbortError')
+    if (signal?.aborted) {
+      reject(abortado())
+      return
+    }
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', construirUrl(ruta))
+    xhr.withCredentials = true
+    if (onProgreso) {
+      xhr.upload.onprogress = (evento) => {
+        if (evento.lengthComputable && evento.total > 0) onProgreso(Math.min(1, evento.loaded / evento.total))
+      }
+    }
+    xhr.onload = () => {
+      let datos = null
+      if (xhr.responseText) {
+        try {
+          datos = JSON.parse(xhr.responseText)
+        } catch {
+          datos = xhr.responseText
+        }
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(datos)
+        return
+      }
+      if (xhr.status === 401 && !esRutaDeAuth(ruta)) oyentes401.forEach((oyente) => oyente(ruta))
+      reject(new ApiError(xhr.status, datos, mensajeDeError(datos, xhr.status)))
+    }
+    xhr.onerror = () => reject(new TypeError('Error de red'))
+    xhr.onabort = () => reject(abortado())
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true })
+    xhr.send(formData)
+  })

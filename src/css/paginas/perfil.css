@@ -227,3 +227,57 @@ a.perfil-seguido-por:hover .perfil-seguido-por__texto { color: var(--tinta); tex
 
 /* Secciones del perfil alineadas con la cabecera y la Fototeca (sin el margen lateral de .ui-seccion del inicio) */
 .ui-pagina.perfil > .ui-seccion { padding-inline: 0; }
+
+/* Fototeca: fila de miniaturas, visor, subida y organización (solo layout; colores y relieves vienen de tokens) */
+.perfil-fototeca { min-width: 0; }
+.perfil-fototeca__fila { display: flex; gap: 10px; margin: 0; padding: 4px 2px 8px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.perfil-fototeca__item { flex: 0 0 auto; scroll-snap-align: start; }
+.perfil-fototeca__miniatura,
+.perfil-fototeca__agregar {
+  position: relative;
+  display: block;
+  width: 132px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.perfil-fototeca__miniatura img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.perfil-fototeca__agregar { display: grid; place-items: center; align-content: center; gap: 6px; box-shadow: var(--relieve-sm); font-size: 13px; }
+.perfil-fototeca__agregar .ui-icono { width: 24px; height: 24px; }
+
+.perfil-visor { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 12px; }
+.perfil-visor__barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.perfil-visor__contador { margin: 0; color: var(--tinta-sobre-foto-suave); font-size: 14px; }
+.perfil-visor__escenario { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 0; touch-action: pan-y; }
+.perfil-visor__imagen { max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; border-radius: var(--radio-tarjeta); animation: perfil-visor-entrada 180ms ease-out; }
+.perfil-visor--sin-movimiento .perfil-visor__imagen { animation: none; }
+.perfil-visor__flecha { position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); }
+.perfil-visor__flecha--atras { left: 4px; }
+.perfil-visor__flecha--adelante { right: 4px; }
+.perfil-visor__leyenda { margin: 0; max-width: 640px; justify-self: center; color: var(--tinta-sobre-foto); font-size: 15px; text-align: center; overflow-wrap: anywhere; }
+@keyframes perfil-visor-entrada { from { opacity: 0; } to { opacity: 1; } }
+
+.perfil-subir { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.perfil-subir__audiencia, .perfil-subir__lugares, .perfil-subir__aviso { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-subir__lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.perfil-subir__fila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px; border-radius: var(--radio-tarjeta); background: var(--elevado); }
+.perfil-subir__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.perfil-subir__nombre { min-width: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.perfil-subir__barra { height: 6px; overflow: hidden; border-radius: var(--radio-foto); background: var(--panel); box-shadow: var(--hundido); }
+.perfil-subir__barra > span { display: block; height: 100%; background: var(--verde); transition: width 120ms linear; }
+.perfil-subir__acciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+.perfil-organizar-fotos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.perfil-organizar-fotos__fila { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: end; gap: 8px; padding: 8px 10px; border-radius: var(--radio-tarjeta); background: var(--elevado); }
+.perfil-organizar-fotos__miniatura { position: relative; width: 56px; aspect-ratio: 1 / 1; overflow: hidden; border-radius: var(--radio-foto); background: var(--panel); }
+.perfil-organizar-fotos__miniatura img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.perfil-organizar-fotos__acciones { display: flex; gap: 4px; }
+@media (max-width: 480px) {
+  .perfil-organizar-fotos__fila { grid-template-columns: 48px minmax(0, 1fr); }
+  .perfil-organizar-fotos__acciones { grid-column: 1 / -1; justify-content: flex-end; }
+}

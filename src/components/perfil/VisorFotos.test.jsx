@@ -1,0 +1,136 @@
+import { useState } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+vi.mock('../../hooks/usePrefiereMenosMovimiento', () => ({ usePrefiereMenosMovimiento: vi.fn(() => false) }))
+vi.mock('../../hooks/useEsMovil', () => ({ useEsMovil: vi.fn(() => false) }))
+
+import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
+import VisorFotos from './VisorFotos'
+
+const fotos = [
+  { id: 'a', url: '/api/usuarios/u1/fototeca/fotos/a', ancho: 4, alto: 3, leyenda: 'La previa' },
+  { id: 'b', url: '/api/usuarios/u1/fototeca/fotos/b', ancho: 4, alto: 3, leyenda: null },
+  { id: 'c', url: '/api/usuarios/u1/fototeca/fotos/c', ancho: 4, alto: 3, leyenda: 'Cierre' },
+]
+
+/** Padre mínimo: el índice vive afuera, como en la sección. */
+function Contenedor({ inicial = 0, onCerrar }) {
+  const [indice, setIndice] = useState(inicial)
+  return <VisorFotos fotos={fotos} indice={indice} onCambiar={setIndice} onCerrar={onCerrar} />
+}
+
+beforeEach(() => {
+  usePrefiereMenosMovimiento.mockReturnValue(false)
+})
+
+describe('VisorFotos', () => {
+  it('es un diálogo modal con la foto actual, su leyenda como texto y el contador anunciado', () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    const dialogo = screen.getByRole('dialog', { name: 'Fotos' })
+    expect(dialogo).toHaveAttribute('aria-modal', 'true')
+    const img = screen.getByRole('img', { name: 'La previa' })
+    expect(img).toHaveAttribute('src', '/api/usuarios/u1/fototeca/fotos/a')
+    expect(screen.getByText('La previa')).toBeInTheDocument()
+    const contador = screen.getByText('1 de 3')
+    expect(contador).toHaveAttribute('aria-live', 'polite')
+  })
+
+  it('sin leyenda la imagen se describe como "Foto n de total"', async () => {
+    render(<Contenedor inicial={1} onCerrar={() => {}} />)
+    expect(screen.getByRole('img', { name: 'Foto 2 de 3' })).toBeInTheDocument()
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+
+  it('los botones etiquetados avanzan y retroceden, y se deshabilitan en los extremos', async () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    const anterior = screen.getByRole('button', { name: 'Foto anterior' })
+    const siguiente = screen.getByRole('button', { name: 'Foto siguiente' })
+    expect(anterior).toBeDisabled()
+    await userEvent.click(siguiente)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+    await userEvent.click(siguiente)
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+    expect(siguiente).toBeDisabled()
+    await userEvent.click(anterior)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+
+  it('las flechas del teclado navegan y no pasan de los bordes', async () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByText('1 de 3')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+
+  it('Escape y el botón Cerrar cierran', async () => {
+    const onCerrar = vi.fn()
+    render(<Contenedor onCerrar={onCerrar} />)
+    await userEvent.keyboard('{Escape}')
+    expect(onCerrar).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(onCerrar).toHaveBeenCalledTimes(2)
+  })
+
+  it('al cerrar devuelve el foco a la miniatura que lo abrió', async () => {
+    function Padre() {
+      const [abierto, setAbierto] = useState(false)
+      return (
+        <>
+          <button onClick={() => setAbierto(true)}>miniatura</button>
+          {abierto && <VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => setAbierto(false)} />}
+        </>
+      )
+    }
+    render(<Padre />)
+    const miniatura = screen.getByRole('button', { name: 'miniatura' })
+    await userEvent.click(miniatura)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(miniatura).toHaveFocus()
+  })
+
+  it('deslizar a la izquierda avanza y a la derecha retrocede; un gesto corto o vertical no hace nada', () => {
+    render(<Contenedor inicial={1} onCerrar={() => {}} />)
+    const escenario = screen.getByTestId('visor-escenario')
+    const deslizar = (dx, dy) => {
+      fireEvent.touchStart(escenario, { touches: [{ clientX: 200, clientY: 200 }] })
+      fireEvent.touchEnd(escenario, { changedTouches: [{ clientX: 200 + dx, clientY: 200 + dy }] })
+    }
+    deslizar(-90, 5)
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+    deslizar(30, 0)
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+    deslizar(60, 120)
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+    deslizar(90, 0)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+
+  it('con movimiento reducido no usa transición', () => {
+    usePrefiereMenosMovimiento.mockReturnValue(true)
+    render(<Contenedor onCerrar={() => {}} />)
+    expect(screen.getByRole('dialog')).toHaveClass('perfil-visor--sin-movimiento')
+  })
+
+  it('precarga la foto siguiente', () => {
+    const creadas = []
+    const Original = globalThis.Image
+    globalThis.Image = class {
+      constructor() {
+        creadas.push(this)
+      }
+    }
+    try {
+      render(<Contenedor onCerrar={() => {}} />)
+      expect(creadas.map((i) => i.src)).toContain('/api/usuarios/u1/fototeca/fotos/b')
+    } finally {
+      globalThis.Image = Original
+    }
+  })
+})

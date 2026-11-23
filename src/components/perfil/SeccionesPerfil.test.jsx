@@ -5,11 +5,15 @@ import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../services/api', () => ({ construirUrl: (r) => `/api${r}` }))
 vi.mock('../../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
+vi.mock('../../services/fototecaService', () => ({
+  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), urlFoto: (f) => f.url },
+}))
 vi.mock('../../services/perfilSeccionesService', () => ({
   PerfilSeccionesService: { salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
 }))
 
 import { AsistenciaService } from '../../services/asistenciaService'
+import { FototecaService } from '../../services/fototecaService'
 import { PerfilSeccionesService } from '../../services/perfilSeccionesService'
 import SeccionesPerfil from './SeccionesPerfil'
 
@@ -29,6 +33,8 @@ function renderPerfil(props) {
 beforeEach(() => {
   AsistenciaService.actividad.mockReset()
   Object.values(PerfilSeccionesService).forEach((fn) => fn.mockReset())
+  FototecaService.mia.mockReset().mockResolvedValue({ titulo: 'Fototeca', cantidad: 0, maximo: 30, fotos: [] })
+  FototecaService.deUsuario.mockReset()
 })
 
 describe('SeccionesPerfil', () => {
@@ -112,5 +118,24 @@ describe('SeccionesPerfil', () => {
     })
     expect(screen.getByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cambiar el nombre de la sección' })).toBeInTheDocument()
+  })
+
+  it('la Fototeca de otra persona muestra las fotos que trae la sección, sin título editable', () => {
+    const fotos = [
+      { id: 'f1', url: '/api/usuarios/u1/fototeca/fotos/f1', ancho: 4, alto: 3, leyenda: 'La previa' },
+      { id: 'f2', url: '/api/usuarios/u1/fototeca/fotos/f2', ancho: 4, alto: 3, leyenda: null },
+    ]
+    renderPerfil({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fotos de Ana', fotos, hayMas: false }] })
+    expect(screen.getByRole('heading', { level: 2, name: 'Fotos de Ana' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'La previa' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Foto 2 de 2' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cambiar el nombre de la sección' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Agregar fotos' })).toBeNull()
+    expect(FototecaService.deUsuario).not.toHaveBeenCalled()
+  })
+
+  it('una Fototeca ajena vacía no dibuja nada', () => {
+    renderPerfil({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fototeca', fotos: [], hayMas: false }] })
+    expect(screen.queryByRole('heading', { name: 'Fototeca' })).toBeNull()
   })
 })

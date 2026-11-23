@@ -100,6 +100,85 @@ export const perfilSecciones = {
   },
 }
 
+/** Fototeca del perfil (copy simple, voseo, accionable, sin humor). Aparte de `TEXTOS` por no ser un estado `texto`/`accion`. */
+export const fototecaTextos = {
+  maximo: 30,
+  vacioPropio: { texto: 'Todavía no subiste fotos.', accion: 'Agregar fotos' },
+  agregar: 'Agregar fotos',
+  organizar: 'Organizar',
+  errorCarga: 'No pudimos cargar las fotos.',
+  sinAcceso: (nombre) => `${nombre} no comparte sus fotos.`,
+  altSinLeyenda: (n, total) => `Foto ${n} de ${total}`,
+  visor: {
+    titulo: 'Fotos',
+    anterior: 'Foto anterior',
+    siguiente: 'Foto siguiente',
+    cerrar: 'Cerrar',
+    contador: (n, total) => `${n} de ${total}`,
+  },
+  subir: {
+    titulo: 'Agregar fotos',
+    campo: 'Elegí tus fotos',
+    ayudaCampo: 'JPG, PNG o WebP. Hasta 5 MB cada una.',
+    audiencia: (quien) => `Las ven: ${quien}.`,
+    cambiarAudiencia: 'Cambiar en Privacidad',
+    audiencias: { TODOS: 'todos', AMIGOS: 'tus amigos', SELECCION: 'las personas que elegiste', NADIE: 'solo vos' },
+    leyenda: 'Leyenda (opcional)',
+    lugares: (n) => (n === 1 ? 'Podés agregar 1 foto más.' : `Podés agregar ${n} fotos más.`),
+    recortadas: (n) => `Solo entran ${n}: dejamos las primeras.`,
+    subir: 'Subir',
+    subiendo: 'Subiendo…',
+    cancelar: 'Cancelar',
+    listo: 'Listo, subiste tus fotos.',
+    listaParcial: (n, total) => `Se subieron ${n} de ${total} fotos.`,
+    progreso: (nombre) => `Subiendo ${nombre}`,
+    reintentar: 'Reintentar las que fallaron',
+  },
+  errores: {
+    tope: 'Llegaste al máximo de 30 fotos. Eliminá alguna para subir otra.',
+    tamanio: 'La foto pesa demasiado. El máximo es 5 MB.',
+    demasiadas: 'Subiste muchas fotos seguidas. Probá de nuevo en un rato.',
+    generico: 'No pudimos subir esta foto. Probá de nuevo.',
+  },
+  organizarHoja: {
+    titulo: 'Organizar fotos',
+    ayuda: 'Cambiá el orden con las flechas, editá la leyenda o eliminá fotos.',
+    subir: (n) => `Subir foto ${n}`,
+    bajar: (n) => `Bajar foto ${n}`,
+    posicion: (n, total) => `Foto ${n} de ${total}`,
+    leyenda: (n) => `Leyenda de la foto ${n}`,
+    eliminar: (n) => `Eliminar foto ${n}`,
+    confirmarTitulo: '¿Eliminar esta foto?',
+    confirmarMensaje: 'No se puede deshacer.',
+    confirmarAccion: 'Eliminar',
+    guardar: 'Guardar orden',
+    guardando: 'Guardando…',
+    guardado: 'Listo, tus fotos quedaron ordenadas.',
+    eliminada: 'Foto eliminada.',
+    errorGuardar: 'No pudimos guardar los cambios. Probá de nuevo.',
+    errorEliminar: 'No pudimos eliminar la foto. Probá de nuevo.',
+    errorLeyenda: 'No pudimos guardar la leyenda. Probá de nuevo.',
+    sinFotos: 'No tenés fotos para organizar.',
+  },
+}
+
+/** Mensaje de una subida fallida: 409 tope, 413 tamaño, 429 límite por hora, 400 el motivo del servidor, red caída. */
+export function textoErrorSubida(error) {
+  if (error instanceof TypeError) return TEXTOS.sinConexion.texto
+  switch (error?.status) {
+    case 409:
+      return fototecaTextos.errores.tope
+    case 413:
+      return fototecaTextos.errores.tamanio
+    case 429:
+      return fototecaTextos.errores.demasiadas
+    case 400:
+      return error.message || fototecaTextos.errores.generico
+    default:
+      return textoDeError(error, fototecaTextos.errores.generico)
+  }
+}
+
 /** Seguir un lugar como un perfil (copy simple). */
 export const seguirLugarTextos = {
   seguir: 'Seguir',
