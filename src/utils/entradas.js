@@ -60,7 +60,7 @@ export function estadoCta({ cantidad = 0, total = 0, gratis = false, sinEntradas
   }
   if (!(cantidad > 0)) {
     return {
-      resumen: 'Elegí tus entradas',
+      resumen: 'Elegí entradas',
       valor: gratis ? 'Gratis' : '$0',
       accion: 'Agregar',
       nombre: 'Elegí tus entradas',

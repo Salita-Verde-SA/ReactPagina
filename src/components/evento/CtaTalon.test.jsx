@@ -13,7 +13,7 @@ import BotonComprar from './BotonComprar'
 describe('estadoCta (función pura)', () => {
   it('sin selección: invita a elegir (activo, estado vacío)', () => {
     expect(estadoCta({ cantidad: 0, total: 0, gratis: false, sinEntradas: false })).toMatchObject({
-      resumen: 'Elegí tus entradas', valor: '$0', accion: 'Agregar', deshabilitado: false, vacio: true, nombre: 'Elegí tus entradas',
+      resumen: 'Elegí entradas', valor: '$0', accion: 'Agregar', deshabilitado: false, vacio: true, nombre: 'Elegí tus entradas',
     })
   })
 
@@ -31,7 +31,7 @@ describe('estadoCta (función pura)', () => {
     expect(estadoCta({ cantidad: 1, total: 0, gratis: true })).toMatchObject({
       resumen: '1 entrada', valor: 'Gratis', deshabilitado: false,
     })
-    expect(estadoCta({ cantidad: 0, total: 0, gratis: true })).toMatchObject({ vacio: true, valor: 'Gratis', resumen: 'Elegí tus entradas' })
+    expect(estadoCta({ cantidad: 0, total: 0, gratis: true })).toMatchObject({ vacio: true, valor: 'Gratis', resumen: 'Elegí entradas' })
   })
 
   it('evento pago sin tipos: deshabilitado con "Sin entradas"', () => {
