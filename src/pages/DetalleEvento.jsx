@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSenalVista } from '../hooks/useSenal'
 import { buscarEventos, obtenerEvento } from '../services/eventosService'
 import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import { agregar } from '../services/carritoLocal'
@@ -101,6 +102,7 @@ function DetalleEvento() {
 
   const [estado, setEstado] = useState({ evento: null, cargando: true, error: null, noEncontrado: false })
   const [lugar, setLugar] = useState(null)
+  useSenalVista(estado.evento?.id, { activo: autenticado })
   const [intento, setIntento] = useState(0)
   const [cantidades, setCantidades] = useState({})
   const [agregado, setAgregado] = useState(null)

@@ -23,6 +23,7 @@ import HojaFiltros from '../components/ui/HojaFiltros'
 import Icono from '../components/ui/Icono'
 import Segmentado from '../components/ui/Segmentado'
 import { useBusqueda } from '../context/BusquedaContext'
+import { senalDeBusqueda, senalDeFiltros, senalesService } from '../services/senalesService'
 import '../css/ui/pagina.css'
 import '../css/paginas/busqueda.css'
 
@@ -101,7 +102,7 @@ function OrdenCompacto({ valor, onCambio }) {
   )
 }
 
-function VistaEventos({ filtros, consulta, chips, onQuitar, onLimpiar, onOrden, onPagina }) {
+function VistaEventos({ filtros, consulta, chips, onQuitar, onLimpiar, onOrden, onPagina, conSesion }) {
   const { datos, cargando, error, reintentar } = useEventos(consulta)
   const { setBuscando } = useBusqueda()
   useEffect(() => {
@@ -155,7 +156,7 @@ function VistaEventos({ filtros, consulta, chips, onQuitar, onLimpiar, onOrden, 
           <>
             <div className="ui-grilla-eventos">
               {eventos.map((evento) => (
-                <EventoCard key={evento.id} evento={evento} />
+                <EventoCard key={evento.id} evento={evento} conSesion={conSesion} conOpciones={false} />
               ))}
             </div>
             <nav className="ui-paginacion" aria-label="Paginación de resultados">
@@ -293,6 +294,16 @@ function Busqueda() {
   // Sin texto, "Todo" es el listado de eventos con filtros (así llegan los accesos del inicio).
   const vistaEventos = tipo === 'eventos' || (tipo === 'todo' && !buscable)
 
+  // Señal de búsqueda: una vez por texto confirmado, solo en las pestañas de eventos y todo. Un texto que llega
+  // estando en "personas" (puede ser el nombre de alguien) queda marcado como ya visto y nunca se envía.
+  const ultimaBusqueda = useRef(null)
+  useEffect(() => {
+    if (q === ultimaBusqueda.current) return
+    ultimaBusqueda.current = q
+    if (tipo === 'personas') return
+    senalesService.registrar(senalDeBusqueda(q))
+  }, [q, tipo])
+
   const [hojaAbierta, setHojaAbierta] = useState(false)
   const [texto, setTexto] = useState(q)
   useEffect(() => setTexto(params.get('q') ?? ''), [params])
@@ -341,6 +352,7 @@ function Busqueda() {
         onLimpiar={limpiar}
         onOrden={(orden) => aplicar({ orden })}
         onPagina={irAPagina}
+        conSesion={autenticado}
       />
     )
   } else if (tipo === 'todo') {
@@ -408,7 +420,10 @@ function Busqueda() {
         abierta={hojaAbierta}
         inicial={filtrosHoja}
         localidades={localidades}
-        onAplicar={(f) => escribir({ q: filtros.q, orden: filtros.orden, ...f })}
+        onAplicar={(f) => {
+          senalesService.registrar(senalDeFiltros(f))
+          escribir({ q: filtros.q, orden: filtros.orden, ...f })
+        }}
         onCerrar={() => setHojaAbierta(false)}
       />
     </div>
