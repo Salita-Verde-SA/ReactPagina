@@ -188,10 +188,20 @@ describe('DetalleEvento: sin interacciones simuladas', () => {
 describe('DetalleEvento: agregar al carrito', () => {
   const sumar = (nombre) => userEvent.click(screen.getByRole('button', { name: `Sumar una ${nombre}` }))
 
-  it('al cargar no hay nada elegido: el CTA está deshabilitado con "Elegí tus entradas"', async () => {
+  it('al cargar no hay nada elegido: el CTA invita a elegir con "Elegí tus entradas"', async () => {
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
-    expect(screen.getByRole('button', { name: 'Elegí tus entradas' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Elegí tus entradas' })).toBeEnabled()
+  })
+
+  it('tocar el CTA vacío no agrega nada: lleva el foco a los talones', async () => {
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    const cta = screen.getByRole('button', { name: 'Elegí tus entradas' })
+    expect(cta.closest('.ui-cta-talon__envoltorio').querySelector('[data-vacio]')).not.toBeNull()
+    await userEvent.click(cta)
+    expect(leer()).toEqual([])
+    expect(screen.getByRole('button', { name: 'Sumar una General' })).toHaveFocus()
   })
 
   it('guarda id real, tipo y cantidad elegidos y confirma en el CTA (sin modal)', async () => {
@@ -261,7 +271,7 @@ describe('DetalleEvento: agregar al carrito', () => {
       await act(async () => { vi.advanceTimersByTime(2900) })
       expect(screen.getByRole('button', { name: /Listo, están en tu carrito/ })).toBeInTheDocument()
       await act(async () => { vi.advanceTimersByTime(200) })
-      expect(screen.getByRole('button', { name: 'Elegí tus entradas' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Elegí tus entradas' })).toBeEnabled()
     } finally {
       vi.useRealTimers()
     }

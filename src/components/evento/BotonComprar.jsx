@@ -6,7 +6,7 @@ import CtaTalon from './CtaTalon'
  * El haz está activo solo si el botón está habilitado y no está confirmando "recién agregado".
  */
 function BotonComprar({ tema, ...cta }) {
-  const activo = !cta.deshabilitado && !cta.confirmado
+  const activo = !cta.deshabilitado && !cta.confirmado && !cta.vacio
   return (
     <BorderBeam size="pulse-inner" colorVariant="mono" strength={0.7} theme={tema} active={activo} className="ui-haz ui-haz--cta">
       <CtaTalon {...cta} />

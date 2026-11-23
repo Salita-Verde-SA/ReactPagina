@@ -8,7 +8,7 @@ import Odometro from '../ui/Odometro'
  * acción completa y las partes visuales son decorativas. El foco se dibuja en un envoltorio sin máscara (la máscara
  * de las muescas lo recortaría). `confirmado` es el estado "recién agregado".
  */
-function CtaTalon({ resumen, valor, accion, nombre, icono = 'carrito', deshabilitado = false, confirmado = false, onClick, className = '' }) {
+function CtaTalon({ resumen, valor, accion, nombre, icono = 'carrito', deshabilitado = false, confirmado = false, vacio = false, onClick, className = '' }) {
   return (
     <span className={`ui-cta-talon__envoltorio ${className}`.trim()}>
       <button
@@ -17,6 +17,7 @@ function CtaTalon({ resumen, valor, accion, nombre, icono = 'carrito', deshabili
         aria-label={nombre}
         disabled={deshabilitado}
         data-confirmado={confirmado ? '' : undefined}
+        data-vacio={vacio ? '' : undefined}
         onClick={onClick}
       >
         <span className="ui-cta-talon__resumen" aria-hidden="true">

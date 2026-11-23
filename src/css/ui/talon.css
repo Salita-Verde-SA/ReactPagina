@@ -102,7 +102,7 @@
   grid-template-columns: minmax(0, 1fr) var(--punta);
   align-items: stretch;
   width: 100%;
-  min-height: 58px;
+  height: 58px;
   padding: 0;
   border: 0;
   border-radius: var(--radio-control);
@@ -144,6 +144,16 @@
 .ui-cta-talon:disabled { cursor: default; box-shadow: none; background: linear-gradient(90deg, var(--elevado) 0 calc(100% - var(--punta)), var(--elevado-hover) 0); }
 .ui-cta-talon:disabled .ui-cta-talon__accion { color: var(--tinta-suave); text-shadow: none; }
 .ui-cta-talon:disabled::after { border-left-color: var(--perforacion); }
+/* Vacío (nada elegido): activo y de marca pero sin volumen; la punta es un contorno verde que invita a elegir */
+.ui-cta-talon[data-vacio] {
+  background: linear-gradient(90deg, var(--elevado-hover) 0 calc(100% - var(--punta)), var(--talon-troquel) 0);
+  box-shadow: var(--relieve-sm);
+}
+.ui-cta-talon[data-vacio] .ui-cta-talon__resumen { padding-top: 4px; padding-bottom: 4px; }
+.ui-cta-talon[data-vacio] .ui-cta-talon__cuantas { white-space: normal; color: var(--tinta); font-weight: 700; line-height: 1.15; }
+.ui-cta-talon[data-vacio] .ui-cta-talon__total { font-size: 15px; color: var(--tinta-suave); }
+.ui-cta-talon[data-vacio] .ui-cta-talon__accion { color: var(--verde-texto); text-shadow: none; }
+.ui-cta-talon[data-vacio]::after { border-left-color: var(--perforacion); }
 /* Recién agregado: la punta se hunde y el resumen confirma en verde */
 .ui-cta-talon[data-confirmado] {
   background: linear-gradient(90deg, var(--panel) 0 calc(100% - var(--punta)), var(--elevado-hover) 0);

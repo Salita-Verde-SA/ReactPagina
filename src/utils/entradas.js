@@ -64,7 +64,8 @@ export function estadoCta({ cantidad = 0, total = 0, gratis = false, sinEntradas
       valor: gratis ? 'Gratis' : '$0',
       accion: 'Agregar',
       nombre: 'Elegí tus entradas',
-      deshabilitado: true,
+      deshabilitado: false,
+      vacio: true, // se puede tocar: lleva a los talones
       confirmado: false,
     }
   }

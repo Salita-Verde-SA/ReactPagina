@@ -97,10 +97,13 @@
   backdrop-filter: var(--blur-vidrio);
   border-top: 1px solid var(--borde-vidrio);
 }
-.ui-barra-evento > .ui-asistencia { display: block; min-width: 0; }
+.ui-barra-evento > .ui-asistencia { position: relative; display: block; min-width: 0; }
+/* "Opciones de asistencia" vive DENTRO del rectángulo de "Vas ✓" (esquina), y el menú se abre hacia arriba */
+.ui-barra-evento .ui-asistencia .ui-circular { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; min-height: 0; border: 0; box-shadow: none; background: transparent; }
+.ui-barra-evento .ui-asistencia__menu { top: auto; bottom: calc(100% + 14px); left: 0; right: auto; }
 .ui-barra-evento .ui-asistencia > .ui-boton {
   width: 100%;
-  min-height: 58px;
+  height: 58px;
   padding: 0 8px;
   flex-direction: column;
   gap: 3px;

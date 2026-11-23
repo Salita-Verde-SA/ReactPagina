@@ -11,9 +11,9 @@ import CtaTalon from './CtaTalon'
 import BotonComprar from './BotonComprar'
 
 describe('estadoCta (función pura)', () => {
-  it('sin selección: deshabilitado con "Elegí tus entradas"', () => {
+  it('sin selección: invita a elegir (activo, estado vacío)', () => {
     expect(estadoCta({ cantidad: 0, total: 0, gratis: false, sinEntradas: false })).toMatchObject({
-      resumen: 'Elegí tus entradas', valor: '$0', accion: 'Agregar', deshabilitado: true, nombre: 'Elegí tus entradas',
+      resumen: 'Elegí tus entradas', valor: '$0', accion: 'Agregar', deshabilitado: false, vacio: true, nombre: 'Elegí tus entradas',
     })
   })
 
@@ -31,7 +31,7 @@ describe('estadoCta (función pura)', () => {
     expect(estadoCta({ cantidad: 1, total: 0, gratis: true })).toMatchObject({
       resumen: '1 entrada', valor: 'Gratis', deshabilitado: false,
     })
-    expect(estadoCta({ cantidad: 0, total: 0, gratis: true })).toMatchObject({ deshabilitado: true, resumen: 'Elegí tus entradas' })
+    expect(estadoCta({ cantidad: 0, total: 0, gratis: true })).toMatchObject({ vacio: true, valor: 'Gratis', resumen: 'Elegí tus entradas' })
   })
 
   it('evento pago sin tipos: deshabilitado con "Sin entradas"', () => {
@@ -77,6 +77,12 @@ describe('CtaTalon', () => {
     expect(screen.getByRole('button')).toBeDisabled()
     await userEvent.click(screen.getByRole('button'))
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('el estado vacío se marca para el CSS y el haz queda apagado', () => {
+    const { container } = render(<BotonComprar tema="dark" {...base} vacio />)
+    expect(container.querySelector('.ui-cta-talon')).toHaveAttribute('data-vacio')
+    expect(screen.getByTestId('haz-cta')).toHaveAttribute('data-active', 'false')
   })
 
   it('el estado confirmado se marca para el CSS (resumen verde y punta hundida)', () => {

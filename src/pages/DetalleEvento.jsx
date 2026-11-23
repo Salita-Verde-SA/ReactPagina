@@ -179,6 +179,13 @@ function DetalleEvento() {
   }
 
   const alPulsarCta = () => {
+    if (cta.vacio) {
+      // Sin entradas elegidas el CTA lleva a los talones en vez de quedar muerto
+      const selector = document.getElementById('titulo-entradas')
+      selector?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      selector?.closest('section')?.querySelector('button')?.focus({ preventScroll: true })
+      return
+    }
     if (agregado) {
       navigate('/carrito')
       return
