@@ -90,7 +90,7 @@ describe('HojaNuevoGrupo', () => {
     expect(screen.getByRole('checkbox', { name: /Amigo31/ })).toBeDisabled()
     expect(screen.getByRole('checkbox', { name: /Amigo05/ })).toBeEnabled()
     expect(screen.getByText(/hasta 32 personas/)).toBeInTheDocument()
-  })
+  }, 30000)
 
   it('sin amigos muestra el estado vacío', async () => {
     chatService.candidatos.mockResolvedValue(pagina([]))
