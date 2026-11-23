@@ -58,7 +58,8 @@
 .ui-compartir__fila[aria-disabled="true"] { cursor: default; }
 .ui-compartir__fila[aria-disabled="true"] .ui-fila-usuario__textos,
 .ui-compartir__fila[aria-disabled="true"] .ui-avatar { opacity: 0.55; }
-.ui-compartir__fila .ui-fila-usuario { min-height: 56px; }
+.ui-compartir__fila .ui-fila-usuario { min-height: 56px; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+.ui-compartir__fila .ui-avatar { width: 40px; height: 40px; }
 /* Casilla redonda: vacía con borde, llena en verde al elegir (el verde es "acción", y elegir lo es) */
 .ui-compartir__marca {
   display: grid;
