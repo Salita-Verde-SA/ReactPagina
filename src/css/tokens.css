@@ -90,9 +90,21 @@
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
-  /* Peor caso del resplandor de la portada del evento (foto muy clara, opacidad maxima): solo verifica contraste */
-  --resplandor-portada: rgba(255, 255, 255, 0.2);
-  --resplandor-opacidad: 0.2;
+
+  /* Talón (entradas, CTA y carrito) y pila de fotos del detalle de evento */
+  --muesca: 9px;
+  --verde-brillo: #7ff3a8;
+  --verde-hondo: #17a24c;
+  --punta-cta: radial-gradient(140px 90px at 78% -10%, var(--verde-brillo), var(--verde) 52%, var(--verde-hondo) 100%);
+  --perforacion-cta: rgba(4, 33, 15, 0.35);
+  --brillo-cta: rgba(255, 255, 255, 0.25);
+  --pila-velo: #000000;
+  --mascara: #000000;
+  --perforacion: rgba(255, 255, 255, 0.22);
+  --talon-fondo: #1f1f1f;
+  --talon-troquel: #171717;
+  --pila-atenuado: 0.45;
+  --sombra-pila: 0 22px 40px rgba(0, 0, 0, 0.5);
 
   /* Forma */
   --radio-foto: 6px;
@@ -193,8 +205,13 @@ body.claro {
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
-  --resplandor-portada: rgba(0, 0, 0, 0.1);
-  --resplandor-opacidad: 0.1;
+
+  /* Talón y pila de fotos: valores del tema claro (el verde de la punta no cambia) */
+  --perforacion: rgba(18, 18, 18, 0.26);
+  --talon-fondo: #edf0f5;
+  --talon-troquel: #e4e7ee;
+  --pila-atenuado: 0.7;
+  --sombra-pila: 0 14px 28px rgba(40, 44, 70, 0.22);
 }
 
 /*
@@ -284,8 +301,21 @@ body.claro {
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
   --halo-panel: radial-gradient(52rem 32rem at 0% 0%, var(--halo-verde-pico), transparent 68%),
     radial-gradient(48rem 34rem at 100% 100%, var(--halo-frio-pico), transparent 68%);
-  --resplandor-portada: rgba(255, 255, 255, 0.2);
-  --resplandor-opacidad: 0.2;
+
+  /* Talón (entradas, CTA y carrito) y pila de fotos del detalle de evento */
+  --muesca: 9px;
+  --verde-brillo: #7ff3a8;
+  --verde-hondo: #17a24c;
+  --punta-cta: radial-gradient(140px 90px at 78% -10%, var(--verde-brillo), var(--verde) 52%, var(--verde-hondo) 100%);
+  --perforacion-cta: rgba(4, 33, 15, 0.35);
+  --brillo-cta: rgba(255, 255, 255, 0.25);
+  --pila-velo: #000000;
+  --mascara: #000000;
+  --perforacion: rgba(255, 255, 255, 0.22);
+  --talon-fondo: #1f1f1f;
+  --talon-troquel: #171717;
+  --pila-atenuado: 0.45;
+  --sombra-pila: 0 22px 40px rgba(0, 0, 0, 0.5);
 
   /* Forma */
   --radio-foto: 6px;

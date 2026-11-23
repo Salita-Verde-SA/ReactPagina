@@ -51,10 +51,6 @@ export const PARES_CONTRASTE = [
   ...['--halo-marco-verde-pico', '--halo-marco-frio-pico'].flatMap((halo) =>
     ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--panel-vidrio-fuerte', sobre: [halo, '--marco'], minimo: 4.5, temas: AMBOS, nota: 'filtros y planes' })),
   ),
-  // Portada del evento: el título y el texto suave quedan sobre el resplandor de la foto en su peor caso
-  ...['--marco', '--panel'].flatMap((sobre) =>
-    ['--tinta', '--tinta-suave'].map((texto) => ({ texto, fondo: '--resplandor-portada', sobre, minimo: 4.5, temas: AMBOS, nota: 'texto sobre el resplandor de la portada del evento' })),
-  ),
   // Menús flotantes (avatar y localidad): peor caso = foto blanca debajo (oscuro) o negra (claro)
   ...['--tinta', '--peligro-texto', '--verde-texto', '--info-texto'].flatMap((texto) => [
     { texto, fondo: '--vidrio-menu', sobre: '#ffffff', minimo: 4.5, temas: ['oscuro'], nota: 'menú de vidrio sobre foto blanca' },
@@ -66,6 +62,14 @@ export const PARES_CONTRASTE = [
   { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS },
   { texto: '--tinta-suave', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header y barra de filtros (constantes)' },
   { texto: '--tinta', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS },
+  // Talón (entradas, CTA y carrito): texto sobre el cuerpo y el troquel, y sobre los extremos de la punta con volumen
+  ...['--verde-hondo', '--verde-brillo'].map((fondo) => ({
+    texto: '--verde-tinta', fondo, minimo: 4.5, temas: AMBOS, nota: 'punta del CTA talón (extremos del degradé)',
+  })),
+  ...['--tinta', '--tinta-suave'].flatMap((texto) =>
+    ['--talon-fondo', '--talon-troquel'].map((fondo) => ({ texto, fondo, minimo: 4.5, temas: AMBOS, nota: 'texto del talón' })),
+  ),
+  { texto: '--verde-texto', fondo: '--talon-troquel', minimo: 4.5, temas: AMBOS, nota: 'contador y subtotal del talón elegido' },
   { texto: '--verde', fondo: '--panel', minimo: 3, temas: ['oscuro'], nota: 'tile/switch activo contra el panel' },
   {
     texto: '--verde-texto',

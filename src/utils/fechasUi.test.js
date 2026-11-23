@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { fechaCorta } from './fechasUi'
+import { fechaCorta, fechaDatoClave } from './fechasUi'
 
 const hoy = new Date(2026, 8, 14, 10, 0) // lunes 14/09/2026
 
@@ -14,5 +14,19 @@ describe('fechaCorta', () => {
   it('devuelve vacío si la fecha falta o es inválida', () => {
     expect(fechaCorta(undefined, hoy)).toBe('')
     expect(fechaCorta('nada', hoy)).toBe('')
+  })
+})
+
+describe('fechaDatoClave', () => {
+  it('día de la semana, día y mes cortos: "Sáb 29 nov"', () => {
+    expect(fechaDatoClave('2026-11-28T23:30:00')).toBe('Sáb 28 nov')
+    expect(fechaDatoClave('2026-12-05T22:00:00')).toBe('Sáb 5 dic')
+    expect(fechaDatoClave('2026-01-02T10:00:00')).toBe('Vie 2 ene')
+  })
+
+  it('vacío si la fecha falta o es inválida', () => {
+    expect(fechaDatoClave('')).toBe('')
+    expect(fechaDatoClave(null)).toBe('')
+    expect(fechaDatoClave('mañana')).toBe('')
   })
 })
