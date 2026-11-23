@@ -224,3 +224,6 @@ a.perfil-seguido-por:hover .perfil-seguido-por__texto { color: var(--tinta); tex
 .perfil-organizar__bajar .ui-icono { transform: rotate(90deg); }
 .perfil-organizar__subir .ui-icono { transform: rotate(-90deg); }
 .perfil-organizar__acciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* Secciones del perfil alineadas con la cabecera y la Fototeca (sin el margen lateral de .ui-seccion del inicio) */
+.ui-pagina.perfil > .ui-seccion { padding-inline: 0; }
