@@ -111,8 +111,9 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
   .perfil-cabecera .perfil-seguido-por { grid-area: seguido; }
   .perfil-cabecera .perfil-bio { grid-area: bio; max-width: none; margin: 12px 0 0; }
   .perfil-cabecera__acciones { grid-area: acciones; justify-content: flex-start; gap: 8px; margin-top: 14px; }
-  .perfil-cabecera__acciones > * { flex: 1 1 auto; justify-content: center; }
-  .perfil-cabecera__acciones .ui-seguir-grupo > * { flex: 1 1 0; min-width: 0; }
+  /* Botones a su ancho (no se estiran a toda la fila) */
+  .perfil-cabecera__acciones > * { flex: 0 1 auto; justify-content: center; }
+  .perfil-cabecera__acciones .ui-seguir-grupo > * { flex: 0 1 auto; min-width: 0; }
   .perfil-cabecera__avatar { grid-row: 1 / span 3; }
 }
 

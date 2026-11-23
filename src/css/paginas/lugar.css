@@ -100,8 +100,8 @@
 .ui-lugar-detalle__acciones .ui-circular { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; }
 .ui-lugar-detalle__acciones .ui-circular .ui-icono { width: 18px; height: 18px; }
 @media (min-width: 768px) {
-  .ui-lugar-detalle__acciones .ui-boton { min-height: 40px; height: 40px; }
-  .ui-lugar-detalle__acciones .ui-circular { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  .ui-lugar-detalle__acciones .ui-boton { min-height: 34px; height: 34px; }
+  .ui-lugar-detalle__acciones .ui-circular { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
 }
 
 .ui-lugar-detalle .ui-seccion { padding-left: 0; padding-right: 0; min-width: 0; }

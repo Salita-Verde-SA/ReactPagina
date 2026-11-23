@@ -85,8 +85,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
+  /* Botones finos: 38 px en celular, 34 px desde 768 (pedido de la persona usuaria) */
+  min-height: 38px;
+  padding: 0 16px;
   border: 0;
   border-radius: var(--radio-pildora);
   font-weight: 700;
@@ -111,7 +112,7 @@
 .ui-boton[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 
 @media (min-width: 768px) {
-  .ui-boton { min-height: 40px; }
+  .ui-boton { min-height: 34px; padding: 0 14px; font-size: 13px; }
   .ui-chip { min-height: 36px; }
 }
 
@@ -132,9 +133,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ui-circular:active { box-shadow: var(--hundido); }
-.ui-circular--sm { width: 44px; height: 44px; }
+.ui-circular--sm { width: 38px; height: 38px; }
 @media (min-width: 768px) {
-  .ui-circular--sm { width: 40px; height: 40px; }
+  .ui-circular--sm { width: 34px; height: 34px; }
 }
 .ui-circular--plano { background: transparent; box-shadow: none; color: var(--tinta-suave); }
 .ui-circular--plano:hover { color: var(--tinta); }

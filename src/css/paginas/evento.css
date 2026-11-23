@@ -39,7 +39,8 @@
 .ui-evento-hero__info > :not(.ui-acciones-par):not(.ui-datos-clave):not(.ui-evento-hero__chips):not(h1):not(.ui-evento-detalle__lugar) { order: 6; }
 
 /* Me gusta y Compartir: misma columna, mismo ancho, fuera de la pila */
-.ui-acciones-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+/* Mismo ancho los dos, pero sin estirarse a toda la columna */
+.ui-acciones-par { display: grid; grid-template-columns: repeat(2, minmax(0, 168px)); gap: 10px; width: 100%; justify-content: center; }
 .ui-acciones-par > * { min-width: 0; }
 .ui-acciones-par .ui-me-gusta,
 .ui-acciones-par .ui-boton {
