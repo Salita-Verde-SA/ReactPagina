@@ -459,7 +459,33 @@
 .chat-grupo-hoja__lista { display: grid; gap: 2px; max-height: min(32dvh, 320px); margin: 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
 .chat-grupo-eleccion { position: relative; display: block; border-radius: var(--radio-control); cursor: pointer; }
 .chat-grupo-eleccion:hover { background: var(--elevado-hover); }
-.chat-grupo-eleccion__casilla { position: absolute; top: 50%; right: 12px; width: 20px; height: 20px; margin: -10px 0 0; accent-color: var(--verde); cursor: pointer; }
+.chat-grupo-eleccion__casilla {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0;
+  border: 1.5px solid var(--borde-vidrio);
+  border-radius: var(--radio-foto);
+  background: var(--elevado);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.chat-grupo-eleccion__casilla:checked { background: var(--verde); border-color: var(--verde); }
+.chat-grupo-eleccion__casilla:checked::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--verde-tinta);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.chat-grupo-eleccion__casilla:disabled { opacity: 0.4; cursor: not-allowed; }
 .chat-grupo-eleccion__casilla:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 .chat-grupo-eleccion:has(.chat-grupo-eleccion__casilla:checked) { background: var(--elevado); box-shadow: var(--hundido); }
 .chat-grupo-hoja__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
