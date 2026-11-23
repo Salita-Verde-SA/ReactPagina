@@ -140,6 +140,21 @@ describe('SeccionFototeca (fotos)', () => {
     expect(screen.queryByText('Todavía no subiste fotos.')).toBeNull()
   })
 
+  it('propia: el lápiz queda pegado al título y "Organizar" al extremo derecho de la cabecera', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a')] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    const organizar = await screen.findByRole('button', { name: 'Organizar' })
+    const titulo = screen.getByRole('heading', { level: 2, name: 'Fototeca' })
+    const lapiz = screen.getByRole('button', { name: LAPIZ })
+    const bloqueTitulo = titulo.closest('.ui-seccion-cabecera__textos')
+    expect(bloqueTitulo).toContainElement(lapiz)
+    expect(bloqueTitulo).not.toContainElement(organizar)
+    const cabecera = titulo.closest('.ui-seccion-cabecera')
+    expect(organizar.closest('.ui-seccion-cabecera__acciones')).not.toBeNull()
+    expect(cabecera.lastElementChild).toContainElement(organizar)
+    expect(cabecera.firstElementChild).toBe(bloqueTitulo)
+  })
+
   it('propia: sin lugares libres no ofrece "Agregar fotos"', async () => {
     const treinta = Array.from({ length: 30 }, (_, i) => foto(`f${i}`))
     FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 30, maximo: 30, fotos: treinta })

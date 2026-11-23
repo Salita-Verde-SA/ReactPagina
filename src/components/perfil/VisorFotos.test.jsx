@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('../../hooks/usePrefiereMenosMovimiento', () => ({ usePrefiereMenosMovimiento: vi.fn(() => false) }))
 vi.mock('../../hooks/useEsMovil', () => ({ useEsMovil: vi.fn(() => false) }))
 
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
+import { useEsMovil } from '../../hooks/useEsMovil'
 import VisorFotos from './VisorFotos'
 
 const fotos = [
@@ -116,6 +117,42 @@ describe('VisorFotos', () => {
     usePrefiereMenosMovimiento.mockReturnValue(true)
     render(<Contenedor onCerrar={() => {}} />)
     expect(screen.getByRole('dialog')).toHaveClass('perfil-visor--sin-movimiento')
+  })
+
+  it('se dibuja en un portal sobre el body (por encima del header y la barra inferior)', () => {
+    const { container } = render(<Contenedor onCerrar={() => {}} />)
+    const dialogo = screen.getByRole('dialog', { name: 'Fotos' })
+    expect(container).not.toContainElement(dialogo)
+    expect(dialogo.parentElement).toBe(document.body)
+    expect(dialogo).toHaveClass('perfil-visor')
+  })
+
+  it('en móvil dentro de StrictMode no se cierra solo (el "atrás" del historial no se dispara al abrir)', async () => {
+    useEsMovil.mockReturnValue(true)
+    try {
+      render(
+        <StrictMode>
+          <Contenedor onCerrar={() => {}} />
+        </StrictMode>
+      )
+      await new Promise((r) => setTimeout(r, 80))
+      expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    } finally {
+      useEsMovil.mockReturnValue(false)
+    }
+  })
+
+  it('en móvil el "atrás" del navegador cierra el visor', async () => {
+    useEsMovil.mockReturnValue(true)
+    const onCerrar = vi.fn()
+    try {
+      render(<Contenedor onCerrar={onCerrar} />)
+      await new Promise((r) => setTimeout(r, 20))
+      window.history.back()
+      await waitFor(() => expect(onCerrar).toHaveBeenCalled())
+    } finally {
+      useEsMovil.mockReturnValue(false)
+    }
   })
 
   it('precarga la foto siguiente', () => {

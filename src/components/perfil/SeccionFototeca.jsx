@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useFototeca } from '../../hooks/useFototeca'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
-import Boton from '../ui/Boton'
 import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
 import Esqueleto from '../ui/Esqueleto'
@@ -108,27 +107,26 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
         <BotonCircular etiqueta="Cancelar" icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrar} disabled={guardando} />
       </form>
     ) : (
-      <SeccionCabecera
-        id={ID_TITULO}
-        titulo={titulo}
-        acciones={
-          <>
-            {fotos.length > 0 && (
-              <Boton variante="fantasma" onClick={() => setOrganizando(true)}>
-                {T.organizar}
-              </Boton>
-            )}
-            <BotonCircular
-              ref={lapiz}
-              etiqueta="Cambiar el nombre de la sección"
-              icono="editar"
-              tamanio="sm"
-              className="ui-circular--plano"
-              onClick={abrir}
-            />
-          </>
-        }
-      />
+      <div className="ui-seccion-cabecera">
+        <div className="ui-seccion-cabecera__textos perfil-fototeca__titulo">
+          <h2 id={ID_TITULO}>{titulo}</h2>
+          <BotonCircular
+            ref={lapiz}
+            etiqueta="Cambiar el nombre de la sección"
+            icono="editar"
+            tamanio="sm"
+            className="ui-circular--plano"
+            onClick={abrir}
+          />
+        </div>
+        {fotos.length > 0 && (
+          <div className="ui-seccion-cabecera__acciones">
+            <button type="button" className="perfil-fototeca__organizar" onClick={() => setOrganizando(true)}>
+              {T.organizar}
+            </button>
+          </div>
+        )}
+      </div>
     )
   ) : (
     <SeccionCabecera id={ID_TITULO} titulo={titulo} />

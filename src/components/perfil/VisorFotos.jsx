@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useCierreConAtras } from '../../hooks/useCierreConAtras'
 import { useDialogo } from '../../hooks/useDialogo'
@@ -23,7 +23,14 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar }) {
   const reducido = usePrefiereMenosMovimiento()
   const movil = useEsMovil()
   const ref = useDialogo(true, onCerrar)
-  useCierreConAtras(movil, onCerrar)
+  // El marcador de historial se agrega después de montar: en desarrollo StrictMode monta, desmonta y vuelve a montar,
+  // y el `history.back()` de esa limpieza dispararía un popstate tardío que cerraría el visor recién abierto.
+  const [atrasListo, setAtrasListo] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setAtrasListo(true), 0)
+    return () => clearTimeout(t)
+  }, [])
+  useCierreConAtras(movil && atrasListo, onCerrar)
   const toque = useRef(null)
 
   const total = fotos.length
