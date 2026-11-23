@@ -84,6 +84,7 @@ function SeccionesPerfil({
                 propia={propia}
                 usuarioId={usuarioId}
                 fotosIniciales={s.fotos}
+                titulosAlbumes={s.titulosAlbumes}
                 hayMas={s.hayMas}
               />
             )

@@ -37,6 +37,11 @@ describe('FototecaService', () => {
     expect(api.subirConProgreso.mock.calls[1][1].has('leyenda')).toBe(false)
   })
 
+  it('titula un álbum por índice', async () => {
+    await FototecaService.titularAlbum(1, 'Verano')
+    expect(api.patch).toHaveBeenCalledWith('/usuarios/me/fototeca/albumes/1', { titulo: 'Verano' }, undefined)
+  })
+
   it('cambia la leyenda, borra y guarda el orden completo', async () => {
     await FototecaService.cambiarLeyenda('f1', 'hola')
     expect(api.patch).toHaveBeenCalledWith('/usuarios/me/fototeca/fotos/f1', { leyenda: 'hola' }, undefined)

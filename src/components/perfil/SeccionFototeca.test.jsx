@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../services/fototecaService', () => ({
-  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
+  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
 }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 
@@ -127,10 +127,10 @@ describe('SeccionFototeca (propia, título)', () => {
 })
 
 describe('SeccionFototeca (fotos)', () => {
-  it('propia: carrusel de miniaturas con alt, "Agregar fotos" y "Organizar"', async () => {
+  it('propia: carrusel de álbumes con la portada, "Agregar fotos" y "Organizar"', async () => {
     FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 2, maximo: 30, fotos: [foto('a', 'La previa'), foto('b')] })
     renderSeccion({ propia: true, usuarioId: 'u1' })
-    const fila = await screen.findByRole('list', { name: 'Fotos' })
+    const fila = await screen.findByRole('list', { name: 'Álbumes de fotos' })
     const imagenes = within(fila).getAllByRole('img')
     expect(imagenes.map((i) => i.getAttribute('alt'))).toEqual(['La previa', 'Foto 2 de 2'])
     expect(imagenes[0]).toHaveAttribute('src', '/api/usuarios/u1/fototeca/fotos/a')
@@ -159,17 +159,18 @@ describe('SeccionFototeca (fotos)', () => {
     const treinta = Array.from({ length: 30 }, (_, i) => foto(`f${i}`))
     FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 30, maximo: 30, fotos: treinta })
     renderSeccion({ propia: true, usuarioId: 'u1' })
-    await screen.findByRole('list', { name: 'Fotos' })
+    await screen.findByRole('list', { name: 'Álbumes de fotos' })
     expect(screen.queryByRole('button', { name: 'Agregar fotos' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Organizar' })).toBeInTheDocument()
   })
 
-  it('al tocar una miniatura abre el visor en esa foto', async () => {
-    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 2, maximo: 30, fotos: [foto('a', 'La previa'), foto('b', 'Cierre')] })
+  it('al abrir un álbum el visor muestra solo sus fotos, desde la portada', async () => {
+    const doce = Array.from({ length: 12 }, (_, i) => foto(`f${i}`))
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 12, maximo: 30, fotos: doce, titulosAlbumes: [null, 'Cierre'] })
     renderSeccion({ propia: true, usuarioId: 'u1' })
-    await userEvent.click(await screen.findByRole('button', { name: 'Ver foto: Cierre' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Abrir álbum Cierre, 2 fotos' }))
     expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
-    expect(screen.getByText('2 de 2')).toBeInTheDocument()
+    expect(screen.getByText('1 de 2')).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Fotos' })).toBeNull()
   })
@@ -224,5 +225,35 @@ describe('SeccionFototeca (fotos)', () => {
     renderSeccion({ propia: false, usuarioId: 'u1', fotosIniciales: [foto('a')], hayMas: true })
     await waitFor(() => expect(screen.queryAllByRole('img')).toHaveLength(0))
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('SeccionFototeca (álbumes)', () => {
+  it('propia: 12 fotos son dos álbumes con sus títulos; el vacío muestra "Álbum 1" atenuado', async () => {
+    const doce = Array.from({ length: 12 }, (_, i) => foto(`f${i}`))
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 12, maximo: 30, fotos: doce, titulosAlbumes: [null, 'Verano'] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    expect(await screen.findByRole('button', { name: 'Abrir álbum Álbum 1, 10 fotos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abrir álbum Verano, 2 fotos' })).toBeInTheDocument()
+    expect(screen.getByText('Álbum 1', { selector: 'p' })).toHaveClass('perfil-album__titulo--vacio')
+  })
+
+  it('propia: titular un álbum llama al servidor con su índice y recarga', async () => {
+    const doce = Array.from({ length: 12 }, (_, i) => foto(`f${i}`))
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 12, maximo: 30, fotos: doce, titulosAlbumes: [null, null] })
+    FototecaService.titularAlbum.mockResolvedValue({ titulosAlbumes: [null, 'Verano'] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await screen.findByRole('button', { name: 'Abrir álbum Álbum 2, 2 fotos' })
+    await userEvent.click(screen.getAllByRole('button', { name: 'Cambiar el título del álbum' })[1])
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 12, maximo: 30, fotos: doce, titulosAlbumes: [null, 'Verano'] })
+    await userEvent.type(screen.getByRole('textbox', { name: 'Título del álbum' }), 'Verano{Enter}')
+    await waitFor(() => expect(FototecaService.titularAlbum).toHaveBeenCalledWith(1, 'Verano'))
+    expect(await screen.findByRole('button', { name: 'Abrir álbum Verano, 2 fotos' })).toBeInTheDocument()
+  })
+
+  it('ajena: usa los títulos de la sección, sin lápiz ni placeholder', () => {
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a')], titulosAlbumes: ['Cumple'] })
+    expect(screen.getByRole('button', { name: 'Abrir álbum Cumple, 1 foto' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cambiar el título del álbum' })).toBeNull()
   })
 })

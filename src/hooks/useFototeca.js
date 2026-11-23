@@ -13,6 +13,7 @@ export function useFototeca(usuarioId, { propia = false, activo = true, iniciale
   const [datos, setDatos] = useState(() => ({
     fotos: iniciales ?? [],
     titulo: null,
+    titulosAlbumes: [],
     cantidad: iniciales?.length ?? 0,
     maximo: MAXIMO_POR_DEFECTO,
   }))
@@ -35,6 +36,7 @@ export function useFototeca(usuarioId, { propia = false, activo = true, iniciale
         setDatos({
           fotos,
           titulo: propia ? (respuesta?.titulo ?? null) : null,
+          titulosAlbumes: propia ? (respuesta?.titulosAlbumes ?? []) : [],
           cantidad: propia ? (respuesta?.cantidad ?? fotos.length) : (respuesta?.totalElementos ?? fotos.length),
           maximo: respuesta?.maximo ?? MAXIMO_POR_DEFECTO,
         })

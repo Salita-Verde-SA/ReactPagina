@@ -29,6 +29,10 @@ export const FototecaService = {
 
   borrar: (fotoId, opciones) => api.delete(`/usuarios/me/fototeca/fotos/${enc(fotoId)}`, opciones),
 
+  /** Título (opcional, máx. 40) del álbum `indice` (las fotos van de a 10). Devuelve `{ titulosAlbumes }`. */
+  titularAlbum: (indice, titulo, opciones) =>
+    api.patch(`/usuarios/me/fototeca/albumes/${enc(indice)}`, { titulo }, opciones),
+
   /** Siempre la lista completa de ids de las fotos propias, en el orden deseado. */
   guardarOrden: (ids, opciones) => api.put('/usuarios/me/fototeca/orden', { ids }, opciones),
 

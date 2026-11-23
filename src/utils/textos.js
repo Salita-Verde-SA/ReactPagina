@@ -109,6 +109,16 @@ export const fototecaTextos = {
   errorCarga: 'No pudimos cargar las fotos.',
   sinAcceso: (nombre) => `${nombre} no comparte sus fotos.`,
   altSinLeyenda: (n, total) => `Foto ${n} de ${total}`,
+  album: {
+    nombreSinTitulo: (n) => `Álbum ${n}`,
+    abrir: (nombre, fotos) => `Abrir álbum ${nombre}, ${fotos === 1 ? '1 foto' : `${fotos} fotos`}`,
+    cambiarTitulo: 'Cambiar el título del álbum',
+    campo: 'Título del álbum',
+    guardar: 'Guardar título',
+    cancelar: 'Cancelar',
+    errorGuardar: 'No pudimos guardar el título. Probá de nuevo.',
+    maximoTitulo: 40,
+  },
   visor: {
     titulo: 'Fotos',
     anterior: 'Foto anterior',

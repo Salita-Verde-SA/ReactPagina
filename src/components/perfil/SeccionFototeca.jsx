@@ -8,7 +8,9 @@ import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
 import Icono from '../ui/Icono'
 import SeccionCabecera from '../ui/SeccionCabecera'
-import MiniaturaFoto from './MiniaturaFoto'
+import { FototecaService } from '../../services/fototecaService'
+import { agruparEnAlbumes } from '../../utils/albumesFototeca'
+import AlbumFototeca from './AlbumFototeca'
 import OrganizarFototeca from './OrganizarFototeca'
 import SubirFotos from './SubirFotos'
 import VisorFotos from './VisorFotos'
@@ -26,13 +28,13 @@ const T = fototecaTextos
  * primeras que ya trajo `/secciones`; con `hayMas` se completa la lista (hasta 30) por la ruta autorizada.
  * Tocar una miniatura abre el visor.
  */
-function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, hayMas = false }) {
+function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, titulosAlbumes, hayMas = false }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [volverFoco, setVolverFoco] = useState(false)
-  const [visor, setVisor] = useState(null)
+  const [visor, setVisor] = useState(null) // { album, foto }
   const [subiendo, setSubiendo] = useState(false)
   const [organizando, setOrganizando] = useState(false)
   const lapiz = useRef(null)
@@ -43,6 +45,12 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     iniciales: propia ? undefined : fotosIniciales,
   })
   const fotos = datos.estado === 'ok' ? datos.fotos : []
+  const albumes = agruparEnAlbumes(fotos, propia ? datos.titulosAlbumes : titulosAlbumes)
+  const titularAlbum = async (indice, texto) => {
+    await FototecaService.titularAlbum(indice, texto)
+    await datos.recargar()
+  }
+  const fotosDelVisor = visor ? (albumes[visor.album]?.fotos ?? []) : []
   const libres = Math.max(0, (datos.maximo ?? MAXIMO) - (propia ? datos.cantidad : fotos.length))
 
   useEffect(() => {
@@ -143,7 +151,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     )
   } else {
     cuerpo = (
-      <ul className="ui-carrusel perfil-fototeca__fila" aria-label="Fotos">
+      <ul className="ui-carrusel perfil-fototeca__fila" aria-label="Álbumes de fotos">
         {propia && libres > 0 && (
           <li className="perfil-fototeca__item">
             <button type="button" className="perfil-fototeca__agregar" onClick={() => setSubiendo(true)}>
@@ -152,9 +160,14 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
             </button>
           </li>
         )}
-        {fotos.map((foto, i) => (
-          <li key={foto.id} className="perfil-fototeca__item">
-            <MiniaturaFoto foto={foto} indice={i} total={fotos.length} onAbrir={setVisor} />
+        {albumes.map((album) => (
+          <li key={album.indice} className="perfil-fototeca__item perfil-fototeca__item--album">
+            <AlbumFototeca
+              album={album}
+              propia={propia}
+              onAbrir={(i) => setVisor({ album: i, foto: 0 })}
+              onTitular={titularAlbum}
+            />
           </li>
         ))}
       </ul>
@@ -165,8 +178,13 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     <section className="perfil-seccion perfil-fototeca" aria-labelledby={editando ? undefined : ID_TITULO}>
       {cabecera}
       {cuerpo}
-      {visor !== null && fotos[visor] && (
-        <VisorFotos fotos={fotos} indice={visor} onCambiar={setVisor} onCerrar={() => setVisor(null)} />
+      {visor !== null && fotosDelVisor[visor.foto] && (
+        <VisorFotos
+          fotos={fotosDelVisor}
+          indice={visor.foto}
+          onCambiar={(foto) => setVisor({ ...visor, foto })}
+          onCerrar={() => setVisor(null)}
+        />
       )}
       {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onCerrar={() => setSubiendo(false)} />}
       {organizando && <OrganizarFototeca fotos={fotos} onCambio={datos.recargar} onCerrar={() => setOrganizando(false)} />}
