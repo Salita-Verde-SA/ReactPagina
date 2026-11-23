@@ -9,8 +9,10 @@ import NombreUsuario from '../components/ui/NombreUsuario';
 import Boton from '../components/ui/Boton';
 import BotonCircular from '../components/ui/BotonCircular';
 import Campo from '../components/ui/Campo';
-import SeccionFototeca from '../components/perfil/SeccionFototeca';
-import SeccionActividad from '../components/social/SeccionActividad';
+import SeccionesPerfil from '../components/perfil/SeccionesPerfil';
+import OrganizarPerfil from '../components/perfil/OrganizarPerfil';
+import { useSeccionesPerfil } from '../hooks/useSeccionesPerfil';
+import { perfilSecciones } from '../utils/textos';
 import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
@@ -48,8 +50,11 @@ function Perfil() {
     followers: '0',
     following: 0,
   });
-  // Check-ins = eventos pasados a los que fui (lo informa SeccionActividad desde el servidor)
+  // Check-ins = eventos pasados a los que fui (derivado de las asistencias en el servidor)
   const [checkIns, setCheckIns] = useState(0);
+  const [organizando, setOrganizando] = useState(false);
+  // Una sola petición con las secciones visibles, en el orden elegido por el dueño
+  const secciones = useSeccionesPerfil(usuario?.id);
 
   const [profilePic, setProfilePic] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,12 +70,13 @@ function Perfil() {
           setIsLoadingStats(true);
           
           // Get followers and following counts
-          const { seguidores, siguiendo } = await UserService.contarSeguidoresYSeguidos(usuario.id);
+          const { seguidores, siguiendo, checkIns: asistidos } = await UserService.contarSeguidoresYSeguidos(usuario.id);
           
           setStats({
             followers: seguidores.toLocaleString(), // Format with commas for large numbers
             following: siguiendo,
           });
+          setCheckIns(asistidos ?? 0);
         } catch (error) {
           console.error('Error al cargar estadísticas:', error);
           showModal('Error', 'No se pudieron cargar las estadísticas del perfil.', 'error');
@@ -244,12 +250,28 @@ function Perfil() {
         verificado={usuario?.verificado === true}
         onCompartir={handleShareProfile}
         onCambiarFoto={handleOpenModal}
-        accion={<Boton variante="secundario" to="/editar-perfil">Editar perfil</Boton>}
+        accion={
+          <>
+            <Boton variante="secundario" to="/editar-perfil">Editar perfil</Boton>
+            <Boton variante="secundario" onClick={() => setOrganizando(true)}>{perfilSecciones.organizar.boton}</Boton>
+          </>
+        }
       />
 
-      <SeccionActividad usuarioId={usuario?.id} nombre={nombreCompleto} propia onTotales={(t) => setCheckIns(t.pasadas)} />
+      <SeccionesPerfil
+        usuarioId={usuario?.id}
+        nombre={nombreCompleto}
+        propia
+        secciones={secciones.secciones}
+        cargando={secciones.cargando}
+        error={secciones.error}
+        prohibido={secciones.prohibido}
+        onReintentar={secciones.reintentar}
+        tituloFototeca={tituloFototeca}
+        onGuardarFototeca={guardarTituloFototeca}
+      />
 
-      <SeccionFototeca titulo={tituloFototeca} onGuardar={guardarTituloFototeca} />
+      {organizando && <OrganizarPerfil onCerrar={() => setOrganizando(false)} onGuardado={secciones.recargar} />}
 
       <ProfilePicModal
         isOpen={isModalOpen}

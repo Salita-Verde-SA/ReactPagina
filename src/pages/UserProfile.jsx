@@ -16,8 +16,25 @@ import Alerta from '../components/ui/Alerta';
 import Esqueleto from '../components/ui/Esqueleto';
 import PerfilBloqueado from '../components/ui/PerfilBloqueado';
 import SeguidoPor from '../components/social/SeguidoPor';
-import SeccionActividad from '../components/social/SeccionActividad';
+import SeccionesPerfil from '../components/perfil/SeccionesPerfil';
+import { useSeccionesPerfil } from '../hooks/useSeccionesPerfil';
 import '../css/paginas/perfil.css';
+
+/** Secciones de otra persona: una sola petición; el servidor ya filtró por privacidad. */
+function SeccionesDePersona({ usuarioId, nombre }) {
+  const s = useSeccionesPerfil(usuarioId);
+  return (
+    <SeccionesPerfil
+      usuarioId={usuarioId}
+      nombre={nombre}
+      secciones={s.secciones}
+      cargando={s.cargando}
+      error={s.error}
+      prohibido={s.prohibido}
+      onReintentar={s.reintentar}
+    />
+  );
+}
 
 /** Perfil de otro usuario. El servidor decide el nivel (COMPLETO | RESTRINGIDO); aquí solo se muestra. */
 function UserProfile() {
@@ -188,7 +205,7 @@ function UserProfile() {
       ) : (
         <>
           {perfil.actividadVisible ? (
-            <SeccionActividad usuarioId={perfil.id} nombre={nombre} />
+            <SeccionesDePersona usuarioId={perfil.id} nombre={nombre} />
           ) : (
             <p className="perfil-vacio">{nombre.split(' ')[0]} no comparte su actividad.</p>
           )}

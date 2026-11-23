@@ -8,6 +8,9 @@ vi.mock('../services/UserService', () => ({
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
+vi.mock('../services/perfilSeccionesService', () => ({
+  PerfilSeccionesService: { secciones: vi.fn(), configuracion: vi.fn(), guardar: vi.fn(), salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
+}))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
@@ -19,6 +22,8 @@ vi.mock('../components/ProfilePicModal.jsx', () => ({
 
 import { UserService } from '../services/UserService'
 import { AsistenciaService } from '../services/asistenciaService'
+import { PerfilSeccionesService } from '../services/perfilSeccionesService'
+import { porDefecto } from '../utils/seccionesPerfil'
 import { useAuth } from '../context/AuthContext'
 import { ModalContext } from '../context/ModalContext'
 import Perfil from './Perfil'
@@ -39,9 +44,12 @@ function renderPagina(usr = usuario) {
 
 beforeEach(() => {
   actualizarUsername.mockReset().mockResolvedValue({ exito: true })
-  UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 12, siguiendo: 7 })
+  UserService.contarSeguidoresYSeguidos.mockReset().mockResolvedValue({ seguidores: 12, siguiendo: 7, checkIns: 0 })
   UserService.renombrarFototeca.mockReset().mockImplementation(async (t) => ({ titulo: t || 'Fototeca' }))
   AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
+  Object.values(PerfilSeccionesService).forEach((fn) => fn.mockReset())
+  PerfilSeccionesService.secciones.mockResolvedValue({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fototeca', hayMas: false }] })
+  PerfilSeccionesService.configuracion.mockResolvedValue({ secciones: porDefecto() })
 })
 
 describe('Perfil propio', () => {
@@ -104,54 +112,77 @@ describe('Perfil propio', () => {
   })
 })
 
-describe('Perfil propio: actividad real', () => {
-  it('muestra Próximas salidas y Fui reales y ninguna sección de ejemplo', async () => {
-    AsistenciaService.actividad.mockImplementation((id, { tipo }) =>
-      Promise.resolve({
-        contenido: tipo === 'pasadas'
-          ? [{ publicacion: { id: 'p1', titulo: 'Noche Retro', fechaEvento: '2026-10-01T22:00:00', imagenPortada: '' }, oculta: false }]
-          : [{ publicacion: { id: 'e1', titulo: 'Techno Fest', fechaEvento: '2026-12-05T22:00:00', imagenPortada: '' }, oculta: true }],
-        pagina: 0, tamanio: 12, totalElementos: 1, totalPaginas: 1,
-      })
-    )
+describe('Perfil propio: secciones reales', () => {
+  const evento = (id, titulo, oculta = false) => ({
+    publicacion: { id, titulo, fechaEvento: '2026-12-05T22:00:00', imagenPortada: '' },
+    oculta,
+  })
+
+  it('pide las secciones una sola vez y las muestra en el orden del servidor, con candado en las ocultas', async () => {
+    PerfilSeccionesService.secciones.mockResolvedValue({
+      secciones: [
+        { tipo: 'FUI', eventos: [evento('p1', 'Noche Retro')], hayMas: false },
+        { tipo: 'PROXIMAS', eventos: [evento('e1', 'Techno Fest', true)], hayMas: false },
+      ],
+    })
     renderPagina()
-    expect(await screen.findByRole('heading', { name: 'Próximas salidas' })).toBeInTheDocument()
     expect(await screen.findByText('Techno Fest')).toBeInTheDocument()
-    expect(await screen.findByText('Noche Retro')).toBeInTheDocument()
+    expect(screen.getByText('Noche Retro')).toBeInTheDocument()
+    const titulos = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(titulos).toEqual(['Fui', 'Próximas salidas'])
     expect(screen.getByRole('img', { name: 'Oculta para los demás' })).toBeInTheDocument()
-    expect(AsistenciaService.actividad).toHaveBeenCalledWith('u1', expect.objectContaining({ tipo: 'proximas' }))
+    expect(PerfilSeccionesService.secciones).toHaveBeenCalledTimes(1)
+    expect(PerfilSeccionesService.secciones).toHaveBeenCalledWith('u1')
+    expect(AsistenciaService.actividad).not.toHaveBeenCalled()
     for (const falso of ['Tus lugares favoritos', 'Actividad fijada', 'Actividad reciente']) {
       expect(screen.queryByText(falso)).toBeNull()
     }
   })
 
-  it('el contador de check-ins sale de los eventos pasados reales', async () => {
-    AsistenciaService.actividad.mockImplementation((id, { tipo }) =>
-      Promise.resolve({ contenido: [], pagina: 0, tamanio: 12, totalElementos: tipo === 'pasadas' ? 9 : 0, totalPaginas: 0 })
-    )
+  it('el contador de check-ins sale del servidor (eventos pasados reales)', async () => {
+    UserService.contarSeguidoresYSeguidos.mockResolvedValue({ seguidores: 1, siguiendo: 1, checkIns: 9 })
     renderPagina()
     await waitFor(() => expect(screen.getByText(/Check-ins/).closest('.perfil-stat')).toHaveTextContent('9'))
   })
-})
 
+  it('"Organizar perfil" abre la hoja y al guardar vuelve a pedir las secciones', async () => {
+    PerfilSeccionesService.guardar.mockResolvedValue({ secciones: [] })
+    renderPagina()
+    await screen.findByRole('heading', { level: 2, name: 'Fototeca' })
+    await userEvent.click(screen.getByRole('button', { name: 'Organizar perfil' }))
+    expect(await screen.findByRole('dialog', { name: 'Organizar perfil' })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Bajar Próximas salidas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(PerfilSeccionesService.guardar).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(PerfilSeccionesService.secciones).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Organizar perfil' })).toBeNull())
+  })
+
+  it('un error al cargar ofrece reintentar', async () => {
+    PerfilSeccionesService.secciones.mockRejectedValueOnce(Object.assign(new Error('x'), { status: 500 }))
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Fototeca' })).toBeInTheDocument()
+  })
+})
 
 describe('Perfil propio: Fototeca', () => {
   const usuarioFoto = { ...usuario, tituloFototeca: 'Mis fotitos' }
 
-  it('muestra la sección con el título del usuario y el estado vacío', () => {
+  it('muestra la sección con el título del usuario y el estado vacío', async () => {
     renderPagina(usuarioFoto)
-    expect(screen.getByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
     expect(screen.getByText('Todavía no subiste fotos.')).toBeInTheDocument()
   })
 
-  it('sin título guardado usa Fototeca', () => {
+  it('sin título guardado usa Fototeca', async () => {
     renderPagina({ ...usuario, tituloFototeca: undefined })
-    expect(screen.getByRole('heading', { level: 2, name: 'Fototeca' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Fototeca' })).toBeInTheDocument()
   })
 
   it('renombrar llama al servicio y actualiza el título', async () => {
     renderPagina()
-    await userEvent.click(screen.getByRole('button', { name: 'Cambiar el nombre de la sección' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar el nombre de la sección' }))
     const campo = screen.getByRole('textbox', { name: 'Nombre de la sección' })
     await userEvent.clear(campo)
     await userEvent.type(campo, 'Recuerdos{Enter}')
@@ -162,7 +193,7 @@ describe('Perfil propio: Fototeca', () => {
   it('un error del servidor se muestra y no cambia el título', async () => {
     UserService.renombrarFototeca.mockRejectedValue(new Error('No se pudo guardar'))
     renderPagina()
-    await userEvent.click(screen.getByRole('button', { name: 'Cambiar el nombre de la sección' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar el nombre de la sección' }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Nombre de la sección' }), 'x{Enter}')
     expect(await screen.findByText('No se pudo guardar')).toBeInTheDocument()
   })

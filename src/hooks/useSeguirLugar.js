@@ -21,7 +21,8 @@ export function useSeguirLugar(lugarId, { activo = true, seguidoresIniciales = 0
     setListo(false)
     if (!activo || !lugarId) return undefined
     const controlador = new AbortController()
-    relacionLugar(lugarId, { signal: controlador.signal })
+    Promise.resolve()
+      .then(() => relacionLugar(lugarId, { signal: controlador.signal }))
       .then((datos) => {
         if (controlador.signal.aborted) return
         setEstado({ siguiendo: Boolean(datos?.siguiendo), seguidores: Number(datos?.seguidores) || 0 })

@@ -205,3 +205,22 @@ a.perfil-seguido-por:hover .perfil-seguido-por__texto { color: var(--tinta); tex
 .ui-lugar__icono { display: grid; place-items: center; width: 100%; height: 100%; color: var(--tinta-suave); }
 .ui-lugar__icono .ui-icono { width: 40%; height: 40%; }
 .ui-lugar__tick { margin-left: 4px; vertical-align: -2px; }
+
+/* Hoja "Organizar perfil" */
+.perfil-organizar { display: grid; gap: 12px; min-width: 0; }
+.perfil-organizar__ayuda, .perfil-organizar__nota { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-organizar__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.perfil-organizar__fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+}
+.perfil-organizar__fila h3 { margin: 0; font: 600 15px/1.3 var(--fuente-texto); overflow-wrap: anywhere; }
+.perfil-organizar__icono { display: grid; place-items: center; color: var(--tinta-suave); }
+.perfil-organizar__bajar .ui-icono { transform: rotate(90deg); }
+.perfil-organizar__subir .ui-icono { transform: rotate(-90deg); }
+.perfil-organizar__acciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }

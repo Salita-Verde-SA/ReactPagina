@@ -17,6 +17,9 @@ vi.mock('../services/UserService', () => ({
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
+vi.mock('../services/perfilSeccionesService', () => ({
+  PerfilSeccionesService: { secciones: vi.fn(), salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
+}))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
@@ -25,6 +28,7 @@ vi.mock('../context/ModalContext', async () => {
 
 import { UserService } from '../services/UserService'
 import { AsistenciaService } from '../services/asistenciaService'
+import { PerfilSeccionesService } from '../services/perfilSeccionesService'
 import { useAuth } from '../context/AuthContext'
 import { ModalContext } from '../context/ModalContext'
 import { ConfirmarProvider } from '../components/feedback/Confirmar'
@@ -68,6 +72,8 @@ beforeEach(() => {
   UserService.perfilPorUsername.mockResolvedValue(ana)
   UserService.seguidoresEnComun.mockResolvedValue({ total: 0, muestra: [] })
   AsistenciaService.actividad.mockReset().mockResolvedValue({ contenido: [], pagina: 0, tamanio: 12, totalElementos: 0, totalPaginas: 0 })
+  Object.values(PerfilSeccionesService).forEach((fn) => fn.mockReset())
+  PerfilSeccionesService.secciones.mockResolvedValue({ secciones: [] })
 })
 
 describe('Seguido por (seguidores en común)', () => {
@@ -171,27 +177,36 @@ describe('Perfil ajeno', () => {
     expect(screen.getByRole('status', { name: /Cargando perfil/ })).toBeInTheDocument()
   })
 
-  it('sin actividad visible avisa que no la comparte, sin pedirla ni mostrar el contador', async () => {
+  it('sin actividad visible avisa que no la comparte, sin pedir secciones ni mostrar el contador', async () => {
     UserService.perfilPorUsername.mockResolvedValue({ ...ana, actividadVisible: false, cantidadEventosAsistidos: null })
     renderPagina()
     expect(await screen.findByText(/no comparte su actividad/i)).toBeInTheDocument()
-    expect(AsistenciaService.actividad).not.toHaveBeenCalled()
+    expect(PerfilSeccionesService.secciones).not.toHaveBeenCalled()
     expect(screen.queryByText(/Check-ins/)).toBeNull()
   })
 
-  it('con actividad visible muestra las salidas reales de esa persona y ninguna sección de ejemplo', async () => {
-    AsistenciaService.actividad.mockImplementation((id, { tipo }) =>
-      Promise.resolve({
-        contenido: tipo === 'pasadas' ? [] : [{ publicacion: { id: 'e1', titulo: 'Techno Fest', fechaEvento: '2026-12-05T22:00:00', imagenPortada: '' }, oculta: false }],
-        pagina: 0, tamanio: 12, totalElementos: 1, totalPaginas: 1,
-      })
-    )
+  it('con actividad visible hace una sola llamada a /secciones y muestra lo que el servidor devuelve', async () => {
+    PerfilSeccionesService.secciones.mockResolvedValue({
+      secciones: [
+        { tipo: 'MIS_GENEROS', generos: ['techno'], tiposLugar: [], hayMas: false },
+        { tipo: 'PROXIMAS', eventos: [{ publicacion: { id: 'e1', titulo: 'Techno Fest', fechaEvento: '2026-12-05T22:00:00', imagenPortada: '' }, oculta: false }], hayMas: false },
+      ],
+    })
     renderPagina()
-    expect(await screen.findByRole('heading', { name: 'Próximas salidas' })).toBeInTheDocument()
     expect(await screen.findByText('Techno Fest')).toBeInTheDocument()
-    expect(AsistenciaService.actividad).toHaveBeenCalledWith('u2', expect.objectContaining({ tipo: 'proximas' }))
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Mis géneros', 'Próximas salidas'])
+    expect(PerfilSeccionesService.secciones).toHaveBeenCalledTimes(1)
+    expect(PerfilSeccionesService.secciones).toHaveBeenCalledWith('u2')
+    expect(AsistenciaService.actividad).not.toHaveBeenCalled()
     expect(screen.queryByText(/Lugares favoritos/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Organizar perfil' })).toBeNull()
     expect(screen.getByText(/Check-ins/).closest('.perfil-stat')).toHaveTextContent('2')
+  })
+
+  it('un 403 de las secciones dice que no comparte su actividad', async () => {
+    PerfilSeccionesService.secciones.mockRejectedValue(Object.assign(new Error('x'), { status: 403 }))
+    renderPagina()
+    expect(await screen.findByText('Ana no comparte su actividad.')).toBeInTheDocument()
   })
 })
 
@@ -206,6 +221,7 @@ describe('Perfil restringido (cuenta privada sin seguir)', () => {
     expect(screen.queryByRole('link', { name: /Siguiendo/ })).not.toBeInTheDocument()
     expect(screen.getByText(/Seguidores/)).toBeInTheDocument()
     expect(screen.queryByText(/Actividad/)).not.toBeInTheDocument()
+    expect(PerfilSeccionesService.secciones).not.toHaveBeenCalled()
   })
 
   it('seguir una cuenta privada pasa a "Solicitado" sin sumar seguidores', async () => {

@@ -50,7 +50,8 @@
 .ui-lugar-detalle__nombre .ui-tick { display: inline-block; vertical-align: -4px; margin-left: 6px; }
 .ui-lugar-detalle__sub { margin: 0; color: var(--tinta-suave); }
 
-.ui-lugar-detalle__acciones { display: flex; align-items: center; gap: 8px; }
+.ui-lugar-detalle__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-lugar-detalle__seguidores { color: var(--tinta-suave); font-size: 14px; font-weight: 600; }
 .ui-lugar-detalle__amigos { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--tinta-suave); font-weight: 600; }
 
 .ui-lugar-detalle__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }

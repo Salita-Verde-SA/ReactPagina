@@ -11,6 +11,9 @@ vi.mock('../services/lugaresService', () => ({
   obtenerLugar: vi.fn(),
   proximosEventosDeLugar: vi.fn(),
   amigosEnLugar: vi.fn(),
+  relacionLugar: vi.fn(),
+  seguirLugar: vi.fn(),
+  dejarDeSeguirLugar: vi.fn(),
 }))
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
 
@@ -42,6 +45,30 @@ const error404 = () => Object.assign(new Error('Lugar no encontrado'), { status:
 beforeEach(() => {
   obtenerLugar.mockReset().mockResolvedValue(lugar())
   proximosEventosDeLugar.mockReset().mockResolvedValue(pagina([evento('a')], 0, 1))
+})
+
+describe('PaginaLugar: seguir el lugar como un perfil', () => {
+  it('muestra el contador público de seguidores y, sin sesión, "Seguir" lleva al login de vuelta al lugar', async () => {
+    obtenerLugar.mockResolvedValue(lugar({ estadisticas: { totalSeguidores: 1200 } }))
+    renderLugar()
+    await screen.findByRole('heading', { name: 'Club Uno', level: 1 })
+    expect(screen.getByText(/1200 seguidores|1\.200 seguidores/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Seguir' })).toHaveAttribute('href', '/login?redirect=%2Flugar%2Fl1')
+  })
+
+  it('el botón de seguir comparte fila y forma con "Cómo llegar" y el de compartir', async () => {
+    renderLugar()
+    const seguir = await screen.findByRole('link', { name: 'Seguir' })
+    const acciones = seguir.closest('.ui-lugar-detalle__acciones')
+    expect(acciones).not.toBeNull()
+    expect(within(acciones).getByRole('link', { name: /Cómo llegar/ })).toBeInTheDocument()
+    expect(within(acciones).getByRole('button', { name: 'Compartir lugar' })).toBeInTheDocument()
+  })
+
+  it('un lugar sin estadísticas muestra 0 seguidores sin romper', async () => {
+    renderLugar()
+    expect(await screen.findByText('0 seguidores')).toBeInTheDocument()
+  })
 })
 
 describe('PaginaLugar: datos del lugar', () => {

@@ -7,6 +7,9 @@ vi.mock('../services/lugaresService', () => ({
   obtenerLugar: vi.fn(),
   proximosEventosDeLugar: vi.fn(),
   amigosEnLugar: vi.fn(),
+  relacionLugar: vi.fn(),
+  seguirLugar: vi.fn(),
+  dejarDeSeguirLugar: vi.fn(),
 }))
 
 let autenticado = true

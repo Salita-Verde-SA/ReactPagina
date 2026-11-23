@@ -5,6 +5,7 @@ import { LOCALIDADES } from '../context/LocalidadContext'
 import { useAuth } from '../context/AuthContext'
 import EstadoConsulta from '../components/EstadoConsulta'
 import TextoExpandible from '../components/evento/TextoExpandible'
+import SeguirLugar from '../components/social/SeguirLugar'
 import { useToast } from '../components/feedback/Toast'
 import AgendaEventos from '../components/ui/AgendaEventos'
 import Boton from '../components/ui/Boton'
@@ -79,6 +80,7 @@ function PortadaLugar({ lugar, foto, logo }) {
 function PaginaLugar() {
   const { id } = useParams()
   const { avisar } = useToast()
+  const { autenticado } = useAuth()
   const [estado, setEstado] = useState({ lugar: null, cargando: true, error: null, noEncontrado: false })
   const [intento, setIntento] = useState(0)
   const [eventos, setEventos] = useState(EVENTOS_INICIALES)
@@ -198,6 +200,7 @@ function PaginaLugar() {
             Cómo llegar
           </a>
         )}
+        <SeguirLugar lugarId={lugar.id} autenticado={autenticado} seguidoresIniciales={lugar.estadisticas?.totalSeguidores ?? 0} />
         <BotonCircular etiqueta="Compartir lugar" icono="compartir" onClick={compartir} />
       </div>
 
