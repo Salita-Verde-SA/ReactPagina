@@ -357,9 +357,9 @@ body.claro {
 
 /* Celular: header fino (48 px; los botones de 44 px caben) */
 @media (max-width: 767px) {
-  /* Prueba (2026-11-23): fondo negro puro en celular con tema oscuro, sin resplandor verde/violeta.
+  /* Prueba (2026-11-23): fondo mate (--panel, #121212) en celular con tema oscuro, sin resplandor verde/violeta.
      body.claro redeclara --halo-marco, así que el tema claro no cambia. Para volver atrás, borrar esta línea. */
-  :root { --alto-header: 48px; --halo-marco: none; }
+  :root { --alto-header: 48px; --halo-marco: linear-gradient(var(--panel), var(--panel)); }
 }
 
 /* PC: header y columnas laterales más finos */
