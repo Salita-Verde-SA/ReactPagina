@@ -60,6 +60,8 @@ import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 import Solicitudes from "./pages/Solicitudes";
 import Privacidad from "./pages/Privacidad";
+import Personalizacion from "./pages/Personalizacion";
+import SincronizarSenales from "./components/personalizacion/SincronizarSenales";
 import Gustos from "./pages/Gustos";
 import ElegirPersonas from "./pages/ElegirPersonas";
 import UserProfile from "./pages/UserProfile"; 
@@ -160,6 +162,7 @@ function App() {
         <ConfirmarProvider>
         <Router>
           <AvisoSesionVencida />
+          <SincronizarSenales />
           <Routes>
 
             <Route element={<AppLayout />}>
@@ -186,6 +189,7 @@ function App() {
               <Route path="/gustos" element={<ProtectedRoute><Gustos /></ProtectedRoute>} />
               <Route path="/gustos/bienvenida" element={<ProtectedRoute><Gustos onboarding /></ProtectedRoute>} />
               <Route path="/configuracion/privacidad" element={<ProtectedRoute><Privacidad /></ProtectedRoute>} />
+              <Route path="/configuracion/personalizacion" element={<ProtectedRoute><Personalizacion /></ProtectedRoute>} />
               <Route path="/configuracion/privacidad/personas" element={<ProtectedRoute><ElegirPersonas /></ProtectedRoute>} />
               <Route path="/editar-perfil" element={<ProtectedRoute><EditarPerfil /></ProtectedRoute>} />
               <Route path="/notificaciones-config" element={<ProtectedRoute><NotificacionesConfig /></ProtectedRoute>} />

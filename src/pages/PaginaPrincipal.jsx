@@ -3,6 +3,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { senalDeFiltros, senalesService } from '../services/senalesService';
 import { useLocalidad } from '../context/LocalidadContext';
 import { useRailDerecho } from '../context/RailDerechoContext';
 import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
@@ -104,7 +105,10 @@ function IniciarPrincipal() {
         return Object.fromEntries(CLAVES_FILTRO.filter((k) => f[k] !== undefined).map((k) => [k, f[k]]));
     }, [params]);
     const actualizar = useCallback(
-        (cambios) => setParams(paramsDesdeFiltros({ ...filtrosUrl, ...cambios }), { replace: true }),
+        (cambios) => {
+            senalesService.registrar(senalDeFiltros(cambios));
+            setParams(paramsDesdeFiltros({ ...filtrosUrl, ...cambios }), { replace: true });
+        },
         [filtrosUrl, setParams]
     );
 
@@ -233,7 +237,7 @@ function IniciarPrincipal() {
                 {itemsDe(destacados).length > 0 && (
                     <div className="ui-bloques">
                         {itemsDe(destacados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} />
+                            <EventoCard key={evento.id} evento={evento} conSesion={autenticado} />
                         ))}
                     </div>
                 )}
@@ -243,13 +247,13 @@ function IniciarPrincipal() {
             <Carrusel titulo="Recomendados" subtitulo="Tus eventos favoritos juntos para que puedas disfrutarlos" to={`/buscar?localidad=${encodeURIComponent(localidadActual.id)}`}>
                 {conRecomendaciones ? (
                     recomendacionesServidor.items.map(({ publicacion, motivos }) => (
-                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" motivos={motivos} />
+                        <EventoCard key={publicacion.id} evento={publicacion} variante="horizontal" motivos={motivos} conSesion={autenticado} recomendado />
                     ))
                 ) : (
                     <>
                         <EstadoConsulta {...propsEstado(recomendados)} cargando={recomendados.cargando || recomendacionesServidor.cargando} />
                         {itemsDe(recomendados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} variante="horizontal" />
+                            <EventoCard key={evento.id} evento={evento} variante="horizontal" conSesion={autenticado} />
                         ))}
                     </>
                 )}
@@ -285,7 +289,7 @@ function IniciarPrincipal() {
                 {itemsDe(likeados).length > 0 && (
                     <div className="ui-bloques">
                         {itemsDe(likeados).map((evento) => (
-                            <EventoCard key={evento.id} evento={evento} />
+                            <EventoCard key={evento.id} evento={evento} conSesion={autenticado} />
                         ))}
                     </div>
                 )}

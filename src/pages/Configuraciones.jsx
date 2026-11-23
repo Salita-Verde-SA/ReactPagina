@@ -21,6 +21,7 @@ const GRUPOS = [
     filas: [
       { titulo: 'Tus gustos', texto: 'Géneros, lugares y días que te interesan', to: '/gustos' },
       { titulo: 'Privacidad', texto: 'Quién te ve y quién ve a dónde vas', to: '/configuracion/privacidad' },
+      { titulo: 'Personalización', texto: 'Qué aprende Rumble de lo que mirás y buscás', to: '/configuracion/personalizacion' },
       { titulo: 'Notificaciones', texto: PROXIMAMENTE, to: '/notificaciones-config' },
       { titulo: 'Idioma y región', texto: PROXIMAMENTE, to: '/idioma-region' },
     ],

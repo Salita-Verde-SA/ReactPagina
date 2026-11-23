@@ -342,3 +342,61 @@ export function textoDeError(error, respaldo = '') {
   if (status === 401) return TEXTOS.sesionVencida.texto
   return error?.message || respaldo
 }
+
+/**
+ * Personalización (qué aprende Rumble de lo que mirás y buscás): menú de la tarjeta, "¿Por qué veo esto?" y la
+ * pantalla de Configuración. Copy simple, voseo y accionable. Aparte de `TEXTOS` por no ser un estado `texto`/`accion`.
+ */
+export const personalizacionTextos = {
+  masOpciones: 'Más opciones',
+  menu: 'Opciones del evento',
+  noMeInteresa: 'No me interesa',
+  porQueVeoEsto: '¿Por qué veo esto?',
+  descartado: 'Listo, no te lo vamos a mostrar.',
+  deshacer: 'Deshacer',
+  errorDescartar: 'No pudimos guardar tu elección. Probá de nuevo.',
+  errorDeshacer: 'No pudimos deshacerlo. Probá de nuevo.',
+  porQue: {
+    titulo: '¿Por qué veo esto?',
+    intro: 'Te lo mostramos por esto que hiciste en Rumble:',
+    vacio: 'Lo ordenamos por fecha y popularidad en tu zona.',
+    error: 'No pudimos cargar los motivos. Probá de nuevo.',
+    ajustar: 'Ajustar personalización',
+  },
+  pagina: {
+    titulo: 'Personalización',
+    subtitulo: 'Elegí qué aprende Rumble de lo que mirás y buscás.',
+    interruptor: 'Aprender de lo que mirás y buscás',
+    interruptorTexto:
+      'Usamos los eventos que mirás, tus búsquedas y tus filtros para ordenar mejor lo que te recomendamos. Solo lo ves vos.',
+    pausada: 'Pausado: no registramos nada nuevo ni lo usamos para recomendarte. Tus "No me interesa" siguen ocultando eventos.',
+    resumenTitulo: 'Lo que aprendimos',
+    resumenVacio: 'Todavía no aprendimos nada. Mirá y buscá eventos y lo vas a ver acá.',
+    generos: 'Géneros',
+    tipos: 'Tipos de lugar',
+    localidades: 'Localidades',
+    lugares: 'Lugares',
+    control: 'Controles',
+    conteo: (senales, descartes) =>
+      `Guardamos ${senales} ${senales === 1 ? 'registro' : 'registros'} de lo que mirás y buscás y ${descartes} ${
+        descartes === 1 ? 'evento descartado' : 'eventos descartados'
+      }.`,
+    retencion: (dias) =>
+      `Lo que mirás y buscás se borra solo a los ${dias} días y tus "No me interesa" a los 180 días. Nadie más lo ve, tampoco el equipo de Rumble.`,
+    borrar: 'Borrar historial',
+    borrarTitulo: '¿Borrar tu historial?',
+    borrarMensaje: 'Vamos a olvidar lo que miraste y buscaste. Tus gustos, asistencias y me gusta no se tocan.',
+    borrarConfirmar: 'Borrar',
+    borrado: 'Historial borrado.',
+    restablecer: 'Restablecer "No me interesa"',
+    restablecerTitulo: '¿Restablecer "No me interesa"?',
+    restablecerMensaje: 'Los eventos que descartaste pueden volver a aparecer.',
+    restablecerConfirmar: 'Restablecer',
+    restablecido: 'Listo, los eventos descartados pueden volver a aparecer.',
+    rastreoBloqueado:
+      'Tu navegador pide que no te sigamos (Do Not Track o Global Privacy Control), así que en este dispositivo no registramos lo que mirás ni buscás.',
+    errorCargar: 'No pudimos cargar tu personalización. Probá de nuevo.',
+    errorGuardar: 'No pudimos guardar el cambio. Probá de nuevo.',
+    reintentar: 'Reintentar',
+  },
+}

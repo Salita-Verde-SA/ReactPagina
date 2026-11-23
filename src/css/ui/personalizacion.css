@@ -1,0 +1,95 @@
+/* Personalización: menú de la tarjeta, hoja "¿Por qué veo esto?" y pantalla de Configuración. Solo layout y tokens. */
+
+/* Tarjeta con sesión: el botón de opciones va fuera del enlace, flotando sobre la foto o la esquina de la tarjeta */
+.ui-evento-contenedor { position: relative; min-width: 0; }
+.ui-evento-contenedor .ui-evento__opciones.ui-circular {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  border: 1px solid var(--borde-vidrio-foto);
+  box-shadow: none;
+  color: var(--tinta-sobre-foto);
+}
+.ui-evento-contenedor--horizontal .ui-evento__opciones.ui-circular {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  color: var(--tinta-suave);
+}
+.ui-evento-contenedor--horizontal .ui-evento__opciones.ui-circular:hover { color: var(--tinta); }
+.ui-evento-contenedor--horizontal .ui-evento--horizontal { padding-right: 44px; }
+.ui-evento-contenedor .ui-evento__opciones .ui-icono { width: 18px; height: 18px; }
+
+/* Menú flotante de la tarjeta (portal en body) */
+.ui-menu-tarjeta {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 16px;
+  animation: ui-desplegable-entrar 0.16s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-menu-tarjeta { animation: none; }
+}
+.ui-menu-tarjeta__item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--tinta);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.ui-menu-tarjeta__item:hover,
+.ui-menu-tarjeta__item:focus-visible { background: var(--elevado-hover); }
+
+/* "¿Por qué veo esto?" */
+.ui-por-que { display: grid; gap: 14px; min-width: 0; }
+.ui-por-que p { margin: 0; color: var(--tinta-suave); }
+.ui-por-que__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-por-que__lista li {
+  padding: 10px 14px;
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+  color: var(--tinta);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Pantalla de Configuración > Personalización */
+.personalizacion-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+}
+.personalizacion-fila__texto { display: grid; gap: 2px; min-width: 0; }
+.personalizacion-fila__texto span { color: var(--tinta-suave); font-size: 13px; }
+.personalizacion-aprendido { display: grid; gap: 14px; min-width: 0; }
+.personalizacion-aprendido h3 { margin: 0 0 6px; font-size: 14px; color: var(--tinta-suave); }
+.personalizacion-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+.personalizacion-chips li {
+  padding: 4px 12px;
+  border-radius: var(--radio-pildora);
+  background: var(--panel);
+  box-shadow: var(--filo);
+  color: var(--tinta);
+  font-size: 13px;
+  font-weight: 600;
+}
+.personalizacion-nota { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.personalizacion-controles { display: flex; flex-wrap: wrap; gap: 10px; }
