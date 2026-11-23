@@ -9,7 +9,18 @@ export const INTERVALO_LENTO_MS = 10000
 export const INACTIVIDAD_MS = 120000
 const TAMANIO = 30
 
-const INICIAL = { mensajes: [], hayMas: false, vistoHastaId: null, soloLectura: false, otroEscribiendo: false, cargando: true, error: null }
+const INICIAL = {
+  mensajes: [],
+  hayMas: false,
+  vistoHastaId: null,
+  soloLectura: false,
+  otroEscribiendo: false,
+  vistoPor: null,
+  escribiendo: [],
+  grupo: null,
+  cargando: true,
+  error: null,
+}
 
 /** Une sin duplicar y en orden cronológico (los ids de mensaje son ObjectId: el orden de texto es el temporal). */
 function unir(actuales, nuevos) {
@@ -79,6 +90,9 @@ export function useMensajes(conversacionId, usuarioId) {
         vistoHastaId: respuesta.vistoHastaId ?? null,
         soloLectura: Boolean(respuesta.soloLectura),
         otroEscribiendo: Boolean(respuesta.otroEscribiendo) && !(respuesta.mensajes ?? []).some((m) => m.autorId !== usuarioIdRef.current),
+        vistoPor: respuesta.vistoPor ?? null,
+        escribiendo: (respuesta.escribiendo ?? []).filter((p) => p.id !== usuarioIdRef.current),
+        grupo: respuesta.grupo ?? e.grupo,
         cargando: false,
         error: null,
       }))
@@ -113,10 +127,11 @@ export function useMensajes(conversacionId, usuarioId) {
           { signal: propio.signal }
         )
         if (propio.signal.aborted) return
-        if ((respuesta.mensajes ?? []).length > 0 || respuesta.otroEscribiendo) ultimaActividad = Date.now()
+        if ((respuesta.mensajes ?? []).length > 0 || respuesta.otroEscribiendo || (respuesta.escribiendo ?? []).length > 0) ultimaActividad = Date.now()
         aplicar(respuesta, !ultimo)
-      } catch {
-        // se reintenta en el próximo ciclo
+      } catch (error) {
+        // Un 404 es definitivo (te quitaron, saliste o ya no existe); cualquier otro error se reintenta en el próximo ciclo
+        if (error?.status === 404 && !propio.signal.aborted) poner((e) => ({ ...e, error }))
       } finally {
         control.signal.removeEventListener('abort', alAbortar)
         if (controlSondeo === propio) controlSondeo = null

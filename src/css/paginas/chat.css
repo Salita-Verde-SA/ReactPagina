@@ -410,3 +410,68 @@
 .tarjeta-evento-chat__texto--vacia { padding: 6px 0 0; color: var(--tinta); }
 .chat-lista__previa:has(> .ui-icono) { display: flex; align-items: center; gap: 6px; }
 .chat-lista__previa > .ui-icono { flex: none; }
+
+/* ---------- Grupos ---------- */
+/* Lista: el avatar de un grupo ocupa el mismo ancho que uno individual */
+.chat-lista__avatar-grupo { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; min-width: 0; }
+.chat-lista__avatar-grupo .ui-avatares { padding-left: 0; }
+.chat-panel__cabecera .chat-panel__boton--grupo { margin-left: auto; }
+.chat-panel__cabecera .chat-panel__boton--grupo + .chat-panel__boton { margin-left: 0; }
+
+/* Cabecera del hilo: un único botón con foto o avatares, nombre y cantidad */
+.chat-hilo__grupo { min-width: 0; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.chat-hilo__grupo:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--radio-campo); }
+.chat-hilo__grupo-textos { display: grid; min-width: 0; gap: 0; }
+.chat-hilo__grupo-textos strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-hilo__grupo-textos span { color: var(--tinta-suave); font-size: 13px; font-weight: 400; }
+
+/* Burbuja ajena con autor (primer mensaje de la racha) */
+.chat-burbuja__autor { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; color: var(--tinta-suave); font-size: 12px; font-weight: 700; }
+.chat-burbuja__autor span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Evento del grupo: texto atenuado y centrado */
+.chat-sistema { align-self: center; max-width: 90%; margin: 4px 0; color: var(--tinta-suave); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+
+/* Hoja de nuevo grupo e integrantes */
+.chat-grupo-hoja { display: grid; gap: 12px; min-width: 0; }
+.chat-grupo-hoja__contador { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.chat-grupo-hoja__aviso { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.chat-grupo-hoja__elegidos { display: grid; gap: 6px; }
+.chat-grupo-hoja__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chat-grupo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-pildora);
+  background: var(--panel);
+  box-shadow: var(--relieve-sm);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chat-grupo-chip:hover { background: var(--elevado-hover); }
+.chat-grupo-chip:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.chat-grupo-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-grupo-hoja__lista { display: grid; gap: 2px; max-height: min(32dvh, 320px); margin: 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.chat-grupo-eleccion { position: relative; display: block; border-radius: var(--radio-control); cursor: pointer; }
+.chat-grupo-eleccion:hover { background: var(--elevado-hover); }
+.chat-grupo-eleccion__casilla { position: absolute; top: 50%; right: 12px; width: 20px; height: 20px; margin: -10px 0 0; accent-color: var(--verde); cursor: pointer; }
+.chat-grupo-eleccion__casilla:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.chat-grupo-eleccion:has(.chat-grupo-eleccion__casilla:checked) { background: var(--elevado); box-shadow: var(--hundido); }
+.chat-grupo-hoja__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.chat-grupo-hoja__acciones--inicio { justify-content: flex-start; }
+.chat-grupo-hoja__formulario { display: grid; gap: 12px; }
+.chat-miembro { display: grid; gap: 4px; padding: 4px 0; }
+.chat-miembro__acciones { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 60px; }
+@media (max-width: 480px) { .chat-miembro__acciones { padding-left: 0; } }
+
+/* Grupos: el indicador nombra a quienes escriben (también con movimiento) y la pila de avatares de la lista es más compacta */
+.chat-escribiendo--grupo { max-width: 100%; }
+.chat-escribiendo--grupo .chat-escribiendo__texto { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-lista__avatar-grupo { width: 80px; }
+.chat-lista__avatar-grupo .ui-avatares { padding-left: 8px; justify-content: flex-start; }
+.chat-lista__avatar-grupo .ui-avatares > * { margin-left: -8px; }

@@ -1,17 +1,39 @@
 import { Link } from 'react-router-dom'
 import Avatar from '../ui/Avatar'
+import AvataresApilados from '../ui/AvataresApilados'
 import NombreUsuario from '../ui/NombreUsuario'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
-import { esEventoCompartido, fechaLista, textoContador, vistaPreviaLista } from '../../utils/chat'
+import { esEventoCompartido, fechaLista, textoContador } from '../../utils/chat'
+import { urlFotoGrupo, vistaPrevia } from '../../utils/grupos'
 import Icono from '../ui/Icono'
 import '../../css/paginas/chat.css'
 
-/** Lista de conversaciones: tarjeta del otro (con presencia si el servidor la entrega), vista previa y no leídos. */
+/** Avatar de un grupo: su foto (solo la ven los miembros) o, sin foto, hasta 3 avatares apilados. */
+function AvatarGrupo({ conversacion }) {
+  const { grupo } = conversacion
+  const foto = urlFotoGrupo(conversacion.id, grupo)
+  if (foto) return <img src={foto} alt={grupo.nombre} className="ui-avatar ui-avatar--md" />
+  return (
+    <span className="chat-lista__avatar-grupo">
+      <AvataresApilados
+        personas={grupo.avatares ?? []}
+        total={Math.max((grupo.cantidadMiembros ?? 1) - 1, (grupo.avatares ?? []).length)}
+        nombre={grupo.nombre}
+      />
+    </span>
+  )
+}
+
+/**
+ * Lista de conversaciones: tarjeta del otro (con presencia si el servidor la entrega) o, en un grupo, su foto o
+ * avatares apilados y el nombre; vista previa y no leídos.
+ */
 function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
   return (
     <ul className="chat-lista">
       {conversaciones.map((c) => {
-        const nombre = nombreVisible(c.usuario)
+        const esGrupo = c.tipo === 'GRUPO'
+        const nombre = esGrupo ? c.grupo.nombre : nombreVisible(c.usuario)
         const activa = c.id === activaId
         return (
           <li key={c.id}>
@@ -21,14 +43,18 @@ function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
               className={`chat-lista__fila${activa ? ' chat-lista__fila--activa' : ''}${c.noLeidos > 0 ? ' chat-lista__fila--nueva' : ''}`}
               aria-current={activa ? 'page' : undefined}
             >
-              <Avatar src={urlFotoUsuario(c.usuario)} nombre={nombre} estado={c.usuario.estadoActividad} />
+              {esGrupo ? (
+                <AvatarGrupo conversacion={c} />
+              ) : (
+                <Avatar src={urlFotoUsuario(c.usuario)} nombre={nombre} estado={c.usuario.estadoActividad} />
+              )}
               <span className="chat-lista__textos">
                 <span className="chat-lista__nombre">
-                  <NombreUsuario verificado={c.usuario.verificado === true}>{nombre}</NombreUsuario>
+                  {esGrupo ? nombre : <NombreUsuario verificado={c.usuario.verificado === true}>{nombre}</NombreUsuario>}
                 </span>
                 <span className="chat-lista__previa">
                   {esEventoCompartido(c.ultimoMensaje) && <Icono nombre="asistire" tamanio={14} />}
-                  {vistaPreviaLista(c.ultimoMensaje, usuarioId)}
+                  {vistaPrevia(c, usuarioId)}
                 </span>
               </span>
               <span className="chat-lista__meta">

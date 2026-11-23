@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { chatService } from '../services/chatService'
+import { EVENTO_SALIO_GRUPO } from '../utils/eventosChat'
 import { EVENTO_CHAT, INTERVALO_CHAT_MS } from './useNoLeidosChat'
 
 const TAMANIO = 50
@@ -39,7 +40,13 @@ export function useConversaciones(activo) {
     const intervalo = setInterval(alTick, INTERVALO_CHAT_MS)
     document.addEventListener('visibilitychange', alTick)
     window.addEventListener(EVENTO_CHAT, alTick)
+    const alSalirDeGrupo = (e) => {
+      const id = e.detail?.id
+      if (id) setEstado((actual) => ({ ...actual, conversaciones: actual.conversaciones.filter((c) => c.id !== id) }))
+    }
+    window.addEventListener(EVENTO_SALIO_GRUPO, alSalirDeGrupo)
     return () => {
+      window.removeEventListener(EVENTO_SALIO_GRUPO, alSalirDeGrupo)
       control.abort()
       clearInterval(intervalo)
       document.removeEventListener('visibilitychange', alTick)

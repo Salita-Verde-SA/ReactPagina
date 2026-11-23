@@ -84,3 +84,22 @@ a.ui-fila-usuario__id:hover .ui-fila-usuario__textos strong { text-decoration: u
 }
 .ui-avatar-estado--lg .ui-avatar__estado--inactivo { right: 0; bottom: 2px; }
 .ui-avatar-estado--xl .ui-avatar__estado--inactivo { right: 2px; bottom: 4px; }
+
+/* Avatares apilados de un grupo (chat): hasta 3 superpuestos y "+N" */
+.ui-avatares { display: inline-flex; align-items: center; flex: none; padding-left: 8px; }
+.ui-avatares > * { margin-left: -8px; box-shadow: 0 0 0 2px var(--panel); border-radius: 50%; }
+.ui-avatares__mas,
+.ui-avatares__vacio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  background: var(--elevado);
+  color: var(--tinta-suave);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ui-avatares--md .ui-avatares__mas,
+.ui-avatares--md .ui-avatares__vacio { min-width: 48px; height: 48px; font-size: 14px; }

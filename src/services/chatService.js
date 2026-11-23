@@ -1,10 +1,11 @@
 import { api } from './api'
+import { EVENTO_SALIO_GRUPO } from '../utils/eventosChat'
 
 /** Chat 1:1 entre amigos. Todo sobre `api.*`; los errores se propagan como `ApiError`. `opciones` admite `{ signal }`. */
 export const chatService = {
   listar: (page = 0, size = 50, opciones) => api.get(`/conversaciones?page=${page}&size=${size}`, opciones),
   /** Amigos mutuos a quienes se puede escribir, filtrados por nombre/usuario. */
-  candidatos: (q, opciones) => api.get(`/conversaciones/candidatos?q=${encodeURIComponent(q)}&size=10`, opciones),
+  candidatos: (q, opciones, size = 10) => api.get(`/conversaciones/candidatos?q=${encodeURIComponent(q)}&size=${size}`, opciones),
   obtener: (id, opciones) => api.get(`/conversaciones/${id}`, opciones),
   /** Obtiene o crea la conversación con un amigo. */
   iniciar: (usuarioId) => api.post('/conversaciones', { usuarioId }),
@@ -24,11 +25,35 @@ export const chatService = {
    * Comparte un evento por mensaje privado con hasta 7 amigos: `{ enviados: [{usuarioId, conversacionId}], noEnviados }`.
    * `texto` es opcional (sin texto o en blanco no se envía).
    */
-  compartirEvento(publicacionId, destinatarios, texto) {
-    const cuerpo = { destinatarios }
+  compartirEvento(publicacionId, destinatarios, texto, grupos) {
+    const cuerpo = {}
+    if (destinatarios?.length) cuerpo.destinatarios = destinatarios
+    if (grupos?.length) cuerpo.grupos = grupos
     if (typeof texto === 'string' && texto.trim()) cuerpo.texto = texto
     return api.post(`/publicaciones/${publicacionId}/compartir`, cuerpo)
   },
+  // ---- grupos
+  /** Crea un grupo solo con amigos: `{ conversacion, noAgregados }`. */
+  crearGrupo: ({ nombre, miembros }) => api.post('/conversaciones/grupos', { nombre, miembros }),
+  editarGrupo: (id, nombre) => api.patch(`/conversaciones/${id}/grupo`, { nombre }),
+  subirFotoGrupo(id, archivo) {
+    const datos = new FormData()
+    datos.append('archivo', archivo)
+    return api.post(`/conversaciones/${id}/foto`, datos)
+  },
+  quitarFotoGrupo: (id) => api.delete(`/conversaciones/${id}/foto`),
+  miembros: (id, opciones) => api.get(`/conversaciones/${id}/miembros`, opciones),
+  agregarMiembros: (id, usuarios) => api.post(`/conversaciones/${id}/miembros`, { usuarios }),
+  quitarMiembro: (id, usuarioId) => api.delete(`/conversaciones/${id}/miembros/${usuarioId}`),
+  cambiarAdmin: (id, usuarioId, admin) => api.patch(`/conversaciones/${id}/miembros/${usuarioId}`, { admin }),
+  /** Sale del grupo y avisa a la lista para que lo quite. */
+  async salir(id) {
+    await api.post(`/conversaciones/${id}/salir`)
+    window.dispatchEvent(new CustomEvent(EVENTO_SALIO_GRUPO, { detail: { id } }))
+  },
+  /** Amigos aptos que aún no están en el grupo (solo administradores). */
+  candidatosDeGrupo: (grupoId, q, opciones) =>
+    api.get(`/conversaciones/candidatos?grupo=${encodeURIComponent(grupoId)}&q=${encodeURIComponent(q ?? '')}&size=20`, opciones),
   /** Avisa "estoy escribiendo" (el servidor lo recuerda ~5 s en memoria). */
   escribiendo: (id) => api.post(`/conversaciones/${id}/escribiendo`),
   async marcarLeidos(id) {

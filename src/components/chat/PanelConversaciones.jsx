@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { chatService } from '../../services/chatService'
 import { normalizar } from '../../utils/desplegable'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
-import { textoDeError } from '../../utils/textos'
+import { chatGrupos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Avatar from '../ui/Avatar'
 import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
 import Icono from '../ui/Icono'
 import NombreUsuario from '../ui/NombreUsuario'
+import HojaNuevoGrupo from './HojaNuevoGrupo'
 import ListaConversaciones from './ListaConversaciones'
 import '../../css/paginas/chat.css'
 
@@ -28,6 +29,8 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
   const [consulta, setConsulta] = useState('')
   const [amigos, setAmigos] = useState({ q: '', lista: [], listo: false })
   const [errorAbrir, setErrorAbrir] = useState(null)
+  const [nuevoGrupo, setNuevoGrupo] = useState(false)
+  const botonGrupo = useRef(null)
   const lupa = useRef(null)
   const campo = useRef(null)
   const resultados = useRef(null)
@@ -55,10 +58,12 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
   const filtradas = useMemo(() => {
     const buscado = normalizar(q)
     if (!buscado) return conversaciones
-    return conversaciones.filter((c) => normalizar(`${nombreVisible(c.usuario)} ${c.usuario.username}`).includes(buscado))
+    return conversaciones.filter((c) =>
+      normalizar(c.tipo === 'GRUPO' ? c.grupo.nombre : `${nombreVisible(c.usuario)} ${c.usuario.username}`).includes(buscado)
+    )
   }, [conversaciones, q])
 
-  const idsConConversacion = useMemo(() => new Set(filtradas.map((c) => c.usuario.id)), [filtradas])
+  const idsConConversacion = useMemo(() => new Set(filtradas.filter((c) => c.usuario).map((c) => c.usuario.id)), [filtradas])
   const amigosNuevos = amigos.q === q ? amigos.lista.filter((a) => !idsConConversacion.has(a.id)) : []
   const amigosListos = amigos.q === q && amigos.listo
 
@@ -147,6 +152,17 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
     <>
       <div className="chat-panel__cabecera">
         <h1 className={abierta ? 'solo-lectores' : undefined}>Mensajes</h1>
+        {!abierta && (
+          <button
+            ref={botonGrupo}
+            type="button"
+            className="ui-buscador__enviar chat-panel__boton chat-panel__boton--grupo"
+            aria-label={chatGrupos.nuevoGrupo}
+            onClick={() => setNuevoGrupo(true)}
+          >
+            <Icono nombre="amigos" />
+          </button>
+        )}
         {abierta ? (
           <div className="ui-buscador chat-panel__buscador">
             <input
@@ -179,6 +195,14 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
         )}
       </div>
       {contenido}
+      {nuevoGrupo && (
+        <HojaNuevoGrupo
+          onCerrar={() => {
+            setNuevoGrupo(false)
+            setTimeout(() => botonGrupo.current?.focus(), 0)
+          }}
+        />
+      )}
     </>
   )
 }

@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { chatService } from '../../services/chatService'
 import { compartirEvento as textos, textoDeError } from '../../utils/textos'
+import { normalizar } from '../../utils/desplegable'
 import { urlPortada } from '../../utils/imagenes'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
 import { useToast } from '../feedback/Toast'
 import Alerta from '../ui/Alerta'
+import AvataresApilados from '../ui/AvataresApilados'
 import Boton from '../ui/Boton'
 import Campo from '../ui/Campo'
 import EstadoVacio from '../ui/EstadoVacio'
@@ -15,6 +17,8 @@ import Icono from '../ui/Icono'
 import '../../css/paginas/compartir.css'
 
 export const MAX_DESTINATARIOS = 7
+/** El servidor acepta hasta 3 grupos por envío. */
+export const MAX_GRUPOS = 3
 const MAX_RECIENTES = 8
 const DEBOUNCE_MS = 250
 const MAX_TEXTO = 1000
@@ -31,9 +35,22 @@ function lineaDelEvento(evento, lugarNombre) {
   return [cuando, lugarNombre && `en ${lugarNombre}`].filter(Boolean).join(' ')
 }
 
+/** Un grupo como destino: `id` es el de la conversación; las personas son tarjetas de usuario. */
+function itemDeGrupo(conversacion) {
+  const { grupo } = conversacion
+  return {
+    id: conversacion.id,
+    esGrupo: true,
+    nombre: grupo.nombre,
+    avatares: grupo.avatares ?? [],
+    total: Math.max((grupo.cantidadMiembros ?? 1) - 1, (grupo.avatares ?? []).length),
+    cantidad: grupo.cantidadMiembros ?? 0,
+  }
+}
+
 /**
  * Hoja "Compartir este evento": opciones de enlace (copiar / otras apps) y, con sesión, envío por mensaje privado a
- * hasta 7 amigos con un mensaje opcional. Sobre `HojaDialogo` (el pie fijo va dentro del cuerpo, pegado abajo).
+ * hasta 7 amigos y grupos (máximo 3 grupos) con un mensaje opcional. Sobre `HojaDialogo` (el pie fijo va dentro del cuerpo, pegado abajo).
  */
 function HojaCompartir({ evento, lugarNombre, onCerrar }) {
   const { autenticado } = useAuth()
@@ -62,7 +79,10 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
     chatService
       .listar(0, 20, opciones)
       .then((pagina) => {
-        const recientes = (pagina?.contenido ?? []).filter((c) => !c.soloLectura).slice(0, MAX_RECIENTES).map((c) => c.usuario)
+        const recientes = (pagina?.contenido ?? [])
+          .filter((c) => c.tipo === 'GRUPO' || !c.soloLectura)
+          .slice(0, MAX_RECIENTES)
+          .map((c) => (c.tipo === 'GRUPO' ? itemDeGrupo(c) : c.usuario))
         if (recientes.length > 0) return recientes
         return chatService.candidatos('', opciones).then((candidatos) => candidatos?.contenido ?? [])
       })
@@ -130,12 +150,15 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
   }
 
   const topeAlcanzado = seleccion.length >= MAX_DESTINATARIOS
+  const gruposElegidos = seleccion.filter((p) => p.esGrupo).length
   const estaElegida = (id) => seleccion.some((p) => p.id === id)
   const alternar = (persona) => {
     setError('')
     setSeleccion((actual) => {
       if (actual.some((p) => p.id === persona.id)) return actual.filter((p) => p.id !== persona.id)
-      return actual.length >= MAX_DESTINATARIOS ? actual : [...actual, persona]
+      if (actual.length >= MAX_DESTINATARIOS) return actual
+      if (persona.esGrupo && actual.filter((p) => p.esGrupo).length >= MAX_GRUPOS) return actual
+      return [...actual, persona]
     })
   }
 
@@ -144,16 +167,27 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
     setEnviando(true)
     setError('')
     try {
-      const respuesta = await chatService.compartirEvento(evento.id, seleccion.map((p) => p.id), texto)
+      const ids = seleccion.filter((p) => !p.esGrupo).map((p) => p.id)
+      const idsGrupos = seleccion.filter((p) => p.esGrupo).map((p) => p.id)
+      const respuesta =
+        idsGrupos.length > 0
+          ? await chatService.compartirEvento(evento.id, ids, texto, idsGrupos)
+          : await chatService.compartirEvento(evento.id, ids, texto)
       const enviados = respuesta?.enviados ?? []
-      const noEnviados = respuesta?.noEnviados ?? []
+      const noEnviados = (respuesta?.noEnviados ?? []).length + (respuesta?.gruposNoEnviados ?? []).length
       if (enviados.length === 0) {
         setError(textos.ningunoEnviado)
         return
       }
-      const primero = seleccion.find((p) => p.id === enviados[0].usuarioId)
-      const aviso = enviados.length === 1 ? textos.enviadoA(primero?.nombre || primero?.username || '') : textos.enviadoAVarios(enviados.length)
-      avisar({ tipo: 'exito', texto: noEnviados.length > 0 ? `${aviso}. ${textos.noSePudo(noEnviados.length)}` : aviso })
+      const primero = seleccion.find((p) => p.id === (enviados[0].usuarioId ?? enviados[0].conversacionId))
+      const nombreUnico = primero?.esGrupo ? primero.nombre : primero?.nombre || primero?.username || ''
+      const aviso =
+        enviados.length === 1
+          ? textos.enviadoA(nombreUnico)
+          : idsGrupos.length > 0
+            ? textos.enviadoAChats(enviados.length)
+            : textos.enviadoAVarios(enviados.length)
+      avisar({ tipo: 'exito', texto: noEnviados > 0 ? `${aviso}. ${textos.noSePudo(noEnviados)}` : aviso })
       onCerrar()
     } catch (fallo) {
       setError(textoDeError(fallo, textos.errorEnviar))
@@ -162,9 +196,11 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
     }
   }
 
-  const personas = encontrados ?? base.personas
+  const gruposBuscados =
+    encontrados === null ? [] : base.personas.filter((p) => p.esGrupo && normalizar(p.nombre).includes(normalizar(consulta.trim())))
+  const personas = encontrados === null ? base.personas : [...gruposBuscados, ...encontrados]
   const sinAmigos = !base.cargando && !base.error && base.personas.length === 0 && encontrados === null
-  const sinResultados = encontrados !== null && encontrados.length === 0 && !buscando
+  const sinResultados = encontrados !== null && personas.length === 0 && !buscando
   const hayEnlaceVisible = !compartirNativo || fallaCopia
 
   const etiquetaCopiar = copiado ? textos.copiado : textos.copiar
@@ -230,8 +266,13 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
             <div className="ui-compartir__lista">
               {personas.map((persona) => {
                 const elegida = estaElegida(persona.id)
-                const bloqueada = topeAlcanzado && !elegida
-                const nombre = nombreVisible(persona)
+                const bloqueada = !elegida && (topeAlcanzado || (persona.esGrupo && gruposElegidos >= MAX_GRUPOS))
+                const nombre = persona.esGrupo ? persona.nombre : nombreVisible(persona)
+                const marca = (
+                  <span className="ui-compartir__marca" aria-hidden="true">
+                    {elegida && <Icono nombre="check" />}
+                  </span>
+                )
                 return (
                   <div
                     key={persona.id}
@@ -248,13 +289,26 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
                       }
                     }}
                   >
-                    <FilaUsuario
-                      nombre={nombre}
-                      username={persona.username}
-                      foto={urlFotoUsuario(persona)}
-                      verificado={persona.verificado === true}
-                      accion={<span className="ui-compartir__marca" aria-hidden="true">{elegida && <Icono nombre="check" />}</span>}
-                    />
+                    {persona.esGrupo ? (
+                      <div className="ui-fila-usuario">
+                        <div className="ui-fila-usuario__id">
+                          <AvataresApilados personas={persona.avatares} total={persona.total} nombre={nombre} />
+                          <span className="ui-fila-usuario__textos">
+                            <strong>{nombre}</strong>
+                            <span>{textos.personasDelGrupo(persona.cantidad)}</span>
+                          </span>
+                        </div>
+                        <div className="ui-fila-usuario__accion">{marca}</div>
+                      </div>
+                    ) : (
+                      <FilaUsuario
+                        nombre={nombre}
+                        username={persona.username}
+                        foto={urlFotoUsuario(persona)}
+                        verificado={persona.verificado === true}
+                        accion={marca}
+                      />
+                    )}
                   </div>
                 )
               })}
@@ -272,7 +326,7 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
               {error && <Alerta variante="error">{error}</Alerta>}
               <Boton variante="primario" className="ui-compartir__enviar" disabled={seleccion.length === 0 || enviando} onClick={enviar}>
                 {!enviando && <Icono nombre="enviar" />}
-                {enviando ? textos.enviando : seleccion.length === 0 ? textos.enviar : textos.enviarA(seleccion.length)}
+                {enviando ? textos.enviando : seleccion.length === 0 ? textos.enviar : gruposElegidos > 0 ? textos.enviarATodos(seleccion.length) : textos.enviarA(seleccion.length)}
               </Boton>
             </div>
           </>
