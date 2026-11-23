@@ -108,6 +108,19 @@ export const subtiposPorLugar = {
     ],
 };
 
+/**
+ * Etiqueta para mostrar de un género o subtipo (id/slug o etiqueta ya lista): "cocteleria" -> "Coctelería".
+ * Un valor desconocido se muestra capitalizado y sin guiones bajos.
+ */
+export function etiquetaGenero(valor) {
+  if (!valor) return ''
+  const clave = String(valor).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, '-')
+  const conocido = todosLosGeneros().find((g) => g.id === clave)
+  if (conocido) return conocido.label
+  const texto = String(valor).replace(/_/g, ' ').trim()
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
 /** Valor TipoLugar del backend para un id de lugar de la UI (`undefined` para 'todos' o desconocidos). */
 export function tipoLugarDeId(idLugar) {
   return lugaresData.find((l) => l.id === idLugar)?.tipoLugar

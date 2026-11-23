@@ -77,6 +77,16 @@ describe('Personalización (Configuración)', () => {
     expect(within(resumenSeccion).queryAllByRole('button')).toHaveLength(0)
   })
 
+  it('muestra las etiquetas del catálogo y no los valores crudos', async () => {
+    obtener.mockResolvedValue(resumen({ aprendido: { generos: ['cocteleria', 'vinoteca', 'cerveceria', 'raro_total'], tiposLugar: [], localidades: [], lugares: [] } }))
+    renderPagina()
+    expect(await screen.findByText('Coctelería')).toBeInTheDocument()
+    expect(screen.getByText('Vinoteca')).toBeInTheDocument()
+    expect(screen.getByText('Cervecería')).toBeInTheDocument()
+    expect(screen.getByText('Raro total')).toBeInTheDocument()
+    expect(screen.queryByText('cocteleria')).not.toBeInTheDocument()
+  })
+
   it('sin nada aprendido lo dice en una frase', async () => {
     obtener.mockResolvedValue(resumen({ senales: 0, descartes: 0, aprendido: { generos: [], tiposLugar: [], localidades: [], lugares: [] } }))
     renderPagina()

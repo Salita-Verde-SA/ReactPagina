@@ -56,3 +56,26 @@ describe('todosLosGeneros', () => {
     expect(todosLosGeneros().find((g) => g.id === 'maridaje').label).toBe('Maridaje')
   })
 })
+
+describe('etiquetaGenero', () => {
+  it('traduce ids de género y subtipo a su etiqueta con tildes', async () => {
+    const { etiquetaGenero } = await import('./catalogos')
+    expect(etiquetaGenero('cocteleria')).toBe('Coctelería')
+    expect(etiquetaGenero('vinoteca')).toBe('Vinoteca')
+    expect(etiquetaGenero('cerveceria')).toBe('Cervecería')
+    expect(etiquetaGenero('techno')).toBe('Techno')
+  })
+
+  it('acepta mayúsculas y tildes y respeta etiquetas ya listas', async () => {
+    const { etiquetaGenero } = await import('./catalogos')
+    expect(etiquetaGenero('Electrónica')).toBe('Electrónica')
+    expect(etiquetaGenero('COCTELERIA')).toBe('Coctelería')
+  })
+
+  it('un valor desconocido se muestra capitalizado y sin guiones bajos', async () => {
+    const { etiquetaGenero } = await import('./catalogos')
+    expect(etiquetaGenero('cumbia_villera')).toBe('Cumbia villera')
+    expect(etiquetaGenero('')).toBe('')
+    expect(etiquetaGenero(undefined)).toBe('')
+  })
+})

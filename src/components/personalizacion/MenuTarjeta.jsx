@@ -6,6 +6,8 @@ import '../../css/ui/personalizacion.css'
 
 const ITEMS = 'button[role="menuitem"]'
 const ALTO_ESTIMADO = 100
+const ANCHO_ESTIMADO = 220
+const MARGEN = 8
 
 /**
  * Menú de una tarjeta de evento: botón "Más opciones" y un menú de vidrio (capa flotante) con "No me interesa" y,
@@ -27,7 +29,10 @@ function MenuTarjeta({ conPorQue = false, onNoMeInteresa, onPorQue, className = 
       const alto = menu.current?.offsetHeight || ALTO_ESTIMADO
       const abajo = r.bottom + 6
       const top = abajo + alto > window.innerHeight && r.top - 6 - alto > 0 ? r.top - 6 - alto : abajo
-      setPosicion({ top, right: Math.max(8, window.innerWidth - r.right) })
+      const ancho = menu.current?.offsetWidth || ANCHO_ESTIMADO
+      // Alineado al borde derecho del botón y siempre entero dentro de la pantalla
+      const left = Math.min(Math.max(MARGEN, r.right - ancho), window.innerWidth - ancho - MARGEN)
+      setPosicion({ top, left })
     }
     medir()
     window.addEventListener('resize', medir)

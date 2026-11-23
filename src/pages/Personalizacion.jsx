@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PersonalizacionService } from '../services/personalizacionService'
 import { senalesService } from '../services/senalesService'
 import { personalizacionTextos, textoDeError } from '../utils/textos'
-import { lugaresData } from '../utils/catalogos'
+import { etiquetaGenero, lugaresData } from '../utils/catalogos'
 import { LOCALIDADES } from '../context/LocalidadContext'
 import CabeceraPagina from '../components/ui/CabeceraPagina'
 import SeccionCabecera from '../components/ui/SeccionCabecera'
@@ -111,7 +111,7 @@ function Personalizacion() {
   const nombreLocalidad = (id) => LOCALIDADES.find((l) => l.id === id)?.nombre ?? id
   const nombreTipo = (tipo) => lugaresData.find((l) => l.tipoLugar === tipo)?.label ?? tipo
   const grupos = [
-    { titulo: textos.generos, items: aprendido.generos ?? [] },
+    { titulo: textos.generos, items: (aprendido.generos ?? []).map(etiquetaGenero) },
     { titulo: textos.tipos, items: (aprendido.tiposLugar ?? []).map(nombreTipo) },
     { titulo: textos.localidades, items: (aprendido.localidades ?? []).map(nombreLocalidad) },
     { titulo: textos.lugares, items: (aprendido.lugares ?? []).map((l) => l.nombre) },

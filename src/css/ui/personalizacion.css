@@ -23,7 +23,18 @@
 }
 .ui-evento-contenedor--horizontal .ui-evento__opciones.ui-circular:hover { color: var(--tinta); }
 .ui-evento-contenedor--horizontal .ui-evento--horizontal { padding-right: 44px; }
-.ui-evento-contenedor .ui-evento__opciones .ui-icono { width: 18px; height: 18px; }
+.ui-evento-contenedor .ui-evento__opciones.ui-circular { width: 30px; height: 30px; min-height: 0; padding: 0; }
+.ui-evento-contenedor .ui-evento__opciones .ui-icono { width: 16px; height: 16px; }
+/* Con puntero fino el botón aparece al pasar o enfocar la tarjeta (o con el menú abierto); en táctil siempre se ve */
+@media (hover: hover) and (pointer: fine) {
+  .ui-evento-contenedor .ui-evento__opciones.ui-circular { opacity: 0; transition: opacity 0.15s ease; }
+  .ui-evento-contenedor:hover .ui-evento__opciones.ui-circular,
+  .ui-evento-contenedor:focus-within .ui-evento__opciones.ui-circular,
+  .ui-evento-contenedor .ui-evento__opciones.ui-circular[aria-expanded="true"] { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-evento-contenedor .ui-evento__opciones.ui-circular { transition: none; }
+}
 
 /* Menú flotante de la tarjeta (portal en body) */
 .ui-menu-tarjeta {
