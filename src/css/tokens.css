@@ -87,7 +87,7 @@
   --halo-marco-verde-pico: rgba(42, 212, 106, 0.3);
   --halo-marco-frio-pico: rgba(124, 92, 255, 0.28);
   /* Celular: violeta intenso (abajo a la derecha) + verde esmeralda (arriba a la izquierda) */
-  --halo-movil-violeta: rgba(122, 54, 255, 0.26);
+  --halo-movil-violeta: rgba(122, 54, 255, 0.19);
   --halo-movil-esmeralda: rgba(16, 185, 129, 0.18);
   --halo-marco: radial-gradient(130vmin 95vmin at 0% 0%, var(--halo-marco-verde-pico), transparent 72%),
     radial-gradient(120vmin 105vmin at 100% 100%, var(--halo-marco-frio-pico), transparent 72%);
