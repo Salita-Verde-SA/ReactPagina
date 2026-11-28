@@ -6,32 +6,24 @@ import Campo from '../ui/Campo'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.album
-/** Tarjetas que se dibujan por pila: la portada y las que asoman o se abren en abanico. */
+/** Tarjetas que se dibujan por pila: la portada y las que asoman detrás. */
 const MAX_TARJETAS = 4
 
 /**
- * Álbum de la Fototeca: una pila de tarjetas con la portada al frente. Con puntero encima, con foco de teclado o
- * tras el primer toque (táctil) la pila se abre en abanico 3D y la portada muestra un chip de vidrio con el título;
- * un clic, Enter o el segundo toque llaman a `onAbrir(indice)` (el padre abre el visor con las fotos del álbum).
- * Con movimiento reducido el CSS solo desplaza y atenúa. El título (opcional) va debajo; la dueña (`propia`) lo
- * edita en el lugar con el lápiz (`onTitular(indice, texto)`, Enter guarda, Escape cancela); sin título ve
- * "Álbum n" atenuado y las demás personas no ven nada.
+ * Álbum de la Fototeca: una pila estática de tarjetas con la portada al frente y las demás asomando detrás. Un clic,
+ * un toque o Enter llaman a `onAbrir(indice)` (el padre abre el visor coverflow con las fotos del álbum). El título
+ * (opcional) va debajo; la dueña (`propia`) lo edita en el lugar con el lápiz (`onTitular(indice, texto)`, Enter
+ * guarda, Escape cancela); sin título ve "Álbum n" atenuado y las demás personas no ven nada.
  */
 function AlbumFototeca({ album, propia = false, onAbrir, onTitular }) {
   const { indice, titulo, fotos } = album
   const nombre = titulo || T.nombreSinTitulo(indice + 1)
-  const [hover, setHover] = useState(false)
-  const [foco, setFoco] = useState(false)
-  const [tocado, setTocado] = useState(false)
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [volverFoco, setVolverFoco] = useState(false)
-  const tipo = useRef('mouse')
-  const abiertoAlPulsar = useRef(false)
   const lapiz = useRef(null)
-  const abierto = hover || foco || tocado
 
   useEffect(() => {
     if (!editando && volverFoco) {
@@ -39,27 +31,6 @@ function AlbumFototeca({ album, propia = false, onAbrir, onTitular }) {
       setVolverFoco(false)
     }
   }, [editando, volverFoco])
-
-  const alPulsar = (e) => {
-    tipo.current = e.pointerType || 'mouse'
-    abiertoAlPulsar.current = abierto
-  }
-  const alClic = () => {
-    // El primer toque solo abre el abanico: el visor se abre con el segundo.
-    if (tipo.current === 'touch' && !abiertoAlPulsar.current) {
-      setTocado(true)
-      return
-    }
-    tipo.current = 'teclado'
-    onAbrir(indice)
-  }
-  const alEnfocar = () => {
-    if (tipo.current !== 'touch') setFoco(true)
-  }
-  const alDesenfocar = () => {
-    setFoco(false)
-    setTocado(false)
-  }
 
   const abrirEdicion = () => {
     setValor(titulo ?? '')
@@ -99,17 +70,12 @@ function AlbumFototeca({ album, propia = false, onAbrir, onTitular }) {
   const mostrarTitulo = propia || Boolean(titulo)
 
   return (
-    <div className="perfil-album" data-abierto={abierto ? 'true' : 'false'}>
+    <div className="perfil-album">
       <button
         type="button"
         className="perfil-album__pila"
         aria-label={T.abrir(nombre, fotos.length)}
-        onPointerDown={alPulsar}
-        onClick={alClic}
-        onPointerEnter={(e) => e.pointerType !== 'touch' && setHover(true)}
-        onPointerLeave={() => setHover(false)}
-        onFocus={alEnfocar}
-        onBlur={alDesenfocar}
+        onClick={() => onAbrir(indice)}
       >
         {tarjetas.map((foto, i) => (
           <span key={foto.id} className="perfil-album__tarjeta" style={{ '--i': i, '--n': tarjetas.length }}>
@@ -120,11 +86,6 @@ function AlbumFototeca({ album, propia = false, onAbrir, onTitular }) {
             />
           </span>
         ))}
-        {titulo && (
-          <span className="perfil-album__chip" aria-hidden="true">
-            {titulo}
-          </span>
-        )}
       </button>
       {propia && editando ? (
         <form className="perfil-album__edicion" onSubmit={guardar} onKeyDown={alTeclear}>

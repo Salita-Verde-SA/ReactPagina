@@ -19,17 +19,16 @@ function dibujar(props = {}) {
 }
 
 const pila = () => screen.getByRole('button', { name: /^Abrir álbum/ })
-const abierto = () => pila().closest('[data-abierto]').getAttribute('data-abierto')
 
 describe('AlbumFototeca (pila)', () => {
-  it('en reposo muestra la portada al frente, plegado, con nombre accesible y título debajo', () => {
+  it('muestra la portada al frente con las de atrás asomando, nombre accesible y título debajo', () => {
     dibujar()
     expect(pila()).toHaveAccessibleName('Abrir álbum Verano, 3 fotos')
-    expect(abierto()).toBe('false')
     const imagenes = pila().querySelectorAll('img')
     expect(imagenes).toHaveLength(3)
     expect(imagenes[0]).toHaveAttribute('alt', 'Playa')
     expect(imagenes[0]).toHaveAttribute('src', '/api/usuarios/u1/fototeca/fotos/a')
+    expect(Array.from(pila().querySelectorAll('.perfil-album__tarjeta')).map((t) => t.style.getPropertyValue('--i'))).toEqual(['0', '1', '2'])
     expect(screen.getByText('Verano', { selector: 'p' })).toBeInTheDocument()
   })
 
@@ -39,47 +38,29 @@ describe('AlbumFototeca (pila)', () => {
     expect(pila()).toHaveAccessibleName('Abrir álbum Verano, 10 fotos')
   })
 
-  it('con el puntero encima se abre en abanico y muestra el chip con el título; al salir se pliega', async () => {
+  it('la pila es estática: ni el puntero ni el foco la abren en abanico', async () => {
     dibujar()
     await userEvent.hover(pila())
-    expect(abierto()).toBe('true')
-    expect(pila().querySelector('.perfil-album__chip')).toHaveTextContent('Verano')
-    await userEvent.unhover(pila())
-    expect(abierto()).toBe('false')
-  })
-
-  it('con foco de teclado se abre, y Enter abre el visor', async () => {
-    const { onAbrir } = dibujar()
+    expect(document.querySelector('[data-abierto]')).toBeNull()
+    expect(pila().querySelector('.perfil-album__chip')).toBeNull()
     await userEvent.tab()
     expect(pila()).toHaveFocus()
-    expect(abierto()).toBe('true')
-    await userEvent.keyboard('{Enter}')
-    expect(onAbrir).toHaveBeenCalledWith(0)
+    expect(document.querySelector('[data-abierto]')).toBeNull()
   })
 
-  it('el clic con mouse abre el visor del álbum', async () => {
+  it('un clic abre el visor del álbum con su índice, y Enter también', async () => {
     const { onAbrir } = dibujar({ album: album({ indice: 2 }) })
     await userEvent.click(pila())
     expect(onAbrir).toHaveBeenCalledWith(2)
+    await userEvent.keyboard('{Enter}')
+    expect(onAbrir).toHaveBeenCalledTimes(2)
   })
 
-  it('en táctil el primer toque abre el abanico y el segundo abre el visor', () => {
+  it('un toque abre el visor de una vez (sin segundo toque)', () => {
     const { onAbrir } = dibujar()
     fireEvent.pointerDown(pila(), { pointerType: 'touch' })
     fireEvent.click(pila())
-    expect(onAbrir).not.toHaveBeenCalled()
-    expect(abierto()).toBe('true')
-    fireEvent.pointerDown(pila(), { pointerType: 'touch' })
-    fireEvent.click(pila())
     expect(onAbrir).toHaveBeenCalledTimes(1)
-  })
-
-  it('al perder el foco se pliega', () => {
-    dibujar()
-    fireEvent.pointerDown(pila(), { pointerType: 'touch' })
-    fireEvent.click(pila())
-    fireEvent.blur(pila())
-    expect(abierto()).toBe('false')
   })
 })
 

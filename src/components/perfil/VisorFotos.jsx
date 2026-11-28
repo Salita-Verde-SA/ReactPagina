@@ -5,6 +5,7 @@ import { useDialogo } from '../../hooks/useDialogo'
 import { useEsMovil } from '../../hooks/useEsMovil'
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { FototecaService } from '../../services/fototecaService'
+import { posicionesCoverflow } from '../../utils/coverflow'
 import { detectarDeslizamiento } from '../../utils/gestos'
 import { fototecaTextos } from '../../utils/textos'
 import { textoDeError } from '../../utils/textos'
@@ -15,14 +16,17 @@ import '../../css/paginas/perfil.css'
 const T = fototecaTextos.visor
 
 /**
- * Visor de fotos a pantalla completa (diálogo modal sobre vidrio). Foco atrapado y Escape (`useDialogo`, que además
- * devuelve el foco a la miniatura), botones etiquetados, flechas del teclado, deslizamiento horizontal táctil
- * (`detectarDeslizamiento`) y, en móvil, "atrás" del navegador cierra. El contador se anuncia con `aria-live`; la
- * leyenda se muestra como texto (nunca HTML). Precarga la foto siguiente y no anima con movimiento reducido.
- * El índice vive en el padre (`indice` / `onCambiar`). La dueña (`propia`) agrega o edita la descripción (la
- * leyenda, 140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda, Escape cancela sin cerrar el visor.
+ * Visor de un álbum: carrusel "coverflow" a pantalla completa (diálogo modal sobre vidrio). La foto activa va grande
+ * al centro y solo se dibujan ella y 2 vecinas por lado (`posicionesCoverflow`), más chicas, giradas hacia el centro y
+ * atenuadas; tocar una vecina la trae al centro. Atrás, el fondo es la propia foto muy desenfocada. Foco atrapado y
+ * Escape (`useDialogo`, que devuelve el foco a quien lo abrió), botones etiquetados (deshabilitados en los extremos),
+ * flechas del teclado, deslizamiento horizontal táctil y, en móvil, "atrás" del navegador cierra. El contador se
+ * anuncia con `aria-live`; la descripción es texto (nunca HTML). Con movimiento reducido no hay giro 3D, solo un
+ * fundido. `titulo` (opcional) es el del álbum. El índice vive en el padre (`indice` / `onCambiar`). La dueña
+ * (`propia`) agrega o edita la descripción (140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda,
+ * Escape cancela sin cerrar el visor.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, titulo = null }) {
   const reducido = usePrefiereMenosMovimiento()
   const movil = useEsMovil()
   const ref = useDialogo(true, onCerrar)
@@ -101,11 +105,6 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     }
   }, [])
 
-  useEffect(() => {
-    const siguiente = fotos[indice + 1]
-    if (siguiente) new Image().src = FototecaService.urlFoto(siguiente)
-  }, [fotos, indice])
-
   if (!foto) return null
 
   const alAmbiguo = fototecaTextos.altSinLeyenda(indice + 1, total)
@@ -131,10 +130,18 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
       aria-label={T.titulo}
       className={`perfil-visor ui-vidrio${reducido ? ' perfil-visor--sin-movimiento' : ''}`}
     >
+      <div
+        className="perfil-visor__fondo"
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${FototecaService.urlFoto(foto)})` }}
+      />
       <div className="perfil-visor__barra">
-        <p className="perfil-visor__contador" aria-live="polite">
-          {T.contador(indice + 1, total)}
-        </p>
+        <div className="perfil-visor__datos">
+          {titulo && <p className="perfil-visor__titulo">{titulo}</p>}
+          <p className="perfil-visor__contador" aria-live="polite">
+            {T.contador(indice + 1, total)}
+          </p>
+        </div>
         <BotonCircular etiqueta={T.cerrar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
       </div>
       <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchEnd={alSoltar}>
@@ -145,7 +152,35 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           disabled={!hayAnterior}
           onClick={() => ir(-1)}
         />
-        <img key={foto.id} className="perfil-visor__imagen" src={FototecaService.urlFoto(foto)} alt={foto.leyenda || alAmbiguo} />
+        <div className="perfil-visor__carrusel">
+          {posicionesCoverflow(indice, total).map(({ indice: i, desfase }) => {
+            const f = fotos[i]
+            const imagen = (
+              <img
+                src={FototecaService.urlFoto(f)}
+                alt={desfase === 0 ? f.leyenda || alAmbiguo : ''}
+                draggable="false"
+              />
+            )
+            return desfase === 0 ? (
+              <div key={f.id} className="perfil-visor__tarjeta" data-desfase="0">
+                {imagen}
+              </div>
+            ) : (
+              <button
+                key={f.id}
+                type="button"
+                tabIndex={-1}
+                className="perfil-visor__tarjeta"
+                data-desfase={desfase}
+                aria-label={T.irA(i + 1, total)}
+                onClick={() => ir(desfase)}
+              >
+                {imagen}
+              </button>
+            )
+          })}
+        </div>
         <BotonCircular
           etiqueta={T.siguiente}
           icono="chevron"

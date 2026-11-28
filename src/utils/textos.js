@@ -125,6 +125,7 @@ export const fototecaTextos = {
     siguiente: 'Foto siguiente',
     cerrar: 'Cerrar',
     contador: (n, total) => `${n} de ${total}`,
+    irA: (n, total) => `Ir a la foto ${n} de ${total}`,
     agregarDescripcion: 'Agregar una descripción',
     cambiarDescripcion: 'Cambiar la descripción de la foto',
     campoDescripcion: 'Descripción de la foto',

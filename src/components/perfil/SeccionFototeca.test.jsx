@@ -171,6 +171,7 @@ describe('SeccionFototeca (fotos)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Abrir álbum Cierre, 2 fotos' }))
     expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
     expect(screen.getByText('1 de 2')).toBeInTheDocument()
+    expect(screen.getByText('Cierre', { selector: '.perfil-visor__titulo' })).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Fotos' })).toBeNull()
   })

@@ -154,21 +154,54 @@ describe('VisorFotos', () => {
       useEsMovil.mockReturnValue(false)
     }
   })
+})
 
-  it('precarga la foto siguiente', () => {
-    const creadas = []
-    const Original = globalThis.Image
-    globalThis.Image = class {
-      constructor() {
-        creadas.push(this)
-      }
-    }
-    try {
-      render(<Contenedor onCerrar={() => {}} />)
-      expect(creadas.map((i) => i.src)).toContain('/api/usuarios/u1/fototeca/fotos/b')
-    } finally {
-      globalThis.Image = Original
-    }
+describe('VisorFotos (coverflow)', () => {
+  const muchas = Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, url: `/api/usuarios/u1/fototeca/fotos/f${i}`, ancho: 4, alto: 3, leyenda: i === 4 ? 'Quinta' : null }))
+  function Largo({ inicial = 4, titulo }) {
+    const [indice, setIndice] = useState(inicial)
+    return <VisorFotos fotos={muchas} indice={indice} onCambiar={setIndice} onCerrar={() => {}} titulo={titulo} />
+  }
+  const tarjetas = () => Array.from(document.querySelectorAll('.perfil-visor__tarjeta'))
+
+  it('dibuja solo la activa y 2 vecinas por lado, cada una con su desfase', () => {
+    render(<Largo />)
+    expect(tarjetas().map((t) => t.getAttribute('data-desfase'))).toEqual(['-2', '-1', '0', '1', '2'])
+    expect(document.querySelectorAll('.perfil-visor__tarjeta img')).toHaveLength(5)
+  })
+
+  it('solo la activa es una imagen con nombre; las vecinas son botones para ir a ellas', () => {
+    render(<Largo />)
+    expect(screen.getAllByRole('img')).toHaveLength(1)
+    expect(screen.getByRole('img', { name: 'Quinta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ir a la foto 4 de 10' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ir a la foto 7 de 10' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ir a la foto 5 de 10' })).toBeNull()
+  })
+
+  it('hacer clic en una vecina la pasa al centro (también la de 2 lugares)', async () => {
+    render(<Largo />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ir a la foto 6 de 10' }))
+    expect(screen.getByText('6 de 10')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ir a la foto 4 de 10' }))
+    expect(screen.getByText('4 de 10')).toBeInTheDocument()
+    expect(tarjetas().find((t) => t.getAttribute('data-desfase') === '0').querySelector('img')).toHaveAttribute('src', '/api/usuarios/u1/fototeca/fotos/f3')
+  })
+
+  it('muestra el título del álbum arriba si lo hay y el fondo difuso sigue a la foto activa', () => {
+    const { rerender } = render(<Largo titulo="Verano" />)
+    expect(screen.getByText('Verano', { selector: 'p' })).toBeInTheDocument()
+    expect(document.querySelector('.perfil-visor__fondo')).toHaveStyle({ backgroundImage: 'url(/api/usuarios/u1/fototeca/fotos/f4)' })
+    expect(document.querySelector('.perfil-visor__fondo')).toHaveAttribute('aria-hidden', 'true')
+    rerender(<Largo titulo={null} />)
+    expect(document.querySelector('.perfil-visor__titulo')).toBeNull()
+  })
+
+  it('en el primer y último lugar las flechas se deshabilitan y no hay vecinas inexistentes', () => {
+    render(<Largo inicial={0} />)
+    expect(screen.getByRole('button', { name: 'Foto anterior' })).toBeDisabled()
+    expect(tarjetas()).toHaveLength(3)
+    expect(screen.getByRole('button', { name: 'Foto siguiente' })).toBeEnabled()
   })
 })
 
