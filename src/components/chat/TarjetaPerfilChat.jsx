@@ -4,7 +4,7 @@ import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
 import Avatar from '../ui/Avatar'
 import Icono from '../ui/Icono'
 import Insignia from '../ui/Insignia'
-import TickVerificado from '../ui/TickVerificado'
+import NombreUsuario from '../ui/NombreUsuario'
 import '../../css/paginas/chat.css'
 
 /**
@@ -35,8 +35,7 @@ function TarjetaPerfilChat({ perfil, texto, propia = false }) {
         <Avatar src={urlFotoUsuario(perfil)} nombre={nombre} tamanio="md" />
         <span className="tarjeta-contenido-chat__datos">
           <b>
-            {nombre}
-            {perfil.verificado === true && <TickVerificado tamanio="sm" />}
+            <NombreUsuario verificado={perfil.verificado === true}>{nombre}</NombreUsuario>
           </b>
           <span>@{perfil.username}</span>
           {perfil.privada && <Insignia className="tarjeta-contenido-chat__insignia">{chatPerfil.privada}</Insignia>}

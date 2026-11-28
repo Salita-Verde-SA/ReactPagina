@@ -18,6 +18,7 @@ import EstadoVacio from '../ui/EstadoVacio'
 import FilaUsuario from '../ui/FilaUsuario'
 import HojaDialogo from '../ui/HojaDialogo'
 import Icono from '../ui/Icono'
+import NombreUsuario from '../ui/NombreUsuario'
 import TickVerificado from '../ui/TickVerificado'
 import '../../css/paginas/compartir.css'
 
@@ -96,8 +97,7 @@ function describirContenido(contenido) {
           <Avatar src={urlFotoUsuario(perfil)} nombre={nombre} tamanio="md" />
           <div>
             <b>
-              {nombre}
-              {perfil.verificado === true && <TickVerificado tamanio="sm" />}
+              <NombreUsuario verificado={perfil.verificado === true}>{nombre}</NombreUsuario>
             </b>
             <span>@{perfil.username}</span>
           </div>
