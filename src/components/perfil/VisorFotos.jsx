@@ -18,7 +18,7 @@ import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
 
-/** Quién subió las fotos: avatar + nombre + @usuario (+ tick). Enlaza a su perfil y cierra el visor. */
+/** Quién subió las fotos: píldora de vidrio sobre la foto con avatar + nombre + @usuario (+ tick). Enlaza a su perfil y cierra el visor. */
 function ChipAutor({ autor, onCerrar }) {
   const destino = autor.propio || !autor.username ? '/perfil' : `/perfil/${autor.username}`
   return (
@@ -39,7 +39,7 @@ function ChipAutor({ autor, onCerrar }) {
  * Escape (`useDialogo`, que devuelve el foco a quien lo abrió), botones etiquetados (deshabilitados en los extremos),
  * flechas del teclado, deslizamiento horizontal táctil y, en móvil, "atrás" del navegador cierra. El contador se
  * anuncia con `aria-live`; la descripción es texto (nunca HTML). Con movimiento reducido no hay giro 3D, solo un
- * fundido. `titulo` (opcional) es el del álbum; `autor` (`{nombre, username, foto, verificado, propio}`) es quien subió las fotos y va arriba a la derecha. El índice vive en el padre (`indice` / `onCambiar`). La dueña
+ * fundido. `titulo` (opcional) es el del álbum; `autor` (`{nombre, username, foto, verificado, propio}`) es quien subió las fotos y su chip va en la esquina superior derecha de la foto activa (en las vecinas no se dibuja). El índice vive en el padre (`indice` / `onCambiar`). La dueña
  * (`propia`) agrega o edita la descripción (140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda,
  * Escape cancela sin cerrar el visor.
  */
@@ -160,7 +160,6 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             {T.contador(indice + 1, total)}
           </p>
         </div>
-        {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
       </div>
       <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchEnd={alSoltar}>
         <BotonCircular
@@ -188,6 +187,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             return desfase === 0 ? (
               <div key={f.id} className="perfil-visor__tarjeta" data-desfase="0">
                 {imagen}
+                {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
               </div>
             ) : (
               <button

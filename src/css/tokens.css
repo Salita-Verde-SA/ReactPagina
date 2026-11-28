@@ -27,6 +27,9 @@
   /* Tick de cuenta verificada: verde de marca en oscuro; en claro el verde de texto (>= 3:1 sobre el panel) con check blanco */
   --tick-fondo: var(--verde);
   --tick-check: var(--verde-tinta);
+  /* Tick sobre fotos y vidrio oscuro (visor): siempre el de marca, también en el tema claro */
+  --tick-fondo-foto: var(--verde);
+  --tick-check-foto: var(--verde-tinta);
   --peligro: #c62828;
   --peligro-tinta: #ffffff;
 
@@ -241,6 +244,8 @@ body.claro {
   /* Marca */
   --verde: #2ad46a;
   --verde-tinta: #04210f;
+  --tick-fondo-foto: var(--verde);
+  --tick-check-foto: var(--verde-tinta);
   --peligro: #c62828;
   --peligro-tinta: #ffffff;
 

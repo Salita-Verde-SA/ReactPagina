@@ -313,12 +313,28 @@ describe('VisorFotos (autor y estilo)', () => {
     expect(onCerrar).toHaveBeenCalledTimes(1)
   })
 
-  it('el cierre y el chip conviven: el cierre queda a la izquierda y el contador es una píldora', () => {
+  it('el chip va dentro de la tarjeta activa (esquina de la foto), no en la cabecera, y las vecinas no lo llevan', () => {
+    dibujar({ indice: 1 })
+    const chip = screen.getByRole('link', { name: /Ana Pérez/ })
+    const activa = document.querySelector('.perfil-visor__tarjeta[data-desfase="0"]')
+    expect(activa).toContainElement(chip)
+    expect(document.querySelector('.perfil-visor__barra')).not.toContainElement(chip)
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
+  it('cambiar de foto mueve el chip a la nueva activa', async () => {
     dibujar()
+    await userEvent.click(screen.getByRole('button', { name: 'Foto siguiente' }))
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
+  it('la cabecera conserva el cierre a la izquierda, el título y el contador en píldora', () => {
+    dibujar({ titulo: 'Verano' })
     const barra = document.querySelector('.perfil-visor__barra')
     expect(barra.firstElementChild).toContainElement(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(barra).toContainElement(screen.getByText('Verano'))
     expect(screen.getByText('1 de 3')).toHaveClass('perfil-visor__contador')
-    expect(barra.lastElementChild).toContainElement(screen.getByRole('link', { name: /Ana Pérez/ }))
+    expect(barra.lastElementChild).toContainElement(screen.getByText('1 de 3').closest('.perfil-visor__datos'))
   })
 
   it('el reflejo bajo la foto activa es decorativo y sigue a la foto', () => {
