@@ -4,9 +4,9 @@ import { obtenerLugar, proximosEventosDeLugar, amigosEnLugar } from '../services
 import { LOCALIDADES } from '../context/LocalidadContext'
 import { useAuth } from '../context/AuthContext'
 import EstadoConsulta from '../components/EstadoConsulta'
+import HojaCompartir from '../components/evento/HojaCompartir'
 import TextoExpandible from '../components/evento/TextoExpandible'
 import SeguirLugar from '../components/social/SeguirLugar'
-import { useToast } from '../components/feedback/Toast'
 import AgendaEventos from '../components/ui/AgendaEventos'
 import Boton from '../components/ui/Boton'
 import BotonCircular from '../components/ui/BotonCircular'
@@ -79,10 +79,10 @@ function PortadaLugar({ lugar, foto, logo }) {
 /** Página pública de un lugar: portada, datos, horarios, amigos (agregado) y próximos eventos en agenda. */
 function PaginaLugar() {
   const { id } = useParams()
-  const { avisar } = useToast()
   const { autenticado } = useAuth()
   const [estado, setEstado] = useState({ lugar: null, cargando: true, error: null, noEncontrado: false })
   const [intento, setIntento] = useState(0)
+  const [compartirAbierto, setCompartirAbierto] = useState(false)
   const [eventos, setEventos] = useState(EVENTOS_INICIALES)
   const [pedido, setPedido] = useState({ pagina: 0, n: 0 })
 
@@ -139,13 +139,6 @@ function PaginaLugar() {
     [eventos.pagina]
   )
 
-  const compartir = () => {
-    navigator.clipboard
-      .writeText(window.location.href)
-      .then(() => avisar({ tipo: 'exito', texto: 'Copiamos el enlace del lugar.' }))
-      .catch(() => avisar({ tipo: 'error', texto: 'No pudimos copiar el enlace.' }))
-  }
-
   if (cargando || error) {
     return (
       <div className="ui-pagina">
@@ -201,7 +194,7 @@ function PaginaLugar() {
           </a>
         )}
         <SeguirLugar lugarId={lugar.id} autenticado={autenticado} seguidoresIniciales={lugar.estadisticas?.totalSeguidores ?? 0} />
-        <BotonCircular etiqueta="Compartir lugar" icono="compartir" onClick={compartir} />
+        <BotonCircular etiqueta="Compartir lugar" icono="compartir" onClick={() => setCompartirAbierto(true)} />
       </div>
 
       <AmigosDelLugar lugarId={lugar.id} />
@@ -287,6 +280,8 @@ function PaginaLugar() {
           )}
         </div>
       </div>
+
+      {compartirAbierto && <HojaCompartir contenido={{ tipo: 'lugar', lugar }} onCerrar={() => setCompartirAbierto(false)} />}
     </div>
   )
 }

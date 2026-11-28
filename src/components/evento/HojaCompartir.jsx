@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { chatService } from '../../services/chatService'
-import { compartirEvento as textos, textoDeError } from '../../utils/textos'
+import { compartirContenido, compartirEvento as textos, textoDeError } from '../../utils/textos'
 import { normalizar } from '../../utils/desplegable'
 import { urlPortada } from '../../utils/imagenes'
+import { lugaresData } from '../../utils/catalogos'
+import { LOCALIDADES } from '../../context/LocalidadContext'
+import { urlImagen } from '../../utils/imagenes'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
 import { useToast } from '../feedback/Toast'
 import Alerta from '../ui/Alerta'
+import Avatar from '../ui/Avatar'
 import AvataresApilados from '../ui/AvataresApilados'
 import Boton from '../ui/Boton'
 import Campo from '../ui/Campo'
@@ -14,6 +18,7 @@ import EstadoVacio from '../ui/EstadoVacio'
 import FilaUsuario from '../ui/FilaUsuario'
 import HojaDialogo from '../ui/HojaDialogo'
 import Icono from '../ui/Icono'
+import TickVerificado from '../ui/TickVerificado'
 import '../../css/paginas/compartir.css'
 
 export const MAX_DESTINATARIOS = 7
@@ -48,14 +53,88 @@ function itemDeGrupo(conversacion) {
   }
 }
 
+/** Lo que describe a cada contenido: enlace, nombre, texto nativo, servicio y fila de vista previa. */
+function describirContenido(contenido) {
+  if (contenido.tipo === 'lugar') {
+    const { lugar } = contenido
+    const tipo = lugaresData.find((l) => l.tipoLugar === lugar.tipo)?.label
+    const localidad = LOCALIDADES.find((l) => l.id === lugar.localidad)?.nombre ?? lugar.localidad
+    const imagen = urlImagen(lugar.logo) ?? urlImagen((lugar.fotos ?? [])[0])
+    return {
+      url: `${window.location.origin}/lugar/${lugar.id}`,
+      nombre: lugar.nombre,
+      enviar: (...args) => chatService.compartirLugar(lugar.id, ...args),
+      fila: (
+        <div className="ui-compartir__evento">
+          {imagen ? (
+            <img src={imagen} alt="" />
+          ) : (
+            <span className="ui-compartir__icono" aria-hidden="true">
+              <Icono nombre={lugar.tipo ?? 'edificio'} />
+            </span>
+          )}
+          <div>
+            <b>
+              {lugar.nombre}
+              {lugar.verificado && <TickVerificado tamanio="sm" />}
+            </b>
+            <span>{[tipo, localidad].filter(Boolean).join(' · ')}</span>
+          </div>
+        </div>
+      ),
+    }
+  }
+  if (contenido.tipo === 'perfil') {
+    const { perfil } = contenido
+    const nombre = nombreVisible(perfil)
+    return {
+      url: `${window.location.origin}/perfil/${perfil.username}`,
+      nombre,
+      enviar: (...args) => chatService.compartirPerfil(perfil.id, ...args),
+      fila: (
+        <div className="ui-compartir__evento ui-compartir__evento--persona">
+          <Avatar src={urlFotoUsuario(perfil)} nombre={nombre} tamanio="md" />
+          <div>
+            <b>
+              {nombre}
+              {perfil.verificado === true && <TickVerificado tamanio="sm" />}
+            </b>
+            <span>@{perfil.username}</span>
+          </div>
+        </div>
+      ),
+    }
+  }
+  const { evento, lugarNombre } = contenido
+  return {
+    url: `${window.location.origin}/evento/${evento.id}`,
+    nombre: evento.titulo,
+    enviar: (...args) => chatService.compartirEvento(evento.id, ...args),
+    fila: (
+      <div className="ui-compartir__evento">
+        <img src={urlPortada(evento)} alt="" />
+        <div>
+          <b>{evento.titulo}</b>
+          <span>{lineaDelEvento(evento, lugarNombre)}</span>
+        </div>
+      </div>
+    ),
+  }
+}
+
 /**
- * Hoja "Compartir este evento": opciones de enlace (copiar / otras apps) y, con sesión, envío por mensaje privado a
- * hasta 7 amigos y grupos (máximo 3 grupos) con un mensaje opcional. Sobre `HojaDialogo` (el pie fijo va dentro del cuerpo, pegado abajo).
+ * Hoja "Compartir este evento | lugar | perfil": opciones de enlace (copiar / otras apps) y, con sesión, envío por
+ * mensaje privado a hasta 7 amigos y grupos (máximo 3 grupos) con un mensaje opcional. `contenido` es
+ * `{ tipo: 'evento', evento, lugarNombre } | { tipo: 'lugar', lugar } | { tipo: 'perfil', perfil }`; las props
+ * `evento` y `lugarNombre` siguen valiendo para el evento. Sobre `HojaDialogo` (el pie fijo va dentro del cuerpo).
  */
-function HojaCompartir({ evento, lugarNombre, onCerrar }) {
+function HojaCompartir({ contenido, evento, lugarNombre, onCerrar }) {
   const { autenticado } = useAuth()
   const { avisar } = useToast()
-  const url = `${window.location.origin}/evento/${evento.id}`
+  const descripcion = describirContenido(contenido ?? { tipo: 'evento', evento, lugarNombre })
+  const { url } = descripcion
+  const tipoContenido = contenido?.tipo ?? 'evento'
+  const copy = compartirContenido[tipoContenido]
   const compartirNativo = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const [copiado, setCopiado] = useState(false)
@@ -142,7 +221,7 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
 
   const compartirEnOtrasApps = async () => {
     try {
-      await navigator.share({ title: evento.titulo, text: `${evento.titulo}: mirá este evento en Rumble`, url })
+      await navigator.share({ title: descripcion.nombre, text: copy.textoNativo(descripcion.nombre), url })
     } catch (fallo) {
       if (fallo?.name === 'AbortError') return
       avisar({ tipo: 'error', texto: textos.errorOtrasApps })
@@ -170,9 +249,7 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
       const ids = seleccion.filter((p) => !p.esGrupo).map((p) => p.id)
       const idsGrupos = seleccion.filter((p) => p.esGrupo).map((p) => p.id)
       const respuesta =
-        idsGrupos.length > 0
-          ? await chatService.compartirEvento(evento.id, ids, texto, idsGrupos)
-          : await chatService.compartirEvento(evento.id, ids, texto)
+        idsGrupos.length > 0 ? await descripcion.enviar(ids, texto, idsGrupos) : await descripcion.enviar(ids, texto)
       const enviados = respuesta?.enviados ?? []
       const noEnviados = (respuesta?.noEnviados ?? []).length + (respuesta?.gruposNoEnviados ?? []).length
       if (enviados.length === 0) {
@@ -190,7 +267,7 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
       avisar({ tipo: 'exito', texto: noEnviados > 0 ? `${aviso}. ${textos.noSePudo(noEnviados)}` : aviso })
       onCerrar()
     } catch (fallo) {
-      setError(textoDeError(fallo, textos.errorEnviar))
+      setError(fallo?.status === 404 ? copy.noDisponible : textoDeError(fallo, textos.errorEnviar))
     } finally {
       setEnviando(false)
     }
@@ -206,15 +283,9 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
   const etiquetaCopiar = copiado ? textos.copiado : textos.copiar
 
   return (
-    <HojaDialogo titulo={textos.titulo} onCerrar={onCerrar}>
+    <HojaDialogo titulo={copy.titulo} onCerrar={onCerrar}>
       <div className="ui-compartir">
-        <div className="ui-compartir__evento">
-          <img src={urlPortada(evento)} alt="" />
-          <div>
-            <b>{evento.titulo}</b>
-            <span>{lineaDelEvento(evento, lugarNombre)}</span>
-          </div>
-        </div>
+        {descripcion.fila}
 
         <div className={`ui-compartir__enlace${compartirNativo ? ' ui-compartir__enlace--tiles' : ''}`}>
           {compartirNativo && (
@@ -234,7 +305,7 @@ function HojaCompartir({ evento, lugarNombre, onCerrar }) {
           {hayEnlaceVisible && (
             <div className="ui-compartir__campo">
               <Icono nombre="enlace" />
-              <input ref={campoEnlace} type="text" readOnly value={url} aria-label={textos.campoEnlace} onFocus={(e) => e.target.select()} />
+              <input ref={campoEnlace} type="text" readOnly value={url} aria-label={copy.campoEnlace} onFocus={(e) => e.target.select()} />
               {!compartirNativo && (
                 <Boton variante="secundario" onClick={copiar}>
                   {etiquetaCopiar}

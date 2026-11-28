@@ -3,7 +3,7 @@ import Avatar from '../ui/Avatar'
 import AvataresApilados from '../ui/AvataresApilados'
 import NombreUsuario from '../ui/NombreUsuario'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
-import { esEventoCompartido, fechaLista, textoContador } from '../../utils/chat'
+import { fechaLista, iconoCompartido, textoContador } from '../../utils/chat'
 import { textoEscribiendo, urlFotoGrupo, vistaPrevia } from '../../utils/grupos'
 import { chatLista } from '../../utils/textos'
 import Icono from '../ui/Icono'
@@ -63,7 +63,7 @@ function ListaConversaciones({ conversaciones, usuarioId, activaId, escribiendo 
                   </span>
                 ) : (
                   <span className="chat-lista__previa">
-                    {esEventoCompartido(c.ultimoMensaje) && <Icono nombre="asistire" tamanio={14} />}
+                    {iconoCompartido(c.ultimoMensaje) && <Icono nombre={iconoCompartido(c.ultimoMensaje)} tamanio={14} />}
                     {vistaPrevia(c, usuarioId)}
                   </span>
                 )}

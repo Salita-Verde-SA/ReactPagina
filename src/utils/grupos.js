@@ -73,6 +73,12 @@ export function textoEscribiendo(personas) {
   return E.varias
 }
 
+const PREVIA_COMPARTIDA = {
+  EVENTO: { vos: 'compartioVos', otro: 'compartio' },
+  LUGAR: { vos: 'compartioVosLugar', otro: 'compartioLugar' },
+  PERFIL: { vos: 'compartioVosPerfil', otro: 'compartioPerfil' },
+}
+
 /**
  * Vista previa de la lista: en un grupo lleva el autor ("Ana: hola" / "Vos: hola"), un evento compartido solo dice
  * que se compartió, una lápida no lleva el texto original y un mensaje de sistema usa su frase. Una directa conserva
@@ -85,10 +91,11 @@ export function vistaPrevia(conversacion, usuarioId) {
   if (u.tipo === 'SISTEMA') return textoSistema(u.sistema)
   const propio = u.autorId === usuarioId
   if (u.eliminado) return propio ? chatBorrado.lapidaPropia : chatBorrado.lapidaOtro
-  if (u.tipo === 'EVENTO') {
+  const compartido = PREVIA_COMPARTIDA[u.tipo]
+  if (compartido) {
     return propio
-      ? `${chatGrupos.previa.vos}${chatGrupos.previa.compartioVos}`
-      : llenar(chatGrupos.previa.compartio, { autor: u.autor?.nombre ?? chatGrupos.alguien })
+      ? `${chatGrupos.previa.vos}${chatGrupos.previa[compartido.vos]}`
+      : llenar(chatGrupos.previa[compartido.otro], { autor: u.autor?.nombre ?? chatGrupos.alguien })
   }
   return propio ? `${chatGrupos.previa.vos}${u.texto}` : `${u.autor?.nombre ?? chatGrupos.alguien}: ${u.texto}`
 }

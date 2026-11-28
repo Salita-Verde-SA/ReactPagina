@@ -1,5 +1,5 @@
 /** Funciones puras del chat: fechas, agrupación por día, vistas previas y etiquetas. */
-import { chatBorrado, chatEvento } from './textos'
+import { chatBorrado, chatEvento, chatLugar, chatPerfil } from './textos'
 
 export const MAX_MENSAJE = 1000
 /** Desde cuántos caracteres restantes el compositor muestra el contador. */
@@ -49,9 +49,19 @@ export function fechaLista(iso, ahora = new Date()) {
   return `${fecha.getDate()}/${fecha.getMonth() + 1}`
 }
 
+const TEXTOS_COMPARTIDOS = { EVENTO: chatEvento, LUGAR: chatLugar, PERFIL: chatPerfil }
+
 /** `true` si la vista previa es de un evento compartido vigente (no una lápida). */
 export function esEventoCompartido(ultimoMensaje) {
   return Boolean(ultimoMensaje) && ultimoMensaje.tipo === 'EVENTO' && !ultimoMensaje.eliminado
+}
+
+const ICONOS_COMPARTIDOS = { EVENTO: 'asistire', LUGAR: 'edificio', PERFIL: 'usuario' }
+
+/** Ícono de la vista previa de un evento, lugar o perfil compartido vigente; `null` para cualquier otra cosa. */
+export function iconoCompartido(ultimoMensaje) {
+  if (!ultimoMensaje || ultimoMensaje.eliminado) return null
+  return ICONOS_COMPARTIDOS[ultimoMensaje.tipo] ?? null
 }
 
 /**
@@ -63,8 +73,9 @@ export function vistaPreviaLista(ultimoMensaje, usuarioId) {
   if (ultimoMensaje.eliminado) {
     return ultimoMensaje.autorId === usuarioId ? chatBorrado.lapidaPropia : chatBorrado.lapidaOtro
   }
-  if (esEventoCompartido(ultimoMensaje)) {
-    return ultimoMensaje.autorId === usuarioId ? `Vos: ${chatEvento.compartiste}` : chatEvento.teCompartio
+  const compartido = TEXTOS_COMPARTIDOS[ultimoMensaje.tipo]
+  if (compartido) {
+    return ultimoMensaje.autorId === usuarioId ? `Vos: ${compartido.compartiste}` : compartido.teCompartio
   }
   return ultimoMensaje.autorId === usuarioId ? `Vos: ${ultimoMensaje.texto}` : ultimoMensaje.texto
 }

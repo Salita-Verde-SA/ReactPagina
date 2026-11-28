@@ -6,7 +6,7 @@ import { puedeEliminarParaTodos } from '../../utils/borradoMensajes'
 import { agruparPorDia, horaMensaje } from '../../utils/chat'
 import { rachas, textoEscribiendo, textoSistema } from '../../utils/grupos'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
-import { chatBorrado, chatGrupos, textoDeError } from '../../utils/textos'
+import { chatBorrado, chatContenido, chatGrupos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Avatar from '../ui/Avatar'
 import Esqueleto from '../ui/Esqueleto'
@@ -19,7 +19,12 @@ import Compositor from './Compositor'
 import HojaMiembros from './HojaMiembros'
 import MenuMensaje from './MenuMensaje'
 import TarjetaEventoChat from './TarjetaEventoChat'
+import TarjetaLugarChat from './TarjetaLugarChat'
+import TarjetaPerfilChat from './TarjetaPerfilChat'
 import '../../css/paginas/chat.css'
+
+const TIPOS_TARJETA = new Set(['EVENTO', 'LUGAR', 'PERFIL'])
+const TIPOS_CONOCIDOS = new Set(['TEXTO', 'SISTEMA', ...TIPOS_TARJETA])
 
 /**
  * Un mensaje: SIEMPRE como nodo de texto (React lo escapa); sin enlaces automáticos. Una lápida (eliminado para todos)
@@ -32,11 +37,13 @@ function Burbuja({ mensaje, propia, textoVisto, autor, usuarioId, ahoraServidor,
   const ancla = useRef(null)
   const pulsacion = usePulsacionLarga(() => setMenuAbierto(true))
   const lapida = mensaje.eliminado === true
-  const esEvento = !lapida && mensaje.tipo === 'EVENTO'
+  const tipo = mensaje.tipo ?? 'TEXTO'
+  const desconocido = !lapida && !TIPOS_CONOCIDOS.has(tipo)
+  const esTarjeta = !lapida && TIPOS_TARJETA.has(tipo)
   const textos = chatBorrado
   const clases = ['chat-burbuja', propia ? 'chat-burbuja--mia' : 'chat-burbuja--ajena']
   if (lapida) clases.push('chat-burbuja--lapida')
-  if (esEvento) clases.push('chat-burbuja--evento')
+  if (esTarjeta) clases.push('chat-burbuja--evento')
   if (menuAbierto) clases.push('chat-burbuja--menu')
   if (autor) clases.push('chat-burbuja--con-autor')
   return (
@@ -52,8 +59,17 @@ function Burbuja({ mensaje, propia, textoVisto, autor, usuarioId, ahoraServidor,
           <Icono nombre="bloquear" />
           {propia ? textos.lapidaPropia : textos.lapidaOtro}
         </p>
-      ) : esEvento ? (
+      ) : tipo === 'EVENTO' ? (
         <TarjetaEventoChat evento={mensaje.evento ?? null} texto={mensaje.texto} propia={propia} />
+      ) : tipo === 'LUGAR' ? (
+        <TarjetaLugarChat lugar={mensaje.lugar ?? null} texto={mensaje.texto} propia={propia} />
+      ) : tipo === 'PERFIL' ? (
+        <TarjetaPerfilChat perfil={mensaje.perfil ?? null} texto={mensaje.texto} propia={propia} />
+      ) : desconocido ? (
+        <p className="chat-burbuja__texto chat-burbuja__texto--lapida">
+          <Icono nombre="bloquear" />
+          {chatContenido.noSoportado}
+        </p>
       ) : (
         <p className="chat-burbuja__texto">{mensaje.texto}</p>
       )}

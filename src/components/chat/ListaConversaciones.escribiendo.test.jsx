@@ -82,3 +82,21 @@ describe('ListaConversaciones: escribiendo…', () => {
     expect(screen.getByText('hola')).toBeInTheDocument()
   })
 })
+
+describe('ListaConversaciones: vista previa de lugar y perfil', () => {
+  const previa = (tipo, extra = {}) => ({ autorId: 'u-c1', tipo, texto: null, creado: '2026-11-22T12:00:00Z', ...extra })
+
+  it('un lugar compartido lleva su ícono y "Te compartió un lugar"; un perfil, el suyo', () => {
+    renderLista([conv('c1', { ultimoMensaje: previa('LUGAR') }), conv('c2', { ultimoMensaje: previa('PERFIL', { autorId: 'yo' }) })])
+    const [f1, f2] = screen.getAllByRole('link')
+    expect(within(f1).getByText('Te compartió un lugar')).toBeInTheDocument()
+    expect(f1.querySelector('.chat-lista__previa svg')).not.toBeNull()
+    expect(within(f2).getByText('Vos: Compartiste un perfil')).toBeInTheDocument()
+    expect(f2.querySelector('.chat-lista__previa svg')).not.toBeNull()
+  })
+
+  it('una lápida de lugar no lleva ícono', () => {
+    renderLista([conv('c1', { ultimoMensaje: previa('LUGAR', { eliminado: true }) })])
+    expect(screen.getByRole('link').querySelector('.chat-lista__previa svg')).toBeNull()
+  })
+})

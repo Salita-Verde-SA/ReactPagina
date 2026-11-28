@@ -6,6 +6,7 @@ import {
   fechaLista,
   vistaPreviaLista,
   esEventoCompartido,
+  iconoCompartido,
   etiquetaNoLeidos,
   textoContador,
   MAX_MENSAJE,
@@ -106,5 +107,31 @@ describe('esEventoCompartido', () => {
     expect(esEventoCompartido({ tipo: 'EVENTO', eliminado: true })).toBe(false)
     expect(esEventoCompartido({ tipo: 'TEXTO' })).toBe(false)
     expect(esEventoCompartido(null)).toBe(false)
+  })
+})
+
+describe('vistaPreviaLista con lugar y perfil compartidos', () => {
+  it('dice quién compartió un lugar o un perfil y nunca muestra el nombre ni el texto', () => {
+    expect(vistaPreviaLista({ autorId: 'b', texto: null, tipo: 'LUGAR' }, 'yo')).toBe('Te compartió un lugar')
+    expect(vistaPreviaLista({ autorId: 'yo', texto: null, tipo: 'LUGAR' }, 'yo')).toBe('Vos: Compartiste un lugar')
+    expect(vistaPreviaLista({ autorId: 'b', texto: null, tipo: 'PERFIL' }, 'yo')).toBe('Te compartió un perfil')
+    expect(vistaPreviaLista({ autorId: 'yo', texto: null, tipo: 'PERFIL' }, 'yo')).toBe('Vos: Compartiste un perfil')
+    expect(vistaPreviaLista({ autorId: 'b', texto: 'Club Vértigo', tipo: 'LUGAR' }, 'yo')).toBe('Te compartió un lugar')
+  })
+
+  it('la lápida tiene prioridad sobre el tipo', () => {
+    expect(vistaPreviaLista({ autorId: 'b', texto: null, tipo: 'PERFIL', eliminado: true }, 'yo')).toBe('Se eliminó este mensaje')
+    expect(vistaPreviaLista({ autorId: 'yo', texto: null, tipo: 'LUGAR', eliminado: true }, 'yo')).toBe('Eliminaste este mensaje')
+  })
+})
+
+describe('iconoCompartido', () => {
+  it('da el ícono del tipo compartido y nada para texto, lápidas o sin vista previa', () => {
+    expect(iconoCompartido({ tipo: 'EVENTO' })).toBe('asistire')
+    expect(iconoCompartido({ tipo: 'LUGAR' })).toBe('edificio')
+    expect(iconoCompartido({ tipo: 'PERFIL' })).toBe('usuario')
+    expect(iconoCompartido({ tipo: 'LUGAR', eliminado: true })).toBeNull()
+    expect(iconoCompartido({ tipo: 'TEXTO' })).toBeNull()
+    expect(iconoCompartido(null)).toBeNull()
   })
 })

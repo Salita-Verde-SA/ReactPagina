@@ -5,6 +5,11 @@
 .ui-compartir__evento img { width: 52px; height: 52px; border-radius: var(--radio-foto); object-fit: cover; background: var(--elevado); }
 .ui-compartir__evento b { display: block; font-weight: 800; overflow-wrap: anywhere; }
 .ui-compartir__evento span { color: var(--tinta-suave); font-size: 13px; }
+/* Lugar sin imagen: ícono del tipo en un cuadro; persona: avatar redondo del mismo tamaño que la miniatura */
+.ui-compartir__evento b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ui-compartir__icono { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: var(--radio-foto); background: var(--elevado); color: var(--tinta); font-size: 13px; }
+.ui-compartir__evento--persona .ui-avatar { width: 52px; height: 52px; border-radius: 50%; }
+.ui-compartir__evento--persona .ui-avatar--iniciales span { color: inherit; font-size: inherit; }
 
 /* Enlace: dos tiles del mismo ancho (con compartir nativo) o campo + botón en una fila */
 .ui-compartir__enlace { display: grid; gap: 10px; }

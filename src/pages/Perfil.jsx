@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService'; // Import the new service
 
 import ProfilePicModal from '../components/ProfilePicModal.jsx';
+import HojaCompartir from '../components/evento/HojaCompartir';
 import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
 import NombreUsuario from '../components/ui/NombreUsuario';
 import Boton from '../components/ui/Boton';
@@ -53,6 +54,7 @@ function Perfil() {
   // Check-ins = eventos pasados a los que fui (derivado de las asistencias en el servidor)
   const [checkIns, setCheckIns] = useState(0);
   const [organizando, setOrganizando] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
   // Una sola petición con las secciones visibles, en el orden elegido por el dueño
   const secciones = useSeccionesPerfil(usuario?.id);
 
@@ -157,29 +159,6 @@ function Perfil() {
     }
   };
 
-  const handleShareProfile = () => {
-    const profileURL = window.location.href;
-    const profileTitle = document.title;
-
-    if (navigator.share) {
-      navigator.share({
-        title: profileTitle,
-        url: profileURL
-      }).catch((error) => console.error('Error al compartir:', error));
-    } else {
-      navigator.clipboard.writeText(profileURL)
-        .then(() => {
-            // Reemplaza alert con showModal
-            showModal('Enlace Copiado', '¡Enlace del perfil copiado al portapapeles!', 'info');
-        })
-        .catch(err => {
-            console.error('Error al copiar:', err);
-            // Opcional: Mostrar error con modal si falla la copia
-            showModal('Error al Copiar', 'No se pudo copiar el enlace al portapapeles.', 'error');
-        });
-    }
-  };
-
   // 5. NUEVOS MANEJADORES PARA EL MODAL
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
@@ -248,7 +227,7 @@ function Perfil() {
         usuarioEditor={editorUsuario}
         bio={usuario?.bio}
         verificado={usuario?.verificado === true}
-        onCompartir={handleShareProfile}
+        onCompartir={() => setCompartiendo(true)}
         onCambiarFoto={handleOpenModal}
         accion={
           <>
@@ -272,6 +251,13 @@ function Perfil() {
       />
 
       {organizando && <OrganizarPerfil onCerrar={() => setOrganizando(false)} onGuardado={secciones.recargar} />}
+
+      {compartiendo && usuario && (
+        <HojaCompartir
+          contenido={{ tipo: 'perfil', perfil: { ...usuario, username: displayName } }}
+          onCerrar={() => setCompartiendo(false)}
+        />
+      )}
 
       <ProfilePicModal
         isOpen={isModalOpen}

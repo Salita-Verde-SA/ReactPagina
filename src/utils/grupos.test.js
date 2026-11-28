@@ -91,6 +91,16 @@ describe('vistaPrevia', () => {
     expect(vistaPrevia(c({ tipo: 'SISTEMA', sistema: sis('AGREGADO', ana, [juan]), creado: t }), 'yo')).toBe('Ana agregó a Juan')
   })
 
+  it('lugar y perfil compartidos: "Vos: Compartiste…" y "{autor} compartió…", nunca el nombre', () => {
+    const beto = { id: 'b', nombre: 'Beto' }
+    expect(vistaPrevia(c({ autorId: 'yo', tipo: 'LUGAR', creado: t }), 'yo')).toBe('Vos: Compartiste un lugar')
+    expect(vistaPrevia(c({ autorId: 'b', tipo: 'LUGAR', creado: t, autor: beto }), 'yo')).toBe('Beto compartió un lugar')
+    expect(vistaPrevia(c({ autorId: 'yo', tipo: 'PERFIL', creado: t }), 'yo')).toBe('Vos: Compartiste un perfil')
+    expect(vistaPrevia(c({ autorId: 'b', tipo: 'PERFIL', creado: t, autor: beto }), 'yo')).toBe('Beto compartió un perfil')
+    expect(vistaPrevia(c({ autorId: 'b', tipo: 'PERFIL', creado: t }), 'yo')).toBe('Alguien compartió un perfil')
+    expect(vistaPrevia(c({ autorId: 'b', tipo: 'LUGAR', eliminado: true, creado: t }), 'yo')).toBe('Se eliminó este mensaje')
+  })
+
   it('evento compartido y lápidas, sin título ni texto', () => {
     expect(vistaPrevia(c({ autorId: 'yo', tipo: 'EVENTO', creado: t }), 'yo')).toBe('Vos: Compartiste un evento')
     expect(vistaPrevia(c({ autorId: 'b', tipo: 'EVENTO', creado: t, autor: { id: 'b', nombre: 'Beto' } }), 'yo')).toBe('Beto compartió un evento')

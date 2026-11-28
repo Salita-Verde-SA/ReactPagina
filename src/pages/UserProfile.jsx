@@ -1,12 +1,12 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../context/AuthContext';
 import { UserService } from '../services/UserService';
 import { construirUrl } from '../services/api';
 import { textoDeError } from '../utils/textos';
 import { esGerente } from '../utils/roles';
 
+import HojaCompartir from '../components/evento/HojaCompartir';
 import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
 import SeguirUsuario from '../components/social/SeguirUsuario';
 import BotonCircular from '../components/ui/BotonCircular';
@@ -38,7 +38,6 @@ function SeccionesDePersona({ usuarioId, nombre }) {
 
 /** Perfil de otro usuario. El servidor decide el nivel (COMPLETO | RESTRINGIDO); aquí solo se muestra. */
 function UserProfile() {
-  const { showModal } = useContext(ModalContext);
   const { usuario: currentUser } = useAuth();
   const { username } = useParams();
   const navigate = useNavigate();
@@ -46,6 +45,8 @@ function UserProfile() {
   const { avisar } = useToast();
 
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
+  const menuRef = useRef(null);
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState(null);
   const [delta, setDelta] = useState(0);
@@ -100,18 +101,6 @@ function UserProfile() {
       navigate('/conexiones', { replace: true });
     } catch (e) {
       avisar({ tipo: 'error', texto: textoDeError(e, 'No pudimos bloquear la cuenta.') });
-    }
-  };
-
-  const compartir = () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      navigator.share({ title: `Perfil de ${perfil?.nombre ?? username}`, url }).catch(() => {});
-    } else {
-      navigator.clipboard
-        .writeText(url)
-        .then(() => showModal('Enlace copiado', 'Copiamos el enlace del perfil.', 'info'))
-        .catch(() => showModal('No se pudo copiar', 'No pudimos copiar el enlace al portapapeles.', 'error'));
     }
   };
 
@@ -175,7 +164,7 @@ function UserProfile() {
               conMensaje
               onDeltaSeguidores={alCambiarSeguidores}
             />
-            <div className="perfil-menu">
+            <div className="perfil-menu" ref={menuRef}>
               <BotonCircular
                 etiqueta="Más opciones"
                 icono="mas-opciones"
@@ -187,7 +176,7 @@ function UserProfile() {
               {menuAbierto && (
                 <div role="menu" className="perfil-menu__lista ui-vidrio">
                   {/* "Compartir" vive en el menú (celular y escritorio) para no ocupar lugar en la fila de acciones */}
-                  <button type="button" role="menuitem" className="perfil-menu__item perfil-menu__item--neutro" onClick={() => { setMenuAbierto(false); compartir(); }}>
+                  <button type="button" role="menuitem" className="perfil-menu__item perfil-menu__item--neutro" onClick={() => { setMenuAbierto(false); setCompartiendo(true); }}>
                     Compartir perfil
                   </button>
                   <button type="button" role="menuitem" className="perfil-menu__item" onClick={() => bloquear(nombre)}>
@@ -210,6 +199,17 @@ function UserProfile() {
             <p className="perfil-vacio">{nombre.split(' ')[0]} no comparte su actividad.</p>
           )}
         </>
+      )}
+
+      {compartiendo && (
+        <HojaCompartir
+          contenido={{ tipo: 'perfil', perfil }}
+          onCerrar={() => {
+            setCompartiendo(false);
+            // el ítem del menú ya no existe: el foco vuelve al botón "Más opciones"
+            setTimeout(() => menuRef.current?.querySelector('button')?.focus(), 0);
+          }}
+        />
       )}
     </div>
   );

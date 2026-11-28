@@ -254,6 +254,31 @@ export const compartirEvento = {
   errorOtrasApps: 'No pudimos abrir las otras apps. Probá copiando el enlace.',
 }
 
+/**
+ * Hoja de compartir según el contenido (evento | lugar | perfil): título, nombre accesible del enlace, texto del
+ * "Otras apps" nativo y aviso cuando el servidor dice que ya no está disponible (404). Copy simple, sin humor.
+ */
+export const compartirContenido = {
+  evento: {
+    titulo: 'Compartir este evento',
+    campoEnlace: 'Enlace del evento',
+    textoNativo: (nombre) => `${nombre}: mirá este evento en Rumble`,
+    noDisponible: 'Este evento ya no está disponible.',
+  },
+  lugar: {
+    titulo: 'Compartir este lugar',
+    campoEnlace: 'Enlace del lugar',
+    textoNativo: (nombre) => `${nombre}: mirá este lugar en Rumble`,
+    noDisponible: 'Este lugar ya no está disponible.',
+  },
+  perfil: {
+    titulo: 'Compartir este perfil',
+    campoEnlace: 'Enlace del perfil',
+    textoNativo: (nombre) => `${nombre}: mirá este perfil en Rumble`,
+    noDisponible: 'Este perfil no está disponible.',
+  },
+}
+
 /** Chat: evento compartido en el hilo y en la lista (copy simple, sin humor). */
 export const chatEvento = {
   ver: 'Ver evento',
@@ -266,6 +291,28 @@ export const chatEvento = {
 /** Lista de conversaciones: indicador de que alguien está escribiendo en una 1:1 (los grupos usan `chatGrupos.escribiendo`). */
 export const chatLista = {
   escribiendo: 'escribiendo…',
+}
+
+/** Chat: lugar compartido en el hilo y en la lista (copy simple, sin humor). */
+export const chatLugar = {
+  ver: 'Ver lugar',
+  noDisponible: 'Este lugar ya no está disponible.',
+  teCompartio: 'Te compartió un lugar',
+  compartiste: 'Compartiste un lugar',
+}
+
+/** Chat: perfil compartido en el hilo y en la lista (copy simple, sin humor). */
+export const chatPerfil = {
+  ver: 'Ver perfil',
+  noDisponible: 'Este perfil no está disponible.',
+  teCompartio: 'Te compartió un perfil',
+  compartiste: 'Compartiste un perfil',
+  privada: 'Cuenta privada',
+}
+
+/** Chat: un mensaje de un tipo que esta versión no sabe mostrar (reemplazo neutro). */
+export const chatContenido = {
+  noSoportado: 'Este mensaje no se puede mostrar en esta versión.',
 }
 
 /**
@@ -350,6 +397,10 @@ export const chatGrupos = {
     vos: 'Vos: ',
     compartioVos: 'Compartiste un evento',
     compartio: '{autor} compartió un evento',
+    compartioVosLugar: 'Compartiste un lugar',
+    compartioLugar: '{autor} compartió un lugar',
+    compartioVosPerfil: 'Compartiste un perfil',
+    compartioPerfil: '{autor} compartió un perfil',
   },
 }
 

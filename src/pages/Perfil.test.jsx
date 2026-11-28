@@ -7,6 +7,9 @@ vi.mock('../services/UserService', () => ({
   UserService: { contarSeguidoresYSeguidos: vi.fn(), renombrarFototeca: vi.fn() },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
+vi.mock('../services/chatService', () => ({
+  chatService: { listar: vi.fn(), candidatos: vi.fn(), compartirPerfil: vi.fn() },
+}))
 vi.mock('../services/fototecaService', () => ({ FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), urlFoto: (f) => f.url } }))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
 vi.mock('../services/perfilSeccionesService', () => ({
@@ -22,6 +25,7 @@ vi.mock('../components/ProfilePicModal.jsx', () => ({
 }))
 
 import { UserService } from '../services/UserService'
+import { chatService } from '../services/chatService'
 import { AsistenciaService } from '../services/asistenciaService'
 import { FototecaService } from '../services/fototecaService'
 import { PerfilSeccionesService } from '../services/perfilSeccionesService'
@@ -53,6 +57,26 @@ beforeEach(() => {
   Object.values(PerfilSeccionesService).forEach((fn) => fn.mockReset())
   PerfilSeccionesService.secciones.mockResolvedValue({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fototeca', hayMas: false }] })
   PerfilSeccionesService.configuracion.mockResolvedValue({ secciones: porDefecto() })
+})
+
+describe('Perfil propio: compartir', () => {
+  beforeEach(() => {
+    chatService.listar.mockReset().mockResolvedValue({ contenido: [] })
+    chatService.candidatos.mockReset().mockResolvedValue({ contenido: [] })
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue() } })
+  })
+
+  it('"Compartir" abre la hoja con el propio perfil y su enlace, sin navigator.share', async () => {
+    const compartirNativo = vi.fn()
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: compartirNativo })
+    renderPagina()
+    await userEvent.click(screen.getByRole('button', { name: /Compartir/ }))
+    const hoja = await screen.findByRole('dialog', { name: 'Compartir este perfil' })
+    expect(hoja).toHaveTextContent('@ana')
+    expect(screen.getByRole('button', { name: /Otras apps/ })).toBeInTheDocument()
+    expect(compartirNativo).not.toHaveBeenCalled()
+    Reflect.deleteProperty(navigator, 'share')
+  })
 })
 
 describe('Perfil propio', () => {

@@ -16,6 +16,9 @@ vi.mock('../services/UserService', () => ({
   },
 }))
 vi.mock('../services/api', () => ({ apiFetch: vi.fn(), construirUrl: (r) => `/api${r}` }))
+vi.mock('../services/chatService', () => ({
+  chatService: { listar: vi.fn(), candidatos: vi.fn(), compartirPerfil: vi.fn() },
+}))
 vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad: vi.fn() } }))
 vi.mock('../services/perfilSeccionesService', () => ({
   PerfilSeccionesService: { secciones: vi.fn(), salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
@@ -27,6 +30,7 @@ vi.mock('../context/ModalContext', async () => {
 })
 
 import { UserService } from '../services/UserService'
+import { chatService } from '../services/chatService'
 import { AsistenciaService } from '../services/asistenciaService'
 import { PerfilSeccionesService } from '../services/perfilSeccionesService'
 import { useAuth } from '../context/AuthContext'
@@ -317,6 +321,46 @@ describe('Compartir en el perfil ajeno', () => {
   })
 })
 
+
+describe('Compartir perfil abre la hoja', () => {
+  beforeEach(() => {
+    chatService.listar.mockReset().mockResolvedValue({ contenido: [] })
+    chatService.candidatos.mockReset().mockResolvedValue({ contenido: [] })
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue() } })
+  })
+
+  it('el ítem "Compartir perfil" abre la hoja con la fila de Ana y su enlace, sin navigator.share', async () => {
+    const compartirNativo = vi.fn()
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: compartirNativo })
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Más opciones' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Compartir perfil' }))
+    const hoja = await screen.findByRole('dialog', { name: 'Compartir este perfil' })
+    expect(within(hoja).getByText('@ana')).toBeInTheDocument()
+    expect(within(hoja).getByRole('button', { name: /Otras apps/ })).toBeInTheDocument()
+    expect(compartirNativo).not.toHaveBeenCalled()
+    Reflect.deleteProperty(navigator, 'share')
+  })
+
+  it('sin compartir nativo la hoja muestra el enlace del perfil', async () => {
+    renderPagina()
+    await userEvent.click(await screen.findByRole('button', { name: 'Más opciones' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Compartir perfil' }))
+    const hoja = await screen.findByRole('dialog', { name: 'Compartir este perfil' })
+    expect(within(hoja).getByRole('textbox', { name: 'Enlace del perfil' })).toHaveValue(`${window.location.origin}/perfil/ana`)
+  })
+
+  it('al cerrar la hoja el foco vuelve a "Más opciones"', async () => {
+    renderPagina()
+    const mas = await screen.findByRole('button', { name: 'Más opciones' })
+    await userEvent.click(mas)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Compartir perfil' }))
+    await screen.findByRole('dialog', { name: 'Compartir este perfil' })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(mas).toHaveFocus())
+  })
+})
 
 describe('Fototeca en perfiles ajenos', () => {
   it('no se muestra por ahora (aunque el servidor mande el título) ni en cuentas restringidas', async () => {

@@ -503,3 +503,13 @@
 .chat-lista__avatar-grupo { width: 80px; }
 .chat-lista__avatar-grupo .ui-avatares { padding-left: 8px; justify-content: flex-start; }
 .chat-lista__avatar-grupo .ui-avatares > * { margin-left: -8px; }
+
+/* ---------- Tarjetas de lugar y de perfil compartidos (comparten caja, lado y borde con la de evento) ---------- */
+.tarjeta-contenido-chat__cabeza { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 12px 4px; }
+.tarjeta-contenido-chat__foto { display: block; width: 52px; height: 52px; overflow: hidden; border-radius: 50%; background: var(--elevado); }
+.tarjeta-contenido-chat__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-contenido-chat__icono { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--tinta); }
+.tarjeta-contenido-chat__datos { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.tarjeta-contenido-chat__datos b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 800 15px/1.25 var(--fuente-texto); overflow-wrap: anywhere; }
+.tarjeta-contenido-chat__datos > span { max-width: 100%; color: var(--tinta-suave); font-size: 13px; overflow-wrap: anywhere; }
+.tarjeta-contenido-chat__insignia { margin-top: 2px; }

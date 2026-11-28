@@ -313,6 +313,57 @@ describe('HiloMensajes', () => {
     })
   })
 
+  describe('mensajes de lugar y de perfil compartidos', () => {
+    const lugar = { id: 'l1', nombre: 'Club Vértigo', tipo: 'BOLICHE', localidad: 'GODOY_CRUZ', foto: '/img/l.jpg', verificado: true }
+    const perfil = { id: 'u9', username: 'martina', nombre: 'Martina', fotoPerfil: '', verificado: false, privada: true }
+    const tarjeta = (id, autorId, extra) => ({ ...msg(id, autorId, null), ...extra })
+
+    it('un lugar compartido es una tarjeta enlazada dentro de una burbuja de tarjeta', () => {
+      hook.mensajes = [tarjeta('1', 'u2', { tipo: 'LUGAR', lugar, texto: '¿Este finde?' })]
+      const { container } = renderHilo()
+      expect(screen.getByRole('link', { name: /Club Vértigo/ })).toHaveAttribute('href', '/lugar/l1')
+      expect(screen.getByText('¿Este finde?')).toBeInTheDocument()
+      expect(container.querySelector('.chat-burbuja')).toHaveClass('chat-burbuja--evento', 'chat-burbuja--ajena')
+      expect(container.querySelector('.chat-burbuja__texto')).toBeNull()
+    })
+
+    it('un perfil compartido propio lleva hora, "Visto" y menú como cualquier burbuja', () => {
+      hook.mensajes = [tarjeta('1', 'yo', { tipo: 'PERFIL', perfil })]
+      hook.vistoHastaId = '1'
+      const { container } = renderHilo()
+      const burbuja = container.querySelector('.chat-burbuja')
+      expect(within(burbuja).getByRole('link', { name: /Martina/ })).toHaveAttribute('href', '/perfil/martina')
+      expect(within(burbuja).getByText('Cuenta privada')).toBeInTheDocument()
+      expect(within(burbuja).getByText('Visto')).toBeInTheDocument()
+      expect(within(burbuja).getByText('10:05')).toBeInTheDocument()
+      expect(within(burbuja).getByRole('button', { name: 'Más opciones' })).toBeInTheDocument()
+    })
+
+    it('con lugar o perfil nulos muestran el reemplazo y no enlazan', () => {
+      hook.mensajes = [tarjeta('1', 'u2', { tipo: 'LUGAR', lugar: null }), tarjeta('2', 'u2', { tipo: 'PERFIL', perfil: null })]
+      renderHilo()
+      expect(screen.getByText('Este lugar ya no está disponible.')).toBeInTheDocument()
+      expect(screen.getByText('Este perfil no está disponible.')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /Cuenta|Club|Martina/ })).toBeNull()
+    })
+
+    it('una lápida de lugar o perfil es una lápida normal, sin tarjeta', () => {
+      hook.mensajes = [tarjeta('1', 'u2', { tipo: 'LUGAR', eliminado: true, lugar: null }), tarjeta('2', 'yo', { tipo: 'PERFIL', eliminado: true, perfil: null })]
+      renderHilo()
+      expect(screen.getByText('Se eliminó este mensaje')).toBeInTheDocument()
+      expect(screen.getByText('Eliminaste este mensaje')).toBeInTheDocument()
+      expect(screen.queryByText('Este lugar ya no está disponible.')).toBeNull()
+    })
+
+    it('un tipo desconocido muestra un reemplazo neutro sin romper el resto del hilo', () => {
+      hook.mensajes = [msg('1', 'u2', 'antes'), tarjeta('2', 'u2', { tipo: 'FOTO', texto: 'secreto' }), msg('3', 'yo', 'después')]
+      renderHilo()
+      expect(screen.getByText('Este mensaje no se puede mostrar en esta versión.')).toBeInTheDocument()
+      expect(screen.getByText('antes')).toBeInTheDocument()
+      expect(screen.getByText('después')).toBeInTheDocument()
+    })
+  })
+
   describe('mensajes de evento compartido', () => {
     const evento = (extra = {}) => ({
       id: 'e1', titulo: 'Neon Nights', fechaEvento: '2099-11-28T23:30:00', horaEvento: '23:30', lugarNombre: 'Club Vértigo', portada: '/img/p.jpg', ...extra,
