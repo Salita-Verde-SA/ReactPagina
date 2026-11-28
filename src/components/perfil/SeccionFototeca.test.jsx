@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../services/fototecaService', () => ({
-  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
+  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), cambiarLeyenda: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
 }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 
@@ -255,5 +255,28 @@ describe('SeccionFototeca (álbumes)', () => {
     renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a')], titulosAlbumes: ['Cumple'] })
     expect(screen.getByRole('button', { name: 'Abrir álbum Cumple, 1 foto' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cambiar el título del álbum' })).toBeNull()
+  })
+})
+
+describe('SeccionFototeca (descripción en el visor)', () => {
+  it('propia: edita la descripción en el visor, llama al servidor y recarga; ajena la lee sin editar', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a', 'Vieja')], titulosAlbumes: [null] })
+    FototecaService.cambiarLeyenda.mockResolvedValue({})
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(await screen.findByRole('button', { name: /^Abrir álbum/ }))
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a', 'Nueva')], titulosAlbumes: [null] })
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+    const campo = screen.getByRole('textbox', { name: 'Descripción de la foto' })
+    await userEvent.clear(campo)
+    await userEvent.type(campo, 'Nueva{Enter}')
+    await waitFor(() => expect(FototecaService.cambiarLeyenda).toHaveBeenCalledWith('a', 'Nueva'))
+    expect(await screen.findByText('Nueva', { selector: 'p' })).toBeInTheDocument()
+  })
+
+  it('ajena: el visor muestra la descripción sin lápiz', async () => {
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a', 'Playa')] })
+    await userEvent.click(screen.getByRole('button', { name: /^Abrir álbum/ }))
+    expect(screen.getByText('Playa', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cambiar la descripción de la foto' })).toBeNull()
   })
 })

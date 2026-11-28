@@ -50,6 +50,10 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     await FototecaService.titularAlbum(indice, texto)
     await datos.recargar()
   }
+  const cambiarLeyenda = async (fotoId, texto) => {
+    await FototecaService.cambiarLeyenda(fotoId, texto)
+    await datos.recargar()
+  }
   const fotosDelVisor = visor ? (albumes[visor.album]?.fotos ?? []) : []
   const libres = Math.max(0, (datos.maximo ?? MAXIMO) - (propia ? datos.cantidad : fotos.length))
 
@@ -184,6 +188,8 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           indice={visor.foto}
           onCambiar={(foto) => setVisor({ ...visor, foto })}
           onCerrar={() => setVisor(null)}
+          propia={propia}
+          onLeyenda={cambiarLeyenda}
         />
       )}
       {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onCerrar={() => setSubiendo(false)} />}

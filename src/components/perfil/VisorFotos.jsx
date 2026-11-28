@@ -7,7 +7,9 @@ import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimien
 import { FototecaService } from '../../services/fototecaService'
 import { detectarDeslizamiento } from '../../utils/gestos'
 import { fototecaTextos } from '../../utils/textos'
+import { textoDeError } from '../../utils/textos'
 import BotonCircular from '../ui/BotonCircular'
+import Campo from '../ui/Campo'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
@@ -17,9 +19,10 @@ const T = fototecaTextos.visor
  * devuelve el foco a la miniatura), botones etiquetados, flechas del teclado, deslizamiento horizontal táctil
  * (`detectarDeslizamiento`) y, en móvil, "atrás" del navegador cierra. El contador se anuncia con `aria-live`; la
  * leyenda se muestra como texto (nunca HTML). Precarga la foto siguiente y no anima con movimiento reducido.
- * El índice vive en el padre (`indice` / `onCambiar`).
+ * El índice vive en el padre (`indice` / `onCambiar`). La dueña (`propia`) agrega o edita la descripción (la
+ * leyenda, 140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda, Escape cancela sin cerrar el visor.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda }) {
   const reducido = usePrefiereMenosMovimiento()
   const movil = useEsMovil()
   const ref = useDialogo(true, onCerrar)
@@ -32,6 +35,10 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar }) {
   }, [])
   useCierreConAtras(movil && atrasListo, onCerrar)
   const toque = useRef(null)
+  const [editando, setEditando] = useState(false)
+  const [valor, setValor] = useState('')
+  const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
   const total = fotos.length
   const foto = fotos[indice]
@@ -39,11 +46,47 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar }) {
   const haySiguiente = indice < total - 1
   const ir = (delta) => {
     const destino = indice + delta
-    if (destino >= 0 && destino < total) onCambiar(destino)
+    if (destino >= 0 && destino < total) {
+      setEditando(false)
+      onCambiar(destino)
+    }
+  }
+
+  const abrirEdicion = () => {
+    setValor(foto?.leyenda ?? '')
+    setError('')
+    setEditando(true)
+  }
+  const cerrarEdicion = () => setEditando(false)
+  const guardar = async (evento) => {
+    evento?.preventDefault()
+    const nuevo = valor.trim()
+    if (nuevo === (foto.leyenda ?? '')) {
+      cerrarEdicion()
+      return
+    }
+    setGuardando(true)
+    try {
+      await onLeyenda(foto.id, nuevo)
+      setError('')
+      cerrarEdicion()
+    } catch (e) {
+      setError(textoDeError(e, T.errorDescripcion))
+    } finally {
+      setGuardando(false)
+    }
+  }
+  const alTeclearCampo = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      cerrarEdicion()
+    }
   }
 
   useEffect(() => {
     const alTeclear = (e) => {
+      if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) return
       if (e.key === 'ArrowLeft') ir(-1)
       else if (e.key === 'ArrowRight') ir(1)
     }
@@ -111,7 +154,30 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar }) {
           onClick={() => ir(1)}
         />
       </div>
-      {foto.leyenda && <p className="perfil-visor__leyenda">{foto.leyenda}</p>}
+      {propia && editando ? (
+        <form className="perfil-visor__edicion" onSubmit={guardar} onKeyDown={alTeclearCampo}>
+          <Campo
+            etiqueta={T.campoDescripcion}
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            maxLength={140}
+            error={error}
+            disabled={guardando}
+            autoFocus
+          />
+          <BotonCircular etiqueta={T.guardarDescripcion} icono="check" tamanio="sm" type="submit" disabled={guardando} />
+          <BotonCircular etiqueta={T.cancelar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrarEdicion} disabled={guardando} />
+        </form>
+      ) : (
+        (foto.leyenda || propia) && (
+          <div className="perfil-visor__pie">
+            <p className={`perfil-visor__leyenda${foto.leyenda ? '' : ' perfil-visor__leyenda--vacia'}`}>{foto.leyenda || T.agregarDescripcion}</p>
+            {propia && (
+              <BotonCircular etiqueta={T.cambiarDescripcion} icono="editar" tamanio="sm" className="ui-circular--plano" onClick={abrirEdicion} />
+            )}
+          </div>
+        )
+      )}
     </div>,
     document.body
   )

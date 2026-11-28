@@ -171,3 +171,70 @@ describe('VisorFotos', () => {
     }
   })
 })
+
+describe('VisorFotos (descripción)', () => {
+  const dibujar = (props = {}, inicial = 0) => {
+    const onLeyenda = vi.fn().mockResolvedValue(undefined)
+    function Padre() {
+      const [indice, setIndice] = useState(inicial)
+      return <VisorFotos fotos={fotos} indice={indice} onCambiar={setIndice} onCerrar={vi.fn()} onLeyenda={onLeyenda} {...props} />
+    }
+    render(<Padre />)
+    return { onLeyenda }
+  }
+  const LAPIZ = 'Cambiar la descripción de la foto'
+
+  it('ajena: lee la descripción bajo la foto y no ofrece editar ni placeholder', () => {
+    dibujar({ propia: false })
+    expect(screen.getByText('La previa')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: LAPIZ })).toBeNull()
+    fireEvent.keyDown(document, { key: 'ArrowRight' })
+    expect(screen.queryByText('Agregar una descripción')).toBeNull()
+  })
+
+  it('propia: sin descripción ofrece "Agregar una descripción" y el lápiz', () => {
+    dibujar({ propia: true }, 1)
+    expect(screen.getByText('Agregar una descripción')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: LAPIZ })).toBeInTheDocument()
+  })
+
+  it('el lápiz abre un campo con la descripción actual (máx. 140) y Enter guarda recortado con el id de la foto', async () => {
+    const { onLeyenda } = dibujar({ propia: true })
+    await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
+    const campo = screen.getByRole('textbox', { name: 'Descripción de la foto' })
+    expect(campo).toHaveValue('La previa')
+    expect(campo).toHaveAttribute('maxlength', '140')
+    await userEvent.clear(campo)
+    await userEvent.type(campo, '  Brindis {Enter}')
+    await waitFor(() => expect(onLeyenda).toHaveBeenCalledWith('a', 'Brindis'))
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it('Escape cancela sin cerrar el visor ni llamar al servidor, y las flechas no cambian de foto mientras escribe', async () => {
+    const { onLeyenda } = dibujar({ propia: true })
+    await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
+    await userEvent.type(screen.getByRole('textbox'), 'x{ArrowRight}')
+    expect(screen.getByText('1 de 3')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(onLeyenda).not.toHaveBeenCalled()
+  })
+
+  it('si el servidor falla muestra el error y sigue editando; sin cambios no llama', async () => {
+    const onLeyenda = vi.fn().mockRejectedValue(new Error('No pudimos guardar'))
+    dibujar({ propia: true, onLeyenda })
+    await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
+    await userEvent.type(screen.getByRole('textbox'), 'x{Enter}')
+    expect(await screen.findByText('No pudimos guardar')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('al guardar sin cambios cierra sin llamar', async () => {
+    const { onLeyenda } = dibujar({ propia: true })
+    await userEvent.click(screen.getByRole('button', { name: LAPIZ }))
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}')
+    expect(onLeyenda).not.toHaveBeenCalled()
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+})
