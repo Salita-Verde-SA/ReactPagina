@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 
 vi.mock('../hooks/useConversaciones', () => ({ useConversaciones: vi.fn() }))
-vi.mock('../services/chatService', () => ({ chatService: { obtener: vi.fn() } }))
+vi.mock('../services/chatService', () => ({ chatService: { obtener: vi.fn(), escribiendoLista: vi.fn() } }))
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ usuario: { id: 'yo' } }) }))
 vi.mock('../components/chat/HiloMensajes', () => ({
   default: ({ conversacion, conVolver }) => (
@@ -47,6 +47,7 @@ const original = window.innerWidth
 beforeEach(() => {
   useConversaciones.mockReturnValue({ conversaciones: [conv('c1'), conv('c2')], cargando: false, error: null, reintentar: vi.fn() })
   chatService.obtener.mockReset().mockImplementation(async (id) => conv(id))
+  chatService.escribiendoLista.mockReset().mockResolvedValue({ conversaciones: [] })
 })
 afterEach(() => {
   ancho(original)
@@ -121,5 +122,18 @@ describe('Mensajes', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Cerrar' }))
     expect(screen.queryByTestId('hilo')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Nombrec1/ })).toHaveFocus()
+  })
+
+  it('con la lista visible sondea el "escribiendo" y en móvil con un hilo abierto no llama a la ruta', async () => {
+    ancho(1280)
+    const escritorio = renderPagina('/mensajes/c2')
+    await screen.findByTestId('hilo')
+    expect(chatService.escribiendoLista).toHaveBeenCalled()
+    escritorio.unmount()
+    chatService.escribiendoLista.mockClear()
+    ancho(390)
+    renderPagina('/mensajes/c2')
+    await screen.findByTestId('hilo')
+    expect(chatService.escribiendoLista).not.toHaveBeenCalled()
   })
 })

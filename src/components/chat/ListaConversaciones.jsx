@@ -4,7 +4,8 @@ import AvataresApilados from '../ui/AvataresApilados'
 import NombreUsuario from '../ui/NombreUsuario'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
 import { esEventoCompartido, fechaLista, textoContador } from '../../utils/chat'
-import { urlFotoGrupo, vistaPrevia } from '../../utils/grupos'
+import { textoEscribiendo, urlFotoGrupo, vistaPrevia } from '../../utils/grupos'
+import { chatLista } from '../../utils/textos'
 import Icono from '../ui/Icono'
 import '../../css/paginas/chat.css'
 
@@ -26,15 +27,19 @@ function AvatarGrupo({ conversacion }) {
 
 /**
  * Lista de conversaciones: tarjeta del otro (con presencia si el servidor la entrega) o, en un grupo, su foto o
- * avatares apilados y el nombre; vista previa y no leídos.
+ * avatares apilados y el nombre; vista previa y no leídos. `escribiendo` (`{ [conversacionId]: personas }`) reemplaza
+ * la vista previa por "escribiendo…" (1:1) o la frase del grupo, sin ícono y sin anunciarse a lectores de pantalla en
+ * cada sondeo (la fila conserva su nombre accesible).
  */
-function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
+function ListaConversaciones({ conversaciones, usuarioId, activaId, escribiendo = {} }) {
   return (
     <ul className="chat-lista">
       {conversaciones.map((c) => {
         const esGrupo = c.tipo === 'GRUPO'
         const nombre = esGrupo ? c.grupo.nombre : nombreVisible(c.usuario)
         const activa = c.id === activaId
+        const quienes = escribiendo[c.id]
+        const escribe = Array.isArray(quienes) && quienes.length > 0
         return (
           <li key={c.id}>
             <Link
@@ -52,10 +57,16 @@ function ListaConversaciones({ conversaciones, usuarioId, activaId }) {
                 <span className="chat-lista__nombre">
                   {esGrupo ? nombre : <NombreUsuario verificado={c.usuario.verificado === true}>{nombre}</NombreUsuario>}
                 </span>
-                <span className="chat-lista__previa">
-                  {esEventoCompartido(c.ultimoMensaje) && <Icono nombre="asistire" tamanio={14} />}
-                  {vistaPrevia(c, usuarioId)}
-                </span>
+                {escribe ? (
+                  <span className="chat-lista__previa chat-lista__previa--escribiendo">
+                    {esGrupo ? textoEscribiendo(quienes) : chatLista.escribiendo}
+                  </span>
+                ) : (
+                  <span className="chat-lista__previa">
+                    {esEventoCompartido(c.ultimoMensaje) && <Icono nombre="asistire" tamanio={14} />}
+                    {vistaPrevia(c, usuarioId)}
+                  </span>
+                )}
               </span>
               <span className="chat-lista__meta">
                 <span className="chat-lista__fecha">{fechaLista(c.ultimoMensaje?.creado)}</span>

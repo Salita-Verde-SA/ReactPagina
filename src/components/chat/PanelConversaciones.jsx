@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useEscribiendoLista } from '../../hooks/useEscribiendoLista'
 import { chatService } from '../../services/chatService'
 import { normalizar } from '../../utils/desplegable'
 import { nombreVisible, urlFotoUsuario } from '../../utils/usuarios'
@@ -24,6 +25,8 @@ const RETARDO_MS = 250
  */
 function PanelConversaciones({ conversaciones, cargando, error, reintentar, usuarioId, activaId }) {
   const navegar = useNavigate()
+  // El panel solo se monta con la lista visible: en móvil con un hilo abierto no se sondea
+  const escribiendo = useEscribiendoLista()
   const idResultados = useId()
   const [abierta, setAbierta] = useState(false)
   const [consulta, setConsulta] = useState('')
@@ -102,7 +105,7 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
   if (q) {
     contenido = (
       <div ref={resultados} id={idResultados} className="chat-resultados">
-        {filtradas.length > 0 && <ListaConversaciones conversaciones={filtradas} usuarioId={usuarioId} activaId={activaId} />}
+        {filtradas.length > 0 && <ListaConversaciones conversaciones={filtradas} usuarioId={usuarioId} activaId={activaId} escribiendo={escribiendo} />}
         {errorAbrir && <Alerta variante="error">{errorAbrir}</Alerta>}
         {amigosNuevos.length > 0 && (
           <section aria-labelledby={`${idResultados}-amigos`}>
@@ -145,7 +148,7 @@ function PanelConversaciones({ conversaciones, cargando, error, reintentar, usua
   } else if (conversaciones.length === 0) {
     contenido = <EstadoVacio icono="enviar" texto="Todavía no tenés conversaciones. Escribile a un amigo desde su perfil." />
   } else {
-    contenido = <ListaConversaciones conversaciones={conversaciones} usuarioId={usuarioId} activaId={activaId} />
+    contenido = <ListaConversaciones conversaciones={conversaciones} usuarioId={usuarioId} activaId={activaId} escribiendo={escribiendo} />
   }
 
   return (

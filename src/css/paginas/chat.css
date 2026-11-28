@@ -116,6 +116,8 @@
 .chat-lista__previa { color: var(--tinta-suave); font-size: 14px; }
 .chat-lista__fila--nueva .chat-lista__nombre,
 .chat-lista__fila--nueva .chat-lista__previa { font-weight: 800; color: var(--tinta); }
+/* "escribiendo…": verde de texto con contraste AA sobre el panel y la fila activa (paresContraste.js) */
+.chat-lista__fila .chat-lista__previa.chat-lista__previa--escribiendo { color: var(--verde-texto); font-style: italic; font-weight: 600; }
 .chat-lista__meta { display: grid; flex: none; justify-items: end; gap: 4px; }
 .chat-lista__fecha { color: var(--tinta-suave); font-size: 12px; }
 .chat-contador {

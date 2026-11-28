@@ -88,4 +88,27 @@ describe('chatService', () => {
     await chatService.compartirEvento('e1', ['u2'], '   ')
     expect(api.post).toHaveBeenLastCalledWith('/publicaciones/e1/compartir', { destinatarios: ['u2'] })
   })
+
+  it('escribiendoLista consulta la ruta liviana y pasa la señal de aborto', async () => {
+    api.get.mockResolvedValueOnce({ conversaciones: [{ id: 'c1', personas: [{ id: 'u2', nombre: 'Ana' }] }] })
+    const controlador = new AbortController()
+    const respuesta = await chatService.escribiendoLista({ signal: controlador.signal })
+    expect(api.get).toHaveBeenLastCalledWith('/conversaciones/escribiendo', { signal: controlador.signal })
+    expect(respuesta.conversaciones[0].id).toBe('c1')
+    await chatService.escribiendoLista()
+    expect(api.get).toHaveBeenLastCalledWith('/conversaciones/escribiendo', undefined)
+  })
+
+  it('compartirLugar y compartirPerfil usan su ruta y el mismo cuerpo, con grupos y sin texto en blanco', async () => {
+    await chatService.compartirLugar('l1', ['u2', 'u3'], 'Vamos?', ['g1'])
+    expect(api.post).toHaveBeenLastCalledWith('/lugares/l1/compartir', {
+      destinatarios: ['u2', 'u3'],
+      grupos: ['g1'],
+      texto: 'Vamos?',
+    })
+    await chatService.compartirPerfil('u9', ['u2'], '   ')
+    expect(api.post).toHaveBeenLastCalledWith('/usuarios/u9/compartir', { destinatarios: ['u2'] })
+    await chatService.compartirPerfil('u9', [], undefined, ['g1', 'g2'])
+    expect(api.post).toHaveBeenLastCalledWith('/usuarios/u9/compartir', { grupos: ['g1', 'g2'] })
+  })
 })

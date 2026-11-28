@@ -3,7 +3,7 @@ import { render, screen, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
-vi.mock('../../services/chatService', () => ({ chatService: { candidatos: vi.fn(), iniciar: vi.fn() } }))
+vi.mock('../../services/chatService', () => ({ chatService: { candidatos: vi.fn(), iniciar: vi.fn(), escribiendoLista: vi.fn() } }))
 
 import { chatService } from '../../services/chatService'
 import PanelConversaciones from './PanelConversaciones'
@@ -47,6 +47,7 @@ beforeEach(() => {
   usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   chatService.candidatos.mockReset().mockResolvedValue(pagina([]))
   chatService.iniciar.mockReset().mockResolvedValue({ id: 'nueva' })
+  chatService.escribiendoLista.mockReset().mockResolvedValue({ conversaciones: [] })
 })
 afterEach(() => vi.useRealTimers())
 
@@ -175,5 +176,12 @@ describe('PanelConversaciones', () => {
     unmount()
     montar({ error: new Error('x') })
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
+  })
+
+  it('pinta "escribiendo…" en la fila de la conversación que devuelve el sondeo', async () => {
+    chatService.escribiendoLista.mockResolvedValue({ conversaciones: [{ id: 'c2', personas: [{ id: 'u-c2', nombre: 'Ana' }] }] })
+    montar()
+    expect(await screen.findByText('escribiendo…')).toBeInTheDocument()
+    expect(screen.getByText('hola', { selector: '.chat-lista__previa' })).toBeInTheDocument()
   })
 })

@@ -263,6 +263,11 @@ export const chatEvento = {
   compartiste: 'Compartiste un evento',
 }
 
+/** Lista de conversaciones: indicador de que alguien está escribiendo en una 1:1 (los grupos usan `chatGrupos.escribiendo`). */
+export const chatLista = {
+  escribiendo: 'escribiendo…',
+}
+
 /**
  * Chat: grupos (copy simple, sin humor, voseo). Los mensajes de sistema los arma `utils/grupos.js` con estas frases;
  * `{actor}`, `{lista}`, `{nombre}` y similares se reemplazan al usarlas.

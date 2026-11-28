@@ -1,6 +1,15 @@
 import { api } from './api'
 import { EVENTO_SALIO_GRUPO } from '../utils/eventosChat'
 
+/** Cuerpo de un envío compartido: solo lo que tiene valor (destinatarios, grupos y un texto no vacío). */
+function cuerpoCompartir(destinatarios, texto, grupos) {
+  const cuerpo = {}
+  if (destinatarios?.length) cuerpo.destinatarios = destinatarios
+  if (grupos?.length) cuerpo.grupos = grupos
+  if (typeof texto === 'string' && texto.trim()) cuerpo.texto = texto
+  return cuerpo
+}
+
 /** Chat 1:1 entre amigos. Todo sobre `api.*`; los errores se propagan como `ApiError`. `opciones` admite `{ signal }`. */
 export const chatService = {
   listar: (page = 0, size = 50, opciones) => api.get(`/conversaciones?page=${page}&size=${size}`, opciones),
@@ -22,16 +31,17 @@ export const chatService = {
   eliminar: (id, mensajeId, alcance) => api.delete(`/conversaciones/${id}/mensajes/${mensajeId}?alcance=${alcance}`),
   enviar: (id, texto) => api.post(`/conversaciones/${id}/mensajes`, { texto }),
   /**
-   * Comparte un evento por mensaje privado con hasta 7 amigos: `{ enviados: [{usuarioId, conversacionId}], noEnviados }`.
-   * `texto` es opcional (sin texto o en blanco no se envía).
+   * Comparte un evento por mensaje privado con hasta 7 amigos y 3 grupos: `{ enviados: [{usuarioId, conversacionId}],
+   * noEnviados, gruposNoEnviados }`. `texto` es opcional (sin texto o en blanco no se envía).
    */
-  compartirEvento(publicacionId, destinatarios, texto, grupos) {
-    const cuerpo = {}
-    if (destinatarios?.length) cuerpo.destinatarios = destinatarios
-    if (grupos?.length) cuerpo.grupos = grupos
-    if (typeof texto === 'string' && texto.trim()) cuerpo.texto = texto
-    return api.post(`/publicaciones/${publicacionId}/compartir`, cuerpo)
-  },
+  compartirEvento: (publicacionId, destinatarios, texto, grupos) =>
+    api.post(`/publicaciones/${publicacionId}/compartir`, cuerpoCompartir(destinatarios, texto, grupos)),
+  /** Igual que `compartirEvento` para un lugar público. */
+  compartirLugar: (lugarId, destinatarios, texto, grupos) =>
+    api.post(`/lugares/${lugarId}/compartir`, cuerpoCompartir(destinatarios, texto, grupos)),
+  /** Igual que `compartirEvento` para el perfil de una persona (por id). */
+  compartirPerfil: (usuarioId, destinatarios, texto, grupos) =>
+    api.post(`/usuarios/${usuarioId}/compartir`, cuerpoCompartir(destinatarios, texto, grupos)),
   // ---- grupos
   /** Crea un grupo solo con amigos: `{ conversacion, noAgregados }`. */
   crearGrupo: ({ nombre, miembros }) => api.post('/conversaciones/grupos', { nombre, miembros }),
@@ -56,6 +66,8 @@ export const chatService = {
     api.get(`/conversaciones/candidatos?grupo=${encodeURIComponent(grupoId)}&q=${encodeURIComponent(q ?? '')}&size=20`, opciones),
   /** Avisa "estoy escribiendo" (el servidor lo recuerda ~5 s en memoria). */
   escribiendo: (id) => api.post(`/conversaciones/${id}/escribiendo`),
+  /** Conversaciones donde alguien visible está escribiendo ahora: `{ conversaciones: [{ id, personas: [{ id, nombre }] }] }`. */
+  escribiendoLista: (opciones) => api.get('/conversaciones/escribiendo', opciones),
   async marcarLeidos(id) {
     const respuesta = await api.post(`/conversaciones/${id}/leidos`)
     return respuesta?.cantidad ?? 0
