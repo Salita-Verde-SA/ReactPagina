@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { chatService } from '../services/chatService'
 import { EVENTO_SALIO_GRUPO } from '../utils/eventosChat'
-import { EVENTO_CHAT, INTERVALO_CHAT_MS } from './useNoLeidosChat'
+import { EVENTO_CHAT } from './useNoLeidosChat'
 
 const TAMANIO = 50
+/** La lista abierta se refresca cada 2 s: un mensaje nuevo aparece sin recargar (la pestaña oculta pausa). */
+export const INTERVALO_LISTA_CHAT_MS = 2000
 
 /**
- * Lista de conversaciones (hasta 50, por actividad). Refresca cada 30 s con la pestaña visible, al volver a
+ * Lista de conversaciones (hasta 50, por actividad). Refresca cada 2 s con la pestaña visible, al volver a
  * serlo y cuando otro componente avisa un cambio (`avisarNoLeidosChat`). Un error en un refresco conserva la lista.
  */
 export function useConversaciones(activo) {
@@ -17,7 +19,11 @@ export function useConversaciones(activo) {
     if (!activo) return undefined
     const control = new AbortController()
     let primera = true
+    let enCurso = false
     const cargar = async () => {
+      // Con un sondeo de 2 s no se superponen pedidos: si el anterior sigue en vuelo, se saltea el tick.
+      if (enCurso) return
+      enCurso = true
       try {
         const pagina = await chatService.listar(0, TAMANIO, { signal: control.signal })
         if (control.signal.aborted) return
@@ -26,6 +32,8 @@ export function useConversaciones(activo) {
       } catch (error) {
         if (control.signal.aborted) return
         if (primera) setEstado({ conversaciones: [], cargando: false, error })
+      } finally {
+        enCurso = false
       }
     }
     const alTick = () => {
@@ -37,7 +45,7 @@ export function useConversaciones(activo) {
       cargar()
     }
     cargar()
-    const intervalo = setInterval(alTick, INTERVALO_CHAT_MS)
+    const intervalo = setInterval(alTick, INTERVALO_LISTA_CHAT_MS)
     document.addEventListener('visibilitychange', alTick)
     window.addEventListener(EVENTO_CHAT, alTick)
     const alSalirDeGrupo = (e) => {

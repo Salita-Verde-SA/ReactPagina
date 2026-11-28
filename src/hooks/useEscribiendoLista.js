@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { chatService } from '../services/chatService'
 
 /** El servidor recuerda cada aviso ~5 s: sondear cada 3 s mantiene el indicador sin parpadeo. */
-export const INTERVALO_ESCRIBIENDO_LISTA_MS = 3000
+export const INTERVALO_ESCRIBIENDO_LISTA_MS = 2000
 
 /**
  * "Escribiendo…" de la lista de conversaciones: `{ [conversacionId]: [{ id, nombre }] }`, vacío si nadie escribe.

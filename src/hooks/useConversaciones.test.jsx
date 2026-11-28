@@ -37,13 +37,26 @@ describe('useConversaciones', () => {
     expect(chatService.listar).not.toHaveBeenCalled()
   })
 
-  it('refresca cada 30 segundos con la pestaña visible y se pausa oculta', async () => {
+  it('refresca cada 2 segundos con la pestaña visible (los mensajes nuevos llegan solos) y se pausa oculta', async () => {
     renderHook(() => useConversaciones(true))
     await act(async () => {})
-    await act(async () => { vi.advanceTimersByTime(30000) })
+    await act(async () => { vi.advanceTimersByTime(1999) })
+    expect(chatService.listar).toHaveBeenCalledTimes(1)
+    await act(async () => { vi.advanceTimersByTime(1) })
     expect(chatService.listar).toHaveBeenCalledTimes(2)
     ocultarPestana(true)
     await act(async () => { vi.advanceTimersByTime(90000) })
+    expect(chatService.listar).toHaveBeenCalledTimes(2)
+  })
+
+  it('no superpone pedidos: si el anterior sigue en vuelo, saltea el tick', async () => {
+    let resolver
+    chatService.listar.mockReturnValueOnce(new Promise((r) => { resolver = r }))
+    renderHook(() => useConversaciones(true))
+    await act(async () => { vi.advanceTimersByTime(6000) })
+    expect(chatService.listar).toHaveBeenCalledTimes(1)
+    await act(async () => { resolver(pagina(['a'])) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(chatService.listar).toHaveBeenCalledTimes(2)
   })
 

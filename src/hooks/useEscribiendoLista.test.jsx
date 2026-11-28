@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe('useEscribiendoLista', () => {
   it('el intervalo es de 3 segundos', () => {
-    expect(INTERVALO_ESCRIBIENDO_LISTA_MS).toBe(3000)
+    expect(INTERVALO_ESCRIBIENDO_LISTA_MS).toBe(2000)
   })
 
   it('consulta al montar y devuelve un mapa id de conversación a personas', async () => {
@@ -34,14 +34,14 @@ describe('useEscribiendoLista', () => {
     expect(result.current).toEqual({ c1: [{ id: 'u2', nombre: 'Ana' }] })
   })
 
-  it('sondea cada 3 s y refleja que alguien dejó de escribir', async () => {
+  it('sondea cada 2 s y refleja que alguien dejó de escribir', async () => {
     const { result } = renderHook(() => useEscribiendoLista())
     await act(async () => {})
     chatService.escribiendoLista.mockResolvedValue({ conversaciones: [] })
-    await act(async () => { vi.advanceTimersByTime(3000) })
+    await act(async () => { vi.advanceTimersByTime(2000) })
     expect(chatService.escribiendoLista).toHaveBeenCalledTimes(2)
     expect(result.current).toEqual({})
-    await act(async () => { vi.advanceTimersByTime(6000) })
+    await act(async () => { vi.advanceTimersByTime(4000) })
     expect(chatService.escribiendoLista).toHaveBeenCalledTimes(4)
   })
 
