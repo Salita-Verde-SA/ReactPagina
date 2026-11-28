@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import AgendaEventos from './AgendaEventos'
@@ -16,6 +16,10 @@ const evento = (id, titulo, extra = {}) => ({
 const montar = (eventos, props) => render(<MemoryRouter><AgendaEventos eventos={eventos} {...props} /></MemoryRouter>)
 
 describe('AgendaEventos', () => {
+  // Reloj fijo antes de la fecha de los eventos: el chip muestra "Sáb 28/11" y no "Hoy"/"Mañana" según el día real
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-20T12:00:00')) })
+  afterEach(() => { vi.useRealTimers() })
+
   it('es una lista de enlaces a cada evento con título, hora y precio', () => {
     montar([evento('e1', 'Techno Underground'), evento('e2', 'Fiesta Bresh', { precioMinimo: 0, horaEvento: '23:30' })])
     const lista = screen.getByRole('list')
