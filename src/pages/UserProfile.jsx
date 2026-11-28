@@ -21,7 +21,7 @@ import { useSeccionesPerfil } from '../hooks/useSeccionesPerfil';
 import '../css/paginas/perfil.css';
 
 /** Secciones de otra persona: una sola petición; el servidor ya filtró por privacidad. */
-function SeccionesDePersona({ usuarioId, nombre }) {
+function SeccionesDePersona({ usuarioId, nombre, duenio }) {
   const s = useSeccionesPerfil(usuarioId);
   return (
     <SeccionesPerfil
@@ -32,6 +32,7 @@ function SeccionesDePersona({ usuarioId, nombre }) {
       error={s.error}
       prohibido={s.prohibido}
       onReintentar={s.reintentar}
+      duenio={duenio}
     />
   );
 }
@@ -194,7 +195,7 @@ function UserProfile() {
       ) : (
         <>
           {perfil.actividadVisible ? (
-            <SeccionesDePersona usuarioId={perfil.id} nombre={nombre} />
+            <SeccionesDePersona usuarioId={perfil.id} nombre={nombre} duenio={{ nombre, username: perfil.username, foto, verificado: perfil.verificado === true }} />
           ) : (
             <p className="perfil-vacio">{nombre.split(' ')[0]} no comparte su actividad.</p>
           )}

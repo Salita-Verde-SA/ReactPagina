@@ -259,6 +259,14 @@ describe('SeccionFototeca (álbumes)', () => {
   })
 })
 
+describe('SeccionFototeca (autor en el visor)', () => {
+  it('pasa al dueño al visor: chip con su nombre y @usuario', async () => {
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a')], duenio: { nombre: 'Ana Pérez', username: 'ana', foto: null, verificado: true } })
+    await userEvent.click(screen.getByRole('button', { name: /^Abrir álbum/ }))
+    expect(screen.getByRole('link', { name: /Ana Pérez/ })).toHaveAttribute('href', '/perfil/ana')
+  })
+})
+
 describe('SeccionFototeca (descripción en el visor)', () => {
   it('propia: edita la descripción en el visor, llama al servidor y recarga; ajena la lee sin editar', async () => {
     FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a', 'Vieja')], titulosAlbumes: [null] })

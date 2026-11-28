@@ -48,6 +48,17 @@ describe('AlbumFototeca (pila)', () => {
     expect(document.querySelector('[data-abierto]')).toBeNull()
   })
 
+  it('dibuja el trazo de contorno (dos mitades que salen del centro de abajo), decorativo', () => {
+    dibujar()
+    const trazo = pila().querySelector('svg.perfil-album__trazo')
+    expect(trazo).toHaveAttribute('aria-hidden', 'true')
+    const mitades = trazo.querySelectorAll('path')
+    expect(mitades).toHaveLength(2)
+    mitades.forEach((m) => expect(m).toHaveAttribute('pathLength', '1'))
+    expect(mitades[0].getAttribute('d')).toMatch(/^M66 131 H9/)
+    expect(mitades[1].getAttribute('d')).toMatch(/^M66 131 H123/)
+  })
+
   it('un clic abre el visor del álbum con su índice, y Enter también', async () => {
     const { onAbrir } = dibujar({ album: album({ indice: 2 }) })
     await userEvent.click(pila())

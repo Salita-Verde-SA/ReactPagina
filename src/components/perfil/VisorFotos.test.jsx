@@ -2,6 +2,7 @@ import { StrictMode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../hooks/usePrefiereMenosMovimiento', () => ({ usePrefiereMenosMovimiento: vi.fn(() => false) }))
 vi.mock('../../hooks/useEsMovil', () => ({ useEsMovil: vi.fn(() => false) }))
@@ -147,7 +148,7 @@ describe('VisorFotos', () => {
     const onCerrar = vi.fn()
     try {
       render(<Contenedor onCerrar={onCerrar} />)
-      await new Promise((r) => setTimeout(r, 20))
+      await new Promise((r) => setTimeout(r, 80))
       window.history.back()
       await waitFor(() => expect(onCerrar).toHaveBeenCalled())
     } finally {
@@ -269,5 +270,61 @@ describe('VisorFotos (descripción)', () => {
     await userEvent.type(screen.getByRole('textbox'), '{Enter}')
     expect(onLeyenda).not.toHaveBeenCalled()
     expect(screen.queryByRole('textbox')).toBeNull()
+  })
+})
+
+describe('VisorFotos (autor y estilo)', () => {
+  const autor = { nombre: 'Ana Pérez', username: 'ana', foto: '/api/usuarios/u1/foto-perfil', verificado: true }
+  const dibujar = (props = {}, onCerrar = vi.fn()) => {
+    render(
+      <MemoryRouter>
+        <VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={onCerrar} autor={autor} {...props} />
+      </MemoryRouter>
+    )
+    return { onCerrar }
+  }
+
+  it('muestra a quien subió las fotos: avatar, nombre, @usuario y tick verde si está verificado', () => {
+    dibujar()
+    const chip = screen.getByRole('link', { name: /Ana Pérez/ })
+    expect(chip).toHaveAttribute('href', '/perfil/ana')
+    expect(chip).toHaveTextContent('@ana')
+    expect(chip.querySelector('img')).toHaveAttribute('src', '/api/usuarios/u1/foto-perfil')
+    expect(chip.querySelector('svg.ui-tick')).not.toBeNull()
+  })
+
+  it('sin verificar no hay tick; sin autor no hay chip; el perfil propio enlaza a /perfil', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} autor={{ ...autor, verificado: false, propio: true }} />
+      </MemoryRouter>
+    )
+    const chip = screen.getByRole('link', { name: /Ana Pérez/ })
+    expect(chip.querySelector('svg.ui-tick')).toBeNull()
+    expect(chip).toHaveAttribute('href', '/perfil')
+    unmount()
+    render(<VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} />)
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('tocar el chip cierra el visor (y navega al perfil)', async () => {
+    const { onCerrar } = dibujar()
+    await userEvent.click(screen.getByRole('link', { name: /Ana Pérez/ }))
+    expect(onCerrar).toHaveBeenCalledTimes(1)
+  })
+
+  it('el cierre y el chip conviven: el cierre queda a la izquierda y el contador es una píldora', () => {
+    dibujar()
+    const barra = document.querySelector('.perfil-visor__barra')
+    expect(barra.firstElementChild).toContainElement(screen.getByRole('button', { name: 'Cerrar' }))
+    expect(screen.getByText('1 de 3')).toHaveClass('perfil-visor__contador')
+    expect(barra.lastElementChild).toContainElement(screen.getByRole('link', { name: /Ana Pérez/ }))
+  })
+
+  it('el reflejo bajo la foto activa es decorativo y sigue a la foto', () => {
+    dibujar({ indice: 2 })
+    const reflejo = document.querySelector('.perfil-visor__reflejo')
+    expect(reflejo).toHaveAttribute('aria-hidden', 'true')
+    expect(reflejo).toHaveStyle({ backgroundImage: 'url(/api/usuarios/u1/fototeca/fotos/c)' })
   })
 })

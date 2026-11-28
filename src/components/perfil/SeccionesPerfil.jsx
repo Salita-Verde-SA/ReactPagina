@@ -16,7 +16,7 @@ const TAMANIO_MAS = 10
 /**
  * Cuerpo del perfil: renderiza, en el orden que dice el servidor, las secciones visibles (una sola petición, ver
  * `useSeccionesPerfil`). El servidor ya aplicó la privacidad; aquí solo se dibuja. Un 403 = "no comparte su
- * actividad". La Fototeca (solo propia) usa `tituloFototeca` y `onGuardarFototeca`.
+ * actividad". La Fototeca (solo propia) usa `tituloFototeca` y `onGuardarFototeca`; `duenio` (`{nombre, username, foto, verificado}`) es el chip del visor.
  */
 function SeccionesPerfil({
   usuarioId,
@@ -29,6 +29,7 @@ function SeccionesPerfil({
   onReintentar,
   tituloFototeca,
   onGuardarFototeca,
+  duenio = null,
 }) {
   const primerNombre = (nombre ?? '').split(' ')[0] || 'Esta persona'
 
@@ -86,6 +87,7 @@ function SeccionesPerfil({
                 fotosIniciales={s.fotos}
                 titulosAlbumes={s.titulosAlbumes}
                 hayMas={s.hayMas}
+                duenio={duenio}
               />
             )
           default:

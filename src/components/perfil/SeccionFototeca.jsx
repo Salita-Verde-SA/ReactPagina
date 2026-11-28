@@ -28,7 +28,7 @@ const T = fototecaTextos
  * primeras que ya trajo `/secciones`; con `hayMas` se completa la lista (hasta 30) por la ruta autorizada.
  * Tocar una miniatura abre el visor.
  */
-function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, titulosAlbumes, hayMas = false }) {
+function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, titulosAlbumes, hayMas = false, duenio = null }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
@@ -189,6 +189,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           onCambiar={(foto) => setVisor({ ...visor, foto })}
           onCerrar={() => setVisor(null)}
           titulo={albumes[visor.album]?.titulo ?? null}
+          autor={duenio ? { ...duenio, propio: propia } : null}
           propia={propia}
           onLeyenda={cambiarLeyenda}
         />

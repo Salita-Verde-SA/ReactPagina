@@ -248,6 +248,7 @@ function Perfil() {
         onReintentar={secciones.reintentar}
         tituloFototeca={tituloFototeca}
         onGuardarFototeca={guardarTituloFototeca}
+        duenio={{ nombre: nombreCompleto, username: displayName, foto: profilePic, verificado: usuario?.verificado === true }}
       />
 
       {organizando && <OrganizarPerfil onCerrar={() => setOrganizando(false)} onGuardado={secciones.recargar} />}

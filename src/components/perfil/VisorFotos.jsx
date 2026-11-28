@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { useCierreConAtras } from '../../hooks/useCierreConAtras'
 import { useDialogo } from '../../hooks/useDialogo'
 import { useEsMovil } from '../../hooks/useEsMovil'
@@ -10,10 +11,26 @@ import { detectarDeslizamiento } from '../../utils/gestos'
 import { fototecaTextos } from '../../utils/textos'
 import { textoDeError } from '../../utils/textos'
 import BotonCircular from '../ui/BotonCircular'
+import Avatar from '../ui/Avatar'
 import Campo from '../ui/Campo'
+import NombreUsuario from '../ui/NombreUsuario'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
+
+/** Quién subió las fotos: avatar + nombre + @usuario (+ tick). Enlaza a su perfil y cierra el visor. */
+function ChipAutor({ autor, onCerrar }) {
+  const destino = autor.propio || !autor.username ? '/perfil' : `/perfil/${autor.username}`
+  return (
+    <Link to={destino} className="perfil-visor__autor" onClick={onCerrar}>
+      <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
+      <span className="perfil-visor__autor-textos">
+        <strong>{autor.nombre}</strong>
+        {autor.username && <NombreUsuario verificado={autor.verificado === true}>@{autor.username}</NombreUsuario>}
+      </span>
+    </Link>
+  )
+}
 
 /**
  * Visor de un álbum: carrusel "coverflow" a pantalla completa (diálogo modal sobre vidrio). La foto activa va grande
@@ -22,11 +39,11 @@ const T = fototecaTextos.visor
  * Escape (`useDialogo`, que devuelve el foco a quien lo abrió), botones etiquetados (deshabilitados en los extremos),
  * flechas del teclado, deslizamiento horizontal táctil y, en móvil, "atrás" del navegador cierra. El contador se
  * anuncia con `aria-live`; la descripción es texto (nunca HTML). Con movimiento reducido no hay giro 3D, solo un
- * fundido. `titulo` (opcional) es el del álbum. El índice vive en el padre (`indice` / `onCambiar`). La dueña
+ * fundido. `titulo` (opcional) es el del álbum; `autor` (`{nombre, username, foto, verificado, propio}`) es quien subió las fotos y va arriba a la derecha. El índice vive en el padre (`indice` / `onCambiar`). La dueña
  * (`propia`) agrega o edita la descripción (140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda,
  * Escape cancela sin cerrar el visor.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, titulo = null }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, titulo = null, autor = null }) {
   const reducido = usePrefiereMenosMovimiento()
   const movil = useEsMovil()
   const ref = useDialogo(true, onCerrar)
@@ -136,13 +153,14 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
         style={{ backgroundImage: `url(${FototecaService.urlFoto(foto)})` }}
       />
       <div className="perfil-visor__barra">
+        <BotonCircular etiqueta={T.cerrar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
         <div className="perfil-visor__datos">
           {titulo && <p className="perfil-visor__titulo">{titulo}</p>}
           <p className="perfil-visor__contador" aria-live="polite">
             {T.contador(indice + 1, total)}
           </p>
         </div>
-        <BotonCircular etiqueta={T.cerrar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
+        {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
       </div>
       <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchEnd={alSoltar}>
         <BotonCircular
@@ -153,6 +171,11 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           onClick={() => ir(-1)}
         />
         <div className="perfil-visor__carrusel">
+          <div
+            className="perfil-visor__reflejo"
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${FototecaService.urlFoto(foto)})` }}
+          />
           {posicionesCoverflow(indice, total).map(({ indice: i, desfase }) => {
             const f = fotos[i]
             const imagen = (

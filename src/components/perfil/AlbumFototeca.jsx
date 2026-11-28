@@ -86,6 +86,10 @@ function AlbumFototeca({ album, propia = false, onAbrir, onTitular }) {
             />
           </span>
         ))}
+        <svg className="perfil-album__trazo" viewBox="0 0 132 132" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M66 131 H9 A8 8 0 0 1 1 123 V9 A8 8 0 0 1 9 1 H66" />
+          <path pathLength="1" d="M66 131 H123 A8 8 0 0 0 131 123 V9 A8 8 0 0 0 123 1 H66" />
+        </svg>
       </button>
       {propia && editando ? (
         <form className="perfil-album__edicion" onSubmit={guardar} onKeyDown={alTeclear}>
