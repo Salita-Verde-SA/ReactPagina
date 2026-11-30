@@ -138,6 +138,9 @@
   --z-header: 100;
   --z-menu: 200;
   --z-modal: 1000;
+  /* Confirmaciones y avisos van SIEMPRE arriba de visores, hojas y editores (que usan --z-modal) */
+  --z-dialogo: 1100;
+  --z-toast: 1200;
   --dur-rapida: 0.15s;
   --dur: 0.18s;
 
@@ -353,6 +356,9 @@ body.claro {
   --z-header: 100;
   --z-menu: 200;
   --z-modal: 1000;
+  /* Confirmaciones y avisos van SIEMPRE arriba de visores, hojas y editores (que usan --z-modal) */
+  --z-dialogo: 1100;
+  --z-toast: 1200;
   --dur-rapida: 0.15s;
   --dur: 0.18s;
 

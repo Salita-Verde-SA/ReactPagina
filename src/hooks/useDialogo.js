@@ -3,6 +3,9 @@ import { useEffect, useRef } from 'react'
 const FOCALIZABLES =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+/** Diálogos abiertos, el último arriba: solo ese atiende Escape y Tab (los de abajo se callan). */
+const pila = []
+
 /**
  * Comportamiento accesible de un diálogo modal: foco inicial dentro, foco atrapado con Tab,
  * Escape para cerrar y foco devuelto al elemento previo al cerrar.
@@ -26,7 +29,10 @@ export function useDialogo(abierto, alCerrar, { focoInicial = 'primero' } = {}) 
       dialogo?.querySelector(FOCALIZABLES)?.focus()
     }
 
+    const id = Symbol('dialogo')
+    pila.push(id)
     const alTeclear = (e) => {
+      if (pila[pila.length - 1] !== id) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         alCerrarRef.current?.()
@@ -48,6 +54,8 @@ export function useDialogo(abierto, alCerrar, { focoInicial = 'primero' } = {}) 
     document.addEventListener('keydown', alTeclear)
     return () => {
       document.removeEventListener('keydown', alTeclear)
+      const posicion = pila.indexOf(id)
+      if (posicion >= 0) pila.splice(posicion, 1)
       if (previo && typeof previo.focus === 'function') previo.focus()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

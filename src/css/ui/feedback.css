@@ -1,5 +1,5 @@
 /* Avisos (Toast) y alertas en línea. Solo tokens. */
-.ui-toasts { position: fixed; z-index: var(--z-modal); left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 8px; padding: 16px; padding-bottom: calc(16px + var(--barra-inferior, 0px)); pointer-events: none; }
+.ui-toasts { position: fixed; z-index: var(--z-toast); left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 8px; padding: 16px; padding-bottom: calc(16px + var(--barra-inferior, 0px)); pointer-events: none; }
 .ui-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: min(100%, 420px); padding: 10px 10px 10px 14px; color: var(--tinta); animation: ui-toast-entrar var(--dur) ease-out; }
 .ui-toast__icono { flex: none; display: grid; }
 .ui-toast--exito .ui-toast__icono { color: var(--verde-texto); }
