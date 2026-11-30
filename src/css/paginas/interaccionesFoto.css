@@ -1,0 +1,124 @@
+/* Me gusta y comentarios de las fotos de la Fototeca. Solo tokens (higieneCss). */
+
+/* ---------- Fila bajo la foto activa: [pila de amigos | cápsula | acciones] ---------- */
+.perfil-visor__debajo { flex-wrap: wrap; max-width: calc(100vw - 24px); row-gap: 8px; }
+.perfil-visor__debajo .perfil-visor__pildora { max-width: min(var(--ancho-tarjeta), 100%); }
+
+.perfil-visor__amigos {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--borde-vidrio-foto);
+  border-radius: var(--radio-pildora);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  color: var(--tinta-sobre-foto);
+}
+.perfil-visor__amigos-texto {
+  max-width: 150px;
+  font: 600 12px/1.3 var(--fuente-texto);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* En pantallas angostas queda solo la pila; el texto es su nombre accesible. */
+@media (max-width: 767px) {
+  .perfil-visor__amigos { padding-right: 6px; }
+  .perfil-visor__amigos-texto { display: none; }
+}
+
+.perfil-visor__acciones { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+.perfil-visor__acciones-grupo { display: inline-flex; align-items: center; gap: 4px; }
+.perfil-visor__accion.ui-circular {
+  border: 1px solid var(--borde-vidrio-foto);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  box-shadow: none;
+  color: var(--tinta-sobre-foto);
+  transition: color 160ms ease, transform 160ms ease;
+}
+.perfil-visor__accion.ui-circular:active { box-shadow: none; transform: scale(0.94); }
+.perfil-visor__accion.ui-circular:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-visor__accion.ui-circular:disabled { opacity: 0.5; cursor: default; }
+.perfil-visor__accion--activa.ui-circular { color: var(--verde); }
+.perfil-visor__accion--activa.ui-circular .ui-icono { fill: currentColor; }
+.perfil-visor__accion .ui-icono { filter: var(--sombra-glifo-foto); }
+.perfil-visor__conteo {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--borde-vidrio-foto);
+  border-radius: var(--radio-pildora);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  color: var(--tinta-sobre-foto);
+  font: 700 13px/1 var(--fuente-texto);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.perfil-visor__conteo:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-visor__nodisponible {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--borde-vidrio-foto);
+  border-radius: var(--radio-pildora);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  color: var(--tinta-sobre-foto);
+  font: 600 13px/1.35 var(--fuente-texto);
+}
+@media (prefers-reduced-motion: reduce) {
+  .perfil-visor__accion.ui-circular { transition: none; }
+  .perfil-visor__accion.ui-circular:active { transform: none; }
+}
+
+/* ---------- Hoja de comentarios ---------- */
+.perfil-comentarios { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.perfil-comentarios__lista {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  max-height: min(44vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.perfil-comentarios__anteriores { justify-self: start; }
+.perfil-comentarios__items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.perfil-comentarios__nota { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.perfil-comentario { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.perfil-comentario__avatar { display: block; border-radius: 50%; }
+.perfil-comentario__avatar:focus-visible, .perfil-comentario__nombre:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-comentario__cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 13px; }
+.perfil-comentario__nombre { color: var(--tinta); font-weight: 700; text-decoration: none; }
+.perfil-comentario__tiempo { color: var(--tinta-suave); font-size: 12px; }
+.perfil-comentario__texto { margin: 2px 0 0; color: var(--tinta); font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.perfil-comentario__eliminar {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: none;
+  color: var(--tinta-suave);
+  font: 600 12px/1.2 var(--fuente-texto);
+  cursor: pointer;
+}
+.perfil-comentario__eliminar:hover { color: var(--peligro-texto); }
+.perfil-comentario__eliminar:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+.perfil-comentarios__compositor { display: grid; gap: 8px; }
+.perfil-comentarios__compositor textarea.ui-campo { min-height: 64px; }
+.perfil-comentarios__pie { display: flex; justify-content: space-between; gap: 12px; color: var(--tinta-suave); font-size: 12px; }
+.perfil-comentarios__contador { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perfil-comentarios__contador--sobra { color: var(--peligro-texto); }
+
+/* Desde 1024 px: panel lateral dentro del visor */
+.ui-hoja .perfil-comentarios, .ui-hoja .perfil-megusta__lista { min-width: 0; }
+.ui-hoja--lateral .ui-hoja__cuerpo { flex: 1 1 auto; min-height: 0; }
+.ui-hoja--lateral .perfil-comentarios { height: 100%; }
+.ui-hoja--lateral .perfil-comentarios__lista { flex: 1 1 auto; max-height: none; }
+
+/* ---------- "Les gustó" ---------- */
+.perfil-megusta__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }

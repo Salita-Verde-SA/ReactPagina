@@ -1,0 +1,191 @@
+import { useState } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+
+vi.mock('../../services/api', () => ({ construirUrl: (r) => `/api${r}` }))
+vi.mock('../../hooks/usePrefiereMenosMovimiento', () => ({ usePrefiereMenosMovimiento: vi.fn(() => false) }))
+vi.mock('../../hooks/useEsMovil', () => ({ useEsMovil: vi.fn(() => false) }))
+vi.mock('../../hooks/useEscritorio', () => ({ useEscritorio: vi.fn(() => false) }))
+vi.mock('../../hooks/useEntradaTactil', () => ({ useEntradaTactil: vi.fn(() => false) }))
+vi.mock('../../services/interaccionesFotoService', () => ({
+  InteraccionesFotoService: {
+    interacciones: vi.fn(),
+    darMeGusta: vi.fn(),
+    quitarMeGusta: vi.fn(),
+    comentarios: vi.fn(),
+    comentar: vi.fn(),
+    borrarComentario: vi.fn(),
+    personasMeGusta: vi.fn(),
+    cerrarComentarios: vi.fn(),
+  },
+}))
+
+import { InteraccionesFotoService as S } from '../../services/interaccionesFotoService'
+import { ToastProvider } from '../feedback/Toast'
+import VisorFotos from './VisorFotos'
+
+const fotos = [
+  { id: 'a', url: '/api/usuarios/u1/fototeca/fotos/a', ancho: 4, alto: 5, leyenda: 'La previa' },
+  { id: 'b', url: '/api/usuarios/u1/fototeca/fotos/b', ancho: 4, alto: 5, leyenda: null },
+  { id: 'c', url: '/api/usuarios/u1/fototeca/fotos/c', ancho: 4, alto: 5, leyenda: 'Cierre' },
+]
+const autor = { nombre: 'Marta', username: 'marta', foto: null, verificado: false, propio: false }
+const persona = (id, nombre) => ({ id, nombre, username: nombre.toLowerCase(), fotoPerfil: '' })
+const estado = (extra = {}) => ({
+  meGusta: false,
+  comentariosCerrados: false,
+  amigosMeGusta: { muestra: [], cantidad: 0 },
+  ...extra,
+})
+
+function Contenedor({ inicial = 0, onCerrar = () => {}, ...resto }) {
+  const [indice, setIndice] = useState(inicial)
+  return (
+    <MemoryRouter>
+      <ToastProvider>
+        <VisorFotos fotos={fotos} indice={indice} onCambiar={setIndice} onCerrar={onCerrar} duenioId="u1" autor={autor} {...resto} />
+      </ToastProvider>
+    </MemoryRouter>
+  )
+}
+
+const contador = () => document.querySelector('.perfil-visor__contador')
+
+beforeEach(() => {
+  Object.values(S).forEach((fn) => fn.mockReset())
+  S.interacciones.mockResolvedValue(estado())
+  S.comentarios.mockResolvedValue({ contenido: [], siguiente: null, cerrados: false })
+})
+
+describe('VisorFotos: me gusta y comentarios', () => {
+  it('sin duenioId no consulta ni dibuja acciones', () => {
+    render(
+      <MemoryRouter>
+        <VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} autor={autor} />
+      </MemoryRouter>
+    )
+    expect(S.interacciones).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Me gusta' })).toBeNull()
+  })
+
+  it('pide el estado de la foto activa y muestra "Me gusta" y "Comentarios"', async () => {
+    render(<Contenedor />)
+    expect(await screen.findByRole('button', { name: 'Me gusta' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Comentarios' })).toBeInTheDocument()
+    expect(S.interacciones).toHaveBeenCalledWith('u1', 'a', expect.anything())
+  })
+
+  it('la fila va en orden: pila de amigos, cápsula y acciones', async () => {
+    S.interacciones.mockResolvedValue(estado({ amigosMeGusta: { muestra: [persona('x', 'Ana')], cantidad: 1 } }))
+    const { container } = render(<Contenedor />)
+    await screen.findByRole('group', { name: 'A Ana le gustó' })
+    const fila = container.ownerDocument.querySelector('.perfil-visor__debajo')
+    const hijos = [...fila.children].map((n) => n.className.split(' ')[0])
+    expect(hijos).toEqual(['perfil-visor__amigos', 'perfil-visor__pildora', 'perfil-visor__acciones'])
+  })
+
+  it('sin cápsula (foto ajena sin descripción) las acciones igual aparecen', async () => {
+    render(<Contenedor inicial={1} />)
+    expect(await screen.findByRole('button', { name: 'Me gusta' })).toBeInTheDocument()
+    expect(document.querySelector('.perfil-visor__pildora')).toBeNull()
+  })
+
+  it('al cambiar de foto pide el estado de la nueva (una consulta por foto)', async () => {
+    render(<Contenedor />)
+    await screen.findByRole('button', { name: 'Me gusta' })
+    await userEvent.click(screen.getByRole('button', { name: 'Foto siguiente' }))
+    await waitFor(() => expect(S.interacciones).toHaveBeenCalledWith('u1', 'b', expect.anything()))
+    expect(S.interacciones).toHaveBeenCalledTimes(2)
+  })
+
+  it('me gusta es optimista: el corazón se llena y, si el servidor falla, vuelve y se avisa con un Toast', async () => {
+    let rechazar
+    S.darMeGusta.mockReturnValue(new Promise((_, r) => { rechazar = r }))
+    render(<Contenedor />)
+    const corazon = await screen.findByRole('button', { name: 'Me gusta' })
+    await userEvent.click(corazon)
+    expect(screen.getByRole('button', { name: 'Quitar me gusta' })).toHaveAttribute('aria-pressed', 'true')
+    rechazar(Object.assign(new Error('x'), { status: 500 }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Me gusta' })).toHaveAttribute('aria-pressed', 'false'))
+    expect(await screen.findByText('No pudimos guardar tu me gusta. Probá de nuevo.')).toBeInTheDocument()
+  })
+
+  it('un tercero no ve ningún número junto al corazón', async () => {
+    S.interacciones.mockResolvedValue(estado({ meGusta: true }))
+    render(<Contenedor />)
+    await screen.findByRole('button', { name: 'Quitar me gusta' })
+    expect(screen.queryByRole('button', { name: /Ver quiénes/ })).toBeNull()
+    const fila = document.querySelector('.perfil-visor__acciones')
+    expect(fila.textContent).toBe('')
+  })
+
+  it('la dueña ve el conteo y abre "Les gustó"; un tercero no tiene esa entrada', async () => {
+    S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 3, comentarios: 1 }))
+    S.personasMeGusta.mockResolvedValue({ contenido: [], pagina: 0, tamanio: 20, totalElementos: 0, totalPaginas: 0 })
+    render(<Contenedor propia />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Les gustó a 3 personas. Ver quiénes' }))
+    expect(await screen.findByRole('dialog', { name: 'Les gustó' })).toBeInTheDocument()
+  })
+
+  it('"Comentarios" abre la hoja y Escape la cierra sin cerrar el visor, devolviendo el foco', async () => {
+    const onCerrar = vi.fn()
+    render(<Contenedor onCerrar={onCerrar} />)
+    const boton = await screen.findByRole('button', { name: 'Comentarios' })
+    boton.focus()
+    await userEvent.click(boton)
+    expect(await screen.findByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Comentarios' })).toBeNull())
+    expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(onCerrar).not.toHaveBeenCalled()
+    await waitFor(() => expect(boton).toHaveFocus())
+  })
+
+  it('las flechas no cambian de foto mientras el foco está en el compositor', async () => {
+    render(<Contenedor />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Comentarios' }))
+    const campo = await screen.findByLabelText('Escribí un comentario')
+    campo.focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+    expect(contador()).toHaveTextContent('1 de 3')
+  })
+
+  it('las flechas tampoco cambian de foto con la hoja abierta y el foco en uno de sus botones', async () => {
+    render(<Contenedor />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Comentarios' }))
+    await screen.findByLabelText('Escribí un comentario')
+    screen.getByRole('button', { name: 'Cerrar comentarios' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(contador()).toHaveTextContent('1 de 3')
+  })
+
+  it('con 403/404 la foto ya no está disponible y no hay acciones', async () => {
+    S.interacciones.mockRejectedValue({ status: 404 })
+    render(<Contenedor />)
+    expect(await screen.findByText('Esta foto ya no está disponible.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Me gusta' })).toBeNull()
+  })
+
+  it('la dueña tiene en el menú "Les gustó" y "Cerrar comentarios" / "Abrir comentarios"', async () => {
+    S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 2, comentarios: 0 }))
+    S.cerrarComentarios.mockResolvedValue({ comentariosCerrados: true })
+    S.personasMeGusta.mockResolvedValue({ contenido: [], pagina: 0, tamanio: 20, totalElementos: 0, totalPaginas: 0 })
+    render(<Contenedor propia />)
+    await screen.findByRole('button', { name: 'Me gusta' })
+    await userEvent.click(screen.getByRole('button', { name: 'Más opciones de la foto' }))
+    const menu = screen.getByRole('menu', { name: 'Opciones de la foto' })
+    expect(within(menu).getByRole('menuitem', { name: 'Les gustó' })).toBeInTheDocument()
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Cerrar comentarios' }))
+    expect(S.cerrarComentarios).toHaveBeenCalledWith('a', true)
+    await userEvent.click(screen.getByRole('button', { name: 'Más opciones de la foto' }))
+    expect(await screen.findByRole('menuitem', { name: 'Abrir comentarios' })).toBeInTheDocument()
+  })
+
+  it('un tercero no tiene "Les gustó" ni cerrar comentarios', async () => {
+    render(<Contenedor />)
+    await screen.findByRole('button', { name: 'Me gusta' })
+    expect(screen.queryByRole('button', { name: 'Más opciones de la foto' })).toBeNull()
+  })
+})

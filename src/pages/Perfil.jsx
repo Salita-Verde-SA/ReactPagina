@@ -1,4 +1,5 @@
 import { useState, useContext, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../hooks/useAuth';
 import { UserService } from '../services/UserService'; // Import the new service
@@ -57,6 +58,7 @@ function Perfil() {
   const [compartiendo, setCompartiendo] = useState(false);
   // Una sola petición con las secciones visibles, en el orden elegido por el dueño
   const secciones = useSeccionesPerfil(usuario?.id);
+  const [parametros, setParametros] = useSearchParams();
 
   const [profilePic, setProfilePic] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -249,6 +251,8 @@ function Perfil() {
         tituloFototeca={tituloFototeca}
         onGuardarFototeca={guardarTituloFototeca}
         duenio={{ nombre: nombreCompleto, username: displayName, foto: profilePic, verificado: usuario?.verificado === true }}
+        fotoInicial={parametros.get('foto')}
+        onFotoInicialAbierta={() => setParametros((p) => { const n = new URLSearchParams(p); n.delete('foto'); return n }, { replace: true })}
       />
 
       {organizando && <OrganizarPerfil onCerrar={() => setOrganizando(false)} onGuardado={secciones.recargar} />}

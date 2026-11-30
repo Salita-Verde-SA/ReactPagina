@@ -6,6 +6,8 @@ import { usePaginada } from '../hooks/usePaginada';
 import { avisarNoLeidas } from '../hooks/useNoLeidas';
 import { TEXTOS, textoDeError } from '../utils/textos';
 import { nombreVisible, urlFotoUsuario } from '../utils/usuarios';
+import { FototecaService } from '../services/fototecaService';
+import { textoNotificacionFoto } from '../utils/interaccionesFoto';
 import NombreUsuario from '../components/ui/NombreUsuario';
 import { tiempoRelativo } from '../utils/tiempoRelativo';
 import CabeceraPagina from '../components/ui/CabeceraPagina';
@@ -18,6 +20,8 @@ import EstadoVacio from '../components/ui/EstadoVacio';
 import SeguirUsuario from '../components/social/SeguirUsuario';
 import '../css/paginas/amigos.css';
 import '../css/ui/social.css';
+
+const TIPOS_DE_FOTO = ['ME_GUSTA_FOTO', 'COMENTARIO_FOTO'];
 
 const TEXTO_POR_TIPO = {
   NUEVO_SEGUIDOR: 'empezó a seguirte.',
@@ -66,6 +70,24 @@ function Notificaciones() {
         <ul className="notificaciones-lista">
           {items.map((n) => {
             const nombre = nombreVisible(n.actor);
+            if (TIPOS_DE_FOTO.includes(n.tipo) && n.foto) {
+              return (
+                <li key={n.id} className="notificacion">
+                  <Link to={`/perfil?foto=${encodeURIComponent(n.foto.id)}`} className="notificacion__id">
+                    <Avatar src={urlFotoUsuario(n.actor)} nombre={nombre} tamanio="md" />
+                    <span className="notificacion__texto">
+                      <span>{textoNotificacionFoto(n)}</span>
+                      <span className="notificacion__tiempo">
+                        {tiempoRelativo(n.creada)}
+                        {!n.leida && <span className="solo-lectores">Sin leer</span>}
+                      </span>
+                    </span>
+                    {!n.leida && <span className="notificacion__punto" aria-hidden="true" />}
+                    <img className="notificacion__miniatura" src={FototecaService.urlFoto(n.foto)} alt="" loading="lazy" />
+                  </Link>
+                </li>
+              );
+            }
             return (
               <li key={n.id} className={`notificacion notificacion--con-acciones`}>
                 <Link to={`/perfil/${n.actor.username}`} className="notificacion__id">

@@ -30,6 +30,8 @@ function SeccionesPerfil({
   tituloFototeca,
   onGuardarFototeca,
   duenio = null,
+  fotoInicial = null,
+  onFotoInicialAbierta,
 }) {
   const primerNombre = (nombre ?? '').split(' ')[0] || 'Esta persona'
 
@@ -88,6 +90,8 @@ function SeccionesPerfil({
                 titulosAlbumes={s.titulosAlbumes}
                 hayMas={s.hayMas}
                 duenio={duenio}
+                fotoInicial={fotoInicial}
+                onFotoInicialAbierta={onFotoInicialAbierta}
               />
             )
           default:

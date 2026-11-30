@@ -210,3 +210,19 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Panel lateral (escritorio): la hoja pegada a la derecha, a toda la altura */
+.ui-hoja__fondo--lateral { align-items: stretch; justify-content: flex-end; }
+.ui-hoja.ui-hoja--lateral {
+  width: min(420px, 100%);
+  height: 100%;
+  max-height: none;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  padding-bottom: 0;
+  animation: ui-hoja-lateral var(--dur) ease-out;
+}
+@keyframes ui-hoja-lateral { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-hoja.ui-hoja--lateral { animation: none; }
+}

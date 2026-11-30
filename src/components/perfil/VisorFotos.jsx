@@ -5,21 +5,28 @@ import { useCierreConAtras } from '../../hooks/useCierreConAtras'
 import { useDialogo } from '../../hooks/useDialogo'
 import { useEntradaTactil } from '../../hooks/useEntradaTactil'
 import { useEsMovil } from '../../hooks/useEsMovil'
+import { useInteraccionesFoto } from '../../hooks/useInteraccionesFoto'
+import { useMeGustaFoto } from '../../hooks/useMeGustaFoto'
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { FototecaService } from '../../services/fototecaService'
 import { posicionesCoverflow } from '../../utils/coverflow'
 import { detectarDeslizamiento } from '../../utils/gestos'
-import { fototecaTextos } from '../../utils/textos'
-import { textoDeError } from '../../utils/textos'
+import { fototecaInteraccionesTextos, fototecaTextos, textoDeError } from '../../utils/textos'
+import { useToast } from '../feedback/Toast'
 import BotonCircular from '../ui/BotonCircular'
 import Avatar from '../ui/Avatar'
 import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
 import NombreUsuario from '../ui/NombreUsuario'
+import AccionesFoto from './AccionesFoto'
+import AmigosMeGustaFoto from './AmigosMeGustaFoto'
+import HojaComentariosFoto from './HojaComentariosFoto'
+import HojaMeGustaFoto from './HojaMeGustaFoto'
 import MenuFoto from './MenuFoto'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
+const TI = fototecaInteraccionesTextos
 
 /** Quién subió las fotos: píldora de vidrio sobre la foto con avatar + nombre + @usuario (+ tick). Enlaza a su perfil y cierra el visor. */
 function ChipAutor({ autor, onCerrar }) {
@@ -44,13 +51,19 @@ function ChipAutor({ autor, onCerrar }) {
  * anuncia con `aria-live`; la descripción es texto (nunca HTML). Con movimiento reducido no hay giro 3D, solo un
  * fundido. `titulo` (opcional) es el del álbum; `autor` (`{nombre, username, foto, verificado, propio}`) es quien subió las fotos y su chip va en la esquina superior derecha de la foto activa (en las vecinas no se dibuja). El índice vive en el padre (`indice` / `onCambiar`). La dueña
  * (`propia`) agrega o edita la descripción (140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda,
- * Escape cancela sin cerrar el visor.
+ * Escape cancela sin cerrar el visor. Con `duenioId` (dueño de las fotos) la foto activa suma me gusta y comentarios:
+ * la pila de amigos a los que les gustó, el corazón y "Comentarios" en la fila bajo la foto, y para la dueña "Les gustó"
+ * y cerrar comentarios en el menú. Con una hoja abierta las flechas y Escape son de la hoja.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onEliminar, titulo = null, autor = null }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onEliminar, titulo = null, autor = null, duenioId = null }) {
   const reducido = usePrefiereMenosMovimiento()
   const tactil = useEntradaTactil()
   const movil = useEsMovil()
-  const ref = useDialogo(true, onCerrar, { focoInicial: 'contenedor' })
+  // Con una hoja abierta (comentarios o "Les gustó") Escape cierra solo la hoja: el visor se queda.
+  const [hoja, setHoja] = useState(null) // 'comentarios' | 'megusta'
+  const hojaAbierta = useRef(null)
+  hojaAbierta.current = hoja
+  const ref = useDialogo(true, () => !hojaAbierta.current && onCerrar(), { focoInicial: 'contenedor' })
   // El marcador de historial se agrega después de montar: en desarrollo StrictMode monta, desmonta y vuelve a montar,
   // y el `history.back()` de esa limpieza dispararía un popstate tardío que cerraría el visor recién abierto.
   const [atrasListo, setAtrasListo] = useState(false)
@@ -68,6 +81,26 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
 
   const total = fotos.length
   const foto = fotos[indice]
+
+  // Me gusta y comentarios de la foto activa (solo con `duenioId`): una consulta por foto, con caché por id.
+  const { avisar } = useToast()
+  const [sinAcceso, setSinAcceso] = useState(null) // id de la foto que dejó de estar disponible
+  const inter = useInteraccionesFoto(duenioId, foto?.id, { activo: Boolean(duenioId && foto) })
+  const meGustaFoto = useMeGustaFoto({
+    duenioId,
+    fotoId: foto?.id,
+    datos: inter.datos,
+    parchar: inter.parchar,
+    onError: () => avisar({ tipo: 'error', texto: TI.errorMeGusta }),
+    onNoDisponible: () => setSinAcceso(foto?.id),
+  })
+  const noDisponible = inter.estado === 'noDisponible' || (Boolean(foto) && sinAcceso === foto.id)
+  const interaccionesListas = Boolean(duenioId) && inter.estado === 'ok' && !noDisponible
+  const alternarComentarios = async () => {
+    const cerrar = !inter.datos.comentariosCerrados
+    const ok = await inter.cerrarComentarios(cerrar)
+    avisar(ok ? { tipo: 'exito', texto: cerrar ? TI.menu.cerrados : TI.menu.abiertos } : { tipo: 'error', texto: TI.menu.errorCerrar })
+  }
   // La capsula es solo de la descripcion: la dueña siempre (con el lapiz); un tercero solo si hay texto.
   const pildora = Boolean(foto?.leyenda) || (propia && !editando)
   const hayAnterior = indice > 0
@@ -115,7 +148,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
 
   useEffect(() => {
     const alTeclear = (e) => {
-      if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) return
+      if (hojaAbierta.current || /^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) return
       if (e.key === 'ArrowLeft') ir(-1)
       else if (e.key === 'ArrowRight') ir(1)
     }
@@ -213,6 +246,9 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                     onEditarFoto={() => onEditarFoto?.(f)}
                     onEditarDescripcion={abrirEdicion}
                     onEliminar={() => onEliminar?.(f)}
+                    onLesGusto={interaccionesListas ? () => setHoja('megusta') : undefined}
+                    onAlternarComentarios={interaccionesListas ? alternarComentarios : undefined}
+                    comentariosCerrados={Boolean(inter.datos?.comentariosCerrados)}
                   />
                 )}
                 {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
@@ -231,28 +267,44 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
               </button>
             )
           })}
-            {pildora && (
+            {(pildora || duenioId) && (
               <div className="perfil-visor__debajo">
-                <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
-                  {autor && (
-                    <span className="perfil-visor__pildora-avatar" aria-hidden="true">
-                      <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
-                    </span>
-                  )}
-                  <p
-                    className={`perfil-visor__leyenda${foto.leyenda ? '' : ' perfil-visor__leyenda--vacia'}`}
-                    title={foto.leyenda || undefined}
-                    onClick={() => foto.leyenda && setLeyendaAbierta((v) => !v)}
-                  >
-                    {foto.leyenda || T.agregarDescripcion}
+                {interaccionesListas && <AmigosMeGustaFoto amigos={inter.datos.amigosMeGusta} />}
+                {pildora && (
+                  <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
+                    {autor && (
+                      <span className="perfil-visor__pildora-avatar" aria-hidden="true">
+                        <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
+                      </span>
+                    )}
+                    <p
+                      className={`perfil-visor__leyenda${foto.leyenda ? '' : ' perfil-visor__leyenda--vacia'}`}
+                      title={foto.leyenda || undefined}
+                      onClick={() => foto.leyenda && setLeyendaAbierta((v) => !v)}
+                    >
+                      {foto.leyenda || T.agregarDescripcion}
+                    </p>
+                    {propia && (
+                      <button type="button" className="perfil-visor__lapiz" aria-label={T.cambiarDescripcion} onClick={abrirEdicion}>
+                        <Icono nombre="editar" />
+                      </button>
+                    )}
+                  </div>
+                )}
+                {interaccionesListas && (
+                  <AccionesFoto
+                    meGusta={meGustaFoto.meGusta}
+                    cantidad={propia ? meGustaFoto.cantidad : undefined}
+                    onMeGusta={meGustaFoto.alternar}
+                    onComentarios={() => setHoja('comentarios')}
+                    onVerMeGusta={() => setHoja('megusta')}
+                  />
+                )}
+                {duenioId && noDisponible && (
+                  <p className="perfil-visor__nodisponible" role="status">
+                    {TI.noDisponible}
                   </p>
-                  {propia && (
-                    <button type="button" className="perfil-visor__lapiz" aria-label={T.cambiarDescripcion} onClick={abrirEdicion}>
-                      <Icono nombre="editar" />
-                    </button>
-                  )}
-                </div>
-                {/* Acá, a la derecha de la cápsula, van más adelante los botones de me gusta y comentarios. */}
+                )}
               </div>
             )}
         </div>
@@ -281,6 +333,19 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           <BotonCircular etiqueta={T.cancelar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrarEdicion} disabled={guardando} />
         </form>
       ) : null}
+      {hoja === 'comentarios' && duenioId && (
+        <HojaComentariosFoto
+          duenioId={duenioId}
+          fotoId={foto.id}
+          esDuenio={propia}
+          onCerrar={() => setHoja(null)}
+          onNoDisponible={() => {
+            setHoja(null)
+            setSinAcceso(foto.id)
+          }}
+        />
+      )}
+      {hoja === 'megusta' && duenioId && <HojaMeGustaFoto duenioId={duenioId} fotoId={foto.id} onCerrar={() => setHoja(null)} />}
     </div>,
     document.body
   )

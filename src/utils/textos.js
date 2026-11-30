@@ -101,6 +101,64 @@ export const perfilSecciones = {
   },
 }
 
+/** Me gusta y comentarios de las fotos de la Fototeca (voseo, oración, accionable, sin humor). */
+export const fototecaInteraccionesTextos = {
+  meGusta: 'Me gusta',
+  quitarMeGusta: 'Quitar me gusta',
+  comentarios: 'Comentarios',
+  errorMeGusta: 'No pudimos guardar tu me gusta. Probá de nuevo.',
+  noDisponible: 'Esta foto ya no está disponible.',
+  pila: {
+    uno: (a) => `A ${a} le gustó`,
+    dos: (a, b) => `A ${a} y ${b} les gustó`,
+    varios: (a, n) => `A ${a} y ${n} ${n === 1 ? 'amigo' : 'amigos'} más les gustó`,
+  },
+  lesGusto: {
+    titulo: 'Les gustó',
+    abrir: (n) => `Les gustó a ${n} ${n === 1 ? 'persona' : 'personas'}. Ver quiénes`,
+    vacio: 'Todavía no le gustó a nadie.',
+    error: 'No pudimos cargar la lista. Probá de nuevo.',
+    verMas: 'Ver más',
+  },
+  hoja: {
+    titulo: 'Comentarios',
+    campo: 'Escribí un comentario',
+    publicar: 'Publicar',
+    publicando: 'Publicando…',
+    aviso: 'Lo ve quien puede ver esta foto.',
+    contador: (n, max) => `${n} de ${max}`,
+    verAnteriores: 'Ver anteriores',
+    eliminar: 'Eliminar',
+    eliminarEtiqueta: (nombre) => `Eliminar el comentario de ${nombre}`,
+    confirmarTitulo: '¿Eliminar este comentario?',
+    confirmarMensaje: 'No se puede deshacer.',
+    vacio: 'Todavía no hay comentarios. Escribí el primero.',
+    cerrados: 'Los comentarios están cerrados',
+    cerradosDetalle: 'Quien subió la foto los cerró por ahora.',
+    cerradosDueno: 'Cerraste los comentarios. Solo vos ves los que ya había.',
+    errorCargar: 'No pudimos cargar los comentarios.',
+    errorPublicar: 'No pudimos publicar tu comentario. Probá de nuevo.',
+    errorEliminar: 'No pudimos eliminar el comentario. Probá de nuevo.',
+    reintentar: 'Reintentar',
+    maximo: 300,
+  },
+  menu: {
+    lesGusto: 'Les gustó',
+    cerrarComentarios: 'Cerrar comentarios',
+    abrirComentarios: 'Abrir comentarios',
+    cerrados: 'Cerraste los comentarios de esta foto.',
+    abiertos: 'Abriste los comentarios de esta foto.',
+    errorCerrar: 'No pudimos cambiar los comentarios. Probá de nuevo.',
+  },
+  notificacion: {
+    meGusta: (nombre, otros) =>
+      otros > 0 ? `A ${nombre} y ${otros} ${otros === 1 ? 'persona' : 'personas'} más les gustó tu foto` : `A ${nombre} le gustó tu foto`,
+    comentario: (nombre, otros) =>
+      otros > 0 ? `${nombre} y ${otros} ${otros === 1 ? 'persona' : 'personas'} más comentaron tu foto` : `${nombre} comentó tu foto`,
+    miniatura: 'Foto',
+  },
+}
+
 /** Fototeca del perfil (copy simple, voseo, accionable, sin humor). Aparte de `TEXTOS` por no ser un estado `texto`/`accion`. */
 export const fototecaTextos = {
   maximo: 30,

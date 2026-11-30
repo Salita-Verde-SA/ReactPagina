@@ -199,3 +199,5 @@
   backdrop-filter: var(--blur-tarjeta);
 }
 
+
+.notificacion__miniatura { flex: none; width: 44px; height: 55px; margin-left: auto; border-radius: var(--radio-control); object-fit: cover; background: var(--elevado); }

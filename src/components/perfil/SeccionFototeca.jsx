@@ -32,9 +32,10 @@ const T = fototecaTextos
  * las fotos van en una fila con "Agregar fotos" y "Organizar". Ajena: solo la fila de fotos, y solo si hay (la
  * privacidad la decide el servidor; si deja de haber acceso, la sección desaparece). `fotosIniciales` son las
  * primeras que ya trajo `/secciones`; con `hayMas` se completa la lista (hasta 30) por la ruta autorizada.
- * Tocar una miniatura abre el visor.
+ * Tocar una miniatura abre el visor. Con `fotoInicial` (id de una foto, p. ej. desde una notificación) abre el visor en
+ * esa foto en cuanto cargan las fotos y avisa con `onFotoInicialAbierta()` una sola vez (exista o no la foto).
  */
-function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, titulosAlbumes, hayMas = false, duenio = null }) {
+function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, titulosAlbumes, hayMas = false, duenio = null, fotoInicial = null, onFotoInicialAbierta }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
@@ -59,6 +60,22 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
   })
   const fotos = datos.estado === 'ok' ? datos.fotos : []
   const albumes = agruparEnAlbumes(fotos, propia ? datos.titulosAlbumes : titulosAlbumes)
+  const fotoInicialAtendida = useRef(false)
+  const alAbrirFotoInicial = useRef(onFotoInicialAbierta)
+  alAbrirFotoInicial.current = onFotoInicialAbierta
+  useEffect(() => {
+    if (!fotoInicial || fotoInicialAtendida.current || datos.cargando) return
+    if (fotos.length === 0 && datos.estado === 'ok' && !propia && hayMas) return
+    fotoInicialAtendida.current = true
+    for (let a = 0; a < albumes.length; a++) {
+      const f = albumes[a].fotos.findIndex((x) => x.id === fotoInicial)
+      if (f >= 0) {
+        setVisor({ album: a, foto: f })
+        break
+      }
+    }
+    alAbrirFotoInicial.current?.()
+  })
   const titularAlbum = async (indice, texto) => {
     await FototecaService.titularAlbum(indice, texto)
     await datos.recargar()
@@ -282,6 +299,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           onCerrar={() => setVisor(null)}
           titulo={albumes[visor.album]?.titulo || titulo || null}
           autor={duenio ? { ...duenio, propio: propia } : null}
+          duenioId={usuarioId}
           propia={propia}
           onLeyenda={cambiarLeyenda}
           onEditarFoto={editarFoto}
