@@ -44,7 +44,7 @@ vi.mock('../../services/borradoresService', () => ({
 }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 vi.mock('../../services/interaccionesFotoService', () => ({
-  InteraccionesFotoService: { interacciones: vi.fn() },
+  InteraccionesFotoService: { interacciones: vi.fn(), comentarios: vi.fn() },
 }))
 
 import { FototecaService } from '../../services/fototecaService'
@@ -82,6 +82,7 @@ beforeEach(() => {
   UserService.privacidad.mockReset().mockResolvedValue({ audienciaActividad: 'AMIGOS' })
   Object.values(BorradoresService).forEach((fn) => typeof fn.mockReset === 'function' && fn.mockReset())
   BorradoresService.listar.mockResolvedValue({ borradores: [], maximo: 20 })
+  InteraccionesFotoService.comentarios.mockReset().mockResolvedValue({ contenido: [], siguiente: null, cerrados: false })
   InteraccionesFotoService.interacciones.mockReset().mockResolvedValue({ meGusta: false, comentariosCerrados: false, amigosMeGusta: { muestra: [], cantidad: 0 } })
 })
 

@@ -83,7 +83,7 @@ describe('VisorFotos: me gusta y comentarios', () => {
     await screen.findByRole('group', { name: 'A Ana le gustó' })
     const fila = container.ownerDocument.querySelector('.perfil-visor__debajo')
     const hijos = [...fila.children].map((n) => n.className.split(' ')[0])
-    expect(hijos).toEqual(['perfil-visor__amigos', 'perfil-visor__pildora', 'perfil-visor__acciones'])
+    expect(hijos).toEqual(['perfil-visor__amigos', 'perfil-visor__textos', 'perfil-visor__acciones'])
   })
 
   it('sin cápsula (foto ajena sin descripción) las acciones igual aparecen', async () => {
@@ -207,5 +207,75 @@ describe('VisorFotos: me gusta y comentarios', () => {
     render(<Contenedor />)
     await screen.findByRole('button', { name: 'Me gusta' })
     expect(screen.queryByRole('button', { name: 'Más opciones de la foto' })).toBeNull()
+  })
+})
+
+describe('VisorFotos: píldora para comentar bajo la descripción', () => {
+  const abrirVisor = async (props = {}) => {
+    render(<Contenedor {...props} />)
+    await screen.findByRole('button', { name: 'Me gusta' })
+  }
+
+  it('sin comentarios invita a escribir el primero, con el mismo estilo que la cápsula de la descripción', async () => {
+    await abrirVisor()
+    const boton = await screen.findByRole('button', { name: /Escribí un comentario… Sé el primero/ })
+    expect(boton.classList.contains('perfil-visor__pildora')).toBe(true)
+    const columna = boton.parentElement
+    const hijos = [...columna.children]
+    expect(hijos[0].classList.contains('perfil-visor__pildora')).toBe(true)
+    expect(hijos[0].textContent).toContain('La previa')
+    expect(hijos[1]).toBe(boton)
+  })
+
+  it('aparece también cuando la foto no tiene descripción (sola en la columna)', async () => {
+    await abrirVisor({ inicial: 1 })
+    expect(await screen.findByRole('button', { name: /Sé el primero/ })).toBeInTheDocument()
+  })
+
+  it('tocarla abre los comentarios con el campo para escribir enfocado', async () => {
+    await abrirVisor()
+    await userEvent.click(await screen.findByRole('button', { name: /Sé el primero/ }))
+    const campo = await screen.findByLabelText('Escribí un comentario')
+    await waitFor(() => expect(campo).toHaveFocus())
+  })
+
+  it('con comentarios muestra el más nuevo en una línea: "@ana: Qué noche"', async () => {
+    S.comentarios.mockResolvedValue({
+      contenido: [{ id: 'c2', texto: 'Qué noche', creado: '2026-11-30T12:00:00Z', autor: { id: 'x', username: 'ana', nombre: 'Ana' }, propio: false, puedeBorrar: false }],
+      siguiente: null,
+      cerrados: false,
+    })
+    await abrirVisor()
+    const boton = await screen.findByRole('button', { name: /@ana: Qué noche/ })
+    expect(boton.classList.contains('perfil-visor__pildora')).toBe(true)
+    expect(screen.queryByText(/Sé el primero/)).toBeNull()
+  })
+
+  it('con los comentarios cerrados no se dibuja (tampoco para la dueña)', async () => {
+    S.interacciones.mockResolvedValue(estado({ comentariosCerrados: true }))
+    await abrirVisor({ propia: true })
+    expect(screen.queryByRole('button', { name: /Sé el primero/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /@/ })).toBeNull()
+  })
+
+  it('al cerrar la hoja refresca la vista previa con lo que se publicó', async () => {
+    await abrirVisor()
+    await userEvent.click(await screen.findByRole('button', { name: /Sé el primero/ }))
+    S.comentarios.mockResolvedValue({
+      contenido: [{ id: 'c9', texto: 'nuevo', creado: '2026-11-30T12:00:00Z', autor: { id: 'x', username: 'vos', nombre: 'Vos' }, propio: true, puedeBorrar: true }],
+      siguiente: null,
+      cerrados: false,
+    })
+    await userEvent.keyboard('{Escape}')
+    expect(await screen.findByRole('button', { name: /@vos: nuevo/ })).toBeInTheDocument()
+  })
+
+  it('sin duenioId no existe', () => {
+    render(
+      <MemoryRouter>
+        <VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} autor={autor} />
+      </MemoryRouter>
+    )
+    expect(screen.queryByRole('button', { name: /Sé el primero/ })).toBeNull()
   })
 })

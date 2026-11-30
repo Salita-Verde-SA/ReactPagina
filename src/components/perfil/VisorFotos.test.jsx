@@ -353,7 +353,7 @@ describe('VisorFotos (autor y estilo)', () => {
     const capsula = document.querySelector('.perfil-visor__pildora')
     expect(carrusel).toContainElement(capsula)
     expect(capsula.closest('.perfil-visor__tarjeta')).toBeNull()
-    expect(carrusel.lastElementChild).toBe(capsula.parentElement)
+    expect(carrusel.lastElementChild).toBe(capsula.closest('.perfil-visor__debajo'))
   })
 
   it('un tercero sin descripcion no ve capsula aunque haya autor', () => {

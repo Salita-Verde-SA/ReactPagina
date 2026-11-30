@@ -108,6 +108,10 @@ export const fototecaInteraccionesTextos = {
   comentarios: 'Comentarios',
   errorMeGusta: 'No pudimos guardar tu me gusta. Probá de nuevo.',
   noDisponible: 'Esta foto ya no está disponible.',
+  previa: {
+    vacio: 'Escribí un comentario… Sé el primero',
+    comentario: (usuario, texto) => `@${usuario}: ${texto}`,
+  },
   pila: {
     uno: (a) => `A ${a} le gustó`,
     dos: (a, b) => `A ${a} y ${b} les gustó`,

@@ -60,7 +60,7 @@ function Comentario({ comentario, onEliminar }) {
  * tercero; la dueña sigue viendo los que ya había). Eliminar pide confirmación. Escape y el foco los resuelve la
  * hoja (`useDialogo`). `onNoDisponible` avisa si la foto dejó de ser visible (403/404).
  */
-function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, onCerrar, onNoDisponible }) {
+function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompositor = false, onCerrar, onNoDisponible }) {
   const lateral = useEscritorio()
   const confirmar = useConfirmar()
   const { avisar } = useToast()
@@ -70,6 +70,7 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, onCerrar, onN
   const [errorPublicar, setErrorPublicar] = useState('')
   const [publicando, setPublicando] = useState(false)
   const lista = useRef(null)
+  const cuerpoRef = useRef(null)
   const alNoDisponible = useRef(onNoDisponible)
   alNoDisponible.current = onNoDisponible
 
@@ -146,9 +147,14 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, onCerrar, onN
 
   const compositor = !cerrados && !cargando && !error
 
+  // Abierta desde "Escribí un comentario…": el cursor queda en el campo apenas aparece.
+  useEffect(() => {
+    if (enfocarCompositor && compositor) cuerpoRef.current?.querySelector('textarea')?.focus()
+  }, [enfocarCompositor, compositor])
+
   return (
     <HojaDialogo titulo={T.titulo} onCerrar={onCerrar} lateral={lateral}>
-      <div className="perfil-comentarios">
+      <div className="perfil-comentarios" ref={cuerpoRef}>
         <div className="perfil-comentarios__lista" ref={lista}>
           {cuerpo}
         </div>

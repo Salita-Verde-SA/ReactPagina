@@ -137,6 +137,13 @@ button.perfil-visor__total:focus-visible { outline: 2px solid var(--verde); outl
 /* ---------- "Les gustó" ---------- */
 .perfil-megusta__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
+/* Columna bajo la foto: la cápsula de la descripción y, justo abajo, la píldora para comentar (mismo vidrio) */
+.perfil-visor__textos { display: grid; gap: 6px; min-width: 0; max-width: min(var(--ancho-tarjeta), 100%); justify-items: stretch; }
+.perfil-visor__debajo .perfil-visor__textos .perfil-visor__pildora { max-width: none; min-height: 44px; }
+.perfil-visor__pildora--comentar { cursor: pointer; text-align: left; font: inherit; }
+.perfil-visor__pildora--comentar:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-visor__pildora--comentar .perfil-visor__leyenda { -webkit-line-clamp: 1; line-clamp: 1; color: var(--tinta-sobre-foto-suave); cursor: pointer; }
+
 /* Angosto: la pila de amigos arriba, y la cápsula con las acciones en la misma línea debajo */
 @media (max-width: 767px) {
   .perfil-visor__debajo { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 8px; width: min(calc(100vw - 24px), 440px); max-width: none; }

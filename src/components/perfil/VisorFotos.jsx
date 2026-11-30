@@ -7,6 +7,7 @@ import { useEntradaTactil } from '../../hooks/useEntradaTactil'
 import { useEsMovil } from '../../hooks/useEsMovil'
 import { useInteraccionesFoto } from '../../hooks/useInteraccionesFoto'
 import { useMeGustaFoto } from '../../hooks/useMeGustaFoto'
+import { useUltimoComentarioFoto } from '../../hooks/useUltimoComentarioFoto'
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { FototecaService } from '../../services/fototecaService'
 import { posicionesCoverflow } from '../../utils/coverflow'
@@ -64,6 +65,17 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
   const [hoja, setHoja] = useState(null) // 'comentarios' | 'megusta'
   const hojaAbierta = useRef(null)
   hojaAbierta.current = hoja
+  const [enfocarCompositor, setEnfocarCompositor] = useState(false)
+  const [versionPrevia, setVersionPrevia] = useState(0)
+  const abrirComentarios = (enfocar = false) => {
+    setEnfocarCompositor(enfocar)
+    setHoja('comentarios')
+  }
+  // Al cerrar los comentarios se refresca la vista previa (puede haberse publicado o borrado algo).
+  const cerrarHoja = () => {
+    setHoja(null)
+    setVersionPrevia((v) => v + 1)
+  }
   const ref = useDialogo(true, () => !hojaAbierta.current && onCerrar(), { focoInicial: 'contenedor' })
   // El marcador de historial se agrega después de montar: en desarrollo StrictMode monta, desmonta y vuelve a montar,
   // y el `history.back()` de esa limpieza dispararía un popstate tardío que cerraría el visor recién abierto.
@@ -97,6 +109,8 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
   })
   const noDisponible = inter.estado === 'noDisponible' || (Boolean(foto) && sinAcceso === foto.id)
   const interaccionesListas = Boolean(duenioId) && inter.estado === 'ok' && !noDisponible
+  const puedeComentar = interaccionesListas && !inter.datos?.comentariosCerrados
+  const previa = useUltimoComentarioFoto(duenioId, foto?.id, { activo: puedeComentar, version: versionPrevia })
   const alternarComentarios = async () => {
     const cerrar = !inter.datos.comentariosCerrados
     const ok = await inter.cerrarComentarios(cerrar)
@@ -278,6 +292,8 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             {(pildora || duenioId) && (
               <div className="perfil-visor__debajo">
                 {interaccionesListas && <AmigosMeGustaFoto amigos={inter.datos.amigosMeGusta} />}
+                {(pildora || (puedeComentar && previa.listo)) && (
+                  <div className="perfil-visor__textos">
                 {pildora && (
                   <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
                     {autor && (
@@ -299,11 +315,20 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                     )}
                   </div>
                 )}
+                {puedeComentar && previa.listo && (
+                  <button type="button" className="perfil-visor__pildora perfil-visor__pildora--comentar" onClick={() => abrirComentarios(true)}>
+                    <span className="perfil-visor__leyenda">
+                      {previa.ultimo ? TI.previa.comentario(previa.ultimo.autor?.username || previa.ultimo.autor?.nombre, previa.ultimo.texto) : TI.previa.vacio}
+                    </span>
+                  </button>
+                )}
+                  </div>
+                )}
                 {interaccionesListas && (
                   <AccionesFoto
                     meGusta={meGustaFoto.meGusta}
                     onMeGusta={meGustaFoto.alternar}
-                    onComentarios={() => setHoja('comentarios')}
+                    onComentarios={() => abrirComentarios(false)}
                   />
                 )}
                 {duenioId && noDisponible && (
@@ -344,9 +369,10 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           duenioId={duenioId}
           fotoId={foto.id}
           esDuenio={propia}
-          onCerrar={() => setHoja(null)}
+          enfocarCompositor={enfocarCompositor}
+          onCerrar={cerrarHoja}
           onNoDisponible={() => {
-            setHoja(null)
+            cerrarHoja()
             setSinAcceso(foto.id)
           }}
         />
