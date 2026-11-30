@@ -1,9 +1,11 @@
 /**
- * Capas de texto y emoji (y marcos) del editor de fotos de la Fototeca. Modelo puro y dibujo sobre un contexto 2D.
+ * Capas de texto y stickers (y marcos) del editor de fotos de la Fototeca. Modelo puro y dibujo sobre un contexto 2D.
  * Todo se expresa **relativo al marco de recorte** (posición en fracciones 0..1 del ancho/alto, tamaño como fracción
  * del ancho): la vista previa y la exportación a 1080×1350 dibujan con la misma función sobre una `salida` distinta y
  * coinciden proporcionalmente. Solo fuentes locales o genéricas (Figtree y Unbounded vienen con la app): nada de CDN.
  */
+
+import { claveSticker, resolverSticker } from './stickersFoto'
 
 const acotar = (v, minimo, maximo) => Math.min(maximo, Math.max(minimo, v))
 const ALTO_LINEA = 1.2
@@ -21,16 +23,17 @@ export const FUENTES = [
 
 export const MARCOS = ['ninguno', 'fino', 'grueso', 'polaroid']
 
-/** Capa nueva (texto por defecto, o `tipo: 'emoji'`). */
+/** Capa nueva: texto por defecto, o `tipo: 'sticker'` (`paquete` + `stickerId`, por defecto un emoji del paquete básico). */
 export function nuevaCapa(id, cambios = {}) {
-  const emoji = cambios.tipo === 'emoji'
+  const sticker = cambios.tipo === 'sticker'
   return {
     id,
     tipo: 'texto',
-    texto: emoji ? '⭐' : 'Tu texto',
+    texto: sticker ? '' : 'Tu texto',
+    ...(sticker ? { paquete: 'emojis', stickerId: '⭐' } : {}),
     x: 0.5,
     y: 0.5,
-    tam: emoji ? 0.2 : 0.08,
+    tam: sticker ? 0.2 : 0.08,
     rotacion: 0,
     fuente: 'figtree',
     peso: 700,
@@ -76,29 +79,50 @@ export function fuenteCss(capa, px) {
   return `${capa.peso} ${px}px ${fuente.pila}`
 }
 
-const lineasDe = (capa) => capa.texto.split('\n')
+/** Qué dibuja la capa: un texto (también el glifo de un emoji), una imagen de sticker o nada (sticker que ya no existe). */
+function contenidoDe(capa) {
+  if (capa.tipo !== 'sticker') return { tipo: 'texto', texto: capa.texto }
+  const sticker = resolverSticker(capa.paquete, capa.stickerId)
+  if (sticker?.tipo === 'emoji') return { tipo: 'texto', texto: sticker.glifo }
+  if (sticker?.tipo === 'imagen') return { tipo: 'imagen' }
+  return null
+}
+
+const lineasDe = (texto) => texto.split('\n')
 const espaciadoPx = (capa, tam) => (capa.espaciado / 100) * tam
 
+/** Proporción (ancho/alto) de la imagen de un sticker; cuadrada mientras no cargó. */
+const proporcionDe = (capa, imagenes) => {
+  const img = imagenes?.get(claveSticker(capa))
+  return img?.width && img?.height ? img.width / img.height : 1
+}
+
 /**
- * Caja de la capa en píxeles de la salida: centro (`x`, `y`), `ancho`, `alto` y `rotacion` (rad). `medir(texto, tamPx, capa)`
- * devuelve `{ ancho }` de una línea (en el navegador usa `ctx.measureText`).
+ * Caja de la capa en píxeles de la salida: centro (`x`, `y`), `ancho`, `alto` y `rotacion` (rad). `medir(texto, tamPx,
+ * capa)` devuelve `{ ancho }` de una línea (en el navegador usa `ctx.measureText`); `imagenes` (opcional) trae las imágenes
+ * de los stickers para conocer su proporción.
  */
-export function limitesCapa(capa, salida, medir) {
+export function limitesCapa(capa, salida, medir, imagenes) {
   const { x, y, tam, rotacion } = coordenadasExportacion(capa, salida)
-  const lineas = lineasDe(capa)
-  const extra = espaciadoPx(capa, tam)
+  const contenido = contenidoDe(capa)
+  if (contenido?.tipo === 'imagen') return { x, y, ancho: tam, alto: tam / proporcionDe(capa, imagenes), rotacion }
+  const texto = contenido?.texto ?? ''
+  const lineas = lineasDe(texto)
+  const esTexto = capa.tipo !== 'sticker'
+  const extra = esTexto ? espaciadoPx(capa, tam) : 0
   const ancho = Math.max(...lineas.map((l) => medir(l, tam, capa).ancho + extra * l.length))
   const alto = lineas.length * tam * ALTO_LINEA
-  const relleno = capa.fondo?.activo ? { x: tam * 0.35, y: tam * 0.18 } : { x: 0, y: 0 }
+  const relleno = esTexto && capa.fondo?.activo ? { x: tam * 0.35, y: tam * 0.18 } : { x: 0, y: 0 }
   return { x, y, ancho: ancho + relleno.x * 2, alto: alto + relleno.y * 2, rotacion }
 }
 
 /** La capa de más arriba que contiene el punto (`fx`, `fy` en fracciones del marco), o `null`. */
-export function capaEnPunto(capas, fx, fy, salida, medir) {
+export function capaEnPunto(capas, fx, fy, salida, medir, imagenes) {
   for (let i = capas.length - 1; i >= 0; i -= 1) {
     const capa = capas[i]
-    if (!capa.texto.trim()) continue
-    const l = limitesCapa(capa, salida, medir)
+    const contenido = contenidoDe(capa)
+    if (!contenido || (contenido.tipo === 'texto' && !contenido.texto.trim())) continue
+    const l = limitesCapa(capa, salida, medir, imagenes)
     const dx = fx * salida.ancho - l.x
     const dy = fy * salida.alto - l.y
     const cos = Math.cos(l.rotacion)
@@ -112,23 +136,47 @@ export function capaEnPunto(capas, fx, fy, salida, medir) {
 
 const ANCLA = { izq: 'left', centro: 'center', der: 'right' }
 
-/** Dibuja todas las capas con texto sobre `ctx` en una `salida` de `{ ancho, alto }` píxeles. */
-export function dibujarCapas(ctx, capas, salida) {
+function aplicarSombra(ctx, tam) {
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.6)'
+  ctx.shadowBlur = tam * 0.12
+  ctx.shadowOffsetY = tam * 0.04
+}
+
+/**
+ * Dibuja todas las capas sobre `ctx` en una `salida` de `{ ancho, alto }` píxeles. `imagenes` (`Map` clave -> imagen,
+ * ver `precargarStickers`) trae los stickers de imagen ya cargados; los que faltan se omiten.
+ */
+export function dibujarCapas(ctx, capas, salida, imagenes = new Map()) {
   for (const capa of capas) {
-    if (!capa.texto.trim()) continue
+    const contenido = contenidoDe(capa)
+    if (!contenido || (contenido.tipo === 'texto' && !contenido.texto.trim())) continue
     const { x, y, tam, rotacion } = coordenadasExportacion(capa, salida)
+    if (contenido.tipo === 'imagen') {
+      const img = imagenes.get(claveSticker(capa))
+      if (!img) continue
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(rotacion)
+      ctx.globalAlpha = capa.opacidad
+      if (capa.sombra) aplicarSombra(ctx, tam)
+      const alto = tam / proporcionDe(capa, imagenes)
+      ctx.drawImage(img, -tam / 2, -alto / 2, tam, alto)
+      ctx.restore()
+      continue
+    }
+    const esTexto = capa.tipo !== 'sticker'
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(rotacion)
     ctx.font = fuenteCss(capa, tam)
     ctx.textBaseline = 'middle'
-    ctx.textAlign = ANCLA[capa.alineacion] ?? 'center'
-    if (capa.espaciado) ctx.letterSpacing = `${Number(espaciadoPx(capa, tam).toFixed(2))}px`
-    const lineas = lineasDe(capa)
+    ctx.textAlign = esTexto ? (ANCLA[capa.alineacion] ?? 'center') : 'center'
+    if (esTexto && capa.espaciado) ctx.letterSpacing = `${Number(espaciadoPx(capa, tam).toFixed(2))}px`
+    const lineas = lineasDe(contenido.texto)
     const anchoLinea = Math.max(...lineas.map((l) => ctx.measureText(l).width))
     const altoLinea = tam * ALTO_LINEA
-    const anclaX = capa.alineacion === 'izq' ? -anchoLinea / 2 : capa.alineacion === 'der' ? anchoLinea / 2 : 0
-    if (capa.fondo?.activo) {
+    const anclaX = esTexto && capa.alineacion === 'izq' ? -anchoLinea / 2 : esTexto && capa.alineacion === 'der' ? anchoLinea / 2 : 0
+    if (esTexto && capa.fondo?.activo) {
       const px = tam * 0.35
       const py = tam * 0.18
       ctx.globalAlpha = capa.opacidad * capa.fondo.opacidad
@@ -141,11 +189,7 @@ export function dibujarCapas(ctx, capas, salida) {
     }
     ctx.globalAlpha = capa.opacidad
     ctx.fillStyle = capa.color
-    if (capa.sombra) {
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.6)'
-      ctx.shadowBlur = tam * 0.12
-      ctx.shadowOffsetY = tam * 0.04
-    }
+    if (capa.sombra) aplicarSombra(ctx, tam)
     lineas.forEach((linea, i) => ctx.fillText(linea, anclaX, (i - (lineas.length - 1) / 2) * altoLinea))
     ctx.restore()
   }

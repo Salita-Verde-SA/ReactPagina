@@ -10,7 +10,11 @@ vi.mock('../../utils/imagenFototeca', () => ({
 
 import { useEscritorio } from '../../hooks/useEscritorio'
 import { abrirImagen, exportarFoto } from '../../utils/imagenFototeca'
+import { registrarPaquete } from '../../utils/stickersFoto'
 import EditorFoto from './EditorFoto'
+
+/** Boton de la barra de herramientas (los grupos plegables tienen cabeceras con nombres iguales). */
+const barraBtn = (nombre) => within(screen.getByRole('toolbar')).getByRole('button', { name: nombre })
 
 const bitmap = { width: 4000, height: 3000, close: vi.fn() }
 const archivoExportado = new File(['x'], 'salida.webp', { type: 'image/webp' })
@@ -22,7 +26,7 @@ function dibujar(props = {}) {
 }
 
 const marco = () => screen.findByRole('group', { name: /marco de recorte/i })
-const herramienta = (nombre) => userEvent.click(screen.getByRole('button', { name: nombre }))
+const herramienta = (nombre) => userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: nombre }))
 const nombresBarra = () => within(screen.getByRole('toolbar')).getAllByRole('button').map((b) => b.getAttribute('aria-label'))
 
 /** Toca el marco en la fraccion (fx, fy) con un marco de 400x500 que empieza en (100, 100). */
@@ -52,14 +56,14 @@ describe('EditorFoto (barra de herramientas)', () => {
   it('en movil mezcla ajustes y herramientas creativas, todas etiquetadas', async () => {
     dibujar()
     await marco()
-    expect(nombresBarra()).toEqual(['Mover', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Texto', 'Emoji', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
+    expect(nombresBarra()).toEqual(['Mover', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Texto', 'Stickers', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
   })
 
   it('en escritorio no repite los ajustes de los paneles: solo mover, creativas, comparar y deshacer/rehacer', async () => {
     useEscritorio.mockReturnValue(true)
     dibujar()
     await marco()
-    expect(nombresBarra()).toEqual(['Mover', 'Texto', 'Emoji', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
+    expect(nombresBarra()).toEqual(['Mover', 'Texto', 'Stickers', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
     expect(screen.getByRole('toolbar')).toHaveAttribute('aria-label', 'Herramientas de edición')
   })
 
@@ -67,7 +71,7 @@ describe('EditorFoto (barra de herramientas)', () => {
     dibujar()
     await marco()
     await herramienta('Texto')
-    expect(screen.getByRole('button', { name: 'Texto' })).toHaveAttribute('aria-pressed', 'true')
+    expect(barraBtn('Texto')).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Mover' })).toHaveAttribute('aria-pressed', 'false')
     const comparar = screen.getByRole('button', { name: 'Comparar con el original' })
     fireEvent.pointerDown(comparar)
@@ -84,8 +88,8 @@ describe('EditorFoto (barra de herramientas)', () => {
     expect(tarjeta('Texto')).toHaveAttribute('data-creativa', 'true')
     await herramienta('Texto')
     expect(tarjeta('Texto')).toHaveAttribute('data-activa', 'true')
-    await herramienta('Emoji')
-    expect(tarjeta('Emoji')).toHaveAttribute('data-activa', 'true')
+    await herramienta('Stickers')
+    expect(tarjeta('Stickers')).toHaveAttribute('data-activa', 'true')
     expect(tarjeta('Texto')).toHaveAttribute('data-activa', 'false')
     await herramienta('Marco')
     expect(tarjeta('Marco')).toHaveAttribute('data-activa', 'true')
@@ -257,21 +261,60 @@ describe('EditorFoto (capas de texto)', () => {
   })
 })
 
-describe('EditorFoto (emoji y marco)', () => {
-  it('un emoji se agrega como capa y se puede escalar como cualquiera', async () => {
+describe('EditorFoto (stickers y marco)', () => {
+  it('un sticker se agrega como capa {tipo, paquete, stickerId} y se puede escalar como cualquiera', async () => {
     dibujar()
     await marco()
-    await herramienta('Emoji')
+    await herramienta('Stickers')
     await userEvent.click(screen.getByRole('button', { name: 'Agregar 🔥' }))
     const estado = await subirYObtener()
-    expect(estado.capas[0]).toMatchObject({ tipo: 'emoji', texto: '🔥' })
+    expect(estado.capas[0]).toMatchObject({ tipo: 'sticker', paquete: 'emojis', stickerId: '🔥' })
     expect(estado.capas[0].tam).toBeGreaterThan(0.1)
+  })
+
+  it('la primera pestaña es "Emojis" con los mas populares', async () => {
+    dibujar()
+    await marco()
+    await herramienta('Stickers')
+    const pestana = screen.getByRole('tab', { name: 'Emojis' })
+    expect(pestana).toHaveAttribute('aria-selected', 'true')
+    const botones = within(screen.getByRole('tabpanel', { name: 'Emojis' })).getAllByRole('button')
+    expect(botones.length).toBeGreaterThanOrEqual(30)
+    expect(screen.getByRole('button', { name: 'Agregar 😂' })).toBeInTheDocument()
+  })
+
+  it('los usados quedan en "Recientes" (el ultimo primero) y siguen agregando', async () => {
+    window.localStorage.clear()
+    dibujar()
+    await marco()
+    await herramienta('Stickers')
+    expect(screen.queryByRole('group', { name: 'Recientes' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar 🔥' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar 🎉' }))
+    const recientes = screen.getByRole('group', { name: 'Recientes' })
+    expect(within(recientes).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Agregar 🎉 (reciente)', 'Agregar 🔥 (reciente)'])
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar 🔥 (reciente)' }))
+    expect((await subirYObtener()).capas).toHaveLength(3)
+  })
+
+  it('un paquete de imagenes registrado suma una pestana y agrega capas de imagen', async () => {
+    registrarPaquete({ id: 'fiesta', etiqueta: 'Fiesta', tipo: 'imagen', items: [{ id: 'gorro', etiqueta: 'Gorro', url: '/stickers/gorro.webp' }] })
+    window.localStorage.clear()
+    dibujar()
+    await marco()
+    await herramienta('Stickers')
+    await userEvent.click(screen.getByRole('tab', { name: 'Fiesta' }))
+    expect(screen.getByRole('tab', { name: 'Fiesta' })).toHaveAttribute('aria-selected', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar Gorro' }))
+    const capa = (await subirYObtener()).capas[0]
+    expect(capa).toMatchObject({ tipo: 'sticker', paquete: 'fiesta', stickerId: 'gorro' })
+    expect(screen.getByRole('button', { name: 'Capa 1: Gorro' })).toBeInTheDocument()
   })
 
   it('los emoji se mezclan con los textos en la misma lista de capas', async () => {
     dibujar()
     await marco()
-    await herramienta('Emoji')
+    await herramienta('Stickers')
     await userEvent.click(screen.getByRole('button', { name: 'Agregar 🔥' }))
     await herramienta('Texto')
     await userEvent.click(screen.getByRole('button', { name: 'Agregar texto' }))

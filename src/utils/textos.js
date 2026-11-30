@@ -172,8 +172,9 @@ export const fototecaTextos = {
     compararAyuda: 'Mantené presionado para ver el original',
     medida: '1080 × 1350 px',
     dobleClic: 'Doble clic para restablecer',
+    editado: 'Editado',
     texto: 'Texto',
-    emoji: 'Emoji',
+    stickersTitulo: 'Stickers',
     decoMarco: 'Marco',
     capas: {
       agregar: 'Agregar texto',
@@ -201,9 +202,12 @@ export const fototecaTextos = {
       caja: (texto) => `Capa seleccionada: ${texto}. Flechas para mover, más y menos para el tamaño, corchetes para girar, Suprimir para quitarla.`,
       asaEscala: 'Cambiar tamaño y giro',
     },
-    emojis: {
-      ayuda: 'Elegí un emoji para sumarlo y movelo sobre la foto.',
-      agregar: (emoji) => `Agregar ${emoji}`,
+    stickersPanel: {
+      ayuda: 'Elegí un sticker para sumarlo y movelo sobre la foto.',
+      paquetes: 'Paquetes de stickers',
+      agregar: (nombre) => `Agregar ${nombre}`,
+      recientes: 'Recientes',
+      agregarReciente: (nombre) => `Agregar ${nombre} (reciente)`,
     },
     marcos: { titulo: 'Marco', ninguno: 'Sin marco', fino: 'Fino', grueso: 'Grueso', polaroid: 'Polaroid' },
     mover: 'Mover',

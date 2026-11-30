@@ -35,6 +35,7 @@ import {
   quitarCapa,
   rotarCapa,
 } from '../../utils/capasFoto'
+import { hayStickersDeImagen, precargarStickers } from '../../utils/stickersFoto'
 import { deshacer, historialNuevo, puedeDeshacer, puedeRehacer, registrar, rehacer } from '../../utils/historialEdicion'
 import { abrirImagen, exportarFoto } from '../../utils/imagenFototeca'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
@@ -45,7 +46,7 @@ import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
 import Spinner from '../ui/Spinner'
 import { Rango, Tarjeta } from './ControlesEditor'
-import { CajaCapa, TarjetaCapas, TarjetaEmoji, TarjetaMarco, TarjetaTexto } from './PanelCapas'
+import { CajaCapa, TarjetaCapas, TarjetaMarco, TarjetaStickers, TarjetaTexto } from './PanelCapas'
 import CurvasTono from './CurvasTono'
 import '../../css/paginas/editorFoto.css'
 
@@ -71,16 +72,16 @@ const H = {
   curvas: { id: 'curvas', etiqueta: T.curvas, icono: 'curvas', tipo: 'modo' },
   filtros: { id: 'filtros', etiqueta: T.filtros, icono: 'varita', tipo: 'modo' },
   texto: { id: 'texto', etiqueta: T.texto, icono: 'texto', tipo: 'modo' },
-  emoji: { id: 'emoji', etiqueta: T.emoji, icono: 'emoji', tipo: 'modo' },
+  stickers: { id: 'stickers', etiqueta: T.stickersTitulo, icono: 'emoji', tipo: 'modo' },
   marco: { id: 'marco', etiqueta: T.decoMarco, icono: 'marco', tipo: 'modo' },
   comparar: { id: 'comparar', etiqueta: T.comparar, icono: 'ojo', tipo: 'mantener' },
   deshacer: { id: 'deshacer', etiqueta: T.deshacer, icono: 'deshacer', tipo: 'accion' },
   rehacer: { id: 'rehacer', etiqueta: T.rehacer, icono: 'rehacer', tipo: 'accion' },
 }
-const BARRA_MOVIL = [H.mover, H.girar, H.espejar, H.ajustes, H.curvas, H.filtros, H.texto, H.emoji, H.marco, H.comparar, H.deshacer, H.rehacer]
-const BARRA_ESCRITORIO = [H.mover, H.texto, H.emoji, H.marco, H.comparar, H.deshacer, H.rehacer]
+const BARRA_MOVIL = [H.mover, H.girar, H.espejar, H.ajustes, H.curvas, H.filtros, H.texto, H.stickers, H.marco, H.comparar, H.deshacer, H.rehacer]
+const BARRA_ESCRITORIO = [H.mover, H.texto, H.stickers, H.marco, H.comparar, H.deshacer, H.rehacer]
 /** Qué tarjetas muestra (en móvil) cada herramienta de modo. */
-const GRUPO_DE = { mover: 'recorte', ajustes: 'ajustes', curvas: 'curvas', filtros: 'filtros', texto: 'texto', emoji: 'emoji', marco: 'marco' }
+const GRUPO_DE = { mover: 'recorte', ajustes: 'ajustes', curvas: 'curvas', filtros: 'filtros', texto: 'texto', stickers: 'stickers', marco: 'marco' }
 /** Resolución de la vista previa de las capas y el marco (mitad de la exportación); las capas son relativas al marco. */
 const SALIDA_VISTA = { ancho: 540, alto: 675 }
 
@@ -311,7 +312,21 @@ function EditorFoto({
     return () => cancelar(id)
   }, [bitmap, ancho, alto, girada.ancho, girada.alto, vista])
 
-  // Capas de texto/emoji y marco: sobre un lienzo propio a la mitad de la exportación (mismas fracciones del marco).
+  // Los stickers de imagen se descargan aparte (una vez, con caché) y recién ahí se redibujan.
+  const [imagenesSticker, setImagenesSticker] = useState(() => new Map())
+  useEffect(() => {
+    let vigente = true
+    if (!hayStickersDeImagen(vista.capas)) {
+      setImagenesSticker((previo) => (previo.size === 0 ? previo : new Map()))
+      return undefined
+    }
+    precargarStickers(vista.capas).then((mapa) => vigente && setImagenesSticker(mapa))
+    return () => {
+      vigente = false
+    }
+  }, [vista.capas])
+
+  // Capas de texto/sticker y marco: sobre un lienzo propio a la mitad de la exportación (mismas fracciones del marco).
   useEffect(() => {
     const canvas = capasLienzo.current
     if (!canvas) return
@@ -319,8 +334,8 @@ function EditorFoto({
     if (!contexto) return
     contexto.clearRect(0, 0, SALIDA_VISTA.ancho, SALIDA_VISTA.alto)
     dibujarMarco(contexto, vista.marco, SALIDA_VISTA)
-    dibujarCapas(contexto, vista.capas, SALIDA_VISTA)
-  }, [bitmap, vista.capas, vista.marco])
+    dibujarCapas(contexto, vista.capas, SALIDA_VISTA, imagenesSticker)
+  }, [bitmap, vista.capas, vista.marco, imagenesSticker])
 
   const recorte = bitmap ? rectRecorte(ancho, alto, estado) : null
 
@@ -340,7 +355,7 @@ function EditorFoto({
   // ---- capas de texto y emoji ----
   const capas = estado.capas
   const capaActual = capas.find((c) => c.id === capaSel) ?? null
-  const modoCapas = herramienta === 'texto' || herramienta === 'emoji'
+  const modoCapas = herramienta === 'texto' || herramienta === 'stickers'
   const medirCtx = useMemo(() => (typeof document === 'undefined' ? null : (document.createElement('canvas').getContext?.('2d') ?? null)), [])
   const medir = (texto, tamPx, capa) => {
     if (!medirCtx) return { ancho: texto.length * tamPx * 0.55 }
@@ -354,9 +369,9 @@ function EditorFoto({
     cambiarCapas((c) => agregarCapa(c, nuevaCapa(id, { x, y })))
     setCapaSel(id)
   }
-  const agregarEmoji = (emoji) => {
+  const agregarSticker = (paquete, stickerId) => {
     const id = nuevoIdCapa()
-    cambiarCapas((c) => agregarCapa(c, nuevaCapa(id, { tipo: 'emoji', texto: emoji })))
+    cambiarCapas((c) => agregarCapa(c, nuevaCapa(id, { tipo: 'sticker', paquete, stickerId })))
     setCapaSel(id)
   }
   const cambiarCapa = (id, cambios, clave) => cambiarCapas((c) => actualizarCapa(c, id, cambios), clave)
@@ -371,7 +386,7 @@ function EditorFoto({
     if (!caja.width) return
     const fx = (e.clientX - caja.left) / caja.width
     const fy = (e.clientY - caja.top) / caja.height
-    const tocada = capaEnPunto(capasRef.current, fx, fy, SALIDA_VISTA, medir)
+    const tocada = capaEnPunto(capasRef.current, fx, fy, SALIDA_VISTA, medir, imagenesSticker)
     if (tocada) {
       setCapaSel(tocada.id)
       arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: tocada.id }
@@ -522,6 +537,7 @@ function EditorFoto({
   }
 
   const grupoActivo = GRUPO_DE[herramienta]
+  const editado = (neutro) => Object.keys(neutro).some((clave) => estado[clave] !== neutro[clave])
   const rangos = (seccion) =>
     seccion.controles.map((c) => (
       <Rango key={c.clave} etiqueta={c.etiqueta} valor={estado[c.clave]} min={c.min} max={c.max} paso={c.paso} neutro={c.neutro} formato={c.formato} onCambio={(v) => poner(c.clave, v)} />
@@ -583,7 +599,7 @@ function EditorFoto({
           ))}
           <canvas ref={capasLienzo} className="editor-foto__capas" aria-hidden="true" width={SALIDA_VISTA.ancho} height={SALIDA_VISTA.alto} />
           {capaActual && modoCapas && !comparando && (
-            <CajaCapa capa={capaActual} medir={medir} onPresionar={alPresionarCaja} onMover={alArrastrarCapa} onSoltar={alSoltarCapa} onTeclear={alTeclearCaja} onAsa={{ presionar: alPresionarAsa, mover: alArrastrarCapa, soltar: alSoltarCapa }} />
+            <CajaCapa capa={capaActual} medir={medir} imagenes={imagenesSticker} onPresionar={alPresionarCaja} onMover={alArrastrarCapa} onSoltar={alSoltarCapa} onTeclear={alTeclearCaja} onAsa={{ presionar: alPresionarAsa, mover: alArrastrarCapa, soltar: alSoltarCapa }} />
           )}
           <span className="editor-foto__medida">{`${SALIDA.ancho} × ${SALIDA.alto} px`}</span>
         </div>
@@ -650,7 +666,7 @@ function EditorFoto({
 
         {bitmap && (
           <div className="editor-foto__tarjetas">
-            <Tarjeta id="editor-foto-filtros" grupo="filtros" activa={grupoActivo === 'filtros'} nombre={T.secciones.filtros} onRestablecer={() => restablecer({ filtro: 'original' })}>
+            <Tarjeta id="editor-foto-filtros" grupo="filtros" activa={grupoActivo === 'filtros'} nombre={T.secciones.filtros} fija={escritorio} editada={estado.filtro !== 'original'} onRestablecer={() => restablecer({ filtro: 'original' })}>
               <div className="editor-foto__filtros">
                 {FILTROS.map(({ id }) => (
                   <button
@@ -675,7 +691,7 @@ function EditorFoto({
               </div>
             </Tarjeta>
 
-            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={SECCIONES.recorte.nombre} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
+            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={SECCIONES.recorte.nombre} editada={editado(SECCIONES.recorte.neutro) || estado.giro !== 0 || estado.espejo} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
               <p className="editor-foto__ayuda">{T.recorteInfo}</p>
               {rangos(SECCIONES.recorte)}
               <div className="editor-foto__giros">
@@ -756,7 +772,7 @@ function EditorFoto({
           <div className="editor-foto__tarjetas">
             <TarjetaCapas activa={modoCapas} capas={capas} seleccionada={capaSel} onSeleccionar={setCapaSel} />
             <TarjetaTexto activa={grupoActivo === 'texto'} capas={capas} seleccionada={capaSel} onAgregar={() => agregarTexto()} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
-            <TarjetaEmoji activa={grupoActivo === 'emoji'} capas={capas} seleccionada={capaSel} onAgregar={agregarEmoji} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
+            <TarjetaStickers activa={grupoActivo === 'stickers'} capas={capas} seleccionada={capaSel} onAgregar={agregarSticker} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
             <TarjetaMarco activa={grupoActivo === 'marco'} marco={estado.marco} onElegir={(m) => aplicar((e) => ({ ...e, marco: m }))} />
 
             {['luz', 'color', 'detalle'].map((clave) => (
@@ -766,13 +782,14 @@ function EditorFoto({
                 grupo="ajustes"
                 activa={grupoActivo === 'ajustes'}
                 nombre={SECCIONES[clave].nombre}
+                editada={editado(SECCIONES[clave].neutro)}
                 onRestablecer={() => restablecer(SECCIONES[clave].neutro)}
               >
                 {rangos(SECCIONES[clave])}
               </Tarjeta>
             ))}
 
-            <Tarjeta id="editor-foto-curvas" grupo="curvas" activa={grupoActivo === 'curvas'} nombre={CURVAS.nombre} onRestablecer={() => restablecer(CURVAS.neutro)}>
+            <Tarjeta id="editor-foto-curvas" grupo="curvas" activa={grupoActivo === 'curvas'} nombre={CURVAS.nombre} editada={editado(CURVAS.neutro)} onRestablecer={() => restablecer(CURVAS.neutro)}>
               <p className="editor-foto__ayuda">{T.curvasAyuda}</p>
               <CurvasTono
                 valores={{ sombras: estado.curvaSombras, medios: estado.curvaMedios, luces: estado.curvaLuces }}

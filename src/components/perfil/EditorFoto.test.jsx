@@ -11,6 +11,9 @@ import { abrirImagen, exportarFoto } from '../../utils/imagenFototeca'
 import { estadoInicial } from '../../utils/edicionFoto'
 import EditorFoto from './EditorFoto'
 
+/** Boton de la barra de herramientas (los grupos plegables tienen cabeceras con nombres iguales). */
+const barraBtn = (nombre) => within(screen.getByRole('toolbar')).getByRole('button', { name: nombre })
+
 const bitmap = { width: 4000, height: 3000, close: vi.fn() }
 const archivoExportado = new File(['x'], 'salida.webp', { type: 'image/webp' })
 
@@ -58,9 +61,9 @@ describe('EditorFoto (estructura)', () => {
     dibujar()
     await listo()
     const nombres = within(barra()).getAllByRole('button').map((b) => b.getAttribute('aria-label'))
-    expect(nombres).toEqual(['Mover', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Texto', 'Emoji', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
+    expect(nombres).toEqual(['Mover', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Texto', 'Stickers', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
     expect(screen.getByRole('button', { name: 'Mover' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Filtros' })).toHaveAttribute('aria-pressed', 'false')
+    expect(barraBtn('Filtros')).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('elegir una herramienta marca la tarjeta activa (en movil solo se ve esa)', async () => {
@@ -73,9 +76,9 @@ describe('EditorFoto (estructura)', () => {
     expect(tarjeta('Luz')).toHaveAttribute('data-activa', 'true')
     expect(tarjeta('Recorte 4:5')).toHaveAttribute('data-activa', 'false')
     expect(screen.getByRole('button', { name: 'Ajustes' })).toHaveAttribute('aria-pressed', 'true')
-    await userEvent.click(screen.getByRole('button', { name: 'Curvas' }))
+    await userEvent.click(barraBtn('Curvas'))
     expect(tarjeta('Curvas')).toHaveAttribute('data-activa', 'true')
-    await userEvent.click(screen.getByRole('button', { name: 'Filtros' }))
+    await userEvent.click(barraBtn('Filtros'))
     expect(tarjeta('Filtros')).toHaveAttribute('data-activa', 'true')
     // Ajustes activa las tres tarjetas de ajuste a la vez
     await userEvent.click(screen.getByRole('button', { name: 'Ajustes' }))

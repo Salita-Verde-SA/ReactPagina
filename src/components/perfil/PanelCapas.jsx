@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { FUENTES, MARCOS, limitesCapa } from '../../utils/capasFoto'
+import { anotarReciente, leerRecientes, paquetes, resolverSticker } from '../../utils/stickersFoto'
 import { fototecaTextos } from '../../utils/textos'
 import Boton from '../ui/Boton'
 import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
+import Segmentado from '../ui/Segmentado'
 import Switch from '../ui/Switch'
 import { Rango, Tarjeta } from './ControlesEditor'
 
@@ -19,10 +22,16 @@ const COLORES = [
   { nombre: 'verde', valor: '#3ddc84' },
   { nombre: 'violeta', valor: '#c084fc' },
 ]
-const EMOJIS = ['🔥', '❤️', '😍', '😂', '🎉', '✨', '🍸', '🎶', '🎧', '🌙', '☀️', '🌴', '📍', '🕺', '💃', '🤩', '👀', '🙌', '💯', '⭐', '🍻', '🥂', '🎤', '🌈']
 const marcoEtiqueta = { ninguno: T.marcos.ninguno, fino: T.marcos.fino, grueso: T.marcos.grueso, polaroid: T.marcos.polaroid }
 
-const resumen = (capa) => (capa.texto.trim() ? capa.texto.split('\n')[0] : '…')
+/** Rótulo corto de una capa: la primera línea del texto, el glifo del emoji o el nombre de la imagen. */
+function resumen(capa) {
+  if (capa.tipo !== 'sticker') return capa.texto.trim() ? capa.texto.split('\n')[0] : '…'
+  const sticker = resolverSticker(capa.paquete, capa.stickerId)
+  if (sticker?.tipo === 'emoji') return sticker.glifo
+  return sticker?.etiqueta ?? '…'
+}
+const iconoCapa = (capa) => (capa.tipo === 'texto' ? 'T' : resolverSticker(capa.paquete, capa.stickerId)?.tipo === 'emoji' ? capa.stickerId : 'S')
 
 /** Lista de capas (texto y emoji): botón por capa, la elegida con `aria-pressed`. */
 function ListaCapas({ capas, seleccionada, onSeleccionar }) {
@@ -38,7 +47,7 @@ function ListaCapas({ capas, seleccionada, onSeleccionar }) {
             aria-label={C.capaN(i + 1, resumen(capa))}
             onClick={() => onSeleccionar(capa.id)}
           >
-            <span aria-hidden="true">{capa.tipo === 'emoji' ? capa.texto : 'T'}</span>
+            <span aria-hidden="true">{iconoCapa(capa)}</span>
             <span aria-hidden="true" className="editor-foto__capa-texto">
               {resumen(capa)}
             </span>
@@ -54,7 +63,7 @@ function ControlesCapa({ capa, onCambiar, onEliminar, completa }) {
   const cambiar = (cambios, clave) => onCambiar(capa.id, cambios, clave)
   return (
     <>
-      <Rango etiqueta={C.tamano} valor={Math.round(capa.tam * 100)} min={2} max={60} paso={1} neutro={capa.tipo === 'emoji' ? 20 : 8} onCambio={(v) => cambiar({ tam: v / 100 }, 'capa-tam')} formato={(v) => `${v}`} />
+      <Rango etiqueta={C.tamano} valor={Math.round(capa.tam * 100)} min={2} max={60} paso={1} neutro={capa.tipo === 'sticker' ? 20 : 8} onCambio={(v) => cambiar({ tam: v / 100 }, 'capa-tam')} formato={(v) => `${v}`} />
       {!completa && <Rango etiqueta={C.rotacion} valor={Math.round(capa.rotacion)} min={-180} max={180} paso={1} neutro={0} onCambio={(v) => cambiar({ rotacion: v }, 'capa-rot')} formato={(v) => `${v}°`} />}
       <Rango etiqueta={C.opacidad} valor={Math.round(capa.opacidad * 100)} min={0} max={100} paso={1} neutro={100} onCambio={(v) => cambiar({ opacidad: v / 100 }, 'capa-opacidad')} formato={(v) => `${v}%`} />
       <Boton variante="fantasma" className="editor-foto__eliminar-capa" onClick={() => onEliminar(capa.id)}>
@@ -68,7 +77,7 @@ function ControlesCapa({ capa, onCambiar, onEliminar, completa }) {
 /** Tarjeta "Capas": lista única de textos y emoji (la elegida con `aria-pressed`); se ve con Texto y con Emoji. */
 export function TarjetaCapas({ activa, capas, seleccionada, onSeleccionar }) {
   return (
-    <Tarjeta id="editor-foto-capas" grupo="capas" activa={activa} creativa nombre={C.lista}>
+    <Tarjeta id="editor-foto-capas" grupo="capas" activa={activa} creativa editada={capas.length > 0} nombre={C.lista}>
       <ListaCapas capas={capas} seleccionada={seleccionada} onSeleccionar={onSeleccionar} />
     </Tarjeta>
   )
@@ -152,17 +161,49 @@ export function TarjetaTexto({ activa, capas, seleccionada, onAgregar, onCambiar
   )
 }
 
-/** Tarjeta "Emoji": cuadrícula para agregar y las opciones básicas del emoji elegido. */
-export function TarjetaEmoji({ activa, capas, seleccionada, onAgregar, onCambiar, onEliminar }) {
-  const capa = capas.find((c) => c.id === seleccionada && c.tipo === 'emoji')
+/** Botón de un sticker de la cuadrícula: glifo de emoji o imagen con transparencia. */
+function BotonSticker({ paquete, item, etiqueta, onAgregar }) {
+  const sticker = resolverSticker(paquete.id, item.id)
   return (
-    <Tarjeta id="editor-foto-emoji" grupo="emoji" activa={activa} creativa nombre={T.emoji}>
-      <p className="editor-foto__ayuda">{T.emojis.ayuda}</p>
-      <div className="editor-foto__emojis">
-        {EMOJIS.map((e) => (
-          <button key={e} type="button" className="editor-foto__emoji" aria-label={T.emojis.agregar(e)} onClick={() => onAgregar(e)}>
-            <span aria-hidden="true">{e}</span>
-          </button>
+    <button type="button" className="editor-foto__sticker" aria-label={etiqueta} title={item.etiqueta} onClick={() => onAgregar(paquete.id, item.id)}>
+      {sticker?.tipo === 'imagen' ? <img src={sticker.url} alt="" draggable="false" /> : <span aria-hidden="true">{item.id}</span>}
+    </button>
+  )
+}
+
+/**
+ * Tarjeta "Stickers": pestañas por paquete (hoy solo "Emojis"; un catálogo de imágenes suma más con `registrarPaquete`),
+ * fila de recientes (en `localStorage`) y las opciones básicas del sticker elegido.
+ */
+export function TarjetaStickers({ activa, capas, seleccionada, onAgregar, onCambiar, onEliminar }) {
+  const lista = paquetes()
+  const [paqueteId, setPaqueteId] = useState(lista[0].id)
+  const [recientes, setRecientes] = useState(leerRecientes)
+  const capa = capas.find((c) => c.id === seleccionada && c.tipo === 'sticker')
+  const paquete = lista.find((p) => p.id === paqueteId) ?? lista[0]
+  const agregar = (paqueteDe, stickerId) => {
+    setRecientes(anotarReciente(paqueteDe, stickerId))
+    onAgregar(paqueteDe, stickerId)
+  }
+  const nombreDe = (paqueteDe, stickerId) => {
+    const sticker = resolverSticker(paqueteDe, stickerId)
+    return sticker?.tipo === 'emoji' ? sticker.glifo : (sticker?.etiqueta ?? stickerId)
+  }
+  const visibles = recientes.filter((r) => resolverSticker(r.paquete, r.stickerId))
+  return (
+    <Tarjeta id="editor-foto-stickers" grupo="stickers" activa={activa} creativa nombre={T.stickersTitulo}>
+      <p className="editor-foto__ayuda">{T.stickersPanel.ayuda}</p>
+      <Segmentado opciones={lista.map((p) => ({ valor: p.id, etiqueta: p.etiqueta }))} valor={paquete.id} onCambio={setPaqueteId} etiqueta={T.stickersPanel.paquetes} />
+      {visibles.length > 0 && (
+        <div className="editor-foto__recientes" role="group" aria-label={T.stickersPanel.recientes}>
+          {visibles.map((r) => (
+            <BotonSticker key={`${r.paquete}:${r.stickerId}`} paquete={{ id: r.paquete }} item={{ id: r.stickerId, etiqueta: nombreDe(r.paquete, r.stickerId) }} etiqueta={T.stickersPanel.agregarReciente(nombreDe(r.paquete, r.stickerId))} onAgregar={agregar} />
+          ))}
+        </div>
+      )}
+      <div className="editor-foto__stickers" role="tabpanel" aria-label={paquete.etiqueta}>
+        {paquete.items.map((item) => (
+          <BotonSticker key={item.id} paquete={paquete} item={item} etiqueta={T.stickersPanel.agregar(nombreDe(paquete.id, item.id))} onAgregar={agregar} />
         ))}
       </div>
       {capa && <ControlesCapa capa={capa} onCambiar={onCambiar} onEliminar={onEliminar} />}
@@ -173,7 +214,7 @@ export function TarjetaEmoji({ activa, capas, seleccionada, onAgregar, onCambiar
 /** Tarjeta "Marco": ninguno, fino, grueso y polaroid. */
 export function TarjetaMarco({ activa, marco, onElegir }) {
   return (
-    <Tarjeta id="editor-foto-marco" grupo="marco" activa={activa} creativa nombre={T.decoMarco}>
+    <Tarjeta id="editor-foto-marco" grupo="marco" activa={activa} creativa editada={marco !== 'ninguno'} nombre={T.decoMarco}>
       <div className="editor-foto__marcos">
         {MARCOS.map((m) => (
           <button key={m} type="button" className="editor-foto__marco-opcion" aria-pressed={marco === m} onClick={() => onElegir(m)}>
@@ -192,8 +233,8 @@ const VISTA = { ancho: 540, alto: 675 }
  * Caja de la capa elegida sobre el marco: se arrastra para mover, tiene una esquina para tamaño y giro y se opera con
  * el teclado (flechas, + y -, corchetes, Suprimir). `medir` es el mismo que usa el dibujo, para que la caja coincida.
  */
-export function CajaCapa({ capa, medir, onPresionar, onMover, onSoltar, onTeclear, onAsa }) {
-  const l = limitesCapa(capa, VISTA, (texto, tam) => medir(texto, tam, capa))
+export function CajaCapa({ capa, medir, imagenes, onPresionar, onMover, onSoltar, onTeclear, onAsa }) {
+  const l = limitesCapa(capa, VISTA, (texto, tam) => medir(texto, tam, capa), imagenes)
   return (
     <div
       role="group"

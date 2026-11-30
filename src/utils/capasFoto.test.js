@@ -15,6 +15,7 @@ import {
   quitarCapa,
   rotarCapa,
 } from './capasFoto'
+import { registrarPaquete } from './stickersFoto'
 
 const medir = (texto, tamPx) => ({ ancho: texto.length * tamPx * 0.5 })
 const SALIDA = { ancho: 1080, alto: 1350 }
@@ -29,11 +30,12 @@ describe('nuevaCapa', () => {
     expect(c.sombra).toBe(true)
   })
 
-  it('un emoji es una capa del mismo modelo, mas grande', () => {
-    const e = nuevaCapa('e1', { tipo: 'emoji', texto: '🔥' })
-    expect(e.tipo).toBe('emoji')
-    expect(e.texto).toBe('🔥')
+  it('un sticker es una capa del mismo modelo (paquete + id), mas grande que un texto', () => {
+    const e = nuevaCapa('e1', { tipo: 'sticker', paquete: 'emojis', stickerId: '🔥' })
+    expect(e).toMatchObject({ tipo: 'sticker', paquete: 'emojis', stickerId: '🔥' })
     expect(e.tam).toBeGreaterThan(nuevaCapa('t').tam)
+    // por defecto un sticker es un emoji del paquete basico
+    expect(nuevaCapa('e2', { tipo: 'sticker' })).toMatchObject({ paquete: 'emojis', stickerId: '⭐' })
   })
 
   it('las fuentes son solo locales o genericas, sin CDN', () => {
@@ -229,6 +231,82 @@ describe('dibujarCapas', () => {
     const ctx = ctxFalso()
     dibujarCapas(ctx, [nuevaCapa('a', { texto: 'Hola', espaciado: 10, tam: 0.1 })], SALIDA)
     expect(ctx.espaciado).toBe('10.8px')
+  })
+})
+
+describe('stickers en el dibujo y los limites', () => {
+  function ctxStickers() {
+    return {
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      fillText: vi.fn(),
+      drawImage: vi.fn(),
+      measureText: vi.fn((t) => ({ width: t.length * 10 })),
+      set font(v) { this.fuente = v },
+      set globalAlpha(v) { this.alfa = v },
+      set fillStyle(v) { this.estilo = v },
+      set textAlign(v) { this.alinea = v },
+      set textBaseline(v) { this.base = v },
+      set shadowBlur(v) { this.sombra = v },
+      set shadowColor(v) {},
+      set shadowOffsetY(v) {},
+    }
+  }
+  const emoji = (cambios) => nuevaCapa('s', { tipo: 'sticker', paquete: 'emojis', stickerId: '🔥', tam: 0.2, ...cambios })
+
+  it('un emoji se dibuja como glifo centrado con el tamaño de la salida', () => {
+    const ctx = ctxStickers()
+    dibujarCapas(ctx, [emoji()], SALIDA)
+    expect(ctx.fillText).toHaveBeenCalledWith('🔥', 0, expect.any(Number))
+    expect(ctx.fuente).toMatch(/216px/)
+    expect(ctx.translate).toHaveBeenCalledWith(540, 675)
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+  })
+
+  it('un sticker de imagen se dibuja con drawImage al ancho de la capa, respetando la proporcion', () => {
+    registrarPaquete({ id: 'pack', etiqueta: 'Pack', tipo: 'imagen', items: [{ id: 'a', etiqueta: 'A', url: '/s/a.webp' }] })
+    const ctx = ctxStickers()
+    const imagen = { width: 200, height: 100 }
+    const capa = nuevaCapa('i', { tipo: 'sticker', paquete: 'pack', stickerId: 'a', tam: 0.2 })
+    dibujarCapas(ctx, [capa], SALIDA, new Map([['pack:a', imagen]]))
+    // ancho 216, alto 108 (2:1), centrado
+    expect(ctx.drawImage).toHaveBeenCalledWith(imagen, -108, -54, 216, 108)
+    expect(ctx.fillText).not.toHaveBeenCalled()
+  })
+
+  it('si la imagen todavia no cargo no dibuja nada ni falla', () => {
+    const ctx = ctxStickers()
+    dibujarCapas(ctx, [nuevaCapa('i', { tipo: 'sticker', paquete: 'pack', stickerId: 'a' })], SALIDA, new Map())
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+    expect(ctx.fillText).not.toHaveBeenCalled()
+  })
+
+  it('un sticker de un paquete que ya no existe se omite', () => {
+    const ctx = ctxStickers()
+    dibujarCapas(ctx, [nuevaCapa('x', { tipo: 'sticker', paquete: 'borrado', stickerId: 'a' })], SALIDA)
+    expect(ctx.fillText).not.toHaveBeenCalled()
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+  })
+
+  it('los limites de una imagen usan su proporcion y los de un emoji, el tamaño del glifo', () => {
+    registrarPaquete({ id: 'pack', etiqueta: 'Pack', tipo: 'imagen', items: [{ id: 'a', etiqueta: 'A', url: '/s/a.webp' }] })
+    const imagen = nuevaCapa('i', { tipo: 'sticker', paquete: 'pack', stickerId: 'a', tam: 0.2 })
+    const l = limitesCapa(imagen, SALIDA, medir, new Map([['pack:a', { width: 200, height: 100 }]]))
+    expect(l.ancho).toBeCloseTo(216, 6)
+    expect(l.alto).toBeCloseTo(108, 6)
+    // sin imagen cargada: cuadrado
+    expect(limitesCapa(imagen, SALIDA, medir).alto).toBeCloseTo(216, 6)
+    const glifo = limitesCapa(emoji(), SALIDA, medir)
+    expect(glifo.alto).toBeCloseTo(216 * 1.2, 6)
+  })
+
+  it('se puede tocar un sticker de imagen aunque no tenga texto', () => {
+    registrarPaquete({ id: 'pack', etiqueta: 'Pack', tipo: 'imagen', items: [{ id: 'a', etiqueta: 'A', url: '/s/a.webp' }] })
+    const imagen = nuevaCapa('i', { tipo: 'sticker', paquete: 'pack', stickerId: 'a', tam: 0.2 })
+    expect(capaEnPunto([imagen], 0.5, 0.5, SALIDA, medir, new Map())?.id).toBe('i')
+    expect(capaEnPunto([emoji()], 0.5, 0.5, SALIDA, medir)?.id).toBe('s')
   })
 })
 

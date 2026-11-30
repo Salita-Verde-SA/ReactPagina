@@ -42,32 +42,38 @@ export function Rango({ etiqueta, valor, min, max, paso, neutro = 0, onCambio, f
  * Tarjeta plegable de un grupo de controles. La cabecera es un botón dentro del título (`aria-expanded` y
  * `aria-controls`; Enter y Espacio lo conmutan) con el nombre a la izquierda, un punto verde si el grupo tiene valores
  * editados y un chevron a la derecha que gira al abrir. Arranca abierta solo si es la del grupo activo (`activa`) y se abre
- * sola cuando la herramienta cambia a ella; se pueden tener varias abiertas. El "Restablecer" del grupo va dentro del cuerpo.
+ * sola cuando la herramienta cambia a ella; se pueden tener varias abiertas. Con `fija` (Filtros en escritorio) no se pliega y la
+ * cabecera es solo un título. El "Restablecer" del grupo va dentro del cuerpo.
  * Plegar es solo visual (`visibility`): el contenido sigue en el árbol, pero no recibe foco ni lo lee un lector de pantalla.
  */
-export function Tarjeta({ id, grupo, activa, nombre, onRestablecer, creativa = false, editada = false, children }) {
-  const [abierta, setAbierta] = useState(Boolean(activa))
+export function Tarjeta({ id, grupo, activa, nombre, onRestablecer, creativa = false, editada = false, fija = false, children }) {
+  const [abiertaPropia, setAbierta] = useState(Boolean(activa))
+  const abierta = fija || abiertaPropia
   useEffect(() => {
     if (activa) setAbierta(true)
   }, [activa])
   const idCuerpo = `${id}-cuerpo`
   const idEditado = `${id}-editado`
   return (
-    <section className="editor-foto__tarjeta" data-activa={activa} data-grupo={grupo} data-creativa={creativa || undefined} data-abierta={abierta}>
+    <section className="editor-foto__tarjeta" data-activa={activa} data-grupo={grupo} data-creativa={creativa || undefined} data-abierta={abierta} data-fija={fija || undefined} aria-labelledby={id}>
       <h3 id={id} className="editor-foto__tarjeta-titulo">
-        <button
-          type="button"
-          className="editor-foto__tarjeta-cabecera"
-          aria-expanded={abierta}
-          aria-controls={idCuerpo}
-          aria-describedby={editada ? idEditado : undefined}
-          onClick={() => setAbierta((v) => !v)}
-        >
-          <span className="editor-foto__tarjeta-nombre">{nombre}</span>
-          <Icono nombre="chevron" className="editor-foto__chevron" />
-        </button>
+        {fija ? (
+          <span className="editor-foto__tarjeta-cabecera editor-foto__tarjeta-cabecera--fija">{nombre}</span>
+        ) : (
+          <button
+            type="button"
+            className="editor-foto__tarjeta-cabecera"
+            aria-expanded={abierta}
+            aria-controls={idCuerpo}
+            aria-describedby={editada ? idEditado : undefined}
+            onClick={() => setAbierta((v) => !v)}
+          >
+            <span className="editor-foto__tarjeta-nombre">{nombre}</span>
+            <Icono nombre="chevron" className="editor-foto__chevron" />
+          </button>
+        )}
       </h3>
-      {editada && (
+      {editada && !fija && (
         <>
           <span className="editor-foto__editado" aria-hidden="true" title={T.editado} />
           <span id={idEditado} className="editor-foto__solo-lectores">

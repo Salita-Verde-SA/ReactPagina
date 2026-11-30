@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { abrirImagen, dimensionesDestino, exportarFoto, exportarSinEdicion, prepararFoto } from './imagenFototeca'
 import { SALIDA, estadoInicial, matrizExportacion } from './edicionFoto'
+import { registrarPaquete } from './stickersFoto'
 
 describe('dimensionesDestino', () => {
   it('reduce la horizontal por el ancho manteniendo la proporción', () => {
@@ -173,6 +174,28 @@ describe('exportarFoto / exportarSinEdicion', () => {
     // el marco y el texto se dibujan con la transformacion identidad (ya no se escala la foto)
     expect(ctx.setTransform).toHaveBeenLastCalledWith(1, 0, 0, 1, 0, 0)
     expect(ctx.filter).toBe('none')
+  })
+
+  it('un sticker de imagen se descarga antes de exportar y se dibuja con drawImage a tamaño final', async () => {
+    registrarPaquete({ id: 'pack-e', etiqueta: 'Pack', tipo: 'imagen', items: [{ id: 'a', etiqueta: 'A', url: '/s/a.webp' }] })
+    class ImagenFalsa {
+      constructor() {
+        this.width = 200
+        this.height = 100
+      }
+      set src(v) {
+        this.url = v
+        queueMicrotask(() => this.onload?.())
+      }
+    }
+    vi.stubGlobal('Image', ImagenFalsa)
+    const { ctx } = lienzoFalso()
+    const estado = { ...estadoInicial(), capas: [{ id: 'i', tipo: 'sticker', paquete: 'pack-e', stickerId: 'a', texto: '', x: 0.5, y: 0.5, tam: 0.2, rotacion: 0, opacidad: 1, sombra: false }] }
+    await exportarFoto({ width: 100, height: 100 }, estado, 'x.png')
+    const llamadas = ctx.drawImage.mock.calls.filter((c) => c[0] instanceof ImagenFalsa)
+    expect(llamadas).toHaveLength(1)
+    expect(llamadas[0].slice(1)).toEqual([-108, -54, 216, 108])
+    expect(llamadas[0][0].url).toBe('/s/a.webp')
   })
 
   it('sin capas ni marco no dibuja nada extra', async () => {
