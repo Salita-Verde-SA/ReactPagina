@@ -19,7 +19,7 @@ vi.mock('border-beam', () => ({ BorderBeam: ({ children }) => <div>{children}</d
 vi.mock('../components/evento/HojaCompartir', () => ({ default: () => <div role="dialog" aria-label="Compartir este evento" /> }))
 
 let autenticado = true
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1' } : null }),
 }))
 

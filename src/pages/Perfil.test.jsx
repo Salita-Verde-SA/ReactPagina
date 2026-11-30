@@ -15,7 +15,7 @@ vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad
 vi.mock('../services/perfilSeccionesService', () => ({
   PerfilSeccionesService: { secciones: vi.fn(), configuracion: vi.fn(), guardar: vi.fn(), salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
@@ -30,7 +30,7 @@ import { AsistenciaService } from '../services/asistenciaService'
 import { FototecaService } from '../services/fototecaService'
 import { PerfilSeccionesService } from '../services/perfilSeccionesService'
 import { porDefecto } from '../utils/seccionesPerfil'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import Perfil from './Perfil'
 
@@ -66,11 +66,11 @@ describe('Perfil propio: compartir', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue() } })
   })
 
-  it('"Compartir" abre la hoja con el propio perfil y su enlace, sin navigator.share', async () => {
+  it('"Compartir perfil" es un botón cuadrado solo con ícono (cabe en la fila con Editar y Organizar) y abre la hoja con el propio perfil y su enlace, sin navigator.share', async () => {
     const compartirNativo = vi.fn()
     Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: compartirNativo })
     renderPagina()
-    await userEvent.click(screen.getByRole('button', { name: /Compartir/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Compartir perfil' }))
     const hoja = await screen.findByRole('dialog', { name: 'Compartir este perfil' })
     expect(hoja).toHaveTextContent('@ana')
     expect(screen.getByRole('button', { name: /Otras apps/ })).toBeInTheDocument()

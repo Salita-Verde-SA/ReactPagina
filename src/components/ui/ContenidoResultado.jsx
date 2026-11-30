@@ -1,4 +1,4 @@
-import { LOCALIDADES } from '../../context/LocalidadContext'
+import { LOCALIDADES } from '../../utils/localidades'
 import { lugaresData } from '../../utils/catalogos'
 import { fechaCorta } from '../../utils/fechasUi'
 import { urlImagen, urlPortada } from '../../utils/imagenes'

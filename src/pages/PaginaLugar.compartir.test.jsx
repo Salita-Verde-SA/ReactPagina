@@ -18,7 +18,7 @@ vi.mock('../services/lugaresService', () => ({
 vi.mock('../services/chatService', () => ({
   chatService: { listar: vi.fn(), candidatos: vi.fn(), compartirLugar: vi.fn() },
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
 
 import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import { ToastProvider } from '../components/feedback/Toast'

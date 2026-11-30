@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 
 let estado
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => estado }))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => estado }))
 
 import { ToastProvider } from './Toast'
 import AvisoSesionVencida from './AvisoSesionVencida'

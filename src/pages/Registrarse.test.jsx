@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 
 const register = vi.fn()
 const showModal = vi.fn()
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ register }) }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ register }) }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }

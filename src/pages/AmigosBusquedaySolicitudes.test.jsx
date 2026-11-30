@@ -9,7 +9,7 @@ vi.mock('../services/UserService', () => ({
 }))
 // Objeto estable: un usuario nuevo en cada render reiniciaría los efectos que dependen de él.
 const AUTH = { usuario: { id: 'yo', username: 'yo' } }
-vi.mock('../context/AuthContext', () => ({ useAuth: () => AUTH }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => AUTH }))
 
 import { UserService } from '../services/UserService'
 import AmigosBusquedaySolicitudes from './AmigosBusquedaySolicitudes'

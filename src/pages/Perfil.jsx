@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect } from 'react';
 import { ModalContext } from '../context/ModalContext';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { UserService } from '../services/UserService'; // Import the new service
 
 import ProfilePicModal from '../components/ProfilePicModal.jsx';
@@ -13,7 +13,7 @@ import Campo from '../components/ui/Campo';
 import SeccionesPerfil from '../components/perfil/SeccionesPerfil';
 import OrganizarPerfil from '../components/perfil/OrganizarPerfil';
 import { useSeccionesPerfil } from '../hooks/useSeccionesPerfil';
-import { perfilSecciones } from '../utils/textos';
+import { perfilSecciones, TEXTOS } from '../utils/textos';
 import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
@@ -81,7 +81,7 @@ function Perfil() {
           setCheckIns(asistidos ?? 0);
         } catch (error) {
           console.error('Error al cargar estadísticas:', error);
-          showModal('Error', 'No se pudieron cargar las estadísticas del perfil.', 'error');
+          showModal(TEXTOS.errorTitulo, 'No se pudieron cargar las estadísticas del perfil.', 'error');
         } finally {
           setIsLoadingStats(false);
         }
@@ -155,7 +155,7 @@ function Perfil() {
       setIsEditingName(false);
       showModal("Nombre Actualizado", `Tu nombre de usuario ahora es ${newName}.`, "success");
     } else {
-      showModal("Error", resultado.mensaje || "No se pudo actualizar el nombre de usuario.", "error");
+      showModal(TEXTOS.errorTitulo, resultado.mensaje || "No se pudo actualizar el nombre de usuario.", "error");
     }
   };
 
@@ -182,7 +182,7 @@ function Perfil() {
       }
     } catch (error) {
       console.error('Error al actualizar foto:', error);
-      showModal('Error', 'No se pudo actualizar la foto de perfil. Por favor, intenta de nuevo.', 'error');
+      showModal(TEXTOS.errorTitulo, 'No se pudo actualizar la foto de perfil. Intentá de nuevo.', 'error');
     }
   };
 

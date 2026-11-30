@@ -1,14 +1,15 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../hooks/useAuth'
 import CargaRumble from '../ui/CargaRumble'
 
 /**
  * Base de las guardas de ruta.
  * - cargando: indicador (no se decide nada hasta conocer la sesión)
  * - anónimo: `/login?redirect=<ruta actual>`
- * - autenticado sin el rol que cumple `permitido(usuario)`: `/403` ("Esta zona es VIP…")
+ * - autenticado sin el rol que cumple `permitido(usuario)`: `/403` ("Esta zona es VIP…"), o `destinoDenegado(usuario)`
+ *   si la guarda conoce un destino mejor (devuelve una ruta o `null`)
  */
-export default function GuardaRuta({ children, permitido }) {
+export default function GuardaRuta({ children, permitido, destinoDenegado }) {
   const { autenticado, cargando, usuario } = useAuth()
   const location = useLocation()
 
@@ -26,7 +27,7 @@ export default function GuardaRuta({ children, permitido }) {
   }
 
   if (permitido && !permitido(usuario)) {
-    return <Navigate to="/403" replace />
+    return <Navigate to={destinoDenegado?.(usuario) || '/403'} replace />
   }
 
   return children

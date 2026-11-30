@@ -8,7 +8,7 @@ const cambiarLocalidad = vi.fn()
 const toggleTheme = vi.fn()
 let usuarioActual
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({
     usuario: usuarioActual,
     autenticado: Boolean(usuarioActual),
@@ -16,7 +16,7 @@ vi.mock('../context/AuthContext', () => ({
   }),
 }))
 
-vi.mock('../context/LocalidadContext', () => ({
+vi.mock('../hooks/useLocalidad', () => ({
   useLocalidad: () => ({
     localidadSeleccionada: 'CAPITAL',
     localidades: [

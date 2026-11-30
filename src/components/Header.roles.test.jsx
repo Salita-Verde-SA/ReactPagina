@@ -5,11 +5,11 @@ import { MemoryRouter } from 'react-router-dom'
 
 let usuarioActual
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ usuario: usuarioActual, autenticado: true, logout: vi.fn() }),
 }))
 
-vi.mock('../context/LocalidadContext', () => ({
+vi.mock('../hooks/useLocalidad', () => ({
   useLocalidad: () => ({
     localidadSeleccionada: 'CAPITAL',
     localidades: [{ id: 'CAPITAL', nombre: 'Capital' }],

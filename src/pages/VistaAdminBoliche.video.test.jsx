@@ -8,7 +8,7 @@ vi.mock('../services/eventosService', () => ({ misEventos: vi.fn(), eliminarEven
 vi.mock('../services/lugaresService', () => ({
   misLugares: vi.fn(), crearLugar: vi.fn(), subirComprobanteLugar: vi.fn(), subirVideoLugar: vi.fn(), borrarVideoLugar: vi.fn(),
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
@@ -17,7 +17,7 @@ vi.mock('../utils/video', async (importOriginal) => ({ ...(await importOriginal(
 
 import { misEventos } from '../services/eventosService'
 import { misLugares, subirVideoLugar } from '../services/lugaresService'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import VistaAdminBoliche from './VistaAdminBoliche'
 

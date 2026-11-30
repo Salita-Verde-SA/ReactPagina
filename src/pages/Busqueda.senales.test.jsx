@@ -8,8 +8,18 @@ vi.mock('../services/eventosService', () => ({ buscarEventos: vi.fn() }))
 vi.mock('../services/busquedaService', () => ({ buscarTodo: vi.fn() }))
 vi.mock('../services/lugaresService', () => ({ listarLugares: vi.fn() }))
 vi.mock('../services/UserService', () => ({ UserService: { buscar: vi.fn() } }))
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
-vi.mock('../context/LocalidadContext', () => {
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useLocalidad', () => {
+  const localidades = [
+    { id: 'CAPITAL', nombre: 'Capital' },
+    { id: 'MAIPU', nombre: 'Maipú' },
+  ]
+  return {
+    LOCALIDADES: localidades,
+    useLocalidad: () => ({ localidadSeleccionada: 'CAPITAL', localidadActual: localidades[0], localidades }),
+  }
+})
+vi.mock('../utils/localidades', () => {
   const localidades = [
     { id: 'CAPITAL', nombre: 'Capital' },
     { id: 'MAIPU', nombre: 'Maipú' },
@@ -29,7 +39,7 @@ import { buscarEventos } from '../services/eventosService'
 import { buscarTodo } from '../services/busquedaService'
 import { listarLugares } from '../services/lugaresService'
 import { UserService } from '../services/UserService'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import Busqueda from './Busqueda'
 import { BusquedaProvider } from '../context/BusquedaContext'
 

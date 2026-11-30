@@ -6,7 +6,7 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 const login = vi.fn()
 const showModal = vi.fn()
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ login }),
 }))
 vi.mock('../context/ModalContext', async () => {

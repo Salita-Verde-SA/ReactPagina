@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { UserService } from '../services/UserService';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { textoDeError } from '../utils/textos';
 import { nombreVisible } from '../utils/usuarios';
 import CabeceraPagina from '../components/ui/CabeceraPagina';

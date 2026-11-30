@@ -14,10 +14,10 @@ let autenticado = false
 let cantidadSeguidos = 5
 let localidadId = 'CAPITAL'
 const cambiarLocalidad = vi.fn()
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1', cantidadSeguidos } : null }),
 }))
-vi.mock('../context/LocalidadContext', () => ({
+vi.mock('../hooks/useLocalidad', () => ({
   useLocalidad: () => ({
     localidadSeleccionada: localidadId,
     localidadActual: { id: localidadId, nombre: localidadId === 'MAIPU' ? 'Maipú' : 'Capital' },

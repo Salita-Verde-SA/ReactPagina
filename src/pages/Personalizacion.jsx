@@ -3,7 +3,7 @@ import { PersonalizacionService } from '../services/personalizacionService'
 import { senalesService } from '../services/senalesService'
 import { personalizacionTextos, textoDeError } from '../utils/textos'
 import { etiquetaGenero, lugaresData } from '../utils/catalogos'
-import { LOCALIDADES } from '../context/LocalidadContext'
+import { LOCALIDADES } from '../utils/localidades'
 import CabeceraPagina from '../components/ui/CabeceraPagina'
 import SeccionCabecera from '../components/ui/SeccionCabecera'
 import Switch from '../components/ui/Switch'
@@ -90,9 +90,19 @@ function Personalizacion() {
     }
   }
 
+  const cabecera = (
+    <CabeceraPagina
+      titulo={textos.titulo}
+      subtitulo={textos.subtitulo}
+      volverA="/configuracion"
+      volverTexto="Volver a configuración"
+    />
+  )
+
   if (error) {
     return (
       <div className="ui-pagina ui-pagina--estrecha">
+        {cabecera}
         <Alerta variante="error" accion={{ texto: textos.reintentar, onClick: recargar }}>
           {textoDeError(error, textos.errorCargar)}
         </Alerta>
@@ -102,6 +112,7 @@ function Personalizacion() {
   if (!datos) {
     return (
       <div className="ui-pagina ui-pagina--estrecha">
+        {cabecera}
         <Esqueleto variante="fila" lineas={3} etiqueta="Cargando personalización…" />
       </div>
     )
@@ -120,12 +131,7 @@ function Personalizacion() {
 
   return (
     <div className="ui-pagina ui-pagina--estrecha">
-      <CabeceraPagina
-        titulo={textos.titulo}
-        subtitulo={textos.subtitulo}
-        volverA="/configuracion"
-        volverTexto="Volver a configuración"
-      />
+      {cabecera}
 
       <section className="ajustes-grupo" aria-labelledby="pers-aprender">
         <SeccionCabecera id="pers-aprender" titulo="Aprendizaje" />

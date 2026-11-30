@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { apiFetch, alRecibir401 } from '../services/api';
-
-const AuthContext = createContext();
+import { AuthContext } from './contextos';
+import { hayPistaSesion, marcarSesion, olvidarSesion } from '../utils/sesionPista';
 
 /** Lee el mensaje de error del backend (`{mensaje}`); si no es JSON usa el texto o el valor por defecto. */
 async function leerMensajeError(response, porDefecto) {
@@ -34,6 +34,7 @@ export function AuthProvider({ children }) {
   const vencerSesion = useCallback(() => {
     if (!autenticadoRef.current) return;
     autenticadoRef.current = false;
+    olvidarSesion();
     setUsuario(null);
     setAutenticado(false);
     setSesionVencida(true);
@@ -45,11 +46,18 @@ export function AuthProvider({ children }) {
 
   // Validar token al cargar la app
   useEffect(() => {
-    validarSesion();
+    validarSesion({ soloConPista: true });
   }, []);
 
-  const validarSesion = async () => {
+  const validarSesion = async ({ soloConPista = false } = {}) => {
     const habiaSesion = autenticadoRef.current;
+    // Sin pista de sesión (visita anónima) no se pregunta al servidor: respondería 401 y ensuciaría la consola.
+    if (soloConPista && !habiaSesion && !hayPistaSesion()) {
+      setUsuario(null);
+      setAutenticado(false);
+      setCargando(false);
+      return;
+    }
     try {
       const response = await apiFetch(`/auth/validate`, {
         credentials: 'include'
@@ -60,12 +68,15 @@ export function AuthProvider({ children }) {
         if (data.valido && data.usuario) {
           setUsuario(data.usuario);
           setAutenticado(true);
+          marcarSesion();
         } else {
+          olvidarSesion();
           if (habiaSesion) setSesionVencida(true);
           setUsuario(null);
           setAutenticado(false);
         }
       } else {
+        if (response.status === 401) olvidarSesion();
         if (habiaSesion && response.status === 401) setSesionVencida(true);
         setUsuario(null);
         setAutenticado(false);
@@ -95,6 +106,7 @@ export function AuthProvider({ children }) {
       if (response.ok && data.usuario) {
         setUsuario(data.usuario);
         setAutenticado(true);
+        marcarSesion();
         return { exito: true, mensaje: data.mensaje };
       } else {
         return { exito: false, mensaje: data.mensaje || 'Error al iniciar sesión' };
@@ -128,6 +140,7 @@ export function AuthProvider({ children }) {
       
       setUsuario(data.usuario);
       setAutenticado(true);
+      marcarSesion();
       
       return {
         exito: true,
@@ -162,6 +175,7 @@ export function AuthProvider({ children }) {
       }
 
       const resultado = await response.json();
+      marcarSesion();
       
       // resultado.usuario solo trae ids; se recarga el usuario completo (con roles) desde /auth/validate
       await validarSesion();
@@ -190,6 +204,7 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error('Error en logout:', error);
     } finally {
+      olvidarSesion();
       setUsuario(null);
       setAutenticado(false);
     }
@@ -276,7 +291,7 @@ export function AuthProvider({ children }) {
       } else {
         return { exito: false, mensaje: data.mensaje };
       }
-    } catch (error) {
+    } catch {
       return { exito: false, mensaje: 'Error al cambiar la contraseña' };
     }
   };
@@ -299,7 +314,7 @@ export function AuthProvider({ children }) {
       } else {
         return { exito: false, mensaje: data.mensaje };
       }
-    } catch (error) {
+    } catch {
       return { exito: false, mensaje: 'Error al deshabilitar la cuenta' };
     }
   };
@@ -336,7 +351,7 @@ export function AuthProvider({ children }) {
       }
     } catch (error) {
       console.error('Error al actualizar foto:', error);
-      return { exito: false, mensaje: 'Error de conexión. Intenta nuevamente.' };
+      return { exito: false, mensaje: 'Error de conexión. Intentá nuevamente.' };
     }
   };
 
@@ -406,12 +421,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth debe usarse dentro de AuthProvider');
-  }
-  return context;
 };

@@ -10,7 +10,7 @@ const eventos = {
 }
 
 vi.mock('../../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
-vi.mock('../../context/AuthContext', () => ({
+vi.mock('../../hooks/useAuth', () => ({
   useAuth: () => ({ usuario: usuarioActual, autenticado: Boolean(usuarioActual) }),
 }))
 vi.mock('../../services/carritoLocal', () => ({ leer: () => itemsCarrito }))

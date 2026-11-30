@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ login: vi.fn(), register: vi.fn(), registerAdmin: vi.fn() }),
 }))
 vi.mock('../context/ModalContext', async () => {

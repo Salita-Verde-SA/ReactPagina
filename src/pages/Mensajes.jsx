@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { useAnchoMinimo } from '../hooks/useAnchoMinimo'
 import { useConversaciones } from '../hooks/useConversaciones'
 import { chatService } from '../services/chatService'

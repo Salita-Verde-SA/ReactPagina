@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LOCALIDADES } from '../context/LocalidadContext'
+import { LOCALIDADES } from '../utils/localidades'
 import { GustosService } from '../services/gustosService'
 import { textoDeError } from '../utils/textos'
 import { OPCIONES_DIA, OPCIONES_GENERO, OPCIONES_TIPO, alternar, seleccionDesde } from '../utils/gustos'

@@ -6,7 +6,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 
 vi.mock('../../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../../services/busquedaService', () => ({ buscarTodo: vi.fn() }))
-vi.mock('../../context/LocalidadContext', () => ({ LOCALIDADES: [{ id: 'CAPITAL', nombre: 'Capital' }] }))
+vi.mock('../../utils/localidades', () => ({ LOCALIDADES: [{ id: 'CAPITAL', nombre: 'Capital' }] }))
 
 import { buscarTodo } from '../../services/busquedaService'
 import BuscadorUniversal from './BuscadorUniversal'

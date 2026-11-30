@@ -23,7 +23,7 @@ vi.mock('../services/asistenciaService', () => ({ AsistenciaService: { actividad
 vi.mock('../services/perfilSeccionesService', () => ({
   PerfilSeccionesService: { secciones: vi.fn(), salidasMeGustan: vi.fn(), lugaresSeguidos: vi.fn() },
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
@@ -33,7 +33,7 @@ import { UserService } from '../services/UserService'
 import { chatService } from '../services/chatService'
 import { AsistenciaService } from '../services/asistenciaService'
 import { PerfilSeccionesService } from '../services/perfilSeccionesService'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import { ConfirmarProvider } from '../components/feedback/Confirmar'
 import { ToastProvider } from '../components/feedback/Toast'

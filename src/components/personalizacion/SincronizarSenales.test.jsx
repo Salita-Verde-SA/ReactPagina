@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, waitFor } from '@testing-library/react'
 
 let autenticadoActual = false
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ autenticado: autenticadoActual }) }))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ autenticado: autenticadoActual }) }))
 
 const obtener = vi.fn()
 vi.mock('../../services/personalizacionService', () => ({ PersonalizacionService: { obtener: (...a) => obtener(...a) } }))

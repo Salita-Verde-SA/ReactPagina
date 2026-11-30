@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../hooks/useAuth'
 import { useMeGusta } from '../../hooks/useMeGusta'
 import { textoDeError } from '../../utils/textos'
 import { useToast } from '../feedback/Toast'

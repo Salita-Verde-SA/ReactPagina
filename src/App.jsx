@@ -18,7 +18,8 @@ import ProtectedRoute from "./components/rutas/ProtectedRoute";
 import GerenteRoute from "./components/rutas/GerenteRoute";
 import AdminRoute from "./components/rutas/AdminRoute";
 
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./hooks/useAuth";
 import { LocalidadProvider } from './context/LocalidadContext';
 
 import Marco from "./components/shell/Marco";

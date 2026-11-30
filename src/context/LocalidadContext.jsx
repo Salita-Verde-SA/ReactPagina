@@ -1,36 +1,8 @@
-import { createContext, useState, useContext, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
-
-const LocalidadContext = createContext();
-
-export const useLocalidad = () => {
-  const context = useContext(LocalidadContext);
-  if (!context) {
-    throw new Error('useLocalidad debe usarse dentro de LocalidadProvider');
-  }
-  return context;
-};
-
-// Lista de localidades de Mendoza
-export const LOCALIDADES = [
-  { id: 'CAPITAL', nombre: 'Capital', alias: 'Ciudad de Mendoza' },
-  { id: 'GUAYMALLEN', nombre: 'Guaymallén', alias: 'Guaymallén' },
-  { id: 'GODOY_CRUZ', nombre: 'Godoy Cruz', alias: 'Godoy Cruz' },
-  { id: 'MAIPU', nombre: 'Maipú', alias: 'Maipú' },
-  { id: 'LAS_HERAS', nombre: 'Las Heras', alias: 'Las Heras' },
-  { id: 'LUJAN_DE_CUYO', nombre: 'Luján de Cuyo', alias: 'Luján' },
-  { id: 'SAN_MARTIN', nombre: 'San Martín', alias: 'Gral. San Martín' },
-  { id: 'JUNIN', nombre: 'Junín', alias: 'Junín' },
-  { id: 'RIVADAVIA', nombre: 'Rivadavia', alias: 'Rivadavia' },
-  { id: 'LA_PAZ', nombre: 'La Paz', alias: 'La Paz' },
-  { id: 'SANTA_ROSA', nombre: 'Santa Rosa', alias: 'Santa Rosa' },
-  { id: 'TUNUYAN', nombre: 'Tunuyán', alias: 'Tunuyán' },
-  { id: 'TUPUNGATO', nombre: 'Tupungato', alias: 'Tupungato' },
-  { id: 'SAN_CARLOS', nombre: 'San Carlos', alias: 'San Carlos' },
-  { id: 'SAN_RAFAEL', nombre: 'San Rafael', alias: 'San Rafael' },
-  { id: 'GENERAL_ALVEAR', nombre: 'General Alvear', alias: 'Alvear' },
-  { id: 'MALARGUE', nombre: 'Malargüe', alias: 'Malargüe' },
-];
+import { LocalidadContext } from './contextos';
+import { LOCALIDADES } from '../utils/localidades';
+import { hayPistaSesion } from '../utils/sesionPista';
 
 export const LocalidadProvider = ({ children }) => {
   const [localidadSeleccionada, setLocalidadSeleccionada] = useState(() => {
@@ -42,6 +14,11 @@ export const LocalidadProvider = ({ children }) => {
   // Cargar localidad del usuario autenticado al inicio
   useEffect(() => {
     const cargarLocalidadUsuario = async () => {
+      // Visita anónima: no hay localidad de usuario que traer (y el servidor respondería 401).
+      if (!hayPistaSesion()) {
+        setCargando(false);
+        return;
+      }
       try {
         const response = await apiFetch('/usuarios/localidad-actual', {
           credentials: 'include'
@@ -54,8 +31,8 @@ export const LocalidadProvider = ({ children }) => {
             localStorage.setItem('localidadSeleccionada', data.localidad);
           }
         }
-      } catch (error) {
-        console.log('No se pudo cargar localidad del usuario (posiblemente no autenticado)');
+      } catch {
+        // sin localidad guardada en el servidor: se queda la local
       } finally {
         setCargando(false);
       }

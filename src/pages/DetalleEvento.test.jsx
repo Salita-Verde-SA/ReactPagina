@@ -24,7 +24,7 @@ vi.mock('border-beam', () => ({
 }))
 
 let autenticado = true
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1' } : null }),
 }))
 

@@ -5,7 +5,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 
 vi.mock('../hooks/useConversaciones', () => ({ useConversaciones: vi.fn() }))
 vi.mock('../services/chatService', () => ({ chatService: { obtener: vi.fn(), escribiendoLista: vi.fn() } }))
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ usuario: { id: 'yo' } }) }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ usuario: { id: 'yo' } }) }))
 vi.mock('../components/chat/HiloMensajes', () => ({
   default: ({ conversacion, conVolver }) => (
     <div data-testid="hilo">

@@ -1,0 +1,20 @@
+// Lista de localidades de Mendoza
+export const LOCALIDADES = [
+  { id: 'CAPITAL', nombre: 'Capital', alias: 'Ciudad de Mendoza' },
+  { id: 'GUAYMALLEN', nombre: 'Guaymallén', alias: 'Guaymallén' },
+  { id: 'GODOY_CRUZ', nombre: 'Godoy Cruz', alias: 'Godoy Cruz' },
+  { id: 'MAIPU', nombre: 'Maipú', alias: 'Maipú' },
+  { id: 'LAS_HERAS', nombre: 'Las Heras', alias: 'Las Heras' },
+  { id: 'LUJAN_DE_CUYO', nombre: 'Luján de Cuyo', alias: 'Luján' },
+  { id: 'SAN_MARTIN', nombre: 'San Martín', alias: 'Gral. San Martín' },
+  { id: 'JUNIN', nombre: 'Junín', alias: 'Junín' },
+  { id: 'RIVADAVIA', nombre: 'Rivadavia', alias: 'Rivadavia' },
+  { id: 'LA_PAZ', nombre: 'La Paz', alias: 'La Paz' },
+  { id: 'SANTA_ROSA', nombre: 'Santa Rosa', alias: 'Santa Rosa' },
+  { id: 'TUNUYAN', nombre: 'Tunuyán', alias: 'Tunuyán' },
+  { id: 'TUPUNGATO', nombre: 'Tupungato', alias: 'Tupungato' },
+  { id: 'SAN_CARLOS', nombre: 'San Carlos', alias: 'San Carlos' },
+  { id: 'SAN_RAFAEL', nombre: 'San Rafael', alias: 'San Rafael' },
+  { id: 'GENERAL_ALVEAR', nombre: 'General Alvear', alias: 'Alvear' },
+  { id: 'MALARGUE', nombre: 'Malargüe', alias: 'Malargüe' },
+]

@@ -10,7 +10,7 @@ vi.mock('../../services/api', () => ({
 vi.mock('../../services/chatService', () => ({
   chatService: { listar: vi.fn(), candidatos: vi.fn(), compartirEvento: vi.fn() },
 }))
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ autenticado: true, usuario: { id: 'yo' } }) }))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ autenticado: true, usuario: { id: 'yo' } }) }))
 
 import { chatService } from '../../services/chatService'
 import { ToastProvider } from '../feedback/Toast'

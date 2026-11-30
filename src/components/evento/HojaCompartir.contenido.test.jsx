@@ -18,7 +18,7 @@ vi.mock('../../services/chatService', () => ({
 }))
 
 let autenticado = true
-vi.mock('../../context/AuthContext', () => ({
+vi.mock('../../hooks/useAuth', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'yo' } : null }),
 }))
 

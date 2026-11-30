@@ -15,7 +15,7 @@ vi.mock('../services/lugaresService', () => ({
   seguirLugar: vi.fn(),
   dejarDeSeguirLugar: vi.fn(),
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ autenticado: false, usuario: null }) }))
 
 import { obtenerLugar, proximosEventosDeLugar } from '../services/lugaresService'
 import PaginaLugar from './PaginaLugar'

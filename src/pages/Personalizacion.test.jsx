@@ -167,11 +167,19 @@ describe('Personalización (Configuración)', () => {
     expect(screen.queryByText(/Tu navegador pide que no te sigamos/)).not.toBeInTheDocument()
   })
 
+  it('mientras carga ya muestra el h1 y el esqueleto', () => {
+    obtener.mockReturnValue(new Promise(() => {}))
+    renderPagina()
+    expect(screen.getByRole('heading', { level: 1, name: 'Personalización' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Cargando personalización…')).toBeInTheDocument()
+  })
+
   it('si no carga muestra un error con reintento', async () => {
     obtener.mockRejectedValueOnce(new Error('')).mockResolvedValueOnce(resumen())
     const user = userEvent.setup()
     renderPagina()
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar tu personalización')
+    expect(screen.getByRole('heading', { level: 1, name: 'Personalización' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByRole('switch')).toBeInTheDocument()
   })

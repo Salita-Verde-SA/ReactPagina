@@ -11,10 +11,10 @@ vi.mock('../services/gustosService', () => ({ listarRecomendaciones: vi.fn().moc
 vi.mock('../hooks/useChatbotScript', () => ({ useChatbotScript: vi.fn() }))
 
 let autenticado = false
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ autenticado, usuario: autenticado ? { id: 'u1', cantidadSeguidos: 5 } : null }),
 }))
-vi.mock('../context/LocalidadContext', () => ({
+vi.mock('../hooks/useLocalidad', () => ({
   useLocalidad: () => ({
     localidadSeleccionada: 'CAPITAL',
     localidadActual: { id: 'CAPITAL', nombre: 'Capital' },

@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 
 let estadoAuth
 
-vi.mock('../../context/AuthContext', () => ({
+vi.mock('../../hooks/useAuth', () => ({
   useAuth: () => estadoAuth,
 }))
 
@@ -23,6 +23,7 @@ function renderRuta(Guarda, entrada) {
       <Routes>
         <Route path="/" element={<div>Inicio</div>} />
         <Route path="/403" element={<div>Prohibido</div>} />
+        <Route path="/vista-administrador" element={<div>Panel admin</div>} />
         <Route
           path="/login"
           element={
@@ -93,8 +94,16 @@ describe('GerenteRoute', () => {
     expect(screen.getByText('Contenido protegido')).toBeInTheDocument()
   })
 
-  it('ADMIN también pasa', () => {
+  it('ADMIN sin GERENTE va a /vista-administrador (no pasa ni da 403)', () => {
     estadoAuth.usuario = usuarioCon('USER', 'ADMIN')
+    renderRuta(GerenteRoute, '/protegida')
+    expect(screen.getByText('Panel admin')).toBeInTheDocument()
+    expect(screen.queryByText('Contenido protegido')).not.toBeInTheDocument()
+    expect(screen.queryByText('Prohibido')).not.toBeInTheDocument()
+  })
+
+  it('ADMIN que además es GERENTE pasa', () => {
+    estadoAuth.usuario = usuarioCon('USER', 'GERENTE', 'ADMIN')
     renderRuta(GerenteRoute, '/protegida')
     expect(screen.getByText('Contenido protegido')).toBeInTheDocument()
   })

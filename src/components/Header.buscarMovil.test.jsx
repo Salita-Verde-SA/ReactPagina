@@ -5,10 +5,19 @@ import { MemoryRouter, BrowserRouter, useLocation } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ construirUrl: (ruta) => `/api${ruta}` }))
 vi.mock('../services/busquedaService', () => ({ buscarTodo: vi.fn() }))
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ usuario: { id: 'u1', localidad: 'CAPITAL', roles: ['USER'], fotoPerfil: '' }, autenticado: true, logout: vi.fn() }),
 }))
-vi.mock('../context/LocalidadContext', () => ({
+vi.mock('../hooks/useLocalidad', () => ({
+  LOCALIDADES: [{ id: 'CAPITAL', nombre: 'Capital' }],
+  useLocalidad: () => ({
+    localidadSeleccionada: 'CAPITAL',
+    localidades: [{ id: 'CAPITAL', nombre: 'Capital' }],
+    cambiarLocalidad: vi.fn(),
+    cargando: false,
+  }),
+}))
+vi.mock('../utils/localidades', () => ({
   LOCALIDADES: [{ id: 'CAPITAL', nombre: 'Capital' }],
   useLocalidad: () => ({
     localidadSeleccionada: 'CAPITAL',

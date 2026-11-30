@@ -11,7 +11,7 @@ vi.mock('../../services/asistenciaService', () => ({
   },
 }))
 let autenticado = true
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ autenticado }) }))
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ autenticado }) }))
 
 import { AsistenciaService } from '../../services/asistenciaService'
 import { ToastProvider } from '../feedback/Toast'

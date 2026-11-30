@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { AuthProvider, useAuth } from './AuthContext'
+import { AuthProvider } from './AuthContext'
+import { useAuth } from '../hooks/useAuth'
+import { hayPistaSesion, marcarSesion } from '../utils/sesionPista'
 import { apiFetch } from '../services/api'
 
 function respuesta(status, cuerpo) {
@@ -16,6 +18,8 @@ let rutas
 
 beforeEach(() => {
   rutas = {}
+  localStorage.clear()
+  marcarSesion()
   vi.stubGlobal(
     'fetch',
     vi.fn((url) => {
@@ -216,5 +220,44 @@ describe('AuthContext: sesión vencida', () => {
       await apiFetch('/carrito')
     })
     expect(result.current.sesionVencida).toBe(false)
+  })
+})
+
+
+describe('AuthContext sin pista de sesión (visita anónima)', () => {
+  it('no llama a /auth/validate y termina de cargar sin usuario', async () => {
+    localStorage.clear()
+    const { result } = await renderAuth()
+    expect(result.current.autenticado).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('login exitoso deja la pista; logout la borra', async () => {
+    localStorage.clear()
+    rutas['/auth/login'] = () => respuesta(200, { usuario: { id: 'u1', roles: ['USER'] }, mensaje: 'ok' })
+    rutas['/auth/logout'] = () => respuesta(200, {})
+    const { result } = await renderAuth()
+
+    await act(async () => {
+      await result.current.login('ana', 'x')
+    })
+    expect(hayPistaSesion()).toBe(true)
+
+    await act(async () => {
+      await result.current.logout()
+    })
+    expect(hayPistaSesion()).toBe(false)
+  })
+
+  it('con pista, un /auth/validate 401 la borra para no volver a preguntar', async () => {
+    rutas['/auth/validate'] = () => respuesta(401, { valido: false })
+    await renderAuth()
+    expect(hayPistaSesion()).toBe(false)
+  })
+
+  it('con pista y sesión válida la conserva', async () => {
+    rutas['/auth/validate'] = () => respuesta(200, { valido: true, usuario: { id: 'u1', roles: ['USER'] } })
+    await renderAuth()
+    expect(hayPistaSesion()).toBe(true)
   })
 })

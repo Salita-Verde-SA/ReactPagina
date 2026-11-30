@@ -9,7 +9,7 @@ vi.mock('../context/ModalContext', async () => {
 })
 
 const validarSesion = vi.fn()
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ validarSesion }),
 }))
 
