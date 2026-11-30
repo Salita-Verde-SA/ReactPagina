@@ -5,7 +5,7 @@
 
 export const TIPOS_LUGAR = [
   'BAR', 'BOLICHE', 'FESTIVAL', 'STAND_UP', 'CONCIERTO', 'TEATRO', 'DEGUSTACION', 'RESTAURANTE',
-  'CENTRO_CULTURAL', 'FERIA', 'CINE_AIRE_LIBRE', 'MUSEO', 'PENA', 'CINE', 'CASINO', 'BODEGA',
+  'CENTRO_CULTURAL', 'FERIA', 'CINE_AIRE_LIBRE', 'MUSEO', 'PENA', 'CINE', 'CASINO', 'BODEGA', 'EXCURSIONES',
 ]
 
 
@@ -43,6 +43,7 @@ export const lugaresData = [
     { id: 'cines', img: '/img/LugaresCont/CINE.jpg', alt: 'Cines', label: 'Cines', tipoLugar: 'CINE', type: 'lugar' },
     { id: 'casinos', img: '/img/LugaresCont/CASINO.jpg', alt: 'Casinos', label: 'Casinos', tipoLugar: 'CASINO', type: 'lugar' },
     { id: 'bodegas', img: '/img/LugaresCont/BODEGA.jpg', alt: 'Bodegas', label: 'Bodegas', tipoLugar: 'BODEGA', type: 'lugar' },
+    { id: 'excursiones', img: '/img/LugaresCont/EXCURSIONES.svg', alt: 'Excursiones', label: 'Excursiones', tipoLugar: 'EXCURSIONES', type: 'lugar' },
 ];
 
 // Datos para la barra izquierda SEGÚN el lugar seleccionado en la derecha
@@ -105,6 +106,22 @@ export const subtiposPorLugar = {
     bodegas: [
         { id: 'degustacion_vinos', img: '/img/Subtipos/vinos.jpg', label: 'Degustación de Vinos', type: 'subtipo-bodega' },
         { id: 'visita_guiada', img: '/img/Subtipos/visitaguiada.jpg', label: 'Visita Guiada', type: 'subtipo-bodega' },
+    ],
+    excursiones: [
+        { id: 'trekking', img: '/img/Subtipos/trekking.svg', label: 'Trekking', type: 'subtipo-excursion' },
+        { id: 'turismo', img: '/img/Subtipos/turismo.svg', label: 'Turismo', type: 'subtipo-excursion' },
+        { id: 'cabalgata', img: '/img/Subtipos/cabalgata.svg', label: 'Cabalgata', type: 'subtipo-excursion' },
+        { id: 'kayak', img: '/img/Subtipos/kayak.svg', label: 'Kayak', type: 'subtipo-excursion' },
+        { id: 'rafting', img: '/img/Subtipos/rafting.svg', label: 'Rafting', type: 'subtipo-excursion' },
+        { id: 'escalada', img: '/img/Subtipos/escalada.svg', label: 'Escalada', type: 'subtipo-excursion' },
+        { id: 'mountain_bike', img: '/img/Subtipos/mountain_bike.svg', label: 'Mountain bike', type: 'subtipo-excursion' },
+        { id: 'parapente', img: '/img/Subtipos/parapente.svg', label: 'Parapente', type: 'subtipo-excursion' },
+        { id: 'tirolesa', img: '/img/Subtipos/tirolesa.svg', label: 'Tirolesa y canopy', type: 'subtipo-excursion' },
+        { id: 'travesia_4x4', img: '/img/Subtipos/travesia_4x4.svg', label: 'Travesías 4x4', type: 'subtipo-excursion' },
+        { id: 'avistaje_aves', img: '/img/Subtipos/avistaje_aves.svg', label: 'Avistaje de aves', type: 'subtipo-excursion' },
+        { id: 'termas', img: '/img/Subtipos/termas.svg', label: 'Termas', type: 'subtipo-excursion' },
+        { id: 'ski', img: '/img/Subtipos/ski.svg', label: 'Ski y snowboard', type: 'subtipo-excursion' },
+        { id: 'astroturismo', img: '/img/Subtipos/astroturismo.svg', label: 'Astroturismo', type: 'subtipo-excursion' },
     ],
 };
 

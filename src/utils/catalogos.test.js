@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { existsSync } from 'node:fs'
 import {
   TIPOS_LUGAR,
   lugaresData,
@@ -9,10 +10,10 @@ import {
 } from './catalogos'
 
 describe('catalogos', () => {
-  it('los 16 lugares mapean a valores únicos del enum TipoLugar', () => {
-    expect(lugaresData).toHaveLength(16)
+  it('los 17 lugares mapean a valores únicos del enum TipoLugar', () => {
+    expect(lugaresData).toHaveLength(17)
     const tipos = lugaresData.map((l) => l.tipoLugar)
-    expect(new Set(tipos).size).toBe(16)
+    expect(new Set(tipos).size).toBe(17)
     tipos.forEach((t) => expect(TIPOS_LUGAR).toContain(t))
   })
 
@@ -36,6 +37,29 @@ describe('catalogos', () => {
     Object.keys(subtiposPorLugar)
       .filter((k) => k !== 'todos')
       .forEach((k) => expect(ids).toContain(k))
+  })
+})
+
+describe('excursiones', () => {
+  it('es un lugar con tipoLugar EXCURSIONES y subtipos de aire libre con imagen existente', () => {
+    expect(lugaresData.find((l) => l.id === 'excursiones')).toMatchObject({
+      label: 'Excursiones', tipoLugar: 'EXCURSIONES', type: 'lugar',
+    })
+    expect(tipoLugarDeId('excursiones')).toBe('EXCURSIONES')
+    expect(subtiposPorLugar.excursiones.map((s) => s.id)).toEqual([
+      'trekking', 'turismo', 'cabalgata', 'kayak', 'rafting', 'escalada', 'mountain_bike', 'parapente',
+      'tirolesa', 'travesia_4x4', 'avistaje_aves', 'termas', 'ski', 'astroturismo',
+    ])
+    for (const s of subtiposPorLugar.excursiones) {
+      expect(existsSync(`public${s.img}`), s.img).toBe(true)
+    }
+    expect(existsSync(`public${lugaresData.find((l) => l.id === 'excursiones').img}`)).toBe(true)
+  })
+
+  it('los subtipos aparecen en el selector de filtros con su etiqueta', () => {
+    const ids = todosLosGeneros().map((g) => g.id)
+    expect(ids).toEqual(expect.arrayContaining(['kayak', 'rafting', 'travesia_4x4']))
+    expect(todosLosGeneros().find((g) => g.id === 'mountain_bike').label).toBe('Mountain bike')
   })
 })
 

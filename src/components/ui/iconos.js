@@ -210,6 +210,11 @@ export const ICONOS = {
     t('circle', { cx: 15.5, cy: 15.5, r: 0.9 }),
   ],
   BODEGA: [t('path', { d: 'M10 3h4v4c0 1 2 2 2 4v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9c0-2 2-3 2-4z' }), t('path', { d: 'M8 14h8' })],
+  EXCURSIONES: [
+    t('path', { d: 'M3 20 9.5 8l3.5 6 2-3 6 9z' }),
+    t('path', { d: 'm8 11 1.5 1.5L11 11' }),
+    t('circle', { cx: 17.5, cy: 5.5, r: 1.5 }),
+  ],
   DEGUSTACION: [t('path', { d: 'M7 3h10c0 5-1.5 8-5 8S7 8 7 3zM12 11v9M8 20h8' })],
 }
 

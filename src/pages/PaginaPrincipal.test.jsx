@@ -1,3 +1,4 @@
+import { lugaresData } from '../utils/catalogos'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -142,7 +143,7 @@ describe('PaginaPrincipal: filtros del servidor', () => {
     respuestaPorOrden()
     renderPagina()
     await screen.findByText(/Destacado Uno/)
-    expect(within(barraTipos()).getAllByRole('button')).toHaveLength(17)
+    expect(within(barraTipos()).getAllByRole('button')).toHaveLength(lugaresData.length + 1)
   })
 
   it('elegir "Boliches" agrega tipoLugar=BOLICHE, muestra los géneros y elegir uno agrega genero', async () => {

@@ -30,7 +30,8 @@ const tiposDeRubro = [
   "Peñas",
   "Cines",
   "Casinos",
-  "Bodegas"
+  "Bodegas",
+  "Excursiones"
 ];
 // --- FIN NUEVO ---
 
