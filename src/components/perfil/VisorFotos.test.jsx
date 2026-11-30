@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -287,45 +287,80 @@ describe('VisorFotos (autor y estilo)', () => {
     return { onCerrar }
   }
 
-  it('muestra a quien subió las fotos: avatar, nombre, @usuario y tick verde si está verificado', () => {
+  const pie = () => document.querySelector('.perfil-visor__pie')
+
+  it('la identidad vive en la capsula bajo la foto: avatar, @usuario en negrita y tick si esta verificado', () => {
     dibujar()
-    const chip = screen.getByRole('link', { name: /Ana Pérez/ })
-    expect(chip).toHaveAttribute('href', '/perfil/ana')
-    expect(chip).toHaveTextContent('@ana')
-    expect(chip.querySelector('img')).toHaveAttribute('src', '/api/usuarios/u1/foto-perfil')
-    expect(chip.querySelector('svg.ui-tick')).not.toBeNull()
+    const enlace = screen.getByRole('link', { name: /Ana Pérez/ })
+    expect(enlace).toHaveAttribute('href', '/perfil/ana')
+    expect(enlace).toHaveTextContent('@ana')
+    expect(enlace.querySelector('svg.ui-tick')).not.toBeNull()
+    const capsula = pie().querySelector('.perfil-visor__pildora')
+    expect(capsula).toContainElement(enlace)
+    expect(capsula.querySelector('img')).toHaveAttribute('src', '/api/usuarios/u1/foto-perfil')
+    expect(capsula.firstElementChild).toHaveClass('perfil-visor__pildora-avatar')
+    // el usuario va antes de la descripcion, como un pie de foto
+    expect(capsula.querySelector('p').textContent).toMatch(/^@ana(Cuenta verificada)? La previa$/)
   })
 
-  it('sin verificar no hay tick; sin autor no hay chip; el perfil propio enlaza a /perfil', () => {
+  it('el chip del autor ya no esta sobre la foto', () => {
+    dibujar()
+    const activa = document.querySelector('.perfil-visor__tarjeta[data-desfase="0"]')
+    expect(activa.querySelector('a')).toBeNull()
+    expect(document.querySelector('.perfil-visor__autor')).toBeNull()
+  })
+
+  it('sin verificar no hay tick; el perfil propio enlaza a /perfil; sin autor no hay enlaces', () => {
     const { unmount } = render(
       <MemoryRouter>
         <VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} autor={{ ...autor, verificado: false, propio: true }} />
       </MemoryRouter>
     )
-    const chip = screen.getByRole('link', { name: /Ana Pérez/ })
-    expect(chip.querySelector('svg.ui-tick')).toBeNull()
-    expect(chip).toHaveAttribute('href', '/perfil')
+    const enlace = screen.getByRole('link', { name: /Ana Pérez/ })
+    expect(enlace.querySelector('svg.ui-tick')).toBeNull()
+    expect(enlace).toHaveAttribute('href', '/perfil')
     unmount()
     render(<VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} />)
     expect(screen.queryByRole('link')).toBeNull()
   })
 
-  it('tocar el chip cierra el visor (y navega al perfil)', async () => {
+  it('tocar el @usuario o el avatar cierra el visor (y navega al perfil)', async () => {
     const { onCerrar } = dibujar()
     await userEvent.click(screen.getByRole('link', { name: /Ana Pérez/ }))
     expect(onCerrar).toHaveBeenCalledTimes(1)
+    fireEvent.click(pie().querySelector('.perfil-visor__pildora-avatar'))
+    expect(onCerrar).toHaveBeenCalledTimes(2)
   })
 
-  it('el chip va dentro de la tarjeta activa (esquina de la foto), no en la cabecera, y las vecinas no lo llevan', () => {
-    dibujar({ indice: 1 })
-    const chip = screen.getByRole('link', { name: /Ana Pérez/ })
-    const activa = document.querySelector('.perfil-visor__tarjeta[data-desfase="0"]')
-    expect(activa).toContainElement(chip)
-    expect(document.querySelector('.perfil-visor__barra')).not.toContainElement(chip)
-    expect(screen.getAllByRole('link')).toHaveLength(1)
+  it('un tercero sin descripcion igual ve la capsula con avatar y @usuario (siempre se sabe quien subio)', () => {
+    dibujar({ propia: false }, vi.fn())
+    cleanup()
+    render(
+      <MemoryRouter>
+        <VisorFotos fotos={[{ ...fotos[1], leyenda: null }]} indice={0} onCambiar={() => {}} onCerrar={() => {}} autor={autor} />
+      </MemoryRouter>
+    )
+    const capsula = pie().querySelector('.perfil-visor__pildora')
+    expect(capsula).not.toBeNull()
+    expect(capsula.querySelector('p').textContent).toMatch(/^@ana(Cuenta verificada)?$/)
+    expect(capsula.querySelector('.perfil-visor__lapiz')).toBeNull()
   })
 
-  it('cambiar de foto mueve el chip a la nueva activa', async () => {
+  it('la dueña sin descripcion ve avatar, su @usuario y "Agregar una descripción" apagado con el lapiz', () => {
+    cleanup()
+    render(
+      <MemoryRouter>
+        <VisorFotos fotos={[{ ...fotos[1], leyenda: null }]} indice={0} onCambiar={() => {}} onCerrar={() => {}} propia onLeyenda={vi.fn()} autor={{ ...autor, propio: true }} />
+      </MemoryRouter>
+    )
+    const capsula = pie().querySelector('.perfil-visor__pildora')
+    expect(capsula.querySelector('.perfil-visor__pildora-avatar')).not.toBeNull()
+    expect(capsula.querySelector('p').textContent).toMatch(/^@ana(Cuenta verificada)? Agregar una descripción$/)
+    expect(screen.getByText('Agregar una descripción')).toHaveClass('perfil-visor__leyenda--vacia')
+    expect(capsula.lastElementChild).toBe(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+  })
+
+  it('cambiar de foto mantiene un solo enlace de perfil', async () => {
     dibujar()
     await userEvent.click(screen.getByRole('button', { name: 'Foto siguiente' }))
     expect(screen.getAllByRole('link')).toHaveLength(1)
@@ -523,5 +558,69 @@ describe('VisorFotos (cabecera sin autor)', () => {
     render(<Contenedor onCerrar={() => {}} />)
     await userEvent.tab()
     expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus()
+  })
+})
+
+describe('VisorFotos (descripcion en pildora)', () => {
+  const dibujar = (props = {}, lista = fotos, inicial = 0) => {
+    function Padre() {
+      const [indice, setIndice] = useState(inicial)
+      return <VisorFotos fotos={lista} indice={indice} onCambiar={setIndice} onCerrar={vi.fn()} onLeyenda={vi.fn().mockResolvedValue(undefined)} {...props} />
+    }
+    render(<Padre />)
+  }
+  const pildora = () => document.querySelector('.perfil-visor__pildora')
+
+  it('la descripcion va en una pildora debajo de la tarjeta, no dentro de la foto', () => {
+    dibujar()
+    expect(pildora()).not.toBeNull()
+    expect(pildora()).toHaveTextContent('La previa')
+    expect(pildora().closest('.perfil-visor__tarjeta')).toBeNull()
+    expect(document.querySelector('.perfil-visor__escenario').contains(pildora())).toBe(false)
+  })
+
+  it('el texto completo queda en el tooltip y un toque la expande y la vuelve a plegar', async () => {
+    dibujar({}, [{ ...fotos[0], leyenda: 'Una descripcion bastante larga que no entra en dos lineas de la pildora' }])
+    const texto = screen.getByText(/Una descripcion bastante larga/)
+    expect(texto).toHaveAttribute('title', 'Una descripcion bastante larga que no entra en dos lineas de la pildora')
+    expect(pildora()).toHaveAttribute('data-abierta', 'false')
+    await userEvent.click(texto)
+    expect(pildora()).toHaveAttribute('data-abierta', 'true')
+    await userEvent.click(texto)
+    expect(pildora()).toHaveAttribute('data-abierta', 'false')
+  })
+
+  it('al cambiar de foto vuelve plegada', async () => {
+    dibujar({}, [{ ...fotos[0], leyenda: 'Primera' }, { ...fotos[1], leyenda: 'Segunda' }])
+    await userEvent.click(screen.getByText('Primera'))
+    expect(pildora()).toHaveAttribute('data-abierta', 'true')
+    fireEvent.keyDown(document, { key: 'ArrowRight' })
+    expect(screen.getByText('Segunda')).toBeInTheDocument()
+    expect(pildora()).toHaveAttribute('data-abierta', 'false')
+  })
+
+  it('la dueña ve el lapiz dentro de la pildora, a la derecha del texto', () => {
+    dibujar({ propia: true })
+    const lapiz = screen.getByRole('button', { name: 'Cambiar la descripción de la foto' })
+    expect(pildora()).toContainElement(lapiz)
+    expect(pildora().lastElementChild).toBe(lapiz)
+  })
+
+  it('la dueña sin descripcion ve una pildora con el texto apagado y el lapiz', () => {
+    dibujar({ propia: true }, [{ ...fotos[1], leyenda: null }])
+    expect(pildora()).toHaveTextContent('Agregar una descripción')
+    expect(screen.getByText('Agregar una descripción')).toHaveClass('perfil-visor__leyenda--vacia')
+    expect(pildora()).toContainElement(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+  })
+
+  it('un tercero sin descripcion no ve ninguna pildora y con descripcion la ve sin lapiz', () => {
+    dibujar({ propia: false }, [{ ...fotos[1], leyenda: null }])
+    expect(pildora()).toBeNull()
+  })
+
+  it('un tercero con descripcion la lee sin lapiz', () => {
+    dibujar({ propia: false })
+    expect(pildora()).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cambiar la descripción de la foto' })).toBeNull()
   })
 })

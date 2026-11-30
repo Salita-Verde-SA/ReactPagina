@@ -252,19 +252,6 @@ a.perfil-seguido-por:hover .perfil-seguido-por__texto { color: var(--tinta); tex
 .perfil-visor__duenio { flex: 0 10 auto; margin: 0; min-width: 0; overflow: hidden; color: var(--tinta-sobre-foto-suave); font: 500 13px/1.3 var(--fuente-texto); text-overflow: ellipsis; white-space: nowrap; }
 .perfil-visor__titulo { flex: 0 1 auto; margin: 0; min-width: 0; overflow: hidden; color: var(--tinta-sobre-foto); font: 700 16px/1.3 var(--fuente-texto); text-overflow: ellipsis; white-space: nowrap; }
 .perfil-visor__contador { margin: 0; flex: none; padding: 3px 11px; border: 1px solid var(--borde-vidrio-foto); border-radius: var(--radio-pildora); background: var(--vidrio-foto); -webkit-backdrop-filter: var(--blur-vidrio); backdrop-filter: var(--blur-vidrio); color: var(--tinta-sobre-foto); font: 600 13px/1.4 var(--fuente-texto); font-variant-numeric: tabular-nums; }
-.perfil-visor__autor { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 8px; min-width: 0; max-width: calc(100% - 20px); padding: 4px 12px 4px 4px; border: 1px solid var(--borde-vidrio-foto); border-radius: var(--radio-pildora); background: var(--vidrio-foto); -webkit-backdrop-filter: var(--blur-vidrio); backdrop-filter: var(--blur-vidrio); color: var(--tinta-sobre-foto); text-decoration: none; --tick-fondo: var(--tick-fondo-foto); --tick-check: var(--tick-check-foto); }
-.perfil-visor__autor:hover { border-color: var(--verde); }
-.perfil-visor__autor:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
-.perfil-visor__autor .ui-avatar { flex: none; }
-.perfil-visor__autor-textos { display: grid; min-width: 0; line-height: 1.2; }
-.perfil-visor__autor-textos > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.perfil-visor__autor-textos strong { font-size: 13px; }
-.perfil-visor__autor-textos .ui-nombre-usuario { display: inline-flex; align-items: center; gap: 4px; color: var(--tinta-sobre-foto-suave); font-size: 12px; }
-/* En tarjetas angostas (móvil) el chip es compacto: avatar + @usuario + tick */
-@container tarjeta-visor (max-width: 340px) {
-  .perfil-visor__autor-textos strong { display: none; }
-  .perfil-visor__autor-textos .ui-nombre-usuario { color: var(--tinta-sobre-foto); font-weight: 600; }
-}
 .perfil-visor__escenario { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 0; overflow: hidden; overflow: clip; touch-action: pan-y; }
 .perfil-visor__carrusel { position: relative; justify-self: center; align-self: center; width: var(--ancho-tarjeta); aspect-ratio: 4 / 5; max-height: 100%; perspective: 1200px; perspective-origin: 50% 50%; animation: perfil-visor-abrir 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 /* Reflejo: la foto activa, desenfocada y aplastada, apoyada bajo la tarjeta como luz sobre el suelo */
@@ -309,8 +296,24 @@ button.perfil-visor__tarjeta { cursor: pointer; }
 .perfil-visor__menu-item .ui-icono { width: 18px; height: 18px; flex: none; }
 .perfil-visor__menu-item:hover, .perfil-visor__menu-item:focus-visible { background: var(--elevado-hover); }
 .perfil-visor__menu-item--peligro { color: var(--peligro-texto); }
-.perfil-visor__pie { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
-.perfil-visor__leyenda--vacia { color: var(--tinta-sobre-foto-suave); }
+.perfil-visor__pie { display: flex; align-items: center; justify-content: center; min-width: 0; }
+/* Descripción: pildora de vidrio igual al chip del autor, centrada bajo la tarjeta y del ancho de la tarjeta como máximo */
+.perfil-visor__pildora { display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; max-width: var(--ancho-tarjeta); min-width: 0; padding: 6px 6px 6px 16px; border: 1px solid var(--borde-vidrio-foto); border-radius: var(--radio-pildora); background: var(--vidrio-foto); -webkit-backdrop-filter: var(--blur-vidrio); backdrop-filter: var(--blur-vidrio); color: var(--tinta-sobre-foto); }
+.perfil-visor__pildora:not(:has(.perfil-visor__lapiz)) { padding-right: 16px; }
+.perfil-visor__pildora:has(.perfil-visor__pildora-avatar) { padding-left: 6px; }
+.perfil-visor__pildora-avatar { display: grid; flex: none; place-items: center; border-radius: 50%; text-decoration: none; --tick-fondo: var(--tick-fondo-foto); --tick-check: var(--tick-check-foto); }
+.perfil-visor__pildora-avatar:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-visor__usuario { color: var(--tinta-sobre-foto); font-weight: 800; text-decoration: none; --tick-fondo: var(--tick-fondo-foto); --tick-check: var(--tick-check-foto); }
+.perfil-visor__usuario .ui-nombre-usuario { display: inline-flex; align-items: center; gap: 4px; color: inherit; font-size: inherit; font-weight: inherit; vertical-align: bottom; }
+.perfil-visor__usuario:hover { text-decoration: underline; }
+.perfil-visor__usuario:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
+.perfil-visor__pildora .perfil-visor__leyenda { display: -webkit-box; margin: 0; flex: 0 1 auto; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: var(--tinta-sobre-foto); font: 600 13px/1.35 var(--fuente-texto); text-align: left; text-wrap: balance; text-overflow: ellipsis; overflow-wrap: anywhere; cursor: pointer; }
+.perfil-visor__pildora[data-abierta="true"] .perfil-visor__leyenda { -webkit-line-clamp: unset; line-clamp: unset; }
+.perfil-visor__leyenda--vacia { color: var(--tinta-sobre-foto-suave); cursor: default; }
+.perfil-visor__pildora .perfil-visor__leyenda--vacia { color: var(--tinta-sobre-foto-suave); cursor: default; }
+.perfil-visor__lapiz { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tinta-sobre-foto); cursor: pointer; }
+.perfil-visor__lapiz .ui-icono { width: 16px; height: 16px; filter: var(--sombra-glifo-foto); }
+.perfil-visor__lapiz:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
 .perfil-visor__edicion { display: flex; align-items: flex-end; gap: 6px; width: min(100%, 520px); justify-self: center; }
 .perfil-visor__edicion > :first-child { flex: 1 1 auto; min-width: 0; }
 .perfil-visor__leyenda { margin: 0; max-width: min(520px, 100%); justify-self: center; color: var(--tinta-sobre-foto); font: 500 16px/1.45 var(--fuente-texto); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }

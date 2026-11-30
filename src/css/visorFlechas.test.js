@@ -54,4 +54,16 @@ describe('flechas del visor de fotos', () => {
     expect(bloque[1]).toMatch(/pointer-events:\s*none/)
     expect(bloque[1]).not.toMatch(/display:\s*none/)
   })
+
+  it('la descripcion es una pildora de vidrio como el chip del autor, del ancho de la tarjeta y en 2 lineas', () => {
+    const pildora = reglas('[.]perfil-visor__pildora')
+    expect(pildora).toMatch(/background:\s*var\(--vidrio-foto\)/)
+    expect(pildora).toMatch(/border:\s*1px solid var\(--borde-vidrio-foto\)/)
+    expect(pildora).toMatch(/border-radius:\s*var\(--radio-pildora\)|border-radius:\s*9999px/)
+    expect(pildora).toMatch(/max-width:\s*var\(--ancho-tarjeta\)/)
+    expect(pildora).toMatch(/backdrop-filter:\s*var\(--blur-vidrio\)/)
+    const texto = reglas('[.]perfil-visor__pildora [.]perfil-visor__leyenda')
+    expect(texto).toMatch(/-webkit-line-clamp:\s*2/)
+    expect(texto).toMatch(/text-wrap:\s*balance/)
+  })
 })

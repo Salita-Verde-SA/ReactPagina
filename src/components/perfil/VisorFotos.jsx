@@ -21,20 +21,6 @@ import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
 
-/** Quién subió las fotos: píldora de vidrio sobre la foto con avatar + nombre + @usuario (+ tick). Enlaza a su perfil y cierra el visor. */
-function ChipAutor({ autor, onCerrar }) {
-  const destino = autor.propio || !autor.username ? '/perfil' : `/perfil/${autor.username}`
-  return (
-    <Link to={destino} className="perfil-visor__autor" onClick={onCerrar}>
-      <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
-      <span className="perfil-visor__autor-textos">
-        <strong>{autor.nombre}</strong>
-        {autor.username && <NombreUsuario verificado={autor.verificado === true}>@{autor.username}</NombreUsuario>}
-      </span>
-    </Link>
-  )
-}
-
 /**
  * Visor de un álbum: carrusel "coverflow" a pantalla completa (diálogo modal sobre vidrio). La foto activa va grande
  * al centro y solo se dibujan ella y 2 vecinas por lado (`posicionesCoverflow`), más chicas, giradas hacia el centro y
@@ -64,8 +50,10 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [leyendaAbierta, setLeyendaAbierta] = useState(false)
 
   const total = fotos.length
+  const destinoAutor = autor?.propio || !autor?.username ? '/perfil' : `/perfil/${autor.username}`
   const foto = fotos[indice]
   const hayAnterior = indice > 0
   const haySiguiente = indice < total - 1
@@ -73,6 +61,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     const destino = indice + delta
     if (destino >= 0 && destino < total) {
       setEditando(false)
+      setLeyendaAbierta(false)
       onCambiar(destino)
     }
   }
@@ -211,7 +200,6 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                     onEliminar={() => onEliminar?.(f)}
                   />
                 )}
-                {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
               </div>
             ) : (
               <button
@@ -253,12 +241,34 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           <BotonCircular etiqueta={T.cancelar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrarEdicion} disabled={guardando} />
         </form>
       ) : (
-        (foto.leyenda || propia) && (
+        (foto.leyenda || propia || autor) && (
           <div className="perfil-visor__pie">
-            <p className={`perfil-visor__leyenda${foto.leyenda ? '' : ' perfil-visor__leyenda--vacia'}`}>{foto.leyenda || T.agregarDescripcion}</p>
-            {propia && (
-              <BotonCircular etiqueta={T.cambiarDescripcion} icono="editar" tamanio="sm" className="ui-circular--plano" onClick={abrirEdicion} />
-            )}
+            <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
+              {autor && (
+                <Link to={destinoAutor} className="perfil-visor__pildora-avatar" aria-hidden="true" tabIndex={-1} onClick={onCerrar}>
+                  <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
+                </Link>
+              )}
+              {(foto.leyenda || propia || autor?.username) && (
+                <p
+                  className={`perfil-visor__leyenda${foto.leyenda || autor?.username ? '' : ' perfil-visor__leyenda--vacia'}`}
+                  title={foto.leyenda || undefined}
+                  onClick={() => foto.leyenda && setLeyendaAbierta((v) => !v)}
+                >
+                  {autor?.username && (
+                    <Link to={destinoAutor} className="perfil-visor__usuario" aria-label={`Perfil de ${autor.nombre} (@${autor.username})`} onClick={onCerrar}>
+                      <NombreUsuario verificado={autor.verificado === true}>@{autor.username}</NombreUsuario>
+                    </Link>
+                  )}
+                  {foto.leyenda ? ` ${foto.leyenda}` : propia ? <span className="perfil-visor__leyenda--vacia">{` ${T.agregarDescripcion}`}</span> : null}
+                </p>
+              )}
+              {propia && (
+                <button type="button" className="perfil-visor__lapiz" aria-label={T.cambiarDescripcion} onClick={abrirEdicion}>
+                  <Icono nombre="editar" />
+                </button>
+              )}
+            </div>
           </div>
         )
       )}
