@@ -224,12 +224,22 @@ describe('AuthContext: sesión vencida', () => {
 })
 
 
-describe('AuthContext sin pista de sesión (visita anónima)', () => {
-  it('no llama a /auth/validate y termina de cargar sin usuario', async () => {
+describe('AuthContext y la pista de sesión', () => {
+  it('sin pista igual valida: una sesión abierta antes de la pista sigue iniciada y deja la pista', async () => {
     localStorage.clear()
+    rutas['/auth/validate'] = () => respuesta(200, { valido: true, usuario: { id: 'u1', roles: ['USER'] } })
+    const { result } = await renderAuth()
+    expect(result.current.autenticado).toBe(true)
+    expect(hayPistaSesion()).toBe(true)
+  })
+
+  it('visita anónima: el servidor responde 200 con valido=false; queda sin usuario y sin "sesión vencida"', async () => {
+    localStorage.clear()
+    rutas['/auth/validate'] = () => respuesta(200, { valido: false })
     const { result } = await renderAuth()
     expect(result.current.autenticado).toBe(false)
-    expect(fetch).not.toHaveBeenCalled()
+    expect(result.current.sesionVencida).toBe(false)
+    expect(hayPistaSesion()).toBe(false)
   })
 
   it('login exitoso deja la pista; logout la borra', async () => {

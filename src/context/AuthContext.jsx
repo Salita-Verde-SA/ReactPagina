@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { apiFetch, alRecibir401 } from '../services/api';
 import { AuthContext } from './contextos';
-import { hayPistaSesion, marcarSesion, olvidarSesion } from '../utils/sesionPista';
+import { marcarSesion, olvidarSesion } from '../utils/sesionPista';
 
 /** Lee el mensaje de error del backend (`{mensaje}`); si no es JSON usa el texto o el valor por defecto. */
 async function leerMensajeError(response, porDefecto) {
@@ -46,18 +46,13 @@ export function AuthProvider({ children }) {
 
   // Validar token al cargar la app
   useEffect(() => {
-    validarSesion({ soloConPista: true });
+    validarSesion();
   }, []);
 
-  const validarSesion = async ({ soloConPista = false } = {}) => {
+  // Siempre se valida al arrancar: la cookie es HttpOnly y una sesión abierta antes de la pista también cuenta.
+  // Sin sesión el servidor responde 200 con valido=false (no ensucia la consola).
+  const validarSesion = async () => {
     const habiaSesion = autenticadoRef.current;
-    // Sin pista de sesión (visita anónima) no se pregunta al servidor: respondería 401 y ensuciaría la consola.
-    if (soloConPista && !habiaSesion && !hayPistaSesion()) {
-      setUsuario(null);
-      setAutenticado(false);
-      setCargando(false);
-      return;
-    }
     try {
       const response = await apiFetch(`/auth/validate`, {
         credentials: 'include'
