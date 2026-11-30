@@ -322,14 +322,29 @@ describe('VisorFotos (autor y estilo)', () => {
     expect(onCerrar).toHaveBeenCalledTimes(1)
   })
 
-  it('la capsula es solo de la descripcion: sin avatar ni @usuario', () => {
+  it('la capsula lleva el avatar del autor a la izquierda y la descripcion, sin @usuario ni enlaces', () => {
     dibujar()
     const capsula = document.querySelector('.perfil-visor__pildora')
     expect(capsula).not.toBeNull()
-    expect(capsula.querySelector('img')).toBeNull()
+    expect(capsula.firstElementChild).toHaveClass('perfil-visor__pildora-avatar')
+    expect(capsula.querySelector('img')).toHaveAttribute('src', '/api/usuarios/u1/foto-perfil')
     expect(capsula.querySelector('a')).toBeNull()
     expect(capsula).toHaveTextContent('La previa')
     expect(capsula.textContent).not.toMatch(/@ana/)
+  })
+
+  it('la capsula vive en una fila bajo la tarjeta lista para sumar botones a su derecha (hoy no hay ninguno)', () => {
+    dibujar()
+    const fila = document.querySelector('.perfil-visor__debajo')
+    expect(fila).toContainElement(document.querySelector('.perfil-visor__pildora'))
+    expect(fila.children).toHaveLength(1)
+    expect(fila.querySelectorAll('button')).toHaveLength(0)
+  })
+
+  it('sin autor la capsula es solo la descripcion', () => {
+    cleanup()
+    render(<VisorFotos fotos={fotos} indice={0} onCambiar={() => {}} onCerrar={() => {}} />)
+    expect(document.querySelector('.perfil-visor__pildora-avatar')).toBeNull()
   })
 
   it('la capsula se pega a la tarjeta: va dentro del carrusel, despues de las tarjetas y fuera de la foto', () => {
@@ -338,7 +353,7 @@ describe('VisorFotos (autor y estilo)', () => {
     const capsula = document.querySelector('.perfil-visor__pildora')
     expect(carrusel).toContainElement(capsula)
     expect(capsula.closest('.perfil-visor__tarjeta')).toBeNull()
-    expect(carrusel.lastElementChild).toBe(capsula)
+    expect(carrusel.lastElementChild).toBe(capsula.parentElement)
   })
 
   it('un tercero sin descripcion no ve capsula aunque haya autor', () => {

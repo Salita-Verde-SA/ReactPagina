@@ -136,7 +136,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
   // Táctil: tocar el tercio izquierdo/derecho del escenario retrocede/avanza (como historias). El centro, los botones
   // y los enlaces (vecinas, chip del autor, menú "•••") conservan su propio comportamiento.
   const alClicEscenario = (e) => {
-    if (!tactil || e.target.closest?.('button, a, input, textarea, [role="menu"], .perfil-visor__pildora')) return
+    if (!tactil || e.target.closest?.('button, a, input, textarea, [role="menu"], .perfil-visor__debajo')) return
     const caja = e.currentTarget.getBoundingClientRect()
     if (!caja.width) return
     const fraccion = (e.clientX - caja.left) / caja.width
@@ -232,19 +232,27 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             )
           })}
             {pildora && (
-              <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
-                <p
-                  className={`perfil-visor__leyenda${foto.leyenda ? '' : ' perfil-visor__leyenda--vacia'}`}
-                  title={foto.leyenda || undefined}
-                  onClick={() => foto.leyenda && setLeyendaAbierta((v) => !v)}
-                >
-                  {foto.leyenda || T.agregarDescripcion}
-                </p>
-                {propia && (
-                  <button type="button" className="perfil-visor__lapiz" aria-label={T.cambiarDescripcion} onClick={abrirEdicion}>
-                    <Icono nombre="editar" />
-                  </button>
-                )}
+              <div className="perfil-visor__debajo">
+                <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
+                  {autor && (
+                    <span className="perfil-visor__pildora-avatar" aria-hidden="true">
+                      <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
+                    </span>
+                  )}
+                  <p
+                    className={`perfil-visor__leyenda${foto.leyenda ? '' : ' perfil-visor__leyenda--vacia'}`}
+                    title={foto.leyenda || undefined}
+                    onClick={() => foto.leyenda && setLeyendaAbierta((v) => !v)}
+                  >
+                    {foto.leyenda || T.agregarDescripcion}
+                  </p>
+                  {propia && (
+                    <button type="button" className="perfil-visor__lapiz" aria-label={T.cambiarDescripcion} onClick={abrirEdicion}>
+                      <Icono nombre="editar" />
+                    </button>
+                  )}
+                </div>
+                {/* Acá, a la derecha de la cápsula, van más adelante los botones de me gusta y comentarios. */}
               </div>
             )}
         </div>

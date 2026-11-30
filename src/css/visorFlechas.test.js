@@ -68,10 +68,12 @@ describe('flechas del visor de fotos', () => {
   })
 
   it('la capsula queda pegada bajo la tarjeta (10 px) y centrada, no al pie de la pantalla', () => {
-    const pildora = reglas('[.]perfil-visor__pildora')
-    expect(pildora).toMatch(/position:\s*absolute/)
-    expect(pildora).toMatch(/top:\s*calc\(100%\s*\+\s*10px\)/)
-    expect(pildora).toMatch(/left:\s*50%/)
-    expect(pildora).toMatch(/translateX\(-50%\)/)
+    const debajo = reglas('[.]perfil-visor__debajo')
+    expect(debajo).toMatch(/position:\s*absolute/)
+    expect(debajo).toMatch(/top:\s*calc\(100%\s*\+\s*10px\)/)
+    expect(debajo).toMatch(/left:\s*50%/)
+    expect(debajo).toMatch(/translateX\(-50%\)/)
+    expect(debajo).toMatch(/display:\s*flex/)
+    expect(debajo).toMatch(/gap:\s*8px/)
   })
 })
