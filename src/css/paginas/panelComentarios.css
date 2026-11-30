@@ -116,3 +116,10 @@
 
 /* Hoja móvil: "Publicar" activo en verde (la regla de color apagado de arriba es más específica) */
 .perfil-comentarios .perfil-panel__publicar--activo { color: var(--verde-texto); }
+
+/* Comentario al que lleva una notificación: brillo suave de 1,5 s (con movimiento reducido el hook no lo aplica) */
+.perfil-panel__fila--resaltada, .perfil-comentario--resaltado { border-radius: var(--radio-control); animation: perfil-comentario-brillo 1.5s ease-out; }
+@keyframes perfil-comentario-brillo {
+  0% { background: color-mix(in srgb, var(--verde) 28%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--verde) 55%, transparent), 0 0 18px color-mix(in srgb, var(--verde) 40%, transparent); }
+  100% { background: transparent; box-shadow: 0 0 0 2px transparent, 0 0 0 transparent; }
+}

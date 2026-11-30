@@ -39,9 +39,10 @@ const T = fototecaTextos
  * decide el servidor; si deja de haber acceso, la sección desaparece). `albumesIniciales` son los primeros que ya
  * trajo `/secciones`; con `hayMas` se completa la lista por la ruta autorizada. Tocar un mazo abre la hoja del álbum.
  * `albumInicial` (id) abre ya ese álbum (p. ej. desde "Fui") y `fotoInicial` (id de una foto, p. ej. desde una
- * notificación) abre el álbum que la contiene y su visor en esa foto; ambos avisan con `onFotoInicialAbierta()`.
+ * notificación) abre el álbum que la contiene y su visor en esa foto, y con `comentarioInicial` (`{ resaltar }`) además los
+ * comentarios de esa foto resaltando ese comentario; ambos avisan con `onFotoInicialAbierta()`.
  */
-function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumesIniciales, hayMas = false, duenio = null, fotoInicial = null, albumInicial = null, onFotoInicialAbierta }) {
+function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumesIniciales, hayMas = false, duenio = null, fotoInicial = null, albumInicial = null, comentarioInicial = null, onFotoInicialAbierta }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
@@ -75,6 +76,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
   const alAbrirEntrada = useRef(onFotoInicialAbierta)
   alAbrirEntrada.current = onFotoInicialAbierta
   const [fotoAlAbrir, setFotoAlAbrir] = useState(null)
+  const [comentarioAlAbrir, setComentarioAlAbrir] = useState(null)
   useEffect(() => {
     if (entradaAtendida.current || datos.cargando) return
     if (!fotoInicial && !albumInicial) return
@@ -84,6 +86,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
     const abrirAlbum = (album, foto) => {
       if (cancelado || !album) return alAbrirEntrada.current?.()
       setFotoAlAbrir(foto ?? null)
+      setComentarioAlAbrir(foto ? comentarioInicial : null)
       setAlbumAbierto(album)
       return undefined
     }
@@ -293,6 +296,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
           maximo={datos.maximo}
           maximoPorAlbum={datos.maximoPorAlbum}
           fotoInicial={fotoAlAbrir}
+          comentarioInicial={comentarioAlAbrir}
           onFotoInicialAbierta={() => {
             setFotoAlAbrir(null)
             alAbrirEntrada.current?.()
@@ -306,6 +310,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
             setAlbumAbierto(null)
             if (fotoAlAbrir) alAbrirEntrada.current?.()
             setFotoAlAbrir(null)
+            setComentarioAlAbrir(null)
           }}
         />
       )}

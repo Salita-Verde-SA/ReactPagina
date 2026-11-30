@@ -60,7 +60,7 @@ function ChipAutor({ autor, onCerrar }) {
  * la pila de amigos a los que les gustó, el corazón y "Comentarios" en la fila bajo la foto, y para la dueña "Les gustó"
  * y cerrar comentarios en el menú. Con una hoja abierta las flechas y Escape son de la hoja.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onMover, onEliminar, titulo = null, autor = null, duenioId = null }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onMover, onEliminar, titulo = null, autor = null, duenioId = null, comentarioInicial = null }) {
   const reducido = usePrefiereMenosMovimiento()
   const tactil = useEntradaTactil()
   const movil = useEsMovil()
@@ -84,6 +84,10 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     { focoInicial: 'contenedor' }
   )
   const [enfocarCompositor, setEnfocarCompositor] = useState(false)
+  // Enlace de una notificación de comentario: al estar listas las interacciones de la foto abierta se abren los
+  // comentarios una sola vez y, si se conoce, se resalta ese comentario (`resaltarInicial`).
+  const [resaltarInicial, setResaltarInicial] = useState(null)
+  const abrioComentarioInicial = useRef(false)
   const [versionPrevia, setVersionPrevia] = useState(0)
   const abrirComentarios = (enfocar = false) => {
     setEnfocarCompositor(enfocar)
@@ -140,6 +144,13 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     onError: () => avisar({ tipo: 'error', texto: TI.errorMeGusta }),
     onNoDisponible: () => setSinAcceso(foto?.id),
   })
+  useEffect(() => {
+    if (!comentarioInicial || abrioComentarioInicial.current || inter.estado !== 'ok') return
+    abrioComentarioInicial.current = true
+    setResaltarInicial(comentarioInicial.resaltar ?? null)
+    setEnfocarCompositor(false)
+    setHoja('comentarios')
+  })
   const noDisponible = inter.estado === 'noDisponible' || (Boolean(foto) && sinAcceso === foto.id)
   const interaccionesListas = Boolean(duenioId) && inter.estado === 'ok' && !noDisponible
   const puedeComentar = interaccionesListas && !inter.datos?.comentariosCerrados
@@ -158,6 +169,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     if (destino >= 0 && destino < total) {
       setEditando(false)
       setLeyendaAbierta(false)
+      setResaltarInicial(null)
       onCambiar(destino)
     }
   }
@@ -327,6 +339,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                 autor={autor}
                 leyenda={foto.leyenda}
                 abierta={columnaAbierta}
+                resaltar={resaltarInicial}
                 onCerrar={cerrarColumna}
                 onNoDisponible={() => {
                   cerrarHoja()
@@ -436,6 +449,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           fotoId={foto.id}
           esDuenio={propia}
           enfocarCompositor={enfocarCompositor}
+          resaltar={resaltarInicial}
           onCambio={(delta) => inter.parchar((d) => ({ ...d, comentarios: Math.max(0, (d.comentarios ?? 0) + delta) }))}
           onCerrar={cerrarHoja}
           onNoDisponible={() => {

@@ -27,7 +27,8 @@ const TE = fototecaTextos.editor
  * Hoja de un álbum (pantalla completa en móvil): título, salida enlazada a `/evento/:id` y lugar a `/lugar/:id`
  * (solo si `salida` no es null), fecha, aviso a la dueña cuando nadie más lo ve, la grilla 4:5 de sus fotos y, al tocar
  * una, el visor coverflow. La dueña (`propia`) además agrega fotos, edita, organiza y elimina el álbum, y desde el
- * visor edita, mueve o elimina cada foto. `onCambio()` refresca la Fototeca del perfil; con `fotoInicial` (id) abre
+ * visor edita, mueve o elimina cada foto. `comentarioInicial` (`{ resaltar }`, de una notificación de comentario)
+ * abre además los comentarios de la foto inicial y resalta ese comentario. `onCambio()` refresca la Fototeca del perfil; con `fotoInicial` (id) abre
  * el visor en esa foto cuando carga y avisa con `onFotoInicialAbierta()`. Si el álbum deja de estar disponible
  * (404) lo dice y se puede cerrar.
  */
@@ -41,6 +42,7 @@ function HojaAlbum({
   maximo = 200,
   maximoPorAlbum = 30,
   fotoInicial = null,
+  comentarioInicial = null,
   onFotoInicialAbierta,
   onOrganizar,
   onCambio,
@@ -190,6 +192,7 @@ function HojaAlbum({
           titulo={titulo}
           autor={duenio ? { ...duenio, propio: propia } : null}
           duenioId={usuarioId}
+          comentarioInicial={comentarioInicial}
           propia={propia}
           onLeyenda={cambiarLeyenda}
           onEditarFoto={editarFoto}

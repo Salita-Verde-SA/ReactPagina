@@ -235,6 +235,30 @@ describe('HojaAlbum (visor de las fotos)', () => {
     expect(onFotoInicialAbierta).toHaveBeenCalledTimes(1)
   })
 
+  it('con comentarioInicial abre el visor y los comentarios de esa foto y resalta el comentario', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    InteraccionesFotoService.comentarios.mockResolvedValue({
+      contenido: [
+        { id: 'c2', texto: 'Segundo', creado: '2026-11-30T12:00:00Z', autor: { id: 'a', username: 'ana', nombre: 'Ana' }, propio: false, puedeBorrar: false },
+        { id: 'c1', texto: 'Primero', creado: '2026-11-30T11:00:00Z', autor: { id: 'a', username: 'ana', nombre: 'Ana' }, propio: false, puedeBorrar: false },
+      ],
+      siguiente: null, cerrados: false,
+    })
+    dibujar({ fotoInicial: 'f2', comentarioInicial: { resaltar: 'c1' } })
+    expect(await screen.findByText('2 de 3')).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
+    const fila = (await screen.findByText('Primero')).closest('li')
+    await waitFor(() => expect(fila).toHaveClass('perfil-comentario--resaltado'))
+    expect(InteraccionesFotoService.comentarios).toHaveBeenCalledWith('u1', 'f2', expect.anything())
+  })
+
+  it('con comentarioInicial sin id abre los comentarios sin resaltar nada', async () => {
+    InteraccionesFotoService.comentarios.mockResolvedValue({ contenido: [], siguiente: null, cerrados: false })
+    dibujar({ fotoInicial: 'f1', comentarioInicial: { resaltar: null } })
+    expect(await screen.findByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
+    expect(document.querySelector('.perfil-comentario--resaltado')).toBeNull()
+  })
+
   it('con una foto que no está en el álbum no abre el visor y avisa igual', async () => {
     const onFotoInicialAbierta = vi.fn()
     dibujar({ fotoInicial: 'nada', onFotoInicialAbierta })

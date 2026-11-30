@@ -74,6 +74,24 @@ describe('Notificaciones de fotos', () => {
     expect(screen.getByRole('link', { name: /A Ana le gustó tu foto/ })).toHaveAttribute('href', '/perfil?foto=f9')
   })
 
+  it('una notificación de comentario lleva al comentario (foto + comentario); sin id solo abre los comentarios; un me gusta, solo la foto', async () => {
+    notificacionesService.listar.mockResolvedValue(
+      pagina([
+        notif('COMENTARIO_FOTO', 0, { id: 'n1', comentarioId: 'c77' }),
+        notif('COMENTARIO_FOTO', 1, { id: 'n2' }),
+        notif('ME_GUSTA_FOTO', 0, { id: 'n3', comentarioId: 'c1' }),
+      ])
+    )
+    dibujar()
+    await screen.findByText('Ana comentó tu foto')
+    const enlaces = document.querySelectorAll('a.notificacion__id')
+    expect([...enlaces].map((a) => a.getAttribute('href'))).toEqual([
+      '/perfil?foto=f9&comentario=c77',
+      '/perfil?foto=f9&comentarios=1',
+      '/perfil?foto=f9',
+    ])
+  })
+
   it('un solo actor: "A Ana le gustó tu foto"', async () => {
     notificacionesService.listar.mockResolvedValue(pagina([notif('ME_GUSTA_FOTO', 0)]))
     dibujar()

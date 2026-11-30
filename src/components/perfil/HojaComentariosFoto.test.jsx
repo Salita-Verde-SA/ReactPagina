@@ -47,6 +47,24 @@ beforeEach(() => {
   S.comentarios.mockResolvedValue({ contenido: [c('2', 'Segundo'), c('1', 'Primero')], siguiente: null, cerrados: false })
 })
 
+describe('HojaComentariosFoto (comentario resaltado desde una notificación)', () => {
+  it('resalta el comentario del enlace y lo lleva a la vista', async () => {
+    const llevar = vi.fn()
+    Element.prototype.scrollIntoView = llevar
+    dibujar({ resaltar: '1' })
+    const fila = (await screen.findByText('Primero')).closest('li')
+    await waitFor(() => expect(fila).toHaveClass('perfil-comentario--resaltado'))
+    expect(fila).toHaveAttribute('data-comentario-id', '1')
+    expect(llevar).toHaveBeenCalled()
+  })
+
+  it('si el comentario ya no existe no resalta nada', async () => {
+    dibujar({ resaltar: 'borrado' })
+    await screen.findByText('Primero')
+    expect(document.querySelector('.perfil-comentario--resaltado')).toBeNull()
+  })
+})
+
 describe('HojaComentariosFoto', () => {
   it('es un diálogo "Comentarios" con la lista en orden de lectura y sin línea de ayuda', async () => {
     dibujar()

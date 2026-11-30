@@ -156,3 +156,8 @@
 .perfil-eliminar__opcion { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--tinta); font-size: 15px; }
 .perfil-eliminar__opcion input { flex: none; width: 20px; height: 20px; accent-color: var(--verde); }
 .perfil-eliminar__destino { max-width: 100%; font-size: 16px; }
+
+/* ---------- "Ver fotos" bajo una salida de "Fui" ---------- */
+.ui-perfil-fila__fotos { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--verde-texto); font: 600 13px/1.3 var(--fuente-texto); text-decoration: none; }
+.ui-perfil-fila__fotos .ui-icono { width: 16px; height: 16px; }
+.ui-perfil-fila__fotos:hover, .ui-perfil-fila__fotos:focus-visible { text-decoration: underline; }

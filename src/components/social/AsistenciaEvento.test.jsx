@@ -10,10 +10,13 @@ vi.mock('../../services/asistenciaService', () => ({
     meGusta: vi.fn(), darMeGusta: vi.fn(), quitarMeGusta: vi.fn(),
   },
 }))
+vi.mock('../../services/fototecaService', () => ({ FototecaService: { mia: vi.fn() } }))
 let autenticado = true
 vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ autenticado }) }))
 
 import { AsistenciaService } from '../../services/asistenciaService'
+import { FototecaService } from '../../services/fototecaService'
+import { ConfirmarProvider } from '../feedback/Confirmar'
 import { ToastProvider } from '../feedback/Toast'
 import AsistenciaEvento from './AsistenciaEvento'
 import BotonMeGusta from './BotonMeGusta'
@@ -26,13 +29,15 @@ function Ubicacion() {
 function renderEn(elemento) {
   return render(
     <ToastProvider>
-      <MemoryRouter initialEntries={['/evento/e1']}>
-        <Routes>
-          <Route path="/evento/:id" element={elemento} />
-          <Route path="*" element={<p>otra ruta</p>} />
-        </Routes>
-        <Ubicacion />
-      </MemoryRouter>
+      <ConfirmarProvider>
+        <MemoryRouter initialEntries={['/evento/e1']}>
+          <Routes>
+            <Route path="/evento/:id" element={elemento} />
+            <Route path="*" element={<p>otra ruta</p>} />
+          </Routes>
+          <Ubicacion />
+        </MemoryRouter>
+      </ConfirmarProvider>
     </ToastProvider>
   )
 }
@@ -112,6 +117,48 @@ describe('AsistenciaEvento', () => {
     await userEvent.click(await botonListo(/Vas/))
     expect(await screen.findByRole('button', { name: 'Asistiré' })).toBeInTheDocument()
     expect(AsistenciaService.quitar).toHaveBeenCalledWith('e1')
+  })
+
+  describe('con un álbum de esta salida', () => {
+    beforeEach(() => {
+      AsistenciaService.mia.mockResolvedValue({ voy: true, oculta: false })
+      AsistenciaService.quitar.mockResolvedValue(null)
+      FototecaService.mia.mockReset().mockResolvedValue({ albumes: [{ id: 'a1', salida: { publicacionId: 'e1' } }] })
+    })
+
+    it('avisa antes de quitar y "Quitar igual" continúa (el aviso no bloquea)', async () => {
+      renderEn(<AsistenciaEvento evento={{ id: 'e1' }} />)
+      await userEvent.click(await botonListo(/Vas/))
+      const dialogo = await screen.findByRole('dialog', { name: 'Tenés un álbum de esta salida' })
+      expect(dialogo).toHaveTextContent('las demás personas dejan de ver ese álbum')
+      expect(AsistenciaService.quitar).not.toHaveBeenCalled()
+      await userEvent.click(screen.getByRole('button', { name: 'Quitar igual' }))
+      await waitFor(() => expect(AsistenciaService.quitar).toHaveBeenCalledWith('e1'))
+    })
+
+    it('cancelar el aviso conserva la asistencia', async () => {
+      renderEn(<AsistenciaEvento evento={{ id: 'e1' }} />)
+      await userEvent.click(await botonListo(/Vas/))
+      await screen.findByRole('dialog', { name: 'Tenés un álbum de esta salida' })
+      await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+      expect(AsistenciaService.quitar).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: /Vas/ })).toBeInTheDocument()
+    })
+
+    it('un álbum de otra salida no genera aviso', async () => {
+      FototecaService.mia.mockResolvedValue({ albumes: [{ id: 'a2', salida: { publicacionId: 'otro' } }, { id: 'a3', salida: null }] })
+      renderEn(<AsistenciaEvento evento={{ id: 'e1' }} />)
+      await userEvent.click(await botonListo(/Vas/))
+      await waitFor(() => expect(AsistenciaService.quitar).toHaveBeenCalledWith('e1'))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('si no se puede consultar la Fototeca quita igual', async () => {
+      FototecaService.mia.mockRejectedValue(new Error('red'))
+      renderEn(<AsistenciaEvento evento={{ id: 'e1' }} />)
+      await userEvent.click(await botonListo(/Vas/))
+      await waitFor(() => expect(AsistenciaService.quitar).toHaveBeenCalledWith('e1'))
+    })
   })
 })
 

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { UserService } from '../services/UserService';
 import { construirUrl } from '../services/api';
 import { textoDeError } from '../utils/textos';
 import { esGerente } from '../utils/roles';
+import { comentarioDeEnlace } from '../utils/enlacesFoto';
 
 import HojaCompartir from '../components/evento/HojaCompartir';
 import CabeceraPerfil from '../components/perfil/CabeceraPerfil';
@@ -23,6 +24,7 @@ import '../css/paginas/perfil.css';
 /** Secciones de otra persona: una sola petición; el servidor ya filtró por privacidad. */
 function SeccionesDePersona({ usuarioId, nombre, duenio }) {
   const s = useSeccionesPerfil(usuarioId);
+  const [parametros, setParametros] = useSearchParams();
   return (
     <SeccionesPerfil
       usuarioId={usuarioId}
@@ -33,6 +35,18 @@ function SeccionesDePersona({ usuarioId, nombre, duenio }) {
       prohibido={s.prohibido}
       onReintentar={s.reintentar}
       duenio={duenio}
+      fotoInicial={parametros.get('foto')}
+      albumInicial={parametros.get('album')}
+      comentarioInicial={comentarioDeEnlace(parametros)}
+      onFotoInicialAbierta={() =>
+        setParametros((p) => {
+          const n = new URLSearchParams(p);
+          n.delete('foto');
+          n.delete('album');
+          n.delete('comentario');
+          return n;
+        }, { replace: true })
+      }
     />
   );
 }

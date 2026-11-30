@@ -311,6 +311,14 @@ describe('SeccionFototeca (entrada directa a un álbum o foto)', () => {
     await waitFor(() => expect(onFotoInicialAbierta).toHaveBeenCalledTimes(1))
   })
 
+  it('con fotoInicial y comentarioInicial abre también los comentarios de esa foto', async () => {
+    FototecaService.mia.mockResolvedValue(mia([album('p')]))
+    FototecaService.albumPropio.mockResolvedValue({ ...album('p'), fotos: [foto('p-1'), foto('p-2')] })
+    renderSeccion({ propia: true, usuarioId: 'u1', fotoInicial: 'p-1', comentarioInicial: { resaltar: 'c1' } })
+    expect(await screen.findByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
+    expect(InteraccionesFotoService.comentarios).toHaveBeenCalledWith('u1', 'p-1', expect.anything())
+  })
+
   it('con una foto fuera de las primeras busca su álbum y la abre', async () => {
     FototecaService.mia.mockResolvedValue(mia([album('p'), album('q')]))
     FototecaService.albumDeFoto.mockResolvedValue({ albumId: 'q' })

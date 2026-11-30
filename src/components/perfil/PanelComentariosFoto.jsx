@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useComentariosFoto } from '../../hooks/useComentariosFoto'
+import { useResaltarComentario } from '../../hooks/useResaltarComentario'
 import { tiempoRelativo } from '../../utils/tiempoRelativo'
 import { fototecaInteraccionesTextos, textoDeError } from '../../utils/textos'
 import { urlFotoUsuario } from '../../utils/usuarios'
@@ -78,10 +79,10 @@ function MenuComentario({ nombre, onEliminar }) {
   )
 }
 
-function Fila({ usuario, destino, children, tiempo, creado, accion }) {
+function Fila({ usuario, destino, children, tiempo, creado, accion, comentarioId, resaltada = false }) {
   const nombre = usuario.username || usuario.nombre
   return (
-    <li className="perfil-panel__fila">
+    <li className={`perfil-panel__fila${resaltada ? ' perfil-panel__fila--resaltada' : ''}`} data-comentario-id={comentarioId}>
       <Link to={destino} className="perfil-panel__avatar" aria-label={usuario.nombre || nombre}>
         <Avatar src={usuario.foto ?? urlFotoUsuario(usuario)} nombre={usuario.nombre || nombre} tamanio="xs" />
       </Link>
@@ -109,9 +110,10 @@ function Fila({ usuario, destino, children, tiempo, creado, accion }) {
  * elemento; lista desplazable (avatar, @usuario en negrita, texto, tiempo y "•••" para borrar si se puede); campo en
  * forma de píldora fijo abajo con "Publicar" (verde cuando hay texto). Al abrir el foco va al campo; el visor lo
  * cierra con Escape y devuelve el foco a "Comentarios". `abierta` solo marca el sentido de la animación (el visor la
- * desmonta cuando termina). `onCambio(+1|-1)` mantiene el conteo del visor.
+ * desmonta cuando termina). `onCambio(+1|-1)` mantiene el conteo del visor. Con `resaltar` (id de un comentario, del
+ * enlace de una notificación) lo lleva a la vista y le da un brillo de 1,5 s (ver `useResaltarComentario`).
  */
-function PanelComentariosFoto({ duenioId, fotoId, esDuenio = false, autor, leyenda, abierta = true, onCerrar, onNoDisponible, onCambio }) {
+function PanelComentariosFoto({ duenioId, fotoId, esDuenio = false, autor, leyenda, abierta = true, resaltar = null, onCerrar, onNoDisponible, onCambio }) {
   const confirmar = useConfirmar()
   const { avisar } = useToast()
   const { items, hayAnteriores, cerrados, cargando, cargandoMas, error, noDisponible, verAnteriores, publicar, borrar, reintentar } =
@@ -140,6 +142,16 @@ function PanelComentariosFoto({ duenioId, fotoId, esDuenio = false, autor, leyen
   useEffect(() => {
     if (lista.current) lista.current.scrollTop = lista.current.scrollHeight
   }, [ultimo])
+
+  const resaltado = useResaltarComentario({
+    id: resaltar,
+    items,
+    hayAnteriores,
+    cargando,
+    cargandoMas,
+    verAnteriores,
+    alEncontrar: (id) => lista.current?.querySelector(`[data-comentario-id="${id}"]`)?.scrollIntoView?.({ block: 'center' }),
+  })
 
   const eliminar = async (comentario) => {
     const acepto = await confirmar({ titulo: T.confirmarTitulo, mensaje: T.confirmarMensaje, textoConfirmar: T.eliminar, destructivo: true })
@@ -194,6 +206,8 @@ function PanelComentariosFoto({ duenioId, fotoId, esDuenio = false, autor, leyen
             items.map((c) => (
               <Fila
                 key={c.id}
+                comentarioId={c.id}
+                resaltada={resaltado === c.id}
                 usuario={c.autor}
                 destino={c.propio || !c.autor.username ? '/perfil' : `/perfil/${c.autor.username}`}
                 tiempo={tiempoRelativo(c.creado)}

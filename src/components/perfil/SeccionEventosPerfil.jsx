@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import EventoCard from '../EventoCard'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
@@ -15,10 +16,10 @@ const claveEvento = (item) => item.publicacion.id
 /**
  * Sección de eventos del perfil (Próximas salidas, Fui, Salidas que me gustan): una fila de tarjetas con scroll
  * horizontal. `items` = `{ publicacion, oculta }` ya filtrados por el servidor; en el perfil propio las ocultas
- * llevan candado. El "Ver más" del final agrega la página siguiente (`cargarMas(pagina)`). Vacía: pista accionable
+ * llevan candado, y los de "Fui" con `albumId` (un álbum con fotos de esa salida que el visor puede ver) suman "Ver fotos" hacia `{perfilBase}?album=` (`/perfil` o `/perfil/{usuario}`). El "Ver más" del final agrega la página siguiente (`cargarMas(pagina)`). Vacía: pista accionable
  * en el perfil propio y nada en el ajeno.
  */
-function SeccionEventosPerfil({ titulo, items, hayMas = false, propia = false, vacio, cargarMas, icono = 'calendario' }) {
+function SeccionEventosPerfil({ titulo, items, hayMas = false, propia = false, vacio, cargarMas, icono = 'calendario', perfilBase = '/perfil' }) {
   const mas = useMasPaginas(hayMas, cargarMas, claveEvento)
   const todos = mas.combinar(items)
 
@@ -34,13 +35,19 @@ function SeccionEventosPerfil({ titulo, items, hayMas = false, propia = false, v
 
   return (
     <Carrusel titulo={titulo} className="ui-perfil-fila">
-      {todos.map(({ publicacion, oculta }) => (
+      {todos.map(({ publicacion, oculta, albumId }) => (
         <div key={publicacion.id} className="ui-perfil-fila__item">
           <EventoCard evento={publicacion} variante="horizontal" />
           {propia && oculta && (
             <span role="img" aria-label={perfilSecciones.candado} className="ui-actividad__candado">
               <Icono nombre="candado" tamanio={14} />
             </span>
+          )}
+          {albumId && (
+            <Link className="ui-perfil-fila__fotos" to={`${perfilBase}?album=${encodeURIComponent(albumId)}`}>
+              <Icono nombre="imagen" />
+              {perfilSecciones.verFotos}
+            </Link>
           )}
         </div>
       ))}

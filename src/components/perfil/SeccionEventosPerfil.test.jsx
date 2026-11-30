@@ -20,6 +20,27 @@ function renderSeccion(props) {
   )
 }
 
+describe('SeccionEventosPerfil (Ver fotos)', () => {
+  const conAlbum = (id, titulo, albumId) => ({ ...item(id, titulo), albumId })
+
+  it('un ítem con albumId ofrece "Ver fotos" hacia el álbum en el perfil propio', () => {
+    renderSeccion({ items: [conAlbum('e1', 'Techno Fest', 'al1'), conAlbum('e2', 'Rock Night', null)], propia: true })
+    const enlaces = screen.getAllByRole('link', { name: 'Ver fotos' })
+    expect(enlaces).toHaveLength(1)
+    expect(enlaces[0]).toHaveAttribute('href', '/perfil?album=al1')
+  })
+
+  it('en el perfil de otra persona el enlace apunta a su perfil', () => {
+    renderSeccion({ items: [conAlbum('e1', 'Techno Fest', 'al1')], perfilBase: '/perfil/ana' })
+    expect(screen.getByRole('link', { name: 'Ver fotos' })).toHaveAttribute('href', '/perfil/ana?album=al1')
+  })
+
+  it('sin albumId no hay enlace', () => {
+    renderSeccion({ items: [item('e1', 'Techno Fest')] })
+    expect(screen.queryByRole('link', { name: 'Ver fotos' })).toBeNull()
+  })
+})
+
 describe('SeccionEventosPerfil', () => {
   it('muestra el título como h2 y una tarjeta por evento', () => {
     renderSeccion({ items: [item('e1', 'Techno Fest'), item('e2', 'Rock Night')] })

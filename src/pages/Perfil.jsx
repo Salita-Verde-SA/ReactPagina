@@ -18,6 +18,7 @@ import { perfilSecciones, TEXTOS } from '../utils/textos';
 import '../css/paginas/perfil.css';
 import { construirUrl } from '../services/api';
 import { esGerente } from '../utils/roles';
+import { comentarioDeEnlace } from '../utils/enlacesFoto';
 
 // 2. DATOS PARA LAS FOTOS PREDEFINIDAS DEL MODAL
 const predefinedPics = [
@@ -252,7 +253,9 @@ function Perfil() {
         onGuardarFototeca={guardarTituloFototeca}
         duenio={{ nombre: nombreCompleto, username: displayName, foto: profilePic, verificado: usuario?.verificado === true }}
         fotoInicial={parametros.get('foto')}
-        onFotoInicialAbierta={() => setParametros((p) => { const n = new URLSearchParams(p); n.delete('foto'); return n }, { replace: true })}
+        albumInicial={parametros.get('album')}
+        comentarioInicial={comentarioDeEnlace(parametros)}
+        onFotoInicialAbierta={() => setParametros((p) => { const n = new URLSearchParams(p); n.delete('foto'); n.delete('album'); n.delete('comentario'); return n }, { replace: true })}
       />
 
       {organizando && <OrganizarPerfil onCerrar={() => setOrganizando(false)} onGuardado={secciones.recargar} />}

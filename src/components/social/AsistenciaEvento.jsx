@@ -2,21 +2,35 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useAsistencia } from '../../hooks/useAsistencia'
-import { textoDeError } from '../../utils/textos'
+import { FototecaService } from '../../services/fototecaService'
+import { fototecaTextos, textoDeError } from '../../utils/textos'
+import { useConfirmar } from '../feedback/Confirmar'
 import { useToast } from '../feedback/Toast'
 import Boton from '../ui/Boton'
 import BotonCircular from '../ui/BotonCircular'
 import Switch from '../ui/Switch'
 import '../../css/ui/social.css'
 
+/** ¿Hay un álbum propio vinculado a esta salida? Si no se puede consultar, no se estorba: se asume que no. */
+async function tieneAlbum(eventoId) {
+  try {
+    const fototeca = await FototecaService.mia()
+    return (fototeca?.albumes ?? []).some((a) => a.salida?.publicacionId === eventoId)
+  } catch {
+    return false
+  }
+}
+
 /**
  * "Asistiré" del detalle de un evento: botón que alterna Asistiré / Vas ✓ (optimista, con reversión) y, cuando voy,
- * un menú con "Ocultar de mi actividad" (esa asistencia no la ven los demás). Sin sesión lleva a iniciar sesión.
+ * un menú con "Ocultar de mi actividad" (esa asistencia no la ven los demás). Al quitar el "Voy" de una salida con álbum
+ * avisa (sin bloquear) que las demás personas dejarán de ver ese álbum. Sin sesión lleva a iniciar sesión.
  */
 function AsistenciaEvento({ evento }) {
   const { autenticado } = useAuth()
   const navigate = useNavigate()
   const { avisar } = useToast()
+  const confirmar = useConfirmar()
   const [menuAbierto, setMenuAbierto] = useState(false)
 
   const asistencia = useAsistencia(evento.id, {
@@ -37,6 +51,16 @@ function AsistenciaEvento({ evento }) {
       return
     }
     const iba = asistencia.voy
+    // Quitar el "Voy" de una salida con álbum lo esconde para las demás personas: se avisa, sin bloquear.
+    if (iba && (await tieneAlbum(evento.id))) {
+      const seguir = await confirmar({
+        titulo: fototecaTextos.avisoVoy.titulo,
+        mensaje: fototecaTextos.avisoVoy.mensaje,
+        textoConfirmar: fototecaTextos.avisoVoy.confirmar,
+        destructivo: true,
+      })
+      if (!seguir) return
+    }
     const resultado = await asistencia.alternar()
     if (resultado) {
       setMenuAbierto(false)

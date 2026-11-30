@@ -54,6 +54,35 @@ beforeEach(() => {
   S.comentarios.mockResolvedValue({ contenido: [c('2', 'Segundo'), c('1', 'Primero')], siguiente: null, cerrados: false })
 })
 
+describe('PanelComentariosFoto (comentario resaltado desde una notificación)', () => {
+  it('resalta el comentario del enlace con un brillo breve y lo lleva a la vista', async () => {
+    const llevar = vi.fn()
+    Element.prototype.scrollIntoView = llevar
+    dibujar({ resaltar: '1' })
+    const fila = (await screen.findByText('Primero')).closest('li')
+    await waitFor(() => expect(fila).toHaveClass('perfil-panel__fila--resaltada'))
+    expect(fila).toHaveAttribute('data-comentario-id', '1')
+    expect(screen.getByText('Segundo').closest('li')).not.toHaveClass('perfil-panel__fila--resaltada')
+    expect(llevar).toHaveBeenCalled()
+  })
+
+  it('si el comentario ya no existe abre los comentarios sin resaltar nada', async () => {
+    dibujar({ resaltar: 'borrado' })
+    await screen.findByText('Primero')
+    expect(document.querySelector('.perfil-panel__fila--resaltada')).toBeNull()
+  })
+
+  it('si no está en la primera página pide las anteriores hasta encontrarlo', async () => {
+    S.comentarios
+      .mockResolvedValueOnce({ contenido: [c('9', 'Nuevo')], siguiente: 'cursor1', cerrados: false })
+      .mockResolvedValueOnce({ contenido: [c('3', 'Buscado')], siguiente: null, cerrados: false })
+    dibujar({ resaltar: '3' })
+    const fila = (await screen.findByText('Buscado')).closest('li')
+    await waitFor(() => expect(fila).toHaveClass('perfil-panel__fila--resaltada'))
+    expect(S.comentarios).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('PanelComentariosFoto (columna de escritorio)', () => {
   it('es un panel "Comentarios" con la cabecera de quien subió la foto y el botón de cerrar', async () => {
     const { onCerrar } = dibujar()

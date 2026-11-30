@@ -31,6 +31,8 @@ function SeccionesPerfil({
   onGuardarFototeca,
   duenio = null,
   fotoInicial = null,
+  albumInicial = null,
+  comentarioInicial = null,
   onFotoInicialAbierta,
 }) {
   const primerNombre = (nombre ?? '').split(' ')[0] || 'Esta persona'
@@ -69,7 +71,7 @@ function SeccionesPerfil({
           case 'PROXIMAS':
             return <SeccionEventosPerfil key={s.tipo} titulo={titulo} items={s.eventos ?? []} hayMas={s.hayMas} propia={propia} vacio={vacio} cargarMas={cargarProximas} />
           case 'FUI':
-            return <SeccionEventosPerfil key={s.tipo} titulo={titulo} items={s.eventos ?? []} hayMas={s.hayMas} propia={propia} vacio={vacio} cargarMas={cargarPasadas} icono="check" />
+            return <SeccionEventosPerfil key={s.tipo} titulo={titulo} items={s.eventos ?? []} hayMas={s.hayMas} propia={propia} vacio={vacio} cargarMas={cargarPasadas} icono="check" perfilBase={propia || !duenio?.username ? '/perfil' : `/perfil/${duenio.username}`} />
           case 'SALIDAS_ME_GUSTAN':
             return <SeccionEventosPerfil key={s.tipo} titulo={titulo} items={s.eventos ?? []} hayMas={s.hayMas} propia={propia} vacio={vacio} cargarMas={meGusta} icono="corazon" />
           case 'LUGARES_SEGUIDOS':
@@ -90,6 +92,8 @@ function SeccionesPerfil({
                 hayMas={s.hayMas}
                 duenio={duenio}
                 fotoInicial={fotoInicial}
+                albumInicial={albumInicial}
+                comentarioInicial={comentarioInicial}
                 onFotoInicialAbierta={onFotoInicialAbierta}
               />
             )

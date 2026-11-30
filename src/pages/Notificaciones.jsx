@@ -7,6 +7,7 @@ import { avisarNoLeidas } from '../hooks/useNoLeidas';
 import { TEXTOS, textoDeError } from '../utils/textos';
 import { nombreVisible, urlFotoUsuario } from '../utils/usuarios';
 import { FototecaService } from '../services/fototecaService';
+import { enlaceNotificacionFoto } from '../utils/enlacesFoto';
 import { textoNotificacionFoto } from '../utils/interaccionesFoto';
 import NombreUsuario from '../components/ui/NombreUsuario';
 import { tiempoRelativo } from '../utils/tiempoRelativo';
@@ -77,7 +78,7 @@ function Notificaciones() {
                   <Link to={`/perfil/${n.actor.username}`} className="notificacion__avatar" aria-label={`Ver el perfil de ${nombre}`}>
                     <Avatar src={urlFotoUsuario(n.actor)} nombre={nombre} tamanio="md" />
                   </Link>
-                  <Link to={`/perfil?foto=${encodeURIComponent(n.foto.id)}`} className="notificacion__id">
+                  <Link to={enlaceNotificacionFoto(n)} className="notificacion__id">
                     <span className="notificacion__texto">
                       <span>{textoNotificacionFoto(n)}</span>
                       <span className="notificacion__tiempo">

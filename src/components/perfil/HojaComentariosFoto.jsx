@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useComentariosFoto } from '../../hooks/useComentariosFoto'
+import { useResaltarComentario } from '../../hooks/useResaltarComentario'
 import { useEscritorio } from '../../hooks/useEscritorio'
 import { tiempoRelativo } from '../../utils/tiempoRelativo'
 import { fototecaInteraccionesTextos, textoDeError } from '../../utils/textos'
@@ -21,11 +22,11 @@ import '../../css/paginas/interaccionesFoto.css'
 const T = fototecaInteraccionesTextos.hoja
 
 /** Un comentario: avatar, nombre, tiempo y texto plano (los saltos de línea se respetan; nunca se interpreta HTML). */
-function Comentario({ comentario, onEliminar }) {
+function Comentario({ comentario, onEliminar, resaltado = false }) {
   const { autor } = comentario
   const destino = comentario.propio || !autor.username ? '/perfil' : `/perfil/${autor.username}`
   return (
-    <li className="perfil-comentario">
+    <li className={`perfil-comentario${resaltado ? ' perfil-comentario--resaltado' : ''}`} data-comentario-id={comentario.id}>
       <Link to={destino} className="perfil-comentario__avatar" aria-label={autor.nombre || autor.username}>
         <Avatar src={urlFotoUsuario(autor)} nombre={autor.nombre || autor.username} tamanio="xs" />
       </Link>
@@ -57,9 +58,10 @@ function Comentario({ comentario, onEliminar }) {
  * lectura (más viejo arriba) con "Ver anteriores", compositor de 300 caracteres con un único botón primario
  * "Publicar" y el aviso de quién lo ve. Con los comentarios cerrados no hay compositor (`EstadoVacio` para un
  * tercero; la dueña sigue viendo los que ya había). Eliminar pide confirmación. Escape y el foco los resuelve la
- * hoja (`useDialogo`). `onNoDisponible` avisa si la foto dejó de ser visible (403/404).
+ * hoja (`useDialogo`). `onNoDisponible` avisa si la foto dejó de ser visible (403/404). Con `resaltar` (id de un
+ * comentario, del enlace de una notificación) lo lleva a la vista y le da un brillo de 1,5 s.
  */
-function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompositor = false, onCerrar, onNoDisponible, onCambio }) {
+function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompositor = false, resaltar = null, onCerrar, onNoDisponible, onCambio }) {
   const lateral = useEscritorio()
   const confirmar = useConfirmar()
   const { avisar } = useToast()
@@ -78,6 +80,16 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
   useEffect(() => {
     if (lista.current) lista.current.scrollTop = lista.current.scrollHeight
   }, [ultimo])
+
+  const resaltado = useResaltarComentario({
+    id: resaltar,
+    items,
+    hayAnteriores,
+    cargando,
+    cargandoMas,
+    verAnteriores,
+    alEncontrar: (id) => lista.current?.querySelector(`[data-comentario-id="${id}"]`)?.scrollIntoView?.({ block: 'center' }),
+  })
 
   const eliminar = async (comentario) => {
     const acepto = await confirmar({ titulo: T.confirmarTitulo, mensaje: T.confirmarMensaje, textoConfirmar: T.eliminar, destructivo: true })
@@ -110,7 +122,7 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
         )}
         <ul className="perfil-comentarios__items">
           {items.map((c) => (
-            <Comentario key={c.id} comentario={c} onEliminar={eliminar} />
+            <Comentario key={c.id} comentario={c} onEliminar={eliminar} resaltado={resaltado === c.id} />
           ))}
         </ul>
         {cerrados && esDuenio && <p className="perfil-comentarios__nota">{T.cerradosDueno}</p>}

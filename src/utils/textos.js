@@ -79,6 +79,7 @@ export const perfilSecciones = {
   },
   sinActividad: (nombre) => `${nombre} no comparte su actividad.`,
   errorCarga: 'No pudimos cargar el perfil.',
+  verFotos: 'Ver fotos',
   verMas: 'Ver más',
   cargandoMas: 'Cargando…',
   candado: 'Oculta para los demás',
