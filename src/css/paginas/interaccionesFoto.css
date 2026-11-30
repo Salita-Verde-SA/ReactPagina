@@ -122,3 +122,11 @@
 
 /* ---------- "Les gustó" ---------- */
 .perfil-megusta__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+/* Angosto: la pila de amigos arriba, y la cápsula con las acciones en la misma línea debajo */
+@media (max-width: 767px) {
+  .perfil-visor__debajo { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 8px; width: min(calc(100vw - 24px), 440px); max-width: none; }
+  .perfil-visor__debajo .perfil-visor__pildora { justify-self: stretch; max-width: none; }
+  .perfil-visor__amigos { grid-column: 1 / -1; }
+  .perfil-visor__acciones:only-child, .perfil-visor__amigos + .perfil-visor__acciones { grid-column: 1 / -1; }
+}

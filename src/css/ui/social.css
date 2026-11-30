@@ -200,4 +200,5 @@
 }
 
 
-.notificacion__miniatura { flex: none; width: 44px; height: 55px; margin-left: auto; border-radius: var(--radio-control); object-fit: cover; background: var(--elevado); }
+.notificacion__id:has(.notificacion__miniatura) { grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; }
+.notificacion__miniatura { flex: none; width: 44px; height: 55px; border-radius: var(--radio-control); object-fit: cover; background: var(--elevado); }
