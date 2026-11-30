@@ -166,6 +166,15 @@ export const fototecaTextos = {
   agregar: 'Agregar fotos',
   organizar: 'Organizar',
   errorCarga: 'No pudimos cargar las fotos.',
+  pista: {
+    texto: '¿Sabías que podés cambiarle el nombre a tu Fototeca? Probá con «Mis salidas», «Noches», «Mis fotitos» o «Recuerdos».',
+    nombres: ['Mis salidas', 'Noches', 'Mis fotitos', 'Recuerdos'],
+    ejemplos: 'Nombres sugeridos',
+    llamarla: (nombre) => `Llamarla «${nombre}»`,
+    cambiar: 'Cambiarle el nombre',
+    descartar: 'Descartar la sugerencia',
+    exito: (nombre) => `Listo, ahora se llama «${nombre}»`,
+  },
   sinAcceso: (nombre) => `${nombre} no comparte sus fotos.`,
   altSinLeyenda: (n, total) => `Foto ${n} de ${total}`,
   album: {

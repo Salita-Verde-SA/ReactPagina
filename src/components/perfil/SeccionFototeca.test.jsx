@@ -607,3 +607,64 @@ describe('SeccionFototeca (me gusta, comentarios y enlace desde una notificació
     expect(screen.queryByRole('dialog', { name: 'Fotos' })).toBeNull()
   })
 })
+
+describe('SeccionFototeca (pista para renombrarla)', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  it('propia con el título por defecto: muestra la pista', () => {
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    expect(screen.getByText(/¿Sabías que podés cambiarle el nombre a tu Fototeca\?/)).toBeInTheDocument()
+  })
+
+  it('un ejemplo la renombra con el PATCH existente y avisa con un Toast', async () => {
+    const { onGuardar } = renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(screen.getByRole('button', { name: 'Llamarla «Recuerdos»' }))
+    await waitFor(() => expect(onGuardar).toHaveBeenCalledWith('Recuerdos'))
+    expect(await screen.findByText('Listo, ahora se llama «Recuerdos»')).toBeInTheDocument()
+    // ya no tiene el nombre por defecto: la pista desaparece
+    expect(screen.queryByText(/¿Sabías que podés/)).toBeNull()
+  })
+
+  it('tocar la sugerencia abre el cambio de nombre en el lugar y oculta la pista', async () => {
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiarle el nombre' }))
+    expect(screen.getByRole('textbox', { name: 'Nombre de la sección' })).toHaveFocus()
+    expect(screen.queryByText(/¿Sabías que podés/)).toBeNull()
+  })
+
+  it('no se muestra con un título propio, ni a terceros, ni descartada', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <ToastProvider>
+          <ConfirmarProvider>
+            <SeccionFototeca titulo="Mis fotitos" onGuardar={vi.fn()} propia usuarioId="u1" />
+          </ConfirmarProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    expect(screen.queryByText(/¿Sabías que podés/)).toBeNull()
+    unmount()
+    renderSeccion({ propia: false, usuarioId: 'u9', fotosIniciales: [foto('a')], titulosAlbumes: [null] })
+    expect(screen.queryByText(/¿Sabías que podés/)).toBeNull()
+  })
+
+  it('descartada para esa persona no vuelve', async () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <SeccionFototeca titulo="Fototeca" onGuardar={vi.fn()} propia usuarioId="u1" />
+      </MemoryRouter>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar la sugerencia' }))
+    unmount()
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    expect(screen.queryByText(/¿Sabías que podés/)).toBeNull()
+  })
+
+  it('si guardar falla, avisa y la pista sigue', async () => {
+    const onGuardar = vi.fn().mockRejectedValue(Object.assign(new Error('boom'), { status: 400 }))
+    renderSeccion({ propia: true, usuarioId: 'u1', onGuardar })
+    await userEvent.click(screen.getByRole('button', { name: 'Llamarla «Noches»' }))
+    expect(await screen.findByText('boom')).toBeInTheDocument()
+    expect(screen.getByText(/¿Sabías que podés/)).toBeInTheDocument()
+  })
+})

@@ -1,0 +1,36 @@
+/* Sugerencia para renombrar la Fototeca: burbuja de vidrio apagada, sin animación. Solo tokens. */
+.perfil-pista {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 6px 10px 14px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-control);
+  background: var(--vidrio);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+}
+.perfil-pista__cuerpo { display: grid; flex: 1 1 auto; min-width: 0; gap: 8px; }
+.perfil-pista__texto {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  font: 500 13px/1.45 var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+}
+.perfil-pista__texto:hover { color: var(--tinta); }
+.perfil-pista__texto:focus-visible, .perfil-pista__ejemplo:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-pista__ejemplos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.perfil-pista__ejemplo {
+  padding: 4px 12px;
+  border: 1px solid var(--borde-vidrio);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--tinta);
+  font: 600 12px/1.4 var(--fuente-texto);
+  cursor: pointer;
+}
+.perfil-pista__ejemplo:hover { border-color: var(--verde); color: var(--verde-texto); }
+.perfil-pista__cerrar.ui-circular { flex: none; }

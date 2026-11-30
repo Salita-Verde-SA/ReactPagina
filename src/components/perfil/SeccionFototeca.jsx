@@ -18,6 +18,7 @@ import AlbumFototeca from './AlbumFototeca'
 import HojaBorradores, { EntradaBorradores } from './BorradoresFototeca'
 import EditorFoto from './EditorFoto'
 import OrganizarFototeca from './OrganizarFototeca'
+import PistaFototeca from './PistaFototeca'
 import SubirFotos from './SubirFotos'
 import VisorFotos from './VisorFotos'
 import '../../css/paginas/perfil.css'
@@ -168,6 +169,16 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     }
   }, [editando, volverFoco])
 
+  // Sugerencia de renombrado: solo en el perfil propio y mientras conserva el nombre por defecto.
+  const nombrePorDefecto = !titulo || titulo === 'Fototeca'
+  const elegirNombre = async (nombre) => {
+    try {
+      await onGuardar(nombre)
+      avisar({ tipo: 'exito', texto: T.pista.exito(nombre) })
+    } catch (e) {
+      avisar({ tipo: 'error', texto: textoDeError(e, 'No pudimos guardar el nombre. Probá de nuevo.') })
+    }
+  }
   const abrir = () => {
     setValor(titulo)
     setError('')
@@ -285,6 +296,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
   return (
     <section className="perfil-seccion perfil-fototeca" aria-labelledby={editando ? undefined : ID_TITULO}>
       {cabecera}
+      {propia && !editando && nombrePorDefecto && <PistaFototeca usuarioId={usuarioId} onElegir={elegirNombre} onEditar={abrir} />}
       {propia && borradores.borradores.length > 0 && (
         <div className="perfil-borradores__fila">
           <EntradaBorradores cantidad={borradores.borradores.length} onClick={() => setHojaBorradores(true)} />
