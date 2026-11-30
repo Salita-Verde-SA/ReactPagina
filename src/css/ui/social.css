@@ -88,6 +88,12 @@
   text-decoration: none;
 }
 .notificacion__id .ui-avatar { width: 40px; height: 40px; flex: none; }
+/* Notificación de foto: avatar (al perfil) + fila (a la foto) lado a lado */
+.notificacion--foto { grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 12px; }
+.notificacion--foto .notificacion__id { grid-template-columns: minmax(0, 1fr) auto auto; }
+.notificacion__avatar { display: block; border-radius: 50%; }
+.notificacion__avatar .ui-avatar { width: 40px; height: 40px; }
+.notificacion__avatar:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 .notificacion__texto { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .notificacion__tiempo { color: var(--tinta-suave); font-size: 13px; }
 .notificacion__punto { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--verde); }

@@ -72,9 +72,12 @@ function Notificaciones() {
             const nombre = nombreVisible(n.actor);
             if (TIPOS_DE_FOTO.includes(n.tipo) && n.foto) {
               return (
-                <li key={n.id} className="notificacion">
-                  <Link to={`/perfil?foto=${encodeURIComponent(n.foto.id)}`} className="notificacion__id">
+                <li key={n.id} className="notificacion notificacion--foto">
+                  {/* La foto de quien dio me gusta o comentó lleva a su perfil; el resto de la fila abre la foto */}
+                  <Link to={`/perfil/${n.actor.username}`} className="notificacion__avatar" aria-label={`Ver el perfil de ${nombre}`}>
                     <Avatar src={urlFotoUsuario(n.actor)} nombre={nombre} tamanio="md" />
+                  </Link>
+                  <Link to={`/perfil?foto=${encodeURIComponent(n.foto.id)}`} className="notificacion__id">
                     <span className="notificacion__texto">
                       <span>{textoNotificacionFoto(n)}</span>
                       <span className="notificacion__tiempo">

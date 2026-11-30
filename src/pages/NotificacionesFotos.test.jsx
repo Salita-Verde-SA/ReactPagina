@@ -64,6 +64,16 @@ describe('Notificaciones de fotos', () => {
     expect(miniatura).toHaveAttribute('alt', '')
   })
 
+  it('tocar la foto de quien dio me gusta o comentó lleva a su perfil (el resto de la fila abre la foto)', async () => {
+    notificacionesService.listar.mockResolvedValue(pagina([notif('ME_GUSTA_FOTO', 0), notif('COMENTARIO_FOTO', 0)]))
+    dibujar()
+    await screen.findByText('A Ana le gustó tu foto')
+    const aPerfil = screen.getAllByRole('link', { name: 'Ver el perfil de Ana' })
+    expect(aPerfil).toHaveLength(2)
+    aPerfil.forEach((a) => expect(a).toHaveAttribute('href', '/perfil/ana'))
+    expect(screen.getByRole('link', { name: /A Ana le gustó tu foto/ })).toHaveAttribute('href', '/perfil?foto=f9')
+  })
+
   it('un solo actor: "A Ana le gustó tu foto"', async () => {
     notificacionesService.listar.mockResolvedValue(pagina([notif('ME_GUSTA_FOTO', 0)]))
     dibujar()
