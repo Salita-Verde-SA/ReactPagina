@@ -140,26 +140,27 @@
   .ui-filtros-chips { display: none; }
   .ui-fab {
     position: fixed;
-    right: 16px;
-    bottom: calc(16px + var(--barra-inferior, env(safe-area-inset-bottom, 0px)));
+    right: 12px;
+    bottom: calc(12px + var(--barra-inferior, env(safe-area-inset-bottom, 0px)));
     z-index: var(--z-barra);
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    /* Más chico y con el mismo vidrio que la píldora de navegación (fondo, desenfoque, filo y sombra flotante) */
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--borde-vidrio);
     border-radius: 50%;
     background: var(--vidrio-barra);
-    -webkit-backdrop-filter: var(--blur-vidrio);
-    backdrop-filter: var(--blur-vidrio);
+    -webkit-backdrop-filter: var(--blur-header);
+    backdrop-filter: var(--blur-header);
     color: var(--tinta);
-    box-shadow: var(--relieve-sm);
+    box-shadow: var(--sombra-flotante);
     cursor: pointer;
     transition: transform var(--dur-rapida) ease, opacity var(--dur-rapida) ease;
     -webkit-tap-highlight-color: transparent;
   }
   .ui-fab:active { box-shadow: var(--hundido); }
-  .ui-fab .ui-icono { width: 22px; height: 22px; }
+  .ui-fab .ui-icono { width: 19px; height: 19px; }
   .ui-fab--oculto { opacity: 0; transform: scale(0.85); pointer-events: none; }
   .ui-fab__contador {
     position: absolute;
