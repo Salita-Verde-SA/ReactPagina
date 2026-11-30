@@ -6,6 +6,7 @@ import CabeceraPagina from '../components/ui/CabeceraPagina'
 import Campo from '../components/ui/Campo'
 import Boton from '../components/ui/Boton'
 import Spinner from '../components/ui/Spinner'
+import Alerta from '../components/ui/Alerta'
 import Icono from '../components/ui/Icono'
 import '../css/paginas/configuracion.css'
 import { TEXTOS } from '../utils/textos';
