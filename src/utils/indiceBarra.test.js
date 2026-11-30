@@ -20,3 +20,26 @@ describe('indiceBarraActivo', () => {
     expect(indiceBarraActivo('/carrito', true)).toBe(1)
   })
 })
+
+import { origenGota, esExtremoBarra } from './indiceBarra'
+
+describe('origenGota (estira hacia el centro en los extremos)', () => {
+  it.each([
+    [4, 1, 'right'],
+    [4, -1, 'right'],
+    [0, -1, 'left'],
+    [0, 1, 'left'],
+    [2, 1, 'left'],
+    [2, -1, 'right'],
+    [3, 1, 'left'],
+  ])('destino %i dir %i -> %s', (indice, dir, esperado) => {
+    expect(origenGota(indice, dir)).toBe(esperado)
+  })
+
+  it('los extremos no rebasan (sin overshoot)', () => {
+    expect(esExtremoBarra(0)).toBe(true)
+    expect(esExtremoBarra(4)).toBe(true)
+    expect(esExtremoBarra(2)).toBe(false)
+    expect(esExtremoBarra(-1)).toBe(false)
+  })
+})

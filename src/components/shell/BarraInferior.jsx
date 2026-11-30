@@ -3,7 +3,7 @@ import { NavLink, useLocation, useMatch } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import { etiquetaCarrito } from './etiquetasHeader'
 import { useNoLeidosChat } from '../../hooks/useNoLeidosChat'
-import { indiceBarraActivo } from '../../utils/indiceBarra'
+import { esExtremoBarra, indiceBarraActivo, origenGota } from '../../utils/indiceBarra'
 import { etiquetaNoLeidos, textoContador } from '../../utils/chat'
 
 /** Alto de la barra + zona segura: lo publican FAB, avisos y página como `--barra-inferior`. */
@@ -50,12 +50,13 @@ function BarraInferior({ foto, cantidadCarrito, onCerrar, buscando, onBuscar, bu
         aria-hidden="true"
         data-indice={Math.max(indice, 0)}
         data-oculta={indice < 0 ? 'true' : undefined}
+        data-extremo={esExtremoBarra(indice) ? 'true' : undefined}
         style={{ '--i': Math.max(indice, 0), '--estira': 1 + 0.1 * Math.min(viaje.dist, 4) }}
       >
         <span
           key={viaje.n}
           className={`ui-barra-inferior__gota-cuerpo${viaje.n > 0 ? ' ui-barra-inferior__gota-cuerpo--viaja' : ''}`}
-          data-dir={viaje.dir}
+          data-origen={origenGota(indice, viaje.dir)}
         />
       </span>
       <NavLink to="/" end className={clase} aria-label="Inicio" onClick={onCerrar}>

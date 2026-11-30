@@ -66,3 +66,13 @@ describe('BarraInferior: indicador líquido', () => {
     expect(gota(container).querySelector('.ui-barra-inferior__gota-cuerpo')).toHaveClass('ui-barra-inferior__gota-cuerpo--viaja')
   })
 })
+
+describe('BarraInferior: gota dentro de la píldora', () => {
+  it('en los extremos marca data-extremo y estira hacia el centro', async () => {
+    const { container } = montar('/')
+    expect(gota(container)).toHaveAttribute('data-extremo', 'true')
+    await userEvent.click(screen.getByText('ir-carrito'))
+    expect(gota(container)).not.toHaveAttribute('data-extremo')
+    expect(gota(container).querySelector('.ui-barra-inferior__gota-cuerpo')).toHaveAttribute('data-origen', 'left')
+  })
+})
