@@ -3,7 +3,7 @@ import { ModalContext } from '../context/ModalContext';
 import EstadoConsulta from '../components/EstadoConsulta';
 import { lugaresPendientes, verificarLugar } from '../services/lugaresService';
 import { lugaresData } from '../utils/catalogos';
-import { LOCALIDADES } from '../context/LocalidadContext';
+import { LOCALIDADES } from '../utils/localidades';
 import CabeceraPagina from '../components/ui/CabeceraPagina';
 import Segmentado from '../components/ui/Segmentado';
 import SeccionCabecera from '../components/ui/SeccionCabecera';
@@ -13,6 +13,7 @@ import Icono from '../components/ui/Icono';
 import EstadoVacio from '../components/ui/EstadoVacio';
 
 import '../css/paginas/admin.css';
+import { TEXTOS } from '../utils/textos';
 
 const SECCIONES = [
   { valor: 'pendientes', etiqueta: 'Pendientes' },
@@ -69,7 +70,7 @@ const VistaAdministrador = () => {
       setLugares((previos) => previos.filter((l) => l.id !== lugar.id));
       showModal('Lugar verificado', `"${lugar.nombre}" ya puede publicar eventos.`, 'success');
     } catch (e) {
-      showModal('Error', e.message || 'No se pudo verificar el lugar.', 'error');
+      showModal(TEXTOS.errorTitulo, e.message || 'No se pudo verificar el lugar.', 'error');
     } finally {
       setVerificando(null);
     }

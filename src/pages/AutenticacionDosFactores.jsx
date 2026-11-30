@@ -8,7 +8,7 @@ function AutenticacionDosFactores() {
       texto="Vas a poder proteger tu cuenta con un segundo paso de verificación."
       fase=""
       volverA="/configuracion"
-      volverTexto="Volver a Configuración"
+      volverTexto="Volver a configuración"
     />
   );
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import PaginaLegal from './PaginaLegal'
@@ -7,6 +7,13 @@ import PoliticaDevolucion from '../../pages/PoliticaDevolucion'
 import PoliticaPrivacidadContenido from '../../pages/PoliticaPrivacidadContenido'
 import PoliticadeServicio from '../../pages/PoliticadeServicio'
 import PoliticaPrivacidad from '../../pages/PoliticaPrivacidad'
+
+let autenticado
+vi.mock('../../hooks/useAuth', () => ({ useAuth: () => ({ autenticado }) }))
+
+beforeEach(() => {
+  autenticado = true
+})
 
 const conRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
@@ -51,5 +58,21 @@ describe('QuienesSomos', () => {
     const iconos = container.querySelectorAll('li svg')
     expect(iconos.length).toBe(5)
     iconos.forEach((svg) => expect(svg).toHaveAttribute('aria-hidden', 'true'))
+  })
+})
+
+describe.each([
+  ['PoliticaPrivacidad', <PoliticaPrivacidad />],
+  ['PoliticaPrivacidadContenido', <PoliticaPrivacidadContenido />],
+])('%s: enlace de vuelta según la sesión', (_nombre, pagina) => {
+  it('con sesión vuelve a Configuración', () => {
+    conRouter(pagina)
+    screen.getAllByRole('link', { name: 'Volver a configuración' }).forEach((e) => expect(e).toHaveAttribute('href', '/configuracion'))
+  })
+  it('sin sesión vuelve al inicio, no a Configuración', () => {
+    autenticado = false
+    conRouter(pagina)
+    expect(screen.queryByRole('link', { name: /configuración/i })).not.toBeInTheDocument()
+    screen.getAllByRole('link', { name: 'Volver al inicio' }).forEach((e) => expect(e).toHaveAttribute('href', '/'))
   })
 })

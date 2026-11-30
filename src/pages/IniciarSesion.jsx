@@ -1,7 +1,7 @@
 import { useState, useContext } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { rutaRedireccionSegura } from '../utils/redireccion';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
 import FondoVideoAuth from '../components/ui/FondoVideoAuth';
@@ -10,6 +10,7 @@ import Campo from '../components/ui/Campo';
 import CampoContrasena from '../components/ui/CampoContrasena';
 import BotonSalida from '../components/ui/BotonSalida';
 import '../css/paginas/auth.css';
+import { TEXTOS } from '../utils/textos';
 
 function IniciarSesion() {
     const [username, setUsername] = useState('');
@@ -49,7 +50,7 @@ function IniciarSesion() {
                 }
             }
         } catch {
-            showModal("Error", "Error al iniciar sesión", "error");
+            showModal(TEXTOS.errorTitulo, "Error al iniciar sesión", "error");
         }
 
         setCargando(false);

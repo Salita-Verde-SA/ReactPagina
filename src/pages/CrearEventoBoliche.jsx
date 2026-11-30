@@ -16,6 +16,7 @@ import { obtenerEvento, crearEvento, actualizarEvento, subirPortada } from '../s
 import { misLugares } from '../services/lugaresService';
 import { formularioVacio, tipoEntradaVacio, publicacionDesdeForm, formDesdePublicacion, generosParaTipoLugar } from '../utils/formularioEvento';
 import { urlPortada } from '../utils/imagenes';
+import { TEXTOS } from '../utils/textos';
 
 /** Fila con un interruptor: etiqueta, estado en texto y `Switch` (traduce al handleChange de checkbox). */
 function FilaSwitch({ name, etiqueta, texto, marcado, onCambio, deshabilitado }) {
@@ -69,7 +70,7 @@ function CrearEventoBoliche() {
     misLugares()
       .then((datos) => { if (activo) setLugares(Array.isArray(datos) ? datos : []); })
       .catch((error) => {
-        if (activo) showModal('Error', error.message || 'No se pudieron cargar tus lugares.', 'error');
+        if (activo) showModal(TEXTOS.errorTitulo, error.message || 'No se pudieron cargar tus lugares.', 'error');
       })
       .finally(() => { if (activo) setCargandoLugares(false); });
     return () => { activo = false; };
@@ -192,10 +193,10 @@ function CrearEventoBoliche() {
   // Devuelve el mensaje de la primera validación que falla, o null
   const validar = () => {
     if (!formData.idLugarSeleccionado) {
-      return ['Error', 'Debes seleccionar un lugar verificado para el evento.', 'error'];
+      return [TEXTOS.errorTitulo, 'Tenés que seleccionar un lugar verificado para el evento.', 'error'];
     }
     if (!formData.tipoEvento || !generosPermitidos.some(g => g.id === formData.tipoEvento)) {
-      return ['Error', 'Selecciona un género permitido para el tipo de lugar seleccionado.', 'warning'];
+      return [TEXTOS.errorTitulo, 'Seleccioná un género permitido para el tipo de lugar seleccionado.', 'warning'];
     }
 
     if (formData.cobraEntrada) {
@@ -203,21 +204,21 @@ function CrearEventoBoliche() {
         if (tiposInvalidos) return ['Error en Entradas', 'Todas las categorías de entrada deben tener nombre y un precio válido > 0.', 'error'];
         const algunCupoDefinido = formData.tiposEntrada.some(tipo => tipo.cupo !== '' && parseInt(tipo.cupo, 10) > 0);
         const cupoGeneralDefinido = formData.entradasTotales !== '' && parseInt(formData.entradasTotales, 10) > 0;
-        if (!cupoGeneralDefinido && !algunCupoDefinido) return ['Error en Cupo', 'Debes definir un cupo total o un cupo para al menos una categoría.', 'warning'];
+        if (!cupoGeneralDefinido && !algunCupoDefinido) return ['Cupo incompleto', 'Tenés que definir un cupo total o un cupo para al menos una categoría.', 'warning'];
     } else if (formData.entradasTotales !== '' && parseInt(formData.entradasTotales, 10) <= 0 && formData.entradasTotales !== '0') {
-         return ['Error en Cupo', 'El cupo total debe ser > 0 o vacío (ilimitado).', 'warning'];
+         return ['Cupo incompleto', 'El cupo total debe ser > 0 o vacío (ilimitado).', 'warning'];
     }
 
-    if (formData.verificacionEdad && (!formData.edadMinima || parseInt(formData.edadMinima, 10) <= 0)) return ['Error', 'Ingresa una edad mínima válida > 0.', 'error'];
+    if (formData.verificacionEdad && (!formData.edadMinima || parseInt(formData.edadMinima, 10) <= 0)) return [TEXTOS.errorTitulo, 'Ingresá una edad mínima válida > 0.', 'error'];
     // La portada es obligatoria solo al crear; al editar se conserva la actual
-    if (!modoEdicion && !formData.fotoEvento) return ['Error', 'Debes seleccionar una foto para el evento.', 'warning'];
+    if (!modoEdicion && !formData.fotoEvento) return [TEXTOS.errorTitulo, 'Tenés que seleccionar una foto para el evento.', 'warning'];
 
     const capacidadNum = parseInt(formData.capacidadMaximaHabilitada, 10);
     if (!capacidadNum || capacidadNum <= 0) {
-        return ['Error en Datos', 'Debes ingresar una Capacidad Máxima Habilitada válida y mayor a 0.', 'error'];
+        return ['Datos incompletos', 'Tenés que ingresar una Capacidad Máxima Habilitada válida y mayor a 0.', 'error'];
     }
     if (!formData.contactoPublico.trim()) {
-        return ['Error en Datos', 'Debes ingresar un Contacto Público para consultas del evento.', 'error'];
+        return ['Datos incompletos', 'Tenés que ingresar un Contacto Público para consultas del evento.', 'error'];
     }
 
     // Cupo de venta vs capacidad máxima
@@ -273,7 +274,7 @@ function CrearEventoBoliche() {
           showModal('Evento creado', `El evento "${formData.titulo}" ha sido creado.`, 'success', irAlPanel);
         }
     } catch (error) {
-        showModal('Error', error.message || (modoEdicion ? 'No se pudo guardar el evento.' : 'No se pudo crear el evento.'), 'error');
+        showModal(TEXTOS.errorTitulo, error.message || (modoEdicion ? 'No se pudo guardar el evento.' : 'No se pudo crear el evento.'), 'error');
     } finally {
         setGuardando(false);
     }

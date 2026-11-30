@@ -1,4 +1,4 @@
-import { useLocalidad } from '../context/LocalidadContext'
+import { useLocalidad } from '../hooks/useLocalidad'
 import { useNavigate } from 'react-router-dom'
 import CabeceraPagina from '../components/ui/CabeceraPagina'
 import Icono from '../components/ui/Icono'
@@ -19,7 +19,7 @@ function Localidades() {
         titulo="Elegí tu localidad"
         subtitulo="Los eventos se filtran según la localidad seleccionada."
         volverA="/configuracion"
-        volverTexto="Volver a Configuración"
+        volverTexto="Volver a configuración"
       />
 
       <ul className="localidades-lista">

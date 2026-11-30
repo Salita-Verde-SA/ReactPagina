@@ -1,12 +1,13 @@
 import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { ModalContext } from '../context/ModalContext';
 import TarjetaAuth from '../components/ui/TarjetaAuth';
 import Campo from '../components/ui/Campo';
 import CampoContrasena from '../components/ui/CampoContrasena';
 import BotonSalida from '../components/ui/BotonSalida';
 import '../css/paginas/auth.css';
+import { TEXTOS } from '../utils/textos';
 
 function IniciarSesionAdmin() {
     const [username, setUsername] = useState('');
@@ -37,7 +38,7 @@ function IniciarSesionAdmin() {
                 showModal("Acceso denegado", resultado.mensaje || "Usuario o contraseña incorrectos", "error");
             }
         } catch {
-            showModal("Error", "Error al intentar iniciar sesión", "error");
+            showModal(TEXTOS.errorTitulo, "Error al intentar iniciar sesión", "error");
         }
 
         setCargando(false);

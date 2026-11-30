@@ -1,6 +1,6 @@
 import { useState, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import CabeceraPagina from '../components/ui/CabeceraPagina'
 import Campo from '../components/ui/Campo'
@@ -8,6 +8,7 @@ import Boton from '../components/ui/Boton'
 import Spinner from '../components/ui/Spinner'
 import Icono from '../components/ui/Icono'
 import '../css/paginas/configuracion.css'
+import { TEXTOS } from '../utils/textos';
 
 const PALABRA_CLAVE = 'dar de baja'
 
@@ -37,10 +38,10 @@ function EliminarCuenta() {
           () => navigate('/login')
         )
       } else {
-        showModal('Error', resultado.mensaje, 'error')
+        showModal(TEXTOS.errorTitulo, resultado.mensaje, 'error')
       }
     } catch {
-      showModal('Error', 'Ocurrió un error al procesar tu solicitud', 'error')
+      showModal(TEXTOS.errorTitulo, 'Ocurrió un error al procesar tu solicitud', 'error')
     } finally {
       setCargando(false)
     }
@@ -48,7 +49,7 @@ function EliminarCuenta() {
 
   return (
     <div className="ui-pagina ui-pagina--estrecha">
-      <CabeceraPagina titulo="Dar de baja mi cuenta" volverA="/configuracion" volverTexto="Volver a Configuración" />
+      <CabeceraPagina titulo="Dar de baja mi cuenta" volverA="/configuracion" volverTexto="Volver a configuración" />
 
       <Alerta variante="advertencia" titulo="Atención">
         Esta acción deshabilitará tu cuenta temporalmente. No vas a poder iniciar sesión hasta que contactes a nuestro

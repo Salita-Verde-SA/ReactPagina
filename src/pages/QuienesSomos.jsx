@@ -5,7 +5,7 @@ import '../css/paginas/politicas.css';
 
 function QuienesSomos() {
   return (
-    <PaginaLegal titulo="Quiénes Somos" subtitulo="Conoce más sobre RUMBLE" volverA="/" volverTexto="Volver al Inicio">
+    <PaginaLegal titulo="Quiénes Somos" subtitulo="Conocé más sobre RUMBLE" volverA="/" volverTexto="Volver al inicio">
       <section className="legal-seccion">
                 <SeccionCabecera titulo="Bienvenidos a RUMBLE" />
                 <p>
@@ -43,9 +43,9 @@ function QuienesSomos() {
               </section>
         
               <section className="legal-seccion">
-                <SeccionCabecera titulo="Únete a la Experiencia" />
+                <SeccionCabecera titulo="Sumate a la Experiencia" />
                 <p>
-                  Explora los eventos, descubre nuevos artistas y lugares, y prepárate para
+                  Explorá los eventos, descubrí nuevos artistas y lugares, y preparate para
                   vivir Mendoza al máximo. Gracias por confiar en RUMBLE.
                 </p>
               </section>

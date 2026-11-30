@@ -3,13 +3,13 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
 })
 
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import CambiarContrasena from './CambiarContrasena'
 
@@ -44,7 +44,7 @@ describe('CambiarContrasena', () => {
   it('tiene un único h1, enlace de vuelta y un único botón primario', () => {
     const { container } = renderPagina()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: /Volver a Configuración/ })).toHaveAttribute('href', '/configuracion')
+    expect(screen.getByRole('link', { name: /Volver a configuración/ })).toHaveAttribute('href', '/configuracion')
     expect(container.querySelectorAll('.ui-boton--primario')).toHaveLength(1)
   })
 

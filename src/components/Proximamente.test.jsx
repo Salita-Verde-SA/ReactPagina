@@ -19,21 +19,20 @@ describe('Proximamente', () => {
     expect(screen.getByRole('link', { name: /volver/i })).toHaveAttribute('href', '/')
   })
 
-  it('usa el destino y el texto de vuelta indicados, el texto descriptivo y la fase prevista', () => {
+  it('usa el destino y el texto de vuelta indicados, y el texto descriptivo', () => {
     renderComp({
       titulo: 'Notificaciones',
       texto: 'Vas a poder ver tus avisos acá.',
-      fase: 'Fase 8',
       volverA: '/configuracion',
-      volverTexto: 'Volver a Configuración',
+      volverTexto: 'Volver a configuración',
     })
     expect(screen.getByText('Vas a poder ver tus avisos acá.')).toBeInTheDocument()
-    expect(screen.getByText(/Fase 8/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Volver a Configuración/ })).toHaveAttribute('href', '/configuracion')
+    expect(screen.getByRole('link', { name: /Volver a configuración/ })).toHaveAttribute('href', '/configuracion')
   })
 
-  it('sin fase no muestra la línea de fase prevista', () => {
-    renderComp({ titulo: 'Favoritos' })
+  it('ignora una prop fase: el roadmap interno no se muestra a la gente', () => {
+    renderComp({ titulo: 'Favoritos', fase: 'Fase 4' })
+    expect(screen.queryByText(/Fase/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/prevista/i)).not.toBeInTheDocument()
   })
 

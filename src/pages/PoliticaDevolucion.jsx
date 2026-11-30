@@ -4,7 +4,7 @@ import '../css/paginas/politicas.css';
 
 function PoliticaDevolucion() {
   return (
-    <PaginaLegal titulo="Política de Cambio y Devoluciones" subtitulo="Última actualización: 29 de Octubre, 2025" volverA="/" volverTexto="Volver al Inicio">
+    <PaginaLegal titulo="Política de Cambio y Devoluciones" subtitulo="Última actualización: 29 de Octubre, 2025" volverA="/" volverTexto="Volver al inicio">
       <section className="legal-seccion">
                 <SeccionCabecera titulo="1. Principio General: Venta Final" />
                 <p>

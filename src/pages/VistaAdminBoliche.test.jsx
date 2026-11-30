@@ -9,7 +9,7 @@ vi.mock('../services/lugaresService', () => ({
   crearLugar: vi.fn(),
   subirComprobanteLugar: vi.fn(),
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
@@ -17,7 +17,7 @@ vi.mock('../context/ModalContext', async () => {
 
 import { misEventos, eliminarEvento } from '../services/eventosService'
 import { misLugares, crearLugar, subirComprobanteLugar } from '../services/lugaresService'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import VistaAdminBoliche from './VistaAdminBoliche'
 
@@ -109,7 +109,7 @@ describe('VistaAdminBoliche: eventos', () => {
     await screen.findByText('Noche Techno')
     await user.click(screen.getAllByRole('button', { name: /Eliminar/ })[0])
     await showModal.mock.calls.at(-1)[3]()
-    expect(showModal).toHaveBeenLastCalledWith('Error', 'No sos el dueño', 'error')
+    expect(showModal).toHaveBeenLastCalledWith('Algo salió mal', 'No sos el dueño', 'error')
     expect(screen.getByText('Noche Techno')).toBeInTheDocument()
   })
 
@@ -182,7 +182,7 @@ describe('VistaAdminBoliche: lugares', () => {
     renderPanel()
     await completarAltaLugar(user)
     fireEvent.submit(document.querySelector('#section-places form'))
-    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Error', 'La localidad es obligatoria', 'error'))
+    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Algo salió mal', 'La localidad es obligatoria', 'error'))
     expect(subirComprobanteLugar).not.toHaveBeenCalled()
   })
 })

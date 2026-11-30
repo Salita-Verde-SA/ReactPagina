@@ -1,6 +1,6 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { ModalContext } from "../context/ModalContext";
 import { apiFetch } from '../services/api';
 import TarjetaAuth from "../components/ui/TarjetaAuth";
@@ -11,6 +11,7 @@ import Boton from "../components/ui/Boton";
 import BotonSalida from "../components/ui/BotonSalida";
 import Pasos from "../components/ui/Pasos";
 import "../css/paginas/auth.css";
+import { TEXTOS } from '../utils/textos';
 
 // --- NUEVO: Array con las categorías de la imagen ---
 const tiposDeRubro = [
@@ -73,7 +74,7 @@ function RegistrarAdministrador() {
   const [cargando, setCargando] = useState(false);
   const totalSteps = 4;
 
-  // Asumo que tienes una función registerAdmin en tu AuthContext
+  // Pendiente: usar registerAdmin del AuthContext
   // const { registerAdmin } = useAuth(); 
   const navigate = useNavigate();
 
@@ -86,7 +87,7 @@ function RegistrarAdministrador() {
 
       if (name === "comprobanteLugar") {
         if (!file.type.startsWith("image/") && file.type !== 'application/pdf') {
-             showModal("Archivo Inválido", "Sube una imagen (JPG, PNG) o un PDF.", "error");
+             showModal("Archivo Inválido", "Subí una imagen (JPG, PNG) o un PDF.", "error");
              e.target.value = null; return;
         }
         setFormData((prevData) => ({
@@ -98,7 +99,7 @@ function RegistrarAdministrador() {
       }
 
       if (!file.type.startsWith("image/")) {
-        showModal("Archivo Inválido", "Por favor, selecciona un archivo de imagen (JPG, PNG, etc.).", "error");
+        showModal("Archivo Inválido", "Seleccioná un archivo de imagen (JPG, PNG, etc.).", "error");
         e.target.value = null; 
         return;
       }
@@ -285,11 +286,11 @@ function RegistrarAdministrador() {
         }
 
       } else {
-        showModal("Error", resultado.mensaje || "Error desconocido", "error");
+        showModal(TEXTOS.errorTitulo, resultado.mensaje || "Error desconocido", "error");
       }
     } catch (error) {
       console.error('Error general:', error);
-      showModal("Error", error.message || "Error de conexión", "error");
+      showModal(TEXTOS.errorTitulo, error.message || "Error de conexión", "error");
     }
 
     setCargando(false);

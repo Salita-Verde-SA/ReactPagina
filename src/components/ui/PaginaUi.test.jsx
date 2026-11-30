@@ -14,8 +14,8 @@ describe('CabeceraPagina', () => {
     expect(screen.queryByRole('link', { name: /volver/i })).toBeNull()
   })
   it('con volverA muestra el enlace con su texto y destino', () => {
-    conRouter(<CabeceraPagina titulo="Idioma" volverA="/configuracion" volverTexto="Volver a Configuración" />)
-    expect(screen.getByRole('link', { name: /Volver a Configuración/ })).toHaveAttribute('href', '/configuracion')
+    conRouter(<CabeceraPagina titulo="Idioma" volverA="/configuracion" volverTexto="Volver a configuración" />)
+    expect(screen.getByRole('link', { name: /Volver a configuración/ })).toHaveAttribute('href', '/configuracion')
   })
   it('el texto de vuelta por defecto es "Volver"', () => {
     conRouter(<CabeceraPagina titulo="X" volverA="/" />)

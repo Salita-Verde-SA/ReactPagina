@@ -1,8 +1,8 @@
 import { useState, useContext, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
-import { useAuth } from '../context/AuthContext';
-import { LOCALIDADES } from '../context/LocalidadContext';
+import { useAuth } from '../hooks/useAuth';
+import { LOCALIDADES } from '../utils/localidades';
 import EstadoConsulta from '../components/EstadoConsulta';
 import { misEventos, eliminarEvento } from '../services/eventosService';
 import { misLugares, crearLugar, subirComprobanteLugar } from '../services/lugaresService';
@@ -19,7 +19,7 @@ import FilaVideoLugar from '../components/lugar/FilaVideoLugar';
 import Icono from '../components/ui/Icono';
 import Insignia from '../components/ui/Insignia';
 import Spinner from '../components/ui/Spinner';
-import { textoDeError } from '../utils/textos';
+import { textoDeError, TEXTOS } from '../utils/textos';
 
 import '../css/paginas/gerente.css';
 
@@ -95,7 +95,7 @@ function VistaAdminBoliche() {
         setEventos((previos) => previos.filter((e) => e.id !== evento.id));
         showModal('Evento eliminado', `"${evento.titulo}" ha sido eliminado.`, 'info');
       } catch (error) {
-        showModal('Error', error.message || 'No se pudo eliminar el evento.', 'error');
+        showModal(TEXTOS.errorTitulo, error.message || 'No se pudo eliminar el evento.', 'error');
       }
     });
   };
@@ -153,7 +153,7 @@ function VistaAdminBoliche() {
       const inputArchivo = document.getElementById('lugar-comprobante-input');
       if (inputArchivo) inputArchivo.value = '';
     } catch (error) {
-      showModal('Error', error.message || 'No se pudo crear el lugar.', 'error');
+      showModal(TEXTOS.errorTitulo, error.message || 'No se pudo crear el lugar.', 'error');
     } finally {
       setEnviandoLugar(false);
     }

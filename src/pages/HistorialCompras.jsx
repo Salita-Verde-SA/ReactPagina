@@ -6,9 +6,8 @@ function HistorialCompras() {
       titulo="Historial de compras"
       icono="ticket"
       texto="Acá vas a ver tus compras y entradas una vez que esté habilitado el pago."
-      fase="Fase 4"
       volverA="/configuracion"
-      volverTexto="Volver a Configuración"
+      volverTexto="Volver a configuración"
     />
   );
 }

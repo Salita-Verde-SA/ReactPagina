@@ -8,14 +8,14 @@ vi.mock('../services/UserService', () => ({ UserService: { actualizarUsuario: vi
 vi.mock('../components/ProfilePicModal.jsx', () => ({
   default: ({ isOpen, onSelect }) => (isOpen ? <button type="button" onClick={() => onSelect(new File(['x'], 'p.jpg'))}>elegir-archivo</button> : null),
 }))
-vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
 })
 
 import { UserService } from '../services/UserService'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import EditarPerfil from './EditarPerfil'
 
@@ -92,7 +92,7 @@ describe('EditarPerfil', () => {
     await user.type(email, 'repetido@mail.com')
     await user.click(screen.getByRole('button', { name: /Guardar cambios/i }))
 
-    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Error', 'El email ya está registrado', 'error'))
+    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Algo salió mal', 'El email ya está registrado', 'error'))
     expect(screen.getByLabelText(/Correo/)).toHaveValue('repetido@mail.com')
     expect(actualizarUsuario).not.toHaveBeenCalled()
   })
@@ -184,7 +184,7 @@ describe('EditarPerfil', () => {
       renderPagina()
       await user.click(screen.getByRole('button', { name: 'Quitar foto' }))
       await user.click(screen.getByRole('button', { name: 'Quitar' }))
-      await waitFor(() => expect(showModal).toHaveBeenCalledWith('Error', expect.any(String), 'error'))
+      await waitFor(() => expect(showModal).toHaveBeenCalledWith('Algo salió mal', expect.any(String), 'error'))
       expect(actualizarUsuario).not.toHaveBeenCalled()
     })
   })

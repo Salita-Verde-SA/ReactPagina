@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { LOCALIDADES } from "../context/LocalidadContext";
+import { useAuth } from "../hooks/useAuth";
+import { LOCALIDADES } from "../utils/localidades";
 import { ModalContext } from "../context/ModalContext";
 import TarjetaAuth from "../components/ui/TarjetaAuth";
 import Campo from "../components/ui/Campo";
@@ -11,6 +11,7 @@ import BotonSalida from "../components/ui/BotonSalida";
 import Pasos from "../components/ui/Pasos";
 import Icono from "../components/ui/Icono";
 import "../css/paginas/auth.css";
+import { TEXTOS } from '../utils/textos';
 // Al reactivar la subida de foto (bloque comentado abajo): import { apiFetch } from '../services/api';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -122,10 +123,10 @@ function Registrarse() {
           () => navigate("/gustos/bienvenida")
         );
       } else {
-        showModal("Error", "Error de registro\n" + (resultado.mensaje || "Error desconocido"), "error");
+        showModal(TEXTOS.errorTitulo, "Error de registro\n" + (resultado.mensaje || "Error desconocido"), "error");
       }
     } catch (error) {
-      showModal("Error", "Error de registro\n" + error.message, "error");
+      showModal(TEXTOS.errorTitulo, "Error de registro\n" + error.message, "error");
     }
 
     setCargando(false);

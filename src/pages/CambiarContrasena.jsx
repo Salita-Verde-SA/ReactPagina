@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { ModalContext } from '../context/ModalContext'
 import CabeceraPagina from '../components/ui/CabeceraPagina'
 import CampoContrasena from '../components/ui/CampoContrasena'
@@ -58,7 +58,7 @@ function CambiarContrasena() {
         titulo="Cambiar contraseña"
         subtitulo="Elegí una contraseña de al menos 8 caracteres."
         volverA="/configuracion"
-        volverTexto="Volver a Configuración"
+        volverTexto="Volver a configuración"
       />
 
       <form onSubmit={handleSubmit} className="ui-formulario" noValidate>

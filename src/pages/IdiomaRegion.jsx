@@ -6,9 +6,8 @@ function IdiomaRegion() {
       titulo="Idioma y región"
       icono="globo"
       texto="Vas a poder elegir el idioma y la región de la aplicación."
-      fase="Fase 8"
       volverA="/configuracion"
-      volverTexto="Volver a Configuración"
+      volverTexto="Volver a configuración"
     />
   );
 }

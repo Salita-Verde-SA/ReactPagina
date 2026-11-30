@@ -1,6 +1,6 @@
 import { useState, useContext } from 'react'
 import { ModalContext } from '../context/ModalContext'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { UserService } from '../services/UserService'
 import { useConfirmar } from '../components/feedback/Confirmar'
 import ProfilePicModal from '../components/ProfilePicModal.jsx'
@@ -14,6 +14,7 @@ import Spinner from '../components/ui/Spinner'
 import { nombreVisible, urlFotoUsuario } from '../utils/usuarios'
 import '../css/paginas/configuracion.css'
 import '../css/paginas/perfil.css'
+import { TEXTOS } from '../utils/textos';
 
 /** Tope de la bio (el servidor valida lo mismo). */
 const MAX_BIO = 160
@@ -49,7 +50,7 @@ function EditarPerfil() {
       showModal('Perfil Actualizado', 'Tu información personal ha sido guardada correctamente.', 'success')
     } catch (error) {
       // Se conservan los valores escritos para que el usuario pueda corregirlos
-      showModal('Error', error.message || 'No se pudo guardar tu información.', 'error')
+      showModal(TEXTOS.errorTitulo, error.message || 'No se pudo guardar tu información.', 'error')
     } finally {
       setGuardando(false)
     }
@@ -61,7 +62,7 @@ function EditarPerfil() {
     const resultado = await actualizarFotoPerfil(archivo)
     setFoto((f) => ({ version: resultado?.exito ? f.version + 1 : f.version, ocupada: false }))
     if (resultado?.exito) showModal('Foto actualizada', 'Tu foto de perfil ha sido cambiada.', 'success')
-    else showModal('Error', resultado?.mensaje || 'No se pudo actualizar la foto de perfil.', 'error')
+    else showModal(TEXTOS.errorTitulo, resultado?.mensaje || 'No se pudo actualizar la foto de perfil.', 'error')
   }
 
   const quitarFoto = async () => {
@@ -78,7 +79,7 @@ function EditarPerfil() {
       actualizarUsuario({ ...usuario, fotoPerfil: '' })
       showModal('Foto quitada', 'Volvimos a mostrar tus iniciales.', 'success')
     } catch (error) {
-      showModal('Error', error.message || 'No se pudo quitar la foto de perfil.', 'error')
+      showModal(TEXTOS.errorTitulo, error.message || 'No se pudo quitar la foto de perfil.', 'error')
     } finally {
       setFoto((f) => ({ ...f, ocupada: false }))
     }
@@ -92,7 +93,7 @@ function EditarPerfil() {
         titulo="Editar información personal"
         subtitulo="Estos datos se usan en tus compras y en tu perfil."
         volverA="/configuracion"
-        volverTexto="Volver a Configuración"
+        volverTexto="Volver a configuración"
       />
 
       <section className="editar-foto" aria-label="Foto de perfil">

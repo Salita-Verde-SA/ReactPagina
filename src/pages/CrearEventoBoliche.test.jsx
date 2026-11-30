@@ -120,7 +120,7 @@ describe('CrearEventoBoliche: modo creación', () => {
     await completarFormulario(user, { conPortada: false })
     fireEvent.submit(document.querySelector('form'))
     expect(crearEvento).not.toHaveBeenCalled()
-    expect(showModal).toHaveBeenCalledWith('Error', expect.stringMatching(/foto/i), 'warning')
+    expect(showModal).toHaveBeenCalledWith('Algo salió mal', expect.stringMatching(/foto/i), 'warning')
   })
 
   it('si el backend rechaza muestra su mensaje en un modal', async () => {
@@ -130,7 +130,7 @@ describe('CrearEventoBoliche: modo creación', () => {
     await completarFormulario(user)
     // jsdom no ve el archivo subido por user.upload al validar `required`: se envía el formulario directamente
     fireEvent.submit(document.querySelector('form'))
-    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Error', 'La fecha del evento no puede ser pasada', 'error'))
+    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Algo salió mal', 'La fecha del evento no puede ser pasada', 'error'))
     expect(subirPortada).not.toHaveBeenCalled()
   })
 })

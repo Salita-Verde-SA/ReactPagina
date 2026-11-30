@@ -4,13 +4,13 @@ import '../css/paginas/politicas.css';
 
 function PoliticadeServicio() {
   return (
-    <PaginaLegal titulo="Términos y Condiciones del Servicio" subtitulo="Última actualización: 29 de Octubre, 2025" volverA="/" volverTexto="Volver al Inicio">
+    <PaginaLegal titulo="Términos y Condiciones del Servicio" subtitulo="Última actualización: 29 de Octubre, 2025" volverA="/" volverTexto="Volver al inicio">
       <section className="legal-seccion">
                 <SeccionCabecera titulo="1. Aceptación de los Términos" />
                 <p>
                   Estos Términos y Condiciones del Servicio ("Términos") rigen tu acceso y uso
                   de la plataforma, aplicación y servicios de <strong>RUMBLE</strong>. Al acceder o utilizar
-                  nuestro servicio (la "Plataforma"), aceptas estar sujeto a estos Términos.
+                  nuestro servicio (la "Plataforma"), aceptás estar sujeto a estos Términos.
                   Si no estás de acuerdo con alguna parte de los términos, no podrás acceder al servicio.
                 </p>
               </section>
@@ -34,13 +34,13 @@ function PoliticadeServicio() {
                 <SeccionCabecera titulo="3. Cuentas de Usuario" />
                 <p>
                   Para realizar compras en RUMBLE, deberás registrarte y crear una cuenta.
-                  Eres el único responsable de la información que proporcionas y de
+                  Sos el único responsable de la información que proporcionás y de
                   mantener la confidencialidad de tu contraseña.
                 </p>
                 <ul>
-                  <li>Debes proporcionar información veraz, precisa y actualizada.</li>
-                  <li>Eres responsable de toda la actividad que ocurra bajo tu cuenta.</li>
-                  <li>Debes notificar a RUMBLE inmediatamente sobre cualquier uso no autorizado
+                  <li>Debés proporcionar información veraz, precisa y actualizada.</li>
+                  <li>Sos responsable de toda la actividad que ocurra bajo tu cuenta.</li>
+                  <li>Debés notificar a RUMBLE inmediatamente sobre cualquier uso no autorizado
                     de tu cuenta.</li>
                 </ul>
               </section>
@@ -48,7 +48,7 @@ function PoliticadeServicio() {
               <section className="legal-seccion">
                 <SeccionCabecera titulo="4. Proceso de Compra y Pago" />
                 <p>
-                  Al iniciar un proceso de compra, aceptas proporcionar información de
+                  Al iniciar un proceso de compra, aceptás proporcionar información de
                   pago válida y autorizada. Todas las compras están sujetas a la
                   verificación del método de pago y a la confirmación de la transacción.
                 </p>
@@ -57,7 +57,7 @@ function PoliticadeServicio() {
                   y tu entrada digital (usualmente con un código QR) en tu cuenta y/o
                   correo electrónico asociado. La posesión de una entrada no garantiza
                   la admisión al evento si esta es inválida, ha sido revocada, o si
-                  incumples las normas específicas del organizador o del establecimiento.
+                  incumplís las normas específicas del organizador o del establecimiento.
                 </p>
               </section>
 
@@ -79,7 +79,7 @@ function PoliticadeServicio() {
                   <li>
                     <strong>Reprogramación del Evento:</strong> Si un evento es
                     reprogramado, tu entrada será válida automáticamente para la nueva
-                    fecha. Si no puedes asistir a la nueva fecha, el Organizador
+                    fecha. Si no podés asistir a la nueva fecha, el Organizador
                     definirá un plazo durante el cual podrás solicitar el reembolso.
                   </li>
                 </ul>

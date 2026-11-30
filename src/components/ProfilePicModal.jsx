@@ -9,6 +9,7 @@ import BotonCircular from './ui/BotonCircular';
 import Icono from './ui/Icono';
 import '../css/shell/modal.css';
 import '../css/paginas/fotoPerfil.css';
+import { TEXTOS } from '../utils/textos';
 
 function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
   const { showModal } = useContext(ModalContext);
@@ -48,7 +49,7 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
         reader.readAsDataURL(jpgFile);
       } catch (error) {
         console.error('Error al procesar la imagen:', error);
-        showModal('Error', 'Error al procesar la imagen. Por favor, intenta con otra.', 'error');
+        showModal(TEXTOS.errorTitulo, 'Error al procesar la imagen. Probá con otra.', 'error');
       }
     }
   };
@@ -64,7 +65,7 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
       onClose();
     } catch (error) {
       console.error('Error al recortar la imagen:', error);
-      showModal('Error', 'Error al recortar la imagen. Por favor, intenta de nuevo.', 'error');
+      showModal(TEXTOS.errorTitulo, 'Error al recortar la imagen. Intentá de nuevo.', 'error');
     }
   };
 
@@ -87,7 +88,7 @@ function ProfilePicModal({ isOpen, onClose, onSelect, predefinedPics = [] }) {
       onClose();
     } catch (error) {
       console.error('Error al procesar avatar:', error);
-      showModal('Error', 'Error al seleccionar el avatar. Por favor, intenta de nuevo.', 'error');
+      showModal(TEXTOS.errorTitulo, 'Error al seleccionar el avatar. Intentá de nuevo.', 'error');
     }
   };
 

@@ -64,7 +64,7 @@ describe('VistaAdministrador', () => {
     renderPanel()
     const tarjeta = (await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })).closest('article')
     await user.click(within(tarjeta).getByRole('button', { name: /Verificar/ }))
-    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Error', 'Lugar no encontrado', 'error'))
+    await waitFor(() => expect(showModal).toHaveBeenCalledWith('Algo salió mal', 'Lugar no encontrado', 'error'))
     expect(screen.getByRole('heading', { name: 'Bar Uno', level: 3 })).toBeInTheDocument()
   })
 
