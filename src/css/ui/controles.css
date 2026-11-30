@@ -197,12 +197,12 @@
    izquierda en tono suave y × para borrar. */
 .ui-buscador--linea {
   gap: 0;
-  height: 38px;
-  padding: 0 4px 0 0;
+  height: 40px;
+  padding: 0 6px 0 4px;
   border-color: var(--borde-vidrio);
-  border-radius: var(--radio-control);
-  background: var(--elevado);
-  box-shadow: var(--hundido);
+  border-radius: var(--radio-pildora);
+  background: var(--panel);
+  box-shadow: none;
 }
 .ui-buscador--linea input {
   padding: 0 4px;
@@ -210,11 +210,12 @@
   background: transparent;
   box-shadow: none;
   font-size: 16px;
+  caret-color: var(--verde);
 }
 .ui-buscador--linea .ui-buscador__enviar {
   width: 34px;
   height: 34px;
-  border-radius: var(--radio-campo);
+  border-radius: 50%;
   background: transparent;
   box-shadow: none;
   color: var(--tinta-suave);

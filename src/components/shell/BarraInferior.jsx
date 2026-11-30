@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
-import { NavLink, useMatch } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation, useMatch } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import { etiquetaCarrito } from './etiquetasHeader'
 import { useNoLeidosChat } from '../../hooks/useNoLeidosChat'
+import { indiceBarraActivo } from '../../utils/indiceBarra'
 import { etiquetaNoLeidos, textoContador } from '../../utils/chat'
 
 /** Alto de la barra + zona segura: lo publican FAB, avisos y página como `--barra-inferior`. */
@@ -13,7 +14,9 @@ function Avatar({ foto }) {
 }
 
 /**
- * Barra inferior fija del celular (< 768 px, con sesión): buscar, chat, carrito y perfil (4 columnas iguales).
+ * Barra inferior flotante del celular (< 768 px, con sesión): inicio, buscar, chat, carrito y perfil (5 columnas iguales).
+ * Una única gota (indicador activo) se desliza al ítem de la ruta con estiramiento líquido (solo transform);
+ * sigue la ruta (también atrás del navegador), no los clics. Movimiento reducido: se mueve sin deformarse.
  * Buscar abre el campo dentro del header (`buscando` = activo). El carrito siempre está
  * (con contador si hay entradas); el avatar lleva a /perfil. No se oculta al desplazarse.
  */
@@ -21,6 +24,16 @@ function BarraInferior({ foto, cantidadCarrito, onCerrar, buscando, onBuscar, bu
   // Dentro de un hilo de chat la barra se oculta: el compositor ocupa el borde inferior (D9 del change chat)
   const enHilo = Boolean(useMatch('/mensajes/:id'))
   const mensajesSinLeer = useNoLeidosChat(true)
+  const { pathname } = useLocation()
+  const indice = indiceBarraActivo(pathname, buscando)
+  const previo = useRef(indice)
+  const [viaje, setViaje] = useState({ n: 0, dir: 1, dist: 1 })
+  useEffect(() => {
+    const desde = previo.current
+    previo.current = indice
+    if (desde < 0 || indice < 0 || desde === indice) return
+    setViaje((v) => ({ n: v.n + 1, dir: indice > desde ? 1 : -1, dist: Math.abs(indice - desde) }))
+  }, [indice])
   useEffect(() => {
     if (enHilo) return undefined
     const raiz = document.documentElement
@@ -32,6 +45,22 @@ function BarraInferior({ foto, cantidadCarrito, onCerrar, buscando, onBuscar, bu
   const clase = ({ isActive }) => `ui-barra-inferior__item${isActive ? ' ui-barra-inferior__item--activo' : ''}`
   return (
     <nav className="ui-barra-inferior" aria-label="Barra inferior">
+      <span
+        className="ui-barra-inferior__gota"
+        aria-hidden="true"
+        data-indice={Math.max(indice, 0)}
+        data-oculta={indice < 0 ? 'true' : undefined}
+        style={{ '--i': Math.max(indice, 0), '--estira': 1 + 0.1 * Math.min(viaje.dist, 4) }}
+      >
+        <span
+          key={viaje.n}
+          className={`ui-barra-inferior__gota-cuerpo${viaje.n > 0 ? ' ui-barra-inferior__gota-cuerpo--viaja' : ''}`}
+          data-dir={viaje.dir}
+        />
+      </span>
+      <NavLink to="/" end className={clase} aria-label="Inicio" onClick={onCerrar}>
+        <Icono nombre="inicio" />
+      </NavLink>
       <button
         type="button"
         ref={buscarRef}

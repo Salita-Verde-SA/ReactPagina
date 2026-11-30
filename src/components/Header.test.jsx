@@ -337,6 +337,7 @@ describe('Header minimalista: marca, chat y carrito', () => {
     expect(cabecera.querySelector('button#usuario')).toBeNull()
     expect(screen.queryByRole('link', { name: 'Amigos' })).not.toBeInTheDocument()
     const barra = screen.getByRole('navigation', { name: 'Barra inferior' })
+    expect(within(barra).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/')
     expect(within(barra).getByRole('button', { name: 'Buscar' })).toBeInTheDocument()
     expect(within(barra).getByRole('link', { name: 'Mensajes' })).toHaveAttribute('href', '/mensajes')
     expect(within(barra).getByRole('link', { name: 'Carrito' })).toHaveAttribute('href', '/carrito')

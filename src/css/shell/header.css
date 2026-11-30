@@ -270,7 +270,7 @@
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-header);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
     height: 56px;
     padding: 6px;
@@ -280,6 +280,7 @@
     -webkit-backdrop-filter: var(--blur-header);
     backdrop-filter: var(--blur-header);
     box-shadow: var(--sombra-flotante);
+    overflow: hidden;
   }
   .ui-barra-inferior__item {
     position: relative;
@@ -296,8 +297,43 @@
   }
   .ui-barra-inferior__item .ui-icono { width: 22px; height: 22px; }
   /* Activo: píldora interior más clara (como un segmento elegido), sin punto */
-  .ui-barra-inferior__item { height: 44px; border-radius: var(--radio-pildora); transition: background-color 0.2s ease, color 0.2s ease; }
-  .ui-barra-inferior__item--activo { color: var(--tinta); background: var(--elevado-hover); }
+  .ui-barra-inferior__item { z-index: 1; height: 44px; border-radius: var(--radio-pildora); transition: color 0.2s ease; }
+  .ui-barra-inferior__item--activo { color: var(--tinta); }
+  /* Gota activa: una sola píldora clara que se desliza a la columna elegida (1/5 del ancho interior).
+     El envoltorio viaja con overshoot; el cuerpo se estira y se encoge como una gota (solo transform). */
+  .ui-barra-inferior__gota {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 5);
+    box-sizing: border-box;
+    padding: 0 2px;
+    pointer-events: none;
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform 0.46s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.2s ease;
+  }
+  .ui-barra-inferior__gota[data-oculta='true'] { opacity: 0; }
+  .ui-barra-inferior__gota-cuerpo {
+    display: block;
+    height: 100%;
+    border-radius: var(--radio-pildora);
+    background: var(--elevado-hover);
+    transform-origin: 50% 50%;
+  }
+  .ui-barra-inferior__gota-cuerpo--viaja[data-dir='1'] { transform-origin: 0 50%; }
+  .ui-barra-inferior__gota-cuerpo--viaja[data-dir='-1'] { transform-origin: 100% 50%; }
+  .ui-barra-inferior__gota-cuerpo--viaja { animation: ui-gota-viaje 0.46s cubic-bezier(0.45, 0, 0.25, 1); }
+  @keyframes ui-gota-viaje {
+    0% { transform: scale(1, 1); }
+    35% { transform: scale(var(--estira, 1.3), 0.86); }
+    70% { transform: scale(0.92, 1.06); }
+    100% { transform: scale(1, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-barra-inferior__gota { transition: none; }
+    .ui-barra-inferior__gota-cuerpo--viaja { animation: none; }
+  }
   .ui-barra-inferior .ui-contador { top: 3px; right: calc(50% - 22px); }
   .ui-barra-inferior .ui-header__avatar { position: relative; display: block; width: 28px; height: 28px; border-width: 2px; border-radius: 50%; background: var(--elevado); border-style: solid; border-color: var(--elevado); }
   .ui-barra-inferior .ui-header__avatar .ui-avatar__estado--en-linea { right: -4px; bottom: -4px; }
@@ -374,7 +410,10 @@
 .ui-header--sin-movimiento .ui-header__acciones { transition: none !important; }
 
 /* Buscador del header con el mismo color y borde que el selector de localidad */
-.ui-header .ui-buscador,
-.ui-header .ui-buscador input,
-.ui-header .ui-buscador__enviar { background: var(--panel); }
+.ui-header .ui-buscador:not(.ui-buscador--linea),
+.ui-header .ui-buscador:not(.ui-buscador--linea) input,
+.ui-header .ui-buscador:not(.ui-buscador--linea) .ui-buscador__enviar { background: var(--panel); }
 .ui-header .ui-buscador { border-color: var(--borde-vidrio); }
+/* En línea (móvil) solo se ve la píldora: el campo y la lupa son transparentes */
+.ui-header .ui-buscador--linea input,
+.ui-header .ui-buscador--linea .ui-buscador__enviar { background: transparent; box-shadow: none; }

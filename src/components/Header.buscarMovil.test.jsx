@@ -175,11 +175,11 @@ describe('Header móvil: buscador en línea que entra desde la izquierda', () =>
     expect(screen.queryByRole('button', { name: 'Cancelar' })).toBeNull()
   })
 
-  it('la barra inferior tiene 4 ítems en orden: Buscar, Mensajes, Carrito y Tu perfil; la lupa ya no está en el header', () => {
+  it('la barra inferior tiene 5 ítems en orden: Inicio, Buscar, Mensajes, Carrito y Tu perfil; la lupa ya no está en el header', () => {
     const { container } = renderHeader()
     const items = [...barra().querySelectorAll('.ui-barra-inferior__item')]
-    expect(items).toHaveLength(4)
-    expect(items.map((i) => i.getAttribute('aria-label'))).toEqual(['Buscar', 'Mensajes', 'Carrito', 'Tu perfil'])
+    expect(items).toHaveLength(5)
+    expect(items.map((i) => i.getAttribute('aria-label'))).toEqual(['Inicio', 'Buscar', 'Mensajes', 'Carrito', 'Tu perfil'])
     expect(within(cabecera(container)).queryByRole('button', { name: 'Buscar' })).toBeNull()
   })
 
