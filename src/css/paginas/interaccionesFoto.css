@@ -46,10 +46,16 @@
 .perfil-visor__accion--activa.ui-circular { color: var(--verde); }
 .perfil-visor__accion--activa.ui-circular .ui-icono { fill: currentColor; }
 .perfil-visor__accion .ui-icono { filter: var(--sombra-glifo-foto); }
-.perfil-visor__conteo {
-  min-width: 30px;
-  height: 30px;
-  padding: 0 9px;
+/* Arriba a la izquierda de la foto: [total de me gusta] [tres puntos de la dueña]. Nada se superpone. */
+.perfil-visor__izquierda { position: absolute; top: 6px; left: 8px; z-index: 4; display: flex; align-items: center; gap: 2px; max-width: calc(100% - 150px); }
+.perfil-visor__izquierda .perfil-visor__menu { position: static; }
+.perfil-visor__izquierda .perfil-visor__menu-lista { top: 48px; left: 0; }
+.perfil-visor__total {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px 0 9px;
   border: 1px solid var(--borde-vidrio-foto);
   border-radius: var(--radio-pildora);
   background: var(--vidrio-foto);
@@ -58,9 +64,10 @@
   color: var(--tinta-sobre-foto);
   font: 700 13px/1 var(--fuente-texto);
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
-.perfil-visor__conteo:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-visor__total .ui-icono { width: 15px; height: 15px; fill: currentColor; filter: var(--sombra-glifo-foto); }
+button.perfil-visor__total { cursor: pointer; }
+button.perfil-visor__total:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 .perfil-visor__nodisponible {
   margin: 0;
   padding: 6px 14px;

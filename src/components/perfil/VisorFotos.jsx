@@ -20,6 +20,7 @@ import Icono from '../ui/Icono'
 import NombreUsuario from '../ui/NombreUsuario'
 import AccionesFoto from './AccionesFoto'
 import AmigosMeGustaFoto from './AmigosMeGustaFoto'
+import ConteoMeGustaFoto from './ConteoMeGustaFoto'
 import HojaComentariosFoto from './HojaComentariosFoto'
 import HojaMeGustaFoto from './HojaMeGustaFoto'
 import MenuFoto from './MenuFoto'
@@ -241,15 +242,22 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             return desfase === 0 ? (
               <div key={f.id} className="perfil-visor__tarjeta" data-desfase="0">
                 {imagen}
-                {propia && (
-                  <MenuFoto
-                    onEditarFoto={() => onEditarFoto?.(f)}
-                    onEditarDescripcion={abrirEdicion}
-                    onEliminar={() => onEliminar?.(f)}
-                    onLesGusto={interaccionesListas ? () => setHoja('megusta') : undefined}
-                    onAlternarComentarios={interaccionesListas ? alternarComentarios : undefined}
-                    comentariosCerrados={Boolean(inter.datos?.comentariosCerrados)}
-                  />
+                {(propia || (interaccionesListas && meGustaFoto.cantidad > 0)) && (
+                  <div className="perfil-visor__izquierda">
+                    {interaccionesListas && (
+                      <ConteoMeGustaFoto cantidad={meGustaFoto.cantidad} onAbrir={propia ? () => setHoja('megusta') : undefined} />
+                    )}
+                    {propia && (
+                      <MenuFoto
+                        onEditarFoto={() => onEditarFoto?.(f)}
+                        onEditarDescripcion={abrirEdicion}
+                        onEliminar={() => onEliminar?.(f)}
+                        onLesGusto={interaccionesListas ? () => setHoja('megusta') : undefined}
+                        onAlternarComentarios={interaccionesListas ? alternarComentarios : undefined}
+                        comentariosCerrados={Boolean(inter.datos?.comentariosCerrados)}
+                      />
+                    )}
+                  </div>
                 )}
                 {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
               </div>
@@ -294,10 +302,8 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                 {interaccionesListas && (
                   <AccionesFoto
                     meGusta={meGustaFoto.meGusta}
-                    cantidad={propia ? meGustaFoto.cantidad : undefined}
                     onMeGusta={meGustaFoto.alternar}
                     onComentarios={() => setHoja('comentarios')}
-                    onVerMeGusta={() => setHoja('megusta')}
                   />
                 )}
                 {duenioId && noDisponible && (

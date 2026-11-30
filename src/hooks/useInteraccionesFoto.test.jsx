@@ -136,7 +136,7 @@ describe('useMeGustaFoto', () => {
     expect(onError).toHaveBeenCalledWith(expect.any(Error), 'dar')
   })
 
-  it('el dueño ve el conteo moverse y un tercero no tiene conteo', async () => {
+  it('el conteo se mueve para el dueño y para un tercero (lo ven todos)', async () => {
     const dueno = await montar({ meGusta: true, meGustaCantidad: 1 })
     S.quitarMeGusta.mockResolvedValue({ meGusta: false, cantidad: 0 })
     await act(async () => {
@@ -145,12 +145,12 @@ describe('useMeGustaFoto', () => {
     expect(dueno.result.current.like.meGusta).toBe(false)
     expect(dueno.result.current.like.cantidad).toBe(0)
 
-    const tercero = await montar({ meGusta: false })
-    S.darMeGusta.mockResolvedValue({ meGusta: true })
+    const tercero = await montar({ meGusta: false, meGustaCantidad: 24 })
+    S.darMeGusta.mockResolvedValue({ meGusta: true, cantidad: 25 })
     await act(async () => {
       await tercero.result.current.like.alternar()
     })
-    expect(tercero.result.current.like.cantidad).toBeUndefined()
+    expect(tercero.result.current.like.cantidad).toBe(25)
   })
 
   it('el conteo optimista del dueño nunca baja de cero', async () => {

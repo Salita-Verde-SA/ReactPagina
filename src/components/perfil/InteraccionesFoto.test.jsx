@@ -6,6 +6,7 @@ vi.mock('../../services/api', () => ({ construirUrl: (r) => `/api${r}` }))
 
 import AmigosMeGustaFoto from './AmigosMeGustaFoto'
 import AccionesFoto from './AccionesFoto'
+import ConteoMeGustaFoto from './ConteoMeGustaFoto'
 
 const persona = (id, nombre) => ({ id, nombre, username: nombre.toLowerCase(), fotoPerfil: '' })
 
@@ -70,27 +71,44 @@ describe('AccionesFoto', () => {
     expect(onComentarios).toHaveBeenCalled()
   })
 
-  it('un tercero no ve ningún número junto al corazón', () => {
-    dibujar({ cantidad: undefined })
-    expect(screen.queryByText(/^\d+$/)).toBeNull()
-    expect(screen.queryByRole('button', { name: /Les gustó/ })).toBeNull()
-  })
-
-  it('la dueña ve el conteo y toca para abrir "Les gustó"', async () => {
-    const { onVerMeGusta } = dibujar({ cantidad: 4 })
-    const conteo = screen.getByRole('button', { name: 'Les gustó a 4 personas. Ver quiénes' })
-    expect(conteo).toHaveTextContent('4')
-    await userEvent.click(conteo)
-    expect(onVerMeGusta).toHaveBeenCalled()
-  })
-
-  it('con conteo 0 la dueña no tiene lista que abrir', () => {
-    dibujar({ cantidad: 0 })
-    expect(screen.queryByRole('button', { name: /Ver quiénes/ })).toBeNull()
+  it('abajo solo están el corazón y "Comentarios": el conteo ya no va junto al corazón', () => {
+    dibujar({ cantidad: 4 })
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(screen.queryByText('4')).toBeNull()
   })
 
   it('deshabilitado mientras carga el estado', () => {
     dibujar({ deshabilitado: true })
     expect(screen.getByRole('button', { name: 'Me gusta' })).toBeDisabled()
+  })
+})
+
+describe('ConteoMeGustaFoto', () => {
+  it('muestra el total para cualquiera que vea la foto (texto, no control)', () => {
+    render(<ConteoMeGustaFoto cantidad={24} />)
+    expect(screen.getByText('24')).toBeInTheDocument()
+    expect(screen.getByText('Les gustó a 24 personas')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('con uno usa el singular', () => {
+    render(<ConteoMeGustaFoto cantidad={1} />)
+    expect(screen.getByText('Les gustó a 1 persona')).toBeInTheDocument()
+  })
+
+  it('con 0 o sin dato no se dibuja', () => {
+    const { container, rerender } = render(<ConteoMeGustaFoto cantidad={0} />)
+    expect(container).toBeEmptyDOMElement()
+    rerender(<ConteoMeGustaFoto cantidad={undefined} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('la dueña lo toca para abrir "Les gustó"', async () => {
+    const onAbrir = vi.fn()
+    render(<ConteoMeGustaFoto cantidad={4} onAbrir={onAbrir} />)
+    const boton = screen.getByRole('button', { name: 'Les gustó a 4 personas. Ver quiénes' })
+    expect(boton).toHaveTextContent('4')
+    await userEvent.click(boton)
+    expect(onAbrir).toHaveBeenCalled()
   })
 })

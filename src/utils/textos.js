@@ -115,6 +115,7 @@ export const fototecaInteraccionesTextos = {
   },
   lesGusto: {
     titulo: 'Les gustó',
+    total: (n) => `Les gustó a ${n} ${n === 1 ? 'persona' : 'personas'}`,
     abrir: (n) => `Les gustó a ${n} ${n === 1 ? 'persona' : 'personas'}. Ver quiénes`,
     vacio: 'Todavía no le gustó a nadie.',
     error: 'No pudimos cargar la lista. Probá de nuevo.',
