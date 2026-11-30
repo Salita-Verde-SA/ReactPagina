@@ -99,3 +99,13 @@ body::before {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--elevado-hover); border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--borde-control); }
+
+/* iOS Safari hace zoom automático al enfocar un campo con texto < 16 px y no vuelve solo: en táctil o pantalla
+   angosta todo campo de texto va a 16 px, gane o pierda la especificidad del componente. */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
