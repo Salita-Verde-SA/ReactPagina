@@ -50,6 +50,8 @@ export const estadoInicial = () => ({
   curvaSombras: 0,
   curvaMedios: 0,
   curvaLuces: 0,
+  capas: [],
+  marco: 'ninguno',
 })
 
 const acotar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor))
@@ -141,10 +143,10 @@ export function girar(estado, sentido) {
 
 export const espejar = (estado) => ({ ...estado, espejo: !estado.espejo })
 
-/** Hay algo que restablecer (cualquier diferencia con `estadoInicial`). */
+/** Hay algo que restablecer (cualquier diferencia con `estadoInicial`; la lista de capas cuenta por contenido). */
 export function hayCambios(estado) {
   const base = estadoInicial()
-  return Object.keys(base).some((clave) => estado[clave] !== base[clave])
+  return Object.keys(base).some((clave) => (Array.isArray(base[clave]) ? (estado[clave]?.length ?? 0) > 0 : estado[clave] !== base[clave]))
 }
 
 const multiplicar = (A, B) => {

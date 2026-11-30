@@ -6,6 +6,7 @@
  */
 
 import { hayAjustesPixel, procesarPixeles } from './ajustesFoto'
+import { dibujarCapas, dibujarMarco } from './capasFoto'
 import { SALIDA, estadoInicial, filtroCss, matrizExportacion } from './edicionFoto'
 
 export const LADO_MAXIMO = 2048
@@ -58,6 +59,13 @@ export async function exportarFoto(bitmap, estado, nombre = 'foto') {
     contexto.filter = 'none'
     const imagen = contexto.getImageData(0, 0, SALIDA.ancho, SALIDA.alto)
     contexto.putImageData(procesarPixeles(imagen, estado), 0, 0)
+  }
+  if ((estado.capas?.length ?? 0) > 0 || (estado.marco && estado.marco !== 'ninguno')) {
+    // Marco y capas de texto/emoji van encima, a tamaño final y sin filtro ni ajustes.
+    contexto.setTransform(1, 0, 0, 1, 0, 0)
+    contexto.filter = 'none'
+    dibujarMarco(contexto, estado.marco, SALIDA)
+    dibujarCapas(contexto, estado.capas ?? [], SALIDA)
   }
   const archivo = await codificar(canvas, nombre)
   if (!archivo) throw new Error('no se pudo exportar la imagen')

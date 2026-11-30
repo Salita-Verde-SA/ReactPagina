@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogo } from '../../hooks/useDialogo'
+import { useEscritorio } from '../../hooks/useEscritorio'
 import { colorPromedio, hayAjustesPixel, procesarPixeles } from '../../utils/ajustesFoto'
 import {
   ANGULO_MAXIMO,
@@ -19,9 +20,23 @@ import {
   normalizarRecorte,
   rectRecorte,
 } from '../../utils/edicionFoto'
+import {
+  TAM_MAXIMO,
+  TAM_MINIMO,
+  actualizarCapa,
+  agregarCapa,
+  capaEnPunto,
+  dibujarCapas,
+  dibujarMarco,
+  escalarCapa,
+  fuenteCss,
+  moverCapa,
+  nuevaCapa,
+  quitarCapa,
+  rotarCapa,
+} from '../../utils/capasFoto'
 import { deshacer, historialNuevo, puedeDeshacer, puedeRehacer, registrar, rehacer } from '../../utils/historialEdicion'
 import { abrirImagen, exportarFoto } from '../../utils/imagenFototeca'
-import { segmentoRango } from '../../utils/segmentoRango'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
@@ -29,6 +44,8 @@ import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
 import Spinner from '../ui/Spinner'
+import { Rango, Tarjeta } from './ControlesEditor'
+import { CajaCapa, TarjetaCapas, TarjetaEmoji, TarjetaMarco, TarjetaTexto } from './PanelCapas'
 import CurvasTono from './CurvasTono'
 import '../../css/paginas/editorFoto.css'
 
@@ -41,20 +58,31 @@ const LEYENDA_MAXIMA = 140
 const MINIATURA = { ancho: 56, alto: 70 }
 const RESULTADO = { ancho: 192, alto: 240 }
 
-/** Herramientas de la barra. `modo` cambia la(s) tarjeta(s) activa(s); `accion` aplica al instante. */
-const BARRA = [
-  { id: 'mover', etiqueta: T.mover, icono: 'mover', tipo: 'modo' },
-  { id: 'recortar', etiqueta: T.recortar, icono: 'recortar', tipo: 'modo' },
-  { id: 'girar', etiqueta: T.girar, icono: 'rotar-der', tipo: 'accion' },
-  { id: 'espejar', etiqueta: T.espejar, icono: 'espejo', tipo: 'accion' },
-  { id: 'ajustes', etiqueta: T.ajustes, icono: 'ajustes', tipo: 'modo' },
-  { id: 'curvas', etiqueta: T.curvas, icono: 'curvas', tipo: 'modo' },
-  { id: 'filtros', etiqueta: T.filtros, icono: 'varita', tipo: 'modo' },
-  { id: 'deshacer', etiqueta: T.deshacer, icono: 'deshacer', tipo: 'accion' },
-  { id: 'rehacer', etiqueta: T.rehacer, icono: 'rehacer', tipo: 'accion' },
-]
+/**
+ * Herramientas de la barra. `modo` cambia la(s) tarjeta(s) activa(s); `accion` aplica al instante; `mantener` actúa
+ * mientras está presionada (comparar). En escritorio los paneles laterales ya muestran todos los ajustes, así que la
+ * barra queda para lo creativo; en móvil mezcla ajustes y herramientas creativas.
+ */
+const H = {
+  mover: { id: 'mover', etiqueta: T.mover, icono: 'mover', tipo: 'modo' },
+  girar: { id: 'girar', etiqueta: T.girar, icono: 'rotar-der', tipo: 'accion' },
+  espejar: { id: 'espejar', etiqueta: T.espejar, icono: 'espejo', tipo: 'accion' },
+  ajustes: { id: 'ajustes', etiqueta: T.ajustes, icono: 'ajustes', tipo: 'modo' },
+  curvas: { id: 'curvas', etiqueta: T.curvas, icono: 'curvas', tipo: 'modo' },
+  filtros: { id: 'filtros', etiqueta: T.filtros, icono: 'varita', tipo: 'modo' },
+  texto: { id: 'texto', etiqueta: T.texto, icono: 'texto', tipo: 'modo' },
+  emoji: { id: 'emoji', etiqueta: T.emoji, icono: 'emoji', tipo: 'modo' },
+  marco: { id: 'marco', etiqueta: T.decoMarco, icono: 'marco', tipo: 'modo' },
+  comparar: { id: 'comparar', etiqueta: T.comparar, icono: 'ojo', tipo: 'mantener' },
+  deshacer: { id: 'deshacer', etiqueta: T.deshacer, icono: 'deshacer', tipo: 'accion' },
+  rehacer: { id: 'rehacer', etiqueta: T.rehacer, icono: 'rehacer', tipo: 'accion' },
+}
+const BARRA_MOVIL = [H.mover, H.girar, H.espejar, H.ajustes, H.curvas, H.filtros, H.texto, H.emoji, H.marco, H.comparar, H.deshacer, H.rehacer]
+const BARRA_ESCRITORIO = [H.mover, H.texto, H.emoji, H.marco, H.comparar, H.deshacer, H.rehacer]
 /** Qué tarjetas muestra (en móvil) cada herramienta de modo. */
-const GRUPO_DE = { mover: 'recorte', recortar: 'recorte', ajustes: 'ajustes', curvas: 'curvas', filtros: 'filtros' }
+const GRUPO_DE = { mover: 'recorte', ajustes: 'ajustes', curvas: 'curvas', filtros: 'filtros', texto: 'texto', emoji: 'emoji', marco: 'marco' }
+/** Resolución de la vista previa de las capas y el marco (mitad de la exportación); las capas son relativas al marco. */
+const SALIDA_VISTA = { ancho: 540, alto: 675 }
 
 const signo = (v) => (v > 0 ? `+${v}` : `${v}`)
 const SECCIONES = {
@@ -108,56 +136,6 @@ const ESQUINAS = [
   { id: 'sw', lado: -1 },
   { id: 'se', lado: 1 },
 ]
-
-/**
- * Control deslizante: etiqueta a la izquierda, valor a la derecha, pista fina con el valor como tramo verde (desde el
- * centro si el rango es bipolar, desde el inicio si no; `--desde`/`--hasta`). Doble clic o Suprimir lo devuelven a `neutro`.
- */
-function Rango({ etiqueta, valor, min, max, paso, neutro = 0, onCambio, formato = (v) => v }) {
-  const { desde, hasta } = segmentoRango(valor, min, max, neutro)
-  return (
-    <label className="editor-foto__rango" title={T.dobleClic}>
-      <span className="editor-foto__rango-cabecera">
-        <span>{etiqueta}</span>
-        <output>{formato(valor)}</output>
-      </span>
-      <input
-        type="range"
-        aria-label={etiqueta}
-        min={min}
-        max={max}
-        step={paso}
-        value={valor}
-        style={{ '--desde': `${desde}%`, '--hasta': `${hasta}%` }}
-        onChange={(e) => onCambio(Number(e.target.value))}
-        onDoubleClick={() => onCambio(neutro)}
-        onKeyDown={(e) => {
-          if (e.key === 'Delete' || e.key === 'Backspace') {
-            e.preventDefault()
-            onCambio(neutro)
-          }
-        }}
-      />
-    </label>
-  )
-}
-
-/** Tarjeta de panel: vidrio, título y "Restablecer" propio de la sección. Solo la(s) del grupo activo se ven en móvil. */
-function Tarjeta({ id, grupo, activa, nombre, onRestablecer, children }) {
-  return (
-    <section className="editor-foto__tarjeta" data-activa={activa} data-grupo={grupo} aria-labelledby={id}>
-      <div className="editor-foto__tarjeta-cabecera">
-        <h3 id={id}>{nombre}</h3>
-        {onRestablecer && (
-          <button type="button" className="editor-foto__reset" aria-label={T.restablecerSeccion(nombre)} onClick={onRestablecer}>
-            {fototecaTextos.editor.restablecer}
-          </button>
-        )}
-      </div>
-      {children}
-    </section>
-  )
-}
 
 /** Dibuja el resultado (recorte 4:5 con giro, espejo, enderezado, filtro y ajustes) en un lienzo de `ancho`×`alto`. */
 function LienzoResultado({ bitmap, estado, ancho, alto, conPixeles = false, className = '', ...resto }) {
@@ -232,12 +210,19 @@ function EditorFoto({
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState('')
   const [foco, setFoco] = useState('mover')
+  const [capaSel, setCapaSel] = useState(null)
+  const escritorio = useEscritorio()
+  const contadorCapas = useRef(0)
+  const capasLienzo = useRef(null)
+  const marcoRef = useRef(null)
   const lienzo = useRef(null)
   const escenario = useRef(null)
   const barra = useRef(null)
   const entrada = useRef(null)
   const arrastre = useRef(null)
   const estado = historial.presente
+  const capasRef = useRef(estado.capas)
+  capasRef.current = estado.capas
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -326,6 +311,17 @@ function EditorFoto({
     return () => cancelar(id)
   }, [bitmap, ancho, alto, girada.ancho, girada.alto, vista])
 
+  // Capas de texto/emoji y marco: sobre un lienzo propio a la mitad de la exportación (mismas fracciones del marco).
+  useEffect(() => {
+    const canvas = capasLienzo.current
+    if (!canvas) return
+    const contexto = canvas.getContext('2d')
+    if (!contexto) return
+    contexto.clearRect(0, 0, SALIDA_VISTA.ancho, SALIDA_VISTA.alto)
+    dibujarMarco(contexto, vista.marco, SALIDA_VISTA)
+    dibujarCapas(contexto, vista.capas, SALIDA_VISTA)
+  }, [bitmap, vista.capas, vista.marco])
+
   const recorte = bitmap ? rectRecorte(ancho, alto, estado) : null
 
   /** Aplica un cambio al estado y lo anota en el historial (los cambios seguidos de una `clave` se agrupan). */
@@ -341,7 +337,104 @@ function EditorFoto({
   const restablecer = (neutro) => aplicar((e) => normalizarRecorte(ancho, alto, { ...e, ...neutro }))
   const cambiarZoom = (zoom) => poner('zoom', Math.min(ZOOM_MAXIMO, Math.max(1, zoom)))
 
+  // ---- capas de texto y emoji ----
+  const capas = estado.capas
+  const capaActual = capas.find((c) => c.id === capaSel) ?? null
+  const modoCapas = herramienta === 'texto' || herramienta === 'emoji'
+  const medirCtx = useMemo(() => (typeof document === 'undefined' ? null : (document.createElement('canvas').getContext?.('2d') ?? null)), [])
+  const medir = (texto, tamPx, capa) => {
+    if (!medirCtx) return { ancho: texto.length * tamPx * 0.55 }
+    medirCtx.font = fuenteCss(capa, tamPx)
+    return { ancho: medirCtx.measureText(texto).width }
+  }
+  const cambiarCapas = (fn, clave = null) => aplicar((e) => ({ ...e, capas: fn(e.capas) }), clave)
+  const nuevoIdCapa = () => `capa-${(contadorCapas.current += 1)}`
+  const agregarTexto = (x = 0.5, y = 0.5) => {
+    const id = nuevoIdCapa()
+    cambiarCapas((c) => agregarCapa(c, nuevaCapa(id, { x, y })))
+    setCapaSel(id)
+  }
+  const agregarEmoji = (emoji) => {
+    const id = nuevoIdCapa()
+    cambiarCapas((c) => agregarCapa(c, nuevaCapa(id, { tipo: 'emoji', texto: emoji })))
+    setCapaSel(id)
+  }
+  const cambiarCapa = (id, cambios, clave) => cambiarCapas((c) => actualizarCapa(c, id, cambios), clave)
+  const eliminarCapa = (id) => {
+    cambiarCapas((c) => quitarCapa(c, id))
+    if (capaSel === id) setCapaSel(null)
+  }
+  const cajaMarco = () => marcoRef.current?.getBoundingClientRect()
+
+  const alPresionarCapas = (e) => {
+    const caja = e.currentTarget.getBoundingClientRect()
+    if (!caja.width) return
+    const fx = (e.clientX - caja.left) / caja.width
+    const fy = (e.clientY - caja.top) / caja.height
+    const tocada = capaEnPunto(capasRef.current, fx, fy, SALIDA_VISTA, medir)
+    if (tocada) {
+      setCapaSel(tocada.id)
+      arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: tocada.id }
+      e.currentTarget.setPointerCapture?.(e.pointerId)
+    } else if (herramienta === 'texto') agregarTexto(fx, fy)
+    else setCapaSel(null)
+  }
+  const alPresionarCaja = (e) => {
+    e.stopPropagation()
+    arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: capaActual.id }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const alPresionarAsa = (e) => {
+    e.stopPropagation()
+    const caja = cajaMarco()
+    const cx = (caja?.left ?? 0) + capaActual.x * (caja?.width ?? 0)
+    const cy = (caja?.top ?? 0) + capaActual.y * (caja?.height ?? 0)
+    const d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1
+    arrastre.current = { tipo: 'asa', id: e.pointerId, capaId: capaActual.id, cx, cy, d0, a0: Math.atan2(e.clientY - cy, e.clientX - cx), tam0: capaActual.tam, rot0: capaActual.rotacion }
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const alArrastrarCapa = (e) => {
+    const a = arrastre.current
+    const caja = cajaMarco()
+    if (!a || a.id !== e.pointerId || !caja?.width) return
+    e.stopPropagation()
+    if (a.tipo === 'asa') {
+      const d = Math.hypot(e.clientX - a.cx, e.clientY - a.cy)
+      const angulo = Math.atan2(e.clientY - a.cy, e.clientX - a.cx)
+      const tam = Math.min(TAM_MAXIMO, Math.max(TAM_MINIMO, (a.tam0 * d) / a.d0))
+      const rotacion = ((((a.rot0 + ((angulo - a.a0) * 180) / Math.PI + 180) % 360) + 360) % 360) - 180
+      cambiarCapa(a.capaId, { tam, rotacion }, 'capa-asa')
+      return
+    }
+    cambiarCapas((c) => moverCapa(c, a.capaId, (e.clientX - a.x) / caja.width, (e.clientY - a.y) / caja.height), 'capa-mover')
+    arrastre.current = { ...a, x: e.clientX, y: e.clientY }
+  }
+  const alSoltarCapa = (e) => {
+    if (arrastre.current?.id === e.pointerId) {
+      e.stopPropagation()
+      arrastre.current = null
+    }
+  }
+  const alTeclearCaja = (e) => {
+    const paso = e.shiftKey ? PASO_GRANDE : PASO
+    const id = capaActual.id
+    const mueve = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] }[e.key]
+    if (mueve) cambiarCapas((c) => moverCapa(c, id, ...mueve), 'capa-mover')
+    else if (e.key === '+' || e.key === '=') cambiarCapas((c) => escalarCapa(c, id, 1.1), 'capa-tam')
+    else if (e.key === '-' || e.key === '_') cambiarCapas((c) => escalarCapa(c, id, 1 / 1.1), 'capa-tam')
+    else if (e.key === ']') cambiarCapas((c) => rotarCapa(c, id, 5), 'capa-rot')
+    else if (e.key === '[') cambiarCapas((c) => rotarCapa(c, id, -5), 'capa-rot')
+    else if (e.key === 'Delete' || e.key === 'Backspace') eliminarCapa(id)
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
   const alPresionar = (e) => {
+    if (modoCapas) {
+      alPresionarCapas(e)
+      return
+    }
     arrastre.current = { tipo: 'marco', id: e.pointerId, x: e.clientX, y: e.clientY }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
@@ -388,8 +481,9 @@ function EditorFoto({
     else if (id === 'espejar') aplicar(espejar)
     else if (id === 'deshacer') setHistorial(deshacer)
     else if (id === 'rehacer') setHistorial(rehacer)
-    else setHerramienta(id)
+    else if (id !== 'comparar') setHerramienta(id)
   }
+  const barraHerramientas = escritorio ? BARRA_ESCRITORIO : BARRA_MOVIL
   const deshabilitada = (id) => !bitmap || (id === 'deshacer' && !puedeDeshacer(historial)) || (id === 'rehacer' && !puedeRehacer(historial))
 
   // Barra de herramientas (ARIA toolbar): Tab entra una vez, las flechas recorren los botones habilitados.
@@ -458,6 +552,7 @@ function EditorFoto({
       >
         <canvas ref={lienzo} className="editor-foto__lienzo" role="img" aria-label={T.vista} />
         <div
+          ref={marcoRef}
           role="group"
           tabIndex={0}
           aria-label={T.marco}
@@ -486,31 +581,12 @@ function EditorFoto({
               onPointerCancel={alSoltar}
             />
           ))}
+          <canvas ref={capasLienzo} className="editor-foto__capas" aria-hidden="true" width={SALIDA_VISTA.ancho} height={SALIDA_VISTA.alto} />
+          {capaActual && modoCapas && !comparando && (
+            <CajaCapa capa={capaActual} medir={medir} onPresionar={alPresionarCaja} onMover={alArrastrarCapa} onSoltar={alSoltarCapa} onTeclear={alTeclearCaja} onAsa={{ presionar: alPresionarAsa, mover: alArrastrarCapa, soltar: alSoltarCapa }} />
+          )}
           <span className="editor-foto__medida">{`${SALIDA.ancho} × ${SALIDA.alto} px`}</span>
         </div>
-        <button
-          type="button"
-          className="editor-foto__comparar"
-          aria-label={T.comparar}
-          title={T.compararAyuda}
-          aria-pressed={comparando}
-          onPointerDown={() => setComparando(true)}
-          onPointerUp={() => setComparando(false)}
-          onPointerLeave={() => setComparando(false)}
-          onPointerCancel={() => setComparando(false)}
-          onBlur={() => setComparando(false)}
-          onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault()
-              setComparando(true)
-            }
-          }}
-          onKeyUp={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') setComparando(false)
-          }}
-        >
-          <Icono nombre="ojo" />
-        </button>
       </div>
     )
   }
@@ -621,16 +697,33 @@ function EditorFoto({
           className="editor-foto__barra ui-vidrio"
           onKeyDown={alTeclearBarra}
         >
-          {BARRA.map(({ id, etiqueta, icono, tipo }) => {
+          {barraHerramientas.map(({ id, etiqueta, icono, tipo }) => {
             const activa = tipo === 'modo' && id === herramienta
+            const mantener = tipo === 'mantener' ? {
+              onPointerDown: () => setComparando(true),
+              onPointerUp: () => setComparando(false),
+              onPointerLeave: () => setComparando(false),
+              onPointerCancel: () => setComparando(false),
+              onBlur: () => setComparando(false),
+              onKeyDown: (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.preventDefault()
+                  setComparando(true)
+                }
+              },
+              onKeyUp: (e) => {
+                if (e.key === ' ' || e.key === 'Enter') setComparando(false)
+              },
+            } : {}
             return (
               <button
                 key={id}
                 type="button"
                 className={`editor-foto__herramienta${activa ? ' editor-foto__herramienta--activa' : ''}`}
                 aria-label={etiqueta}
-                title={etiqueta}
-                aria-pressed={tipo === 'modo' ? activa : id === 'espejar' ? estado.espejo : undefined}
+                title={tipo === 'mantener' ? T.compararAyuda : etiqueta}
+                aria-pressed={tipo === 'modo' ? activa : tipo === 'mantener' ? comparando : id === 'espejar' ? estado.espejo : undefined}
+                {...mantener}
                 tabIndex={foco === id ? 0 : -1}
                 disabled={deshabilitada(id)}
                 onFocus={() => setFoco(id)}
@@ -661,6 +754,10 @@ function EditorFoto({
 
         {bitmap && (
           <div className="editor-foto__tarjetas">
+            <TarjetaCapas activa={modoCapas} capas={capas} seleccionada={capaSel} onSeleccionar={setCapaSel} />
+            <TarjetaTexto activa={grupoActivo === 'texto'} capas={capas} seleccionada={capaSel} onAgregar={() => agregarTexto()} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
+            <TarjetaEmoji activa={grupoActivo === 'emoji'} capas={capas} seleccionada={capaSel} onAgregar={agregarEmoji} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
+            <TarjetaMarco activa={grupoActivo === 'marco'} marco={estado.marco} onElegir={(m) => aplicar((e) => ({ ...e, marco: m }))} />
 
             {['luz', 'color', 'detalle'].map((clave) => (
               <Tarjeta

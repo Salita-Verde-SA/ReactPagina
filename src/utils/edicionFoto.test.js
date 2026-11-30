@@ -315,3 +315,22 @@ describe('enderezar (angulo)', () => {
     }
   })
 })
+
+describe('capas y marco en el estado', () => {
+  it('por defecto no hay capas ni marco y no cuentan como cambio', () => {
+    const e = estadoInicial()
+    expect(e.capas).toEqual([])
+    expect(e.marco).toBe('ninguno')
+    expect(hayCambios(e)).toBe(false)
+    expect(hayCambios({ ...e, capas: [] })).toBe(false)
+  })
+
+  it('una capa o un marco si cuentan', () => {
+    expect(hayCambios({ ...estadoInicial(), capas: [{ id: 'a' }] })).toBe(true)
+    expect(hayCambios({ ...estadoInicial(), marco: 'polaroid' })).toBe(true)
+  })
+
+  it('cada estadoInicial tiene su propia lista (no se comparte)', () => {
+    expect(estadoInicial().capas).not.toBe(estadoInicial().capas)
+  })
+})

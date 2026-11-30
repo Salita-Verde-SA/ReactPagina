@@ -1,0 +1,228 @@
+import { FUENTES, MARCOS, limitesCapa } from '../../utils/capasFoto'
+import { fototecaTextos } from '../../utils/textos'
+import Boton from '../ui/Boton'
+import Campo from '../ui/Campo'
+import Icono from '../ui/Icono'
+import Switch from '../ui/Switch'
+import { Rango, Tarjeta } from './ControlesEditor'
+
+const T = fototecaTextos.editor
+const C = T.capas
+
+const COLORES = [
+  { nombre: 'blanco', valor: '#ffffff' },
+  { nombre: 'negro', valor: '#111111' },
+  { nombre: 'amarillo', valor: '#ffd23f' },
+  { nombre: 'rojo', valor: '#ff5d5d' },
+  { nombre: 'rosa', valor: '#ff8fb1' },
+  { nombre: 'celeste', valor: '#7dd3fc' },
+  { nombre: 'verde', valor: '#3ddc84' },
+  { nombre: 'violeta', valor: '#c084fc' },
+]
+const EMOJIS = ['🔥', '❤️', '😍', '😂', '🎉', '✨', '🍸', '🎶', '🎧', '🌙', '☀️', '🌴', '📍', '🕺', '💃', '🤩', '👀', '🙌', '💯', '⭐', '🍻', '🥂', '🎤', '🌈']
+const marcoEtiqueta = { ninguno: T.marcos.ninguno, fino: T.marcos.fino, grueso: T.marcos.grueso, polaroid: T.marcos.polaroid }
+
+const resumen = (capa) => (capa.texto.trim() ? capa.texto.split('\n')[0] : '…')
+
+/** Lista de capas (texto y emoji): botón por capa, la elegida con `aria-pressed`. */
+function ListaCapas({ capas, seleccionada, onSeleccionar }) {
+  if (capas.length === 0) return <p className="editor-foto__ayuda">{C.sinSeleccion}</p>
+  return (
+    <ul className="editor-foto__capas-lista" aria-label={C.lista}>
+      {capas.map((capa, i) => (
+        <li key={capa.id}>
+          <button
+            type="button"
+            className="editor-foto__capa-item"
+            aria-pressed={capa.id === seleccionada}
+            aria-label={C.capaN(i + 1, resumen(capa))}
+            onClick={() => onSeleccionar(capa.id)}
+          >
+            <span aria-hidden="true">{capa.tipo === 'emoji' ? capa.texto : 'T'}</span>
+            <span aria-hidden="true" className="editor-foto__capa-texto">
+              {resumen(capa)}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Controles comunes a la capa elegida: tamaño, giro (emoji), opacidad y eliminar. */
+function ControlesCapa({ capa, onCambiar, onEliminar, completa }) {
+  const cambiar = (cambios, clave) => onCambiar(capa.id, cambios, clave)
+  return (
+    <>
+      <Rango etiqueta={C.tamano} valor={Math.round(capa.tam * 100)} min={2} max={60} paso={1} neutro={capa.tipo === 'emoji' ? 20 : 8} onCambio={(v) => cambiar({ tam: v / 100 }, 'capa-tam')} formato={(v) => `${v}`} />
+      {!completa && <Rango etiqueta={C.rotacion} valor={Math.round(capa.rotacion)} min={-180} max={180} paso={1} neutro={0} onCambio={(v) => cambiar({ rotacion: v }, 'capa-rot')} formato={(v) => `${v}°`} />}
+      <Rango etiqueta={C.opacidad} valor={Math.round(capa.opacidad * 100)} min={0} max={100} paso={1} neutro={100} onCambio={(v) => cambiar({ opacidad: v / 100 }, 'capa-opacidad')} formato={(v) => `${v}%`} />
+      <Boton variante="fantasma" className="editor-foto__eliminar-capa" onClick={() => onEliminar(capa.id)}>
+        <Icono nombre="papelera" />
+        {C.eliminar}
+      </Boton>
+    </>
+  )
+}
+
+/** Tarjeta "Capas": lista única de textos y emoji (la elegida con `aria-pressed`); se ve con Texto y con Emoji. */
+export function TarjetaCapas({ activa, capas, seleccionada, onSeleccionar }) {
+  return (
+    <Tarjeta id="editor-foto-capas" grupo="capas" activa={activa} creativa nombre={C.lista}>
+      <ListaCapas capas={capas} seleccionada={seleccionada} onSeleccionar={onSeleccionar} />
+    </Tarjeta>
+  )
+}
+
+/** Tarjeta "Texto": agregar, lista de capas y todas las opciones de la capa de texto elegida. */
+export function TarjetaTexto({ activa, capas, seleccionada, onAgregar, onCambiar, onEliminar }) {
+  const capa = capas.find((c) => c.id === seleccionada && c.tipo === 'texto')
+  const cambiar = (cambios, clave) => onCambiar(capa.id, cambios, clave)
+  return (
+    <Tarjeta id="editor-foto-texto" grupo="texto" activa={activa} creativa nombre={T.texto}>
+      <p className="editor-foto__ayuda">{C.ayuda}</p>
+      <Boton variante="secundario" onClick={onAgregar}>
+        <Icono nombre="mas" />
+        {C.agregar}
+      </Boton>
+      {capa && (
+        <div className="editor-foto__opciones-capa">
+          <Campo as="textarea" rows={2} etiqueta={C.contenido} value={capa.texto} maxLength={120} onChange={(e) => cambiar({ texto: e.target.value }, 'capa-texto')} />
+          <Campo as="select" etiqueta={C.fuente} value={capa.fuente} onChange={(e) => cambiar({ fuente: e.target.value })}>
+            {FUENTES.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.etiqueta}
+              </option>
+            ))}
+          </Campo>
+          <div className="editor-foto__fila-doble">
+            <Campo as="select" etiqueta={C.grosor} value={capa.peso} onChange={(e) => cambiar({ peso: Number(e.target.value) })}>
+              {Object.entries(C.grosores).map(([valor, etiqueta]) => (
+                <option key={valor} value={valor}>
+                  {etiqueta}
+                </option>
+              ))}
+            </Campo>
+            <Campo as="select" etiqueta={C.alineacion} value={capa.alineacion} onChange={(e) => cambiar({ alineacion: e.target.value })}>
+              {Object.entries(C.alineaciones).map(([valor, etiqueta]) => (
+                <option key={valor} value={valor}>
+                  {etiqueta}
+                </option>
+              ))}
+            </Campo>
+          </div>
+          <div className="editor-foto__colores" role="group" aria-label={C.color}>
+            {COLORES.map((c) => (
+              <button
+                key={c.valor}
+                type="button"
+                className="editor-foto__color"
+                style={{ '--muestra': c.valor }}
+                aria-label={C.colorElegir(c.nombre)}
+                title={c.nombre}
+                aria-pressed={capa.color.toLowerCase() === c.valor}
+                onClick={() => cambiar({ color: c.valor })}
+              />
+            ))}
+            <input
+              type="color"
+              className="editor-foto__color-libre"
+              aria-label={C.colorPersonalizado}
+              value={capa.color}
+              onInput={(e) => cambiar({ color: e.target.value }, 'capa-color')}
+              onChange={(e) => cambiar({ color: e.target.value }, 'capa-color')}
+            />
+          </div>
+          <ControlesCapa capa={capa} onCambiar={onCambiar} onEliminar={onEliminar} completa />
+          <Rango etiqueta={C.espaciado} valor={capa.espaciado} min={-5} max={40} paso={1} neutro={0} onCambio={(v) => cambiar({ espaciado: v }, 'capa-espaciado')} />
+          <div className="editor-foto__fila-switch">
+            <span>{C.fondo}</span>
+            <Switch marcado={capa.fondo.activo} etiqueta={C.fondo} onCambio={(v) => cambiar({ fondo: { ...capa.fondo, activo: v } })} />
+          </div>
+          {capa.fondo.activo && (
+            <Rango etiqueta={C.opacidadFondo} valor={Math.round(capa.fondo.opacidad * 100)} min={0} max={100} paso={1} neutro={55} onCambio={(v) => cambiar({ fondo: { ...capa.fondo, opacidad: v / 100 } }, 'capa-fondo')} formato={(v) => `${v}%`} />
+          )}
+          <div className="editor-foto__fila-switch">
+            <span>{C.sombra}</span>
+            <Switch marcado={capa.sombra} etiqueta={C.sombra} onCambio={(v) => cambiar({ sombra: v })} />
+          </div>
+        </div>
+      )}
+    </Tarjeta>
+  )
+}
+
+/** Tarjeta "Emoji": cuadrícula para agregar y las opciones básicas del emoji elegido. */
+export function TarjetaEmoji({ activa, capas, seleccionada, onAgregar, onCambiar, onEliminar }) {
+  const capa = capas.find((c) => c.id === seleccionada && c.tipo === 'emoji')
+  return (
+    <Tarjeta id="editor-foto-emoji" grupo="emoji" activa={activa} creativa nombre={T.emoji}>
+      <p className="editor-foto__ayuda">{T.emojis.ayuda}</p>
+      <div className="editor-foto__emojis">
+        {EMOJIS.map((e) => (
+          <button key={e} type="button" className="editor-foto__emoji" aria-label={T.emojis.agregar(e)} onClick={() => onAgregar(e)}>
+            <span aria-hidden="true">{e}</span>
+          </button>
+        ))}
+      </div>
+      {capa && <ControlesCapa capa={capa} onCambiar={onCambiar} onEliminar={onEliminar} />}
+    </Tarjeta>
+  )
+}
+
+/** Tarjeta "Marco": ninguno, fino, grueso y polaroid. */
+export function TarjetaMarco({ activa, marco, onElegir }) {
+  return (
+    <Tarjeta id="editor-foto-marco" grupo="marco" activa={activa} creativa nombre={T.decoMarco}>
+      <div className="editor-foto__marcos">
+        {MARCOS.map((m) => (
+          <button key={m} type="button" className="editor-foto__marco-opcion" aria-pressed={marco === m} onClick={() => onElegir(m)}>
+            {marcoEtiqueta[m]}
+          </button>
+        ))}
+      </div>
+    </Tarjeta>
+  )
+}
+
+/** Resolución de la vista previa de las capas: la caja se ubica en % del marco (las capas son relativas a él). */
+const VISTA = { ancho: 540, alto: 675 }
+
+/**
+ * Caja de la capa elegida sobre el marco: se arrastra para mover, tiene una esquina para tamaño y giro y se opera con
+ * el teclado (flechas, + y -, corchetes, Suprimir). `medir` es el mismo que usa el dibujo, para que la caja coincida.
+ */
+export function CajaCapa({ capa, medir, onPresionar, onMover, onSoltar, onTeclear, onAsa }) {
+  const l = limitesCapa(capa, VISTA, (texto, tam) => medir(texto, tam, capa))
+  return (
+    <div
+      role="group"
+      tabIndex={0}
+      aria-label={C.caja(resumen(capa))}
+      className="editor-foto__caja-capa"
+      style={{
+        left: `${(l.x / VISTA.ancho) * 100}%`,
+        top: `${(l.y / VISTA.alto) * 100}%`,
+        width: `${(l.ancho / VISTA.ancho) * 100}%`,
+        height: `${(l.alto / VISTA.alto) * 100}%`,
+        transform: `translate(-50%, -50%) rotate(${capa.rotacion}deg)`,
+      }}
+      onPointerDown={onPresionar}
+      onPointerMove={onMover}
+      onPointerUp={onSoltar}
+      onPointerCancel={onSoltar}
+      onKeyDown={onTeclear}
+    >
+      <button
+        type="button"
+        className="editor-foto__asa-capa"
+        aria-label={C.asaEscala}
+        tabIndex={-1}
+        onPointerDown={onAsa.presionar}
+        onPointerMove={onAsa.mover}
+        onPointerUp={onAsa.soltar}
+        onPointerCancel={onAsa.soltar}
+      />
+    </div>
+  )
+}

@@ -58,7 +58,7 @@ describe('EditorFoto (estructura)', () => {
     dibujar()
     await listo()
     const nombres = within(barra()).getAllByRole('button').map((b) => b.getAttribute('aria-label'))
-    expect(nombres).toEqual(['Mover', 'Recortar', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Deshacer', 'Rehacer'])
+    expect(nombres).toEqual(['Mover', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Texto', 'Emoji', 'Marco', 'Comparar con el original', 'Deshacer', 'Rehacer'])
     expect(screen.getByRole('button', { name: 'Mover' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Filtros' })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -87,17 +87,17 @@ describe('EditorFoto (estructura)', () => {
     await listo()
     const mover = screen.getByRole('button', { name: 'Mover' })
     expect(mover).toHaveAttribute('tabindex', '0')
-    expect(screen.getByRole('button', { name: 'Recortar' })).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('button', { name: 'Girar' })).toHaveAttribute('tabindex', '-1')
     mover.focus()
     await userEvent.keyboard('{ArrowRight}')
-    expect(screen.getByRole('button', { name: 'Recortar' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Girar' })).toHaveFocus()
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
-    // Deshacer y Rehacer estan deshabilitados: se saltan, el ciclo cae en Filtros
-    expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus()
+    // Deshacer y Rehacer estan deshabilitados: se saltan, el ciclo cae en Comparar
+    expect(screen.getByRole('button', { name: 'Comparar con el original' })).toHaveFocus()
     await userEvent.keyboard('{Home}')
     expect(screen.getByRole('button', { name: 'Mover' })).toHaveFocus()
     await userEvent.keyboard('{End}')
-    expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Comparar con el original' })).toHaveFocus()
   })
 
   it('muestra el resultado (vista previa 4:5) y una miniatura cuadrada y chica por filtro, sin rotulo visible', async () => {

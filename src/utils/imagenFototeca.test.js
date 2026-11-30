@@ -84,6 +84,16 @@ describe('exportarFoto / exportarSinEdicion', () => {
       drawImage: vi.fn(),
       getImageData: vi.fn((x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(128), width: w, height: h })),
       putImageData: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      fillText: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      measureText: vi.fn((t) => ({ width: t.length * 10 })),
       filter: '',
       imageSmoothingQuality: '',
       imageSmoothingEnabled: false,
@@ -145,6 +155,31 @@ describe('exportarFoto / exportarSinEdicion', () => {
     expect(ctx.drawImage.mock.invocationCallOrder[0]).toBeLessThan(ctx.getImageData.mock.invocationCallOrder[0])
     // el filtro ya no se aplica al volver a escribir los pixeles
     expect(ctx.setTransform).toHaveBeenLastCalledWith(1, 0, 0, 1, 0, 0)
+  })
+
+  it('dibuja las capas de texto y el marco sobre el lienzo final de 1080x1350, despues de los ajustes de pixel', async () => {
+    const { ctx } = lienzoFalso()
+    const estado = {
+      ...estadoInicial(),
+      temperatura: 20,
+      marco: 'fino',
+      capas: [{ id: 'a', tipo: 'texto', texto: 'Hola', x: 0.5, y: 0.5, tam: 0.1, rotacion: 0, fuente: 'figtree', peso: 700, color: '#ffffff', alineacion: 'centro', espaciado: 0, opacidad: 1, fondo: { activo: false, color: '#000000', opacidad: 0.5 }, sombra: false }],
+    }
+    await exportarFoto({ width: 100, height: 100 }, estado, 'x.png')
+    expect(ctx.translate).toHaveBeenCalledWith(540, 675)
+    expect(ctx.fillText).toHaveBeenCalledWith('Hola', 0, expect.any(Number))
+    expect(ctx.fillRect).toHaveBeenCalledTimes(4)
+    expect(ctx.putImageData.mock.invocationCallOrder[0]).toBeLessThan(ctx.fillText.mock.invocationCallOrder[0])
+    // el marco y el texto se dibujan con la transformacion identidad (ya no se escala la foto)
+    expect(ctx.setTransform).toHaveBeenLastCalledWith(1, 0, 0, 1, 0, 0)
+    expect(ctx.filter).toBe('none')
+  })
+
+  it('sin capas ni marco no dibuja nada extra', async () => {
+    const { ctx } = lienzoFalso()
+    await exportarFoto({ width: 100, height: 100 }, estadoInicial(), 'x.png')
+    expect(ctx.fillText).not.toHaveBeenCalled()
+    expect(ctx.fillRect).not.toHaveBeenCalled()
   })
 
   it('abrirImagen aplica la orientacion EXIF', async () => {
