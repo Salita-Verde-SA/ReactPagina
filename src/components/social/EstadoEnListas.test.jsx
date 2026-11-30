@@ -83,6 +83,8 @@ describe('estado de actividad en las listas y el perfil', () => {
     )
     const boton = container.querySelector('#usuario')
     expect(boton.querySelector('.ui-avatar__estado--en-linea')).not.toBeNull()
-    expect(boton.querySelector('.solo-lectores')).toHaveTextContent('En línea')
+    // El nombre accesible es "Tu cuenta": el texto "En línea" lo da el avatar de la página, no se repite acá
+    expect(boton).toHaveAccessibleName('Tu cuenta')
+    expect(boton.querySelector('.solo-lectores')).toBeNull()
   })
 })

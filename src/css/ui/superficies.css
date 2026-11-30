@@ -23,17 +23,25 @@
   letter-spacing: var(--tracking-titulo);
   color: var(--tinta);
 }
-.ui-seccion-cabecera a {
+.ui-seccion-cabecera a,
+.ui-seccion-cabecera__accion {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--fuente-texto);
+  line-height: 1.2;
+  cursor: pointer;
   color: var(--tinta-suave);
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
   white-space: nowrap;
 }
-.ui-seccion-cabecera a:hover { color: var(--tinta); text-decoration: underline; }
+.ui-seccion-cabecera a:hover,
+.ui-seccion-cabecera__accion:hover { color: var(--tinta); text-decoration: underline; }
 
 /* Fila de acción: un único enlace con relieve */
 .ui-fila-accion {
@@ -131,7 +139,8 @@
   .ui-seccion-cabecera { gap: 8px; margin-bottom: 10px; }
   .ui-seccion-cabecera h2 { font-size: 18px; }
   .ui-seccion-cabecera__sub { margin-top: 1px; font-size: 12px; line-height: 1.35; }
-  .ui-seccion-cabecera a { font-size: 13px; }
+  .ui-seccion-cabecera a,
+  .ui-seccion-cabecera__accion { font-size: 13px; }
 }
 
 /* Subtítulo arriba del título (orden visual; en el DOM sigue después del h2 y lo describe) */

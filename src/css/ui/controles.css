@@ -89,7 +89,8 @@
   min-height: 38px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--radio-pildora);
+  /* Rectángulo redondeado en todos los botones de texto; solo chips, pestañas e interruptores son píldora */
+  border-radius: var(--radio-control);
   font-weight: 700;
   font-size: 14px;
   line-height: 1.2;

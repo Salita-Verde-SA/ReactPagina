@@ -11,20 +11,6 @@
   .ui-formulario .ui-boton { justify-self: stretch; }
 }
 
-/* Aviso de acción destructiva (dar de baja) */
-.ui-aviso-peligro {
-  display: flex;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--peligro-texto);
-  border-radius: var(--radio-control);
-  background: var(--elevado);
-  color: var(--tinta);
-}
-.ui-aviso-peligro > .ui-icono { color: var(--peligro-texto); margin-top: 2px; }
-.ui-aviso-peligro p { margin: 0 0 8px; font-size: 14px; }
-.ui-aviso-peligro p:last-child { margin-bottom: 0; }
-
 /* Localidades: lista de filas seleccionables */
 .localidades-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ui-fila-seleccion {

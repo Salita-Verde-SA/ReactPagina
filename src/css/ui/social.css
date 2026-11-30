@@ -183,7 +183,6 @@
   padding: 0;
   list-style: none;
 }
-.ui-actividad__item { position: relative; min-width: 0; }
 .ui-actividad__candado {
   position: absolute;
   top: 8px;

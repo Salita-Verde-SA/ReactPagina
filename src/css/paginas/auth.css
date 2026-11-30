@@ -25,7 +25,7 @@
    resuelve en base.css (filo más fuerte en táctil, anillo solo con puntero fino). La acción principal sigue en
    verde con el mismo radio que los campos: una píldora sobre campos de esquinas rectas desentona. */
 .ui-auth .ui-campo:not(.ui-campo--flotante) { min-height: 46px; font-size: 16px; }
-.ui-auth .ui-boton--primario:not(.ui-boton--salida) { min-height: 48px; border-radius: var(--radio-control); }
+.ui-auth .ui-boton--primario:not(.ui-boton--salida) { min-height: 48px; }
 
 /* Login con solo logo: paleta centrada arriba, sin título visible */
 .ui-auth__cabecera--logo { display: grid; justify-items: center; }

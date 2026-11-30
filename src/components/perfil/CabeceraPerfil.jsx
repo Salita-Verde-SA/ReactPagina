@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Avatar from '../ui/Avatar'
-import Boton from '../ui/Boton'
+import BotonCircular from '../ui/BotonCircular'
 import Icono from '../ui/Icono'
 import Insignia from '../ui/Insignia'
 import BioPerfil from './BioPerfil'
@@ -102,11 +102,8 @@ function CabeceraPerfil({
 
         <div className="perfil-cabecera__acciones">
           {accion}
-          {onCompartir && (
-            <Boton variante="secundario" onClick={onCompartir}>
-              <Icono nombre="compartir" /> Compartir
-            </Boton>
-          )}
+          {/* Cuadrado solo con ícono: así "Editar perfil", "Organizar perfil" y Compartir entran en una fila en el celular */}
+          {onCompartir && <BotonCircular etiqueta="Compartir perfil" icono="compartir" tamanio="sm" onClick={onCompartir} />}
         </div>
       </div>
     </header>

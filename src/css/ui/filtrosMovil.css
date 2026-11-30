@@ -120,7 +120,6 @@
 .ui-hoja .ui-tile { width: 100%; font-size: 12px; line-height: 1.2; }
 .ui-hoja .ui-tile__icono { width: 48px; height: 48px; }
 .ui-hoja__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ui-hoja__fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .ui-hoja__campos { display: grid; gap: 12px; }
 .ui-hoja__pie { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--separador); }
 .ui-hoja__pie .ui-boton--primario { flex: 1; }

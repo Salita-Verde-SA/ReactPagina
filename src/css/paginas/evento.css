@@ -45,14 +45,15 @@
 .ui-acciones-par .ui-me-gusta,
 .ui-acciones-par .ui-boton {
   width: 100%;
-  min-height: 44px;
   justify-content: center;
   border: 1px solid var(--borde-vidrio);
   border-radius: var(--radio-control);
   font-weight: 700;
   white-space: nowrap;
 }
-.ui-acciones-par .ui-me-gusta { padding: 0 12px; }
+/* Alto de los botones finos (38 móvil / 34 escritorio): el único botón alto es el talón de compra (58 px, excepción documentada) */
+.ui-acciones-par .ui-me-gusta { padding: 0 12px; min-height: 38px; }
+@media (min-width: 768px) { .ui-acciones-par .ui-me-gusta { min-height: 34px; } }
 .ui-me-gusta__conteo { color: var(--tinta-suave); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ui-me-gusta--activo .ui-me-gusta__conteo { color: var(--verde-texto); }
 
@@ -187,7 +188,7 @@
 
 /* Botones con la forma del perfil (rectángulo redondeado + borde de vidrio) y "Asistiré" a todo el ancho de la tarjeta */
 .ui-evento-detalle__ubicacion-fila .ui-boton,
-.ui-tarjeta-compra .ui-boton { border-radius: var(--radio-control); border: 1px solid var(--borde-vidrio); }
+.ui-tarjeta-compra .ui-boton { border: 1px solid var(--borde-vidrio); }
 .ui-tarjeta-compra .ui-asistencia { display: flex; width: 100%; }
 .ui-tarjeta-compra .ui-asistencia > .ui-boton { flex: 1; width: 100%; justify-content: center; }
 

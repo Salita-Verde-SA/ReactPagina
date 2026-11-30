@@ -3,7 +3,6 @@ import { renderHook, act } from '@testing-library/react'
 import { useEsperaLarga } from './useEsperaLarga'
 import { usePrefiereMenosMovimiento } from './usePrefiereMenosMovimiento'
 import { useTemaActual } from './useTemaActual'
-import { useSistemaClaro } from './useSistemaClaro'
 
 describe('useEsperaLarga', () => {
   beforeEach(() => vi.useFakeTimers())
@@ -95,25 +94,5 @@ describe('useTemaActual', () => {
     expect(result.current).toBe('light')
     act(() => document.body.classList.remove('claro'))
     await vi.waitFor(() => expect(result.current).toBe('dark'))
-  })
-})
-
-describe('useSistemaClaro', () => {
-  it('lee prefers-color-scheme: light y reacciona a los cambios', () => {
-    let oyente
-    let coincide = true
-    window.matchMedia = vi.fn().mockImplementation((consulta) => ({
-      get matches() {
-        return consulta.includes('light') && coincide
-      },
-      addEventListener: (_, fn) => {
-        oyente = fn
-      },
-      removeEventListener: () => {},
-    }))
-    const { result } = renderHook(() => useSistemaClaro())
-    expect(result.current).toBe(true)
-    act(() => oyente({ matches: false }))
-    expect(result.current).toBe(false)
   })
 })

@@ -175,7 +175,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
         </div>
         {fotos.length > 0 && (
           <div className="ui-seccion-cabecera__acciones">
-            <button type="button" className="perfil-fototeca__organizar" onClick={() => setOrganizando(true)}>
+            <button type="button" className="ui-seccion-cabecera__accion" onClick={() => setOrganizando(true)}>
               {T.organizar}
             </button>
           </div>

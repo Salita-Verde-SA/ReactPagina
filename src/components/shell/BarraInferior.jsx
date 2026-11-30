@@ -65,7 +65,6 @@ function BarraInferior({ foto, cantidadCarrito, onCerrar, buscando, onBuscar, bu
           {/* Presencia propia: mientras haya sesión, siempre en línea */}
           <span className="ui-avatar__estado ui-avatar__estado--en-linea" aria-hidden="true" />
         </span>
-        <span className="solo-lectores">En línea</span>
       </NavLink>
     </nav>
   )

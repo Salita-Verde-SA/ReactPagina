@@ -38,10 +38,6 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
 /* Fototeca: lápiz pegado al título y edición en el lugar */
 .perfil-fototeca .ui-seccion-cabecera { align-items: center; }
 .perfil-fototeca .ui-seccion-cabecera__textos.perfil-fototeca__titulo { display: flex; flex-direction: row; align-items: center; gap: 4px; }
-/* "Organizar": mismo estilo que los enlaces de cabecera ("Mostrar todo"), alineado a la derecha */
-.perfil-fototeca__organizar { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tinta-suave); font: 700 14px/1.2 var(--fuente-texto); white-space: nowrap; cursor: pointer; }
-.perfil-fototeca__organizar:hover { color: var(--tinta); text-decoration: underline; }
-@media (max-width: 767px) { .perfil-fototeca__organizar { font-size: 13px; } }
 .perfil-fototeca__edicion { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 12px; }
 .perfil-fototeca__edicion > :first-child { flex: 1 1 auto; min-width: 0; max-width: 360px; }
 @media (max-width: 767px) {
@@ -51,17 +47,6 @@ a.perfil-stat:hover { color: var(--tinta); text-decoration: underline; }
 
 /* Secciones de contenido */
 .perfil-seccion { display: grid; gap: 4px; }
-.perfil-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 160px)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.perfil-tarjeta { display: grid; gap: 8px; min-width: 0; }
-.perfil-tarjeta img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radio-foto); background: var(--elevado); }
-.perfil-tarjeta strong { font-weight: 800; font-size: 14px; overflow-wrap: anywhere; }
-.perfil-tarjeta span { color: var(--tinta-suave); font-size: 13px; margin-top: -6px; }
-.perfil-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.perfil-fila { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--radio-tarjeta); background: var(--elevado); }
-.perfil-fila img { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: var(--radio-foto); }
-.perfil-fila div { display: grid; min-width: 0; }
-.perfil-fila strong { font-weight: 800; overflow-wrap: anywhere; }
-.perfil-fila span { color: var(--tinta-suave); font-size: 13px; }
 .perfil-vacio { margin: 0; color: var(--tinta-suave); }
 
 /* Móvil (< 768 px): avatar a la izquierda y, a su derecha, nombre, @usuario y contadores; la bio y las acciones

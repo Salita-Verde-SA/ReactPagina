@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom'
 import FilaAccion from './FilaAccion'
 import SeccionCabecera from './SeccionCabecera'
 import ChipFecha from './ChipFecha'
-import Panel from './Panel'
 import Insignia from './Insignia'
 
 const enRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
@@ -61,11 +60,7 @@ describe('ChipFecha', () => {
   })
 })
 
-describe('Panel e Insignia', () => {
-  it('Panel renderiza hijos con la clase y permite cambiar la etiqueta', () => {
-    render(<Panel as="section" aria-label="Resumen">contenido</Panel>)
-    expect(screen.getByRole('region', { name: 'Resumen' })).toHaveClass('ui-panel')
-  })
+describe('Insignia', () => {
   it('Insignia aplica la variante verificado', () => {
     render(<Insignia variante="verificado">Lugar verificado</Insignia>)
     expect(screen.getByText('Lugar verificado')).toHaveClass('ui-insignia', 'ui-insignia--verificado')
