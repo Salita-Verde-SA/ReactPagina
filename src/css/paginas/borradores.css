@@ -1,0 +1,38 @@
+/* Borradores de la Fototeca: entrada del perfil propio y hoja con la grilla. Solo tokens. */
+.perfil-borradores__entrada {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+  box-shadow: var(--relieve-sm);
+  color: var(--tinta);
+  font: 600 14px/1 var(--fuente-texto);
+  cursor: pointer;
+}
+.perfil-borradores__entrada .ui-icono { width: 18px; height: 18px; }
+.perfil-borradores__entrada:active { box-shadow: var(--hundido); }
+.perfil-borradores__entrada:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+.perfil-borradores { display: grid; gap: 12px; min-width: 0; }
+.perfil-borradores__ayuda { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-borradores__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.perfil-borradores__tile { position: relative; aspect-ratio: 4 / 5; overflow: visible; }
+.perfil-borradores__abrir { display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--radio-tarjeta); background: var(--elevado); cursor: pointer; }
+.perfil-borradores__abrir img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.perfil-borradores__abrir:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+/* "•••": solo tres puntos blancos sobre la miniatura (sin caja), área de toque de 44 px */
+.perfil-borradores__menu { position: absolute; top: 0; right: 0; z-index: 2; }
+.perfil-borradores__puntos { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--tinta-sobre-foto); cursor: pointer; }
+.perfil-borradores__puntos .ui-icono { width: 22px; height: 22px; filter: var(--sombra-glifo-foto); }
+.perfil-borradores__puntos:focus-visible { outline: 2px solid var(--verde); outline-offset: -4px; border-radius: var(--radio-control); }
+.perfil-borradores__lista { position: absolute; top: 44px; right: 0; display: grid; min-width: 200px; max-width: 70vw; padding: 6px; border-radius: 16px; }
+.perfil-borradores__item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--tinta); font: 600 15px/1.2 var(--fuente-texto); text-align: left; cursor: pointer; }
+.perfil-borradores__item .ui-icono { width: 18px; height: 18px; flex: none; }
+.perfil-borradores__item:hover, .perfil-borradores__item:focus-visible { background: var(--elevado-hover); }
+.perfil-borradores__item--peligro { color: var(--peligro-texto); }
+.perfil-borradores__fila { display: flex; margin: 0 0 12px; }

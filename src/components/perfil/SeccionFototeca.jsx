@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBorradores } from '../../hooks/useBorradores'
 import { useFototeca } from '../../hooks/useFototeca'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
 import { useConfirmar } from '../feedback/Confirmar'
@@ -10,9 +11,11 @@ import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
 import Icono from '../ui/Icono'
 import SeccionCabecera from '../ui/SeccionCabecera'
+import { BorradoresService } from '../../services/borradoresService'
 import { FototecaService } from '../../services/fototecaService'
 import { agruparEnAlbumes } from '../../utils/albumesFototeca'
 import AlbumFototeca from './AlbumFototeca'
+import HojaBorradores, { EntradaBorradores } from './BorradoresFototeca'
 import EditorFoto from './EditorFoto'
 import OrganizarFototeca from './OrganizarFototeca'
 import SubirFotos from './SubirFotos'
@@ -43,6 +46,10 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
   const [edicion, setEdicion] = useState(null) // { foto, visor }: la foto que se edita y el visor al que se vuelve
   const { avisar } = useToast()
   const confirmar = useConfirmar()
+  // Borradores: solo del perfil propio (en uno ajeno ni se consultan).
+  const borradores = useBorradores({ activo: propia && Boolean(usuarioId) })
+  const [hojaBorradores, setHojaBorradores] = useState(false)
+  const [borradorAbierto, setBorradorAbierto] = useState(null)
   const lapiz = useRef(null)
 
   const datos = useFototeca(usuarioId, {
@@ -61,6 +68,44 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     await datos.recargar()
   }
   const TM = T.menuFoto
+  const TB = T.borradores
+  const abrirBorrador = (b) => {
+    setHojaBorradores(false)
+    setBorradorAbierto(b)
+  }
+  // "Guardar borrador" de uno reabierto: la imagen ya está en el servidor, solo cambian el estado y la miniatura.
+  const guardarBorrador = async ({ imagen, miniatura, estado }) => {
+    await BorradoresService.actualizar(borradorAbierto.id, { ...(imagen ? { imagen } : {}), miniatura, estado })
+    avisar({ tipo: 'exito', texto: TB.guardado })
+    await borradores.recargar()
+    setBorradorAbierto(null)
+  }
+  // "Subir" desde un borrador: sube la foto final por el flujo normal y recién ahí borra el borrador.
+  const publicarBorrador = async ({ archivo, leyenda }) => {
+    const id = borradorAbierto.id
+    await FototecaService.subir(archivo, leyenda)
+    try {
+      await BorradoresService.borrar(id)
+    } catch {
+      // la foto ya se subió; el borrador sobrante caduca solo
+    }
+    await datos.recargar()
+    await borradores.recargar()
+    avisar({ tipo: 'exito', texto: TB.publicada })
+    setBorradorAbierto(null)
+  }
+  const eliminarBorrador = async (b) => {
+    const acepto = await confirmar({ titulo: TB.confirmarTitulo, mensaje: TB.confirmarMensaje, textoConfirmar: TB.eliminar, destructivo: true })
+    if (!acepto) return
+    try {
+      await BorradoresService.borrar(b.id)
+      avisar({ tipo: 'exito', texto: TB.eliminado })
+      if (borradores.borradores.length <= 1) setHojaBorradores(false)
+      await borradores.recargar()
+    } catch (e) {
+      avisar({ tipo: 'error', texto: textoDeError(e, TB.errorEliminar) })
+    }
+  }
   // "Editar foto": el visor se retira mientras dura el editor y se retoma en la misma foto al guardar o cancelar.
   const editarFoto = (f) => {
     setEdicion({ foto: f, visor })
@@ -223,6 +268,11 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
   return (
     <section className="perfil-seccion perfil-fototeca" aria-labelledby={editando ? undefined : ID_TITULO}>
       {cabecera}
+      {propia && borradores.borradores.length > 0 && (
+        <div className="perfil-borradores__fila">
+          <EntradaBorradores cantidad={borradores.borradores.length} onClick={() => setHojaBorradores(true)} />
+        </div>
+      )}
       {cuerpo}
       {visor !== null && fotosDelVisor[visor.foto] && (
         <VisorFotos
@@ -238,6 +288,20 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           onEliminar={eliminarFoto}
         />
       )}
+      {hojaBorradores && <HojaBorradores borradores={borradores.borradores} onAbrir={abrirBorrador} onEliminar={eliminarBorrador} onCerrar={() => setHojaBorradores(false)} />}
+      {borradorAbierto && (
+        <EditorFoto
+          key={borradorAbierto.id}
+          fuente={BorradoresService.urlImagen(borradorAbierto)}
+          nombre={`borrador-${borradorAbierto.id}`}
+          borrador={borradorAbierto}
+          titulo={T.editor.titulo}
+          accion={T.editor.subir}
+          onGuardarBorrador={guardarBorrador}
+          onConfirmar={publicarBorrador}
+          onCerrar={() => setBorradorAbierto(null)}
+        />
+      )}
       {edicion && (
         <EditorFoto
           key={edicion.foto.id}
@@ -250,7 +314,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           onCerrar={cerrarEditor}
         />
       )}
-      {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onCerrar={() => setSubiendo(false)} />}
+      {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onBorradorGuardado={borradores.recargar} onCerrar={() => setSubiendo(false)} />}
       {organizando && <OrganizarFototeca fotos={fotos} onCambio={datos.recargar} onCerrar={() => setOrganizando(false)} />}
     </section>
   )

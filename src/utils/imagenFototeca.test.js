@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { abrirImagen, dimensionesDestino, exportarFoto, exportarSinEdicion, prepararFoto } from './imagenFototeca'
+import { abrirImagen, dimensionesDestino, exportarFoto, exportarOriginalReducido, exportarSinEdicion, prepararFoto } from './imagenFototeca'
 import { SALIDA, estadoInicial, matrizExportacion } from './edicionFoto'
 import { registrarPaquete } from './stickersFoto'
 
@@ -203,6 +203,37 @@ describe('exportarFoto / exportarSinEdicion', () => {
     await exportarFoto({ width: 100, height: 100 }, estadoInicial(), 'x.png')
     expect(ctx.fillText).not.toHaveBeenCalled()
     expect(ctx.fillRect).not.toHaveBeenCalled()
+  })
+
+  it('exportarFoto acepta otra salida (miniatura): lienzo y matriz a ese tamaño', async () => {
+    const { ctx, lienzo } = lienzoFalso()
+    const salida = { ancho: 240, alto: 300 }
+    await exportarFoto({ width: 4000, height: 3000 }, estadoInicial(), 'mini', salida)
+    expect([lienzo.width, lienzo.height]).toEqual([240, 300])
+    expect(ctx.setTransform).toHaveBeenCalledWith(...matrizExportacion(4000, 3000, estadoInicial(), salida))
+  })
+
+  it('exportarOriginalReducido baja el lado mayor a 2048 sin recortar ni deformar y exporta WebP', async () => {
+    const { ctx, lienzo } = lienzoFalso()
+    const bitmap = { width: 4000, height: 3000, close: vi.fn() }
+    const archivo = await exportarOriginalReducido(bitmap, 'paisaje.jpg')
+    expect([lienzo.width, lienzo.height]).toEqual([2048, 1536])
+    expect(ctx.drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 2048, 1536)
+    expect(archivo.type).toBe('image/webp')
+    expect(archivo.name).toBe('paisaje.webp')
+  })
+
+  it('exportarOriginalReducido no agranda una imagen chica ni usa filtros', async () => {
+    const { ctx, lienzo } = lienzoFalso()
+    await exportarOriginalReducido({ width: 800, height: 1000 }, 'a.png')
+    expect([lienzo.width, lienzo.height]).toEqual([800, 1000])
+    expect(ctx.drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 800, 1000)
+    expect(ctx.filter).toBe('')
+  })
+
+  it('exportarOriginalReducido rechaza sin contexto de canvas', async () => {
+    lienzoFalso({ contexto: false })
+    await expect(exportarOriginalReducido({ width: 10, height: 10 }, 'a.png')).rejects.toThrow()
   })
 
   it('abrirImagen aplica la orientacion EXIF', async () => {

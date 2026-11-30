@@ -40,25 +40,25 @@ export const abrirImagen = (blob) => createImageBitmap(blob, { imageOrientation:
 
 /**
  * Dibuja `bitmap` según el `estado` del editor (giro, espejo, enderezado, recorte 4:5, filtro y ajustes) en un lienzo de exactamente
- * 1080×1350 px y lo exporta (WebP, o JPEG si no hay WebP). Una imagen más chica se agranda hasta llenar el lienzo
+ * 1080×1350 px (o la `salida` pedida, p. ej. una miniatura) y lo exporta (WebP, o JPEG si no hay WebP). Una imagen más chica se agranda hasta llenar el lienzo
  * (sin ganar detalle). Rechaza si el navegador no da contexto de canvas o no exporta.
  */
-export async function exportarFoto(bitmap, estado, nombre = 'foto') {
+export async function exportarFoto(bitmap, estado, nombre = 'foto', salida = SALIDA) {
   const canvas = document.createElement('canvas')
-  canvas.width = SALIDA.ancho
-  canvas.height = SALIDA.alto
+  canvas.width = salida.ancho
+  canvas.height = salida.alto
   const contexto = canvas.getContext('2d')
   if (!contexto) throw new Error('canvas no disponible')
   contexto.imageSmoothingEnabled = true
   contexto.imageSmoothingQuality = 'high'
   contexto.filter = filtroCss(estado)
-  contexto.setTransform(...matrizExportacion(bitmap.width, bitmap.height, estado, SALIDA))
+  contexto.setTransform(...matrizExportacion(bitmap.width, bitmap.height, estado, salida))
   contexto.drawImage(bitmap, 0, 0)
   if (hayAjustesPixel(estado)) {
     // Ajustes que el filtro CSS no cubre (luces, sombras, temperatura, curvas, viñeta, grano...): por pixel, a tamaño final.
     contexto.setTransform(1, 0, 0, 1, 0, 0)
     contexto.filter = 'none'
-    const imagen = contexto.getImageData(0, 0, SALIDA.ancho, SALIDA.alto)
+    const imagen = contexto.getImageData(0, 0, salida.ancho, salida.alto)
     contexto.putImageData(procesarPixeles(imagen, estado), 0, 0)
   }
   const capas = estado.capas ?? []
@@ -68,9 +68,27 @@ export async function exportarFoto(bitmap, estado, nombre = 'foto') {
     // Marco y capas de texto/emoji van encima, a tamaño final y sin filtro ni ajustes.
     contexto.setTransform(1, 0, 0, 1, 0, 0)
     contexto.filter = 'none'
-    dibujarMarco(contexto, estado.marco, SALIDA)
-    dibujarCapas(contexto, capas, SALIDA, imagenes)
+    dibujarMarco(contexto, estado.marco, salida)
+    dibujarCapas(contexto, capas, salida, imagenes)
   }
+  const archivo = await codificar(canvas, nombre)
+  if (!archivo) throw new Error('no se pudo exportar la imagen')
+  return archivo
+}
+
+/**
+ * El original para un borrador: la imagen (con la orientación EXIF aplicada) reducida a 2048 px de lado mayor, sin recorte
+ * ni ajustes, en WebP (JPEG si no hay WebP). Nunca se agranda.
+ */
+export async function exportarOriginalReducido(bitmap, nombre = 'foto') {
+  const { ancho, alto } = dimensionesDestino(bitmap.width, bitmap.height, LADO_MAXIMO)
+  const canvas = document.createElement('canvas')
+  canvas.width = ancho
+  canvas.height = alto
+  const contexto = canvas.getContext('2d')
+  if (!contexto) throw new Error('canvas no disponible')
+  contexto.imageSmoothingQuality = 'high'
+  contexto.drawImage(bitmap, 0, 0, ancho, alto)
   const archivo = await codificar(canvas, nombre)
   if (!archivo) throw new Error('no se pudo exportar la imagen')
   return archivo

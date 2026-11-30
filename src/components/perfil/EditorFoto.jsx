@@ -37,7 +37,8 @@ import {
 } from '../../utils/capasFoto'
 import { hayStickersDeImagen, precargarStickers } from '../../utils/stickersFoto'
 import { deshacer, historialNuevo, puedeDeshacer, puedeRehacer, registrar, rehacer } from '../../utils/historialEdicion'
-import { abrirImagen, exportarFoto } from '../../utils/imagenFototeca'
+import { estadoParaBorrador, restaurarBorrador } from '../../utils/borradorFoto'
+import { abrirImagen, exportarFoto, exportarOriginalReducido } from '../../utils/imagenFototeca'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
@@ -194,6 +195,8 @@ function EditorFoto({
   titulo = T.titulo,
   accion = T.subir,
   permitirSaltar = false,
+  borrador = null,
+  onGuardarBorrador,
   lote = null,
   indiceLote = 0,
   onAgregar,
@@ -203,17 +206,19 @@ function EditorFoto({
   const dialogo = useDialogo(true, onCerrar, { focoInicial: 'contenedor' })
   const [bitmap, setBitmap] = useState(null)
   const [errorAbrir, setErrorAbrir] = useState(false)
-  const [historial, setHistorial] = useState(() => historialNuevo(estadoInicial()))
+  // Un borrador reabierto arranca con su estado exacto (validado y acotado por `restaurarBorrador`).
+  const [restaurado] = useState(() => (borrador ? restaurarBorrador(borrador.estado) : null))
+  const [historial, setHistorial] = useState(() => historialNuevo(restaurado?.estado ?? estadoInicial()))
   const [herramienta, setHerramienta] = useState('mover')
   const [comparando, setComparando] = useState(false)
   const [ambiente, setAmbiente] = useState(null)
-  const [leyenda, setLeyenda] = useState(leyendaInicial ?? '')
+  const [leyenda, setLeyenda] = useState(restaurado ? restaurado.leyenda : (leyendaInicial ?? ''))
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState('')
   const [foco, setFoco] = useState('mover')
   const [capaSel, setCapaSel] = useState(null)
   const escritorio = useEscritorio()
-  const contadorCapas = useRef(0)
+  const contadorCapas = useRef(Math.max(0, ...(restaurado?.estado.capas ?? []).map((c) => Number(/(\d+)$/.exec(c.id)?.[1] ?? 0))))
   const capasLienzo = useRef(null)
   const marcoRef = useRef(null)
   const lienzo = useRef(null)
@@ -537,6 +542,30 @@ function EditorFoto({
   }
 
   const grupoActivo = GRUPO_DE[herramienta]
+
+  /** Guarda el trabajo como borrador: original reducido (salvo que ya esté en el servidor), miniatura y todo el estado. */
+  const guardarBorrador = async () => {
+    setProcesando(true)
+    setError('')
+    let datos
+    try {
+      const reabierto = Boolean(borrador) && typeof fuente === 'string'
+      const miniatura = await exportarFoto(bitmap, estado, 'miniatura', { ancho: 240, alto: 300 })
+      const imagen = reabierto ? undefined : await exportarOriginalReducido(bitmap, nombre)
+      datos = { ...(imagen ? { imagen } : {}), miniatura, estado: estadoParaBorrador(estado, leyenda) }
+    } catch {
+      setError(T.errorExportar)
+      setProcesando(false)
+      return
+    }
+    try {
+      await onGuardarBorrador(datos)
+    } catch (e) {
+      setError(textoDeError(e, T.errorBorrador))
+    } finally {
+      setProcesando(false)
+    }
+  }
   const editado = (neutro) => Object.keys(neutro).some((clave) => estado[clave] !== neutro[clave])
   const rangos = (seccion) =>
     seccion.controles.map((c) => (
@@ -819,6 +848,11 @@ function EditorFoto({
                 </Boton>
               )}
             </div>
+            {onGuardarBorrador && (
+              <Boton variante="secundario" className="editor-foto__guardar-borrador" onClick={guardarBorrador} disabled={procesando}>
+                {procesando ? T.guardandoBorrador : T.guardarBorrador}
+              </Boton>
+            )}
             <Boton variante="primario" className="editor-foto__primario" onClick={() => confirmar(estado)} disabled={procesando}>
               {procesando ? T.procesando : accion}
             </Boton>

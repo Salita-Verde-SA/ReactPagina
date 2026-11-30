@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../services/fototecaService', () => ({ FototecaService: { subir: vi.fn() } }))
+vi.mock('../../services/borradoresService', () => ({ BorradoresService: { crear: vi.fn() } }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 vi.mock('../../utils/imagenFototeca', () => ({ prepararFoto: vi.fn(async (f) => f) }))
 // El editor tiene su propio test: aca se reemplaza por uno minimo que expone lo que SubirFotos le pasa.
@@ -17,6 +18,9 @@ vi.mock('./EditorFoto', () => ({
       <button type="button" onClick={() => p.onConfirmar({ archivo: new File(['e'], `editada-${p.nombre}.webp`), leyenda: `L-${p.nombre}` })}>
         confirmar edicion
       </button>
+      <button type="button" onClick={() => p.onGuardarBorrador({ imagen: new File(['o'], `orig-${p.nombre}`), miniatura: new File(['m'], 'm.webp'), estado: { v: 1, nombre: p.nombre } }).catch(() => {})}>
+        guardar borrador
+      </button>
       <button type="button" onClick={p.onCerrar}>
         cerrar editor
       </button>
@@ -28,21 +32,22 @@ vi.mock('./EditorFoto', () => ({
 }))
 
 import { FototecaService } from '../../services/fototecaService'
+import { BorradoresService } from '../../services/borradoresService'
 import { UserService } from '../../services/UserService'
 import { ToastProvider } from '../feedback/Toast'
 import SubirFotos from './SubirFotos'
 
 const archivo = (nombre, tipo = 'image/jpeg') => new File(['x'], nombre, { type: tipo })
 
-function renderHoja({ lugares = 30, onSubidas = vi.fn(), onCerrar = vi.fn() } = {}) {
+function renderHoja({ lugares = 30, onSubidas = vi.fn(), onCerrar = vi.fn(), onBorradorGuardado = vi.fn() } = {}) {
   render(
     <MemoryRouter>
       <ToastProvider>
-        <SubirFotos lugares={lugares} onSubidas={onSubidas} onCerrar={onCerrar} />
+        <SubirFotos lugares={lugares} onSubidas={onSubidas} onCerrar={onCerrar} onBorradorGuardado={onBorradorGuardado} />
       </ToastProvider>
     </MemoryRouter>
   )
-  return { onSubidas, onCerrar }
+  return { onSubidas, onCerrar, onBorradorGuardado }
 }
 
 const campo = () => document.querySelector('input[type="file"]')
@@ -50,6 +55,7 @@ const confirmarEdicion = () => userEvent.click(screen.getByRole('button', { name
 
 beforeEach(() => {
   FototecaService.subir.mockReset().mockResolvedValue({ id: 'f' })
+  BorradoresService.crear.mockReset().mockResolvedValue({ id: 'b1' })
   UserService.privacidad.mockReset().mockResolvedValue({ audienciaActividad: 'AMIGOS' })
 })
 
@@ -221,5 +227,46 @@ describe('SubirFotos (subida)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(señal.aborted).toBe(true))
     expect(onCerrar).not.toHaveBeenCalled()
+  })
+})
+
+describe('SubirFotos (guardar como borrador)', () => {
+  it('guarda el original y el estado como borrador, saca esa foto de la tanda y sigue con la proxima', async () => {
+    const { onBorradorGuardado, onCerrar } = renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg')])
+    expect(screen.getByRole('dialog', { name: 'Editar foto 1 de 2' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'guardar borrador' }))
+    await waitFor(() => expect(BorradoresService.crear).toHaveBeenCalledTimes(1))
+    const datos = BorradoresService.crear.mock.calls[0][0]
+    expect(datos.imagen.name).toBe('orig-a.jpg')
+    expect(datos.estado).toEqual({ v: 1, nombre: 'a.jpg' })
+    expect(await screen.findByText('Guardamos el borrador.')).toBeInTheDocument()
+    expect(onBorradorGuardado).toHaveBeenCalledTimes(1)
+    // ahora se edita la que quedaba, ya como la unica
+    expect(await screen.findByRole('dialog', { name: 'Editar foto' })).toBeInTheDocument()
+    expect(screen.getByTestId('lote')).toHaveTextContent('b.jpg')
+    expect(screen.getByTestId('lote')).not.toHaveTextContent('a.jpg')
+    expect(onCerrar).not.toHaveBeenCalled()
+    expect(FototecaService.subir).not.toHaveBeenCalled()
+  })
+
+  it('con una sola foto, guardar el borrador cierra la hoja', async () => {
+    const { onCerrar, onBorradorGuardado } = renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg')])
+    await userEvent.click(screen.getByRole('button', { name: 'guardar borrador' }))
+    await waitFor(() => expect(onCerrar).toHaveBeenCalled())
+    expect(onBorradorGuardado).toHaveBeenCalled()
+    expect(FototecaService.subir).not.toHaveBeenCalled()
+  })
+
+  it('si no se puede guardar, la foto sigue en el editor y no se cierra nada', async () => {
+    BorradoresService.crear.mockRejectedValue(Object.assign(new Error('Llegaste al máximo de 20 borradores'), { status: 409 }))
+    const { onCerrar, onBorradorGuardado } = renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg')])
+    await userEvent.click(screen.getByRole('button', { name: 'guardar borrador' }))
+    await waitFor(() => expect(BorradoresService.crear).toHaveBeenCalled())
+    expect(screen.getByRole('dialog', { name: 'Editar foto' })).toBeInTheDocument()
+    expect(onCerrar).not.toHaveBeenCalled()
+    expect(onBorradorGuardado).not.toHaveBeenCalled()
   })
 })

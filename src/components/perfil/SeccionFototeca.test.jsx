@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../services/fototecaService', () => ({
-  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), cambiarLeyenda: vi.fn(), reemplazarImagen: vi.fn(), borrar: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
+  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), cambiarLeyenda: vi.fn(), reemplazarImagen: vi.fn(), borrar: vi.fn(), subir: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
 }))
 // El editor tiene su propio test: aca se reemplaza por uno minimo que expone lo que la seccion le pasa.
 vi.mock('./EditorFoto', () => ({
@@ -21,15 +21,31 @@ vi.mock('./EditorFoto', () => ({
       <button type="button" onClick={() => p.onConfirmar({ archivo: new File(['e'], 'nueva.webp'), leyenda: 'Vieja' }).catch(() => {})}>
         guardar sin cambiar leyenda
       </button>
+      <span data-testid="borrador">{p.borrador ? p.borrador.id : ''}</span>
+      {p.onGuardarBorrador && (
+        <button type="button" onClick={() => p.onGuardarBorrador({ miniatura: new File(['m'], 'mini.webp'), estado: { v: 1, zoom: 2 } }).catch(() => {})}>
+          guardar borrador
+        </button>
+      )}
       <button type="button" onClick={p.onCerrar}>
         cerrar editor
       </button>
     </div>
   ),
 }))
+vi.mock('../../services/borradoresService', () => ({
+  BorradoresService: {
+    listar: vi.fn(),
+    actualizar: vi.fn(),
+    borrar: vi.fn(),
+    urlImagen: (b) => `/api${b.imagen.replace(/^\/api/, '')}`,
+    urlMiniatura: (b) => `/api${(b.miniatura ?? b.imagen).replace(/^\/api/, '')}`,
+  },
+}))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 
 import { FototecaService } from '../../services/fototecaService'
+import { BorradoresService } from '../../services/borradoresService'
 import { UserService } from '../../services/UserService'
 import { ConfirmarProvider } from '../feedback/Confirmar'
 import { ToastProvider } from '../feedback/Toast'
@@ -60,6 +76,8 @@ function renderSeccion({ titulo = 'Fototeca', onGuardar = vi.fn().mockImplementa
 beforeEach(() => {
   Object.values(FototecaService).forEach((fn) => typeof fn.mockReset === 'function' && fn.mockReset())
   UserService.privacidad.mockReset().mockResolvedValue({ audienciaActividad: 'AMIGOS' })
+  Object.values(BorradoresService).forEach((fn) => typeof fn.mockReset === 'function' && fn.mockReset())
+  BorradoresService.listar.mockResolvedValue({ borradores: [], maximo: 20 })
 })
 
 describe('SeccionFototeca (propia, título)', () => {
@@ -414,5 +432,108 @@ describe('SeccionFototeca (menu "•••" y editor en el visor)', () => {
     await userEvent.click(within(confirmacion).getByRole('button', { name: 'Eliminar' }))
     await waitFor(() => expect(FototecaService.borrar).toHaveBeenCalledWith('b'))
     expect(await screen.findByText('1 de 1')).toBeInTheDocument()
+  })
+})
+
+describe('SeccionFototeca (borradores)', () => {
+  const borrador = (id) => ({ id, estado: { v: 1, zoom: 1.5 }, ancho: 640, alto: 800, imagen: `/api/usuarios/me/fototeca/borradores/${id}/imagen?v=1`, miniatura: `/api/usuarios/me/fototeca/borradores/${id}/miniatura?v=1` })
+  const conBorradores = async (lista = [borrador('b1'), borrador('b2')]) => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a')], titulosAlbumes: [null] })
+    BorradoresService.listar.mockResolvedValue({ borradores: lista, maximo: 20 })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+  }
+
+  it('propia: muestra "Borradores (N)" y ajena nunca consulta ni lo muestra', async () => {
+    await conBorradores()
+    expect(await screen.findByRole('button', { name: 'Borradores (2)' })).toBeInTheDocument()
+    expect(BorradoresService.listar).toHaveBeenCalledTimes(1)
+  })
+
+  it('ajena: ni lo consulta ni lo dibuja', async () => {
+    BorradoresService.listar.mockResolvedValue({ borradores: [borrador('b1')], maximo: 20 })
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a')] })
+    expect(screen.queryByRole('button', { name: /^Borradores/ })).toBeNull()
+    expect(BorradoresService.listar).not.toHaveBeenCalled()
+  })
+
+  it('propia sin borradores: la entrada esta oculta', async () => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a')], titulosAlbumes: [null] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await screen.findByRole('button', { name: /^Abrir álbum/ })
+    expect(screen.queryByRole('button', { name: /^Borradores/ })).toBeNull()
+  })
+
+  it('la entrada abre la hoja y tocar un borrador abre el editor con su estado', async () => {
+    await conBorradores()
+    await userEvent.click(await screen.findByRole('button', { name: 'Borradores (2)' }))
+    expect(screen.getByRole('dialog', { name: 'Borradores' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir borrador 2' }))
+    expect(screen.getByRole('dialog', { name: 'Editor de prueba' })).toBeInTheDocument()
+    expect(screen.getByTestId('fuente')).toHaveTextContent('/api/usuarios/me/fototeca/borradores/b2/imagen?v=1')
+    expect(screen.getByTestId('borrador')).toHaveTextContent('b2')
+    expect(screen.getByTestId('accion')).toHaveTextContent('Subir')
+    expect(screen.getByTestId('saltar')).toHaveTextContent('false')
+    expect(screen.queryByRole('dialog', { name: 'Borradores' })).toBeNull()
+  })
+
+  it('"Subir" desde un borrador sube la foto final y borra el borrador', async () => {
+    await conBorradores()
+    FototecaService.subir.mockResolvedValue({ id: 'nueva' })
+    BorradoresService.borrar.mockResolvedValue(undefined)
+    await userEvent.click(await screen.findByRole('button', { name: 'Borradores (2)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir borrador 1' }))
+    BorradoresService.listar.mockResolvedValue({ borradores: [borrador('b2')], maximo: 20 })
+    await userEvent.click(screen.getByRole('button', { name: 'guardar edicion' }))
+    await waitFor(() => expect(FototecaService.subir).toHaveBeenCalledWith(expect.any(File), 'Otra'))
+    await waitFor(() => expect(BorradoresService.borrar).toHaveBeenCalledWith('b1'))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editor de prueba' })).toBeNull())
+    expect(await screen.findByRole('button', { name: 'Borradores (1)' })).toBeInTheDocument()
+    expect(await screen.findByText('Listo, subiste tu foto.')).toBeInTheDocument()
+  })
+
+  it('si la subida falla el borrador se conserva y el editor sigue abierto', async () => {
+    await conBorradores()
+    FototecaService.subir.mockRejectedValue(Object.assign(new Error('Llegaste al máximo de 30 fotos'), { status: 409 }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Borradores (2)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir borrador 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'guardar edicion' }))
+    await waitFor(() => expect(FototecaService.subir).toHaveBeenCalled())
+    expect(BorradoresService.borrar).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Editor de prueba' })).toBeInTheDocument()
+  })
+
+  it('"Guardar borrador" actualiza el estado y la miniatura (sin reenviar la imagen) y cierra el editor', async () => {
+    await conBorradores()
+    BorradoresService.actualizar.mockResolvedValue({ id: 'b1' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Borradores (2)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir borrador 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'guardar borrador' }))
+    await waitFor(() => expect(BorradoresService.actualizar).toHaveBeenCalledWith('b1', { miniatura: expect.any(File), estado: { v: 1, zoom: 2 } }))
+    expect(BorradoresService.actualizar.mock.calls[0][1].imagen).toBeUndefined()
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editor de prueba' })).toBeNull())
+    expect(await screen.findByText('Guardamos el borrador.')).toBeInTheDocument()
+  })
+
+  it('Eliminar desde el menu pide confirmacion y borra', async () => {
+    await conBorradores()
+    BorradoresService.borrar.mockResolvedValue(undefined)
+    await userEvent.click(await screen.findByRole('button', { name: 'Borradores (2)' }))
+    await userEvent.click(screen.getAllByRole('button', { name: 'Opciones del borrador' })[0])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar' }))
+    const confirmacion = await screen.findByRole('dialog', { name: '¿Eliminar este borrador?' })
+    BorradoresService.listar.mockResolvedValue({ borradores: [borrador('b2')], maximo: 20 })
+    await userEvent.click(within(confirmacion).getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(BorradoresService.borrar).toHaveBeenCalledWith('b1'))
+    expect(await screen.findByText('Borrador eliminado.')).toBeInTheDocument()
+  })
+
+  it('Eliminar y cancelar no borra nada', async () => {
+    await conBorradores()
+    await userEvent.click(await screen.findByRole('button', { name: 'Borradores (2)' }))
+    await userEvent.click(screen.getAllByRole('button', { name: 'Opciones del borrador' })[0])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar' }))
+    const confirmacion = await screen.findByRole('dialog', { name: '¿Eliminar este borrador?' })
+    await userEvent.click(within(confirmacion).getByRole('button', { name: 'Cancelar' }))
+    expect(BorradoresService.borrar).not.toHaveBeenCalled()
   })
 })

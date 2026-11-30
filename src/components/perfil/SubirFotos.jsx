@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSubidaFotos } from '../../hooks/useSubidaFotos'
+import { BorradoresService } from '../../services/borradoresService'
 import { UserService } from '../../services/UserService'
 import { fototecaTextos } from '../../utils/textos'
 import { useToast } from '../feedback/Toast'
@@ -22,7 +23,7 @@ const LEYENDA_MAXIMA = 140
  * fotos que los `lugares` libres. Si todas suben, avisa, `onSubidas()` refresca la Fototeca y la hoja se cierra;
  * si alguna falla, queda en su fila con el motivo y se puede reintentar. Un único botón primario: "Subir".
  */
-function SubirFotos({ lugares, onSubidas, onCerrar }) {
+function SubirFotos({ lugares, onSubidas, onCerrar, onBorradorGuardado }) {
   const { avisar } = useToast()
   const { items, subiendo, elegir, ponerLeyenda, quitar, aplicarEdicion, quitarSinEditar, subir, cancelar } = useSubidaFotos({ lugares })
   const [audiencia, setAudiencia] = useState(null)
@@ -79,6 +80,14 @@ function SubirFotos({ lugares, onSubidas, onCerrar }) {
         lote={items.map(({ id, nombre, archivo }) => ({ id, nombre, archivo }))}
         indiceLote={posicion}
         onAgregar={elegir}
+        onGuardarBorrador={async (datos) => {
+          // El borrador guarda el original y el estado; esa foto sale de la tanda y se sigue con la próxima (o se cierra).
+          await BorradoresService.crear(datos)
+          avisar({ tipo: 'exito', texto: fototecaTextos.borradores.guardado })
+          onBorradorGuardado?.()
+          if (items.length <= 1) onCerrar()
+          else quitar(porEditar.id)
+        }}
         onConfirmar={async ({ archivo, leyenda }) => {
           aplicarEdicion(porEditar.id, archivo, leyenda)
           if (esUltima) await alSubir()
