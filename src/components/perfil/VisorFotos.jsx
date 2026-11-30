@@ -242,11 +242,11 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             return desfase === 0 ? (
               <div key={f.id} className="perfil-visor__tarjeta" data-desfase="0">
                 {imagen}
-                {(propia || (interaccionesListas && meGustaFoto.cantidad > 0)) && (
+                {interaccionesListas && (
+                  <ConteoMeGustaFoto cantidad={meGustaFoto.cantidad} onAbrir={propia ? () => setHoja('megusta') : undefined} />
+                )}
+                {propia && (
                   <div className="perfil-visor__izquierda">
-                    {interaccionesListas && (
-                      <ConteoMeGustaFoto cantidad={meGustaFoto.cantidad} onAbrir={propia ? () => setHoja('megusta') : undefined} />
-                    )}
                     {propia && (
                       <MenuFoto
                         onEditarFoto={() => onEditarFoto?.(f)}

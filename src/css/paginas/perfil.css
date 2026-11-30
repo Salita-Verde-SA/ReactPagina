@@ -379,3 +379,9 @@ button.perfil-visor__tarjeta { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .perfil-album__tarjeta, .perfil-album__trazo path { transition: none; }
 }
+
+/* La tarjeta activa deja ver el total de me gusta que va arriba, fuera de la foto: la imagen y los velos se redondean solos */
+.perfil-visor__tarjeta[data-desfase="0"] { overflow: visible; }
+.perfil-visor__tarjeta[data-desfase="0"] > img,
+.perfil-visor__tarjeta[data-desfase="0"]::before,
+.perfil-visor__tarjeta[data-desfase="0"]::after { border-radius: inherit; }

@@ -112,13 +112,14 @@ describe('VisorFotos: me gusta y comentarios', () => {
     expect(await screen.findByText('No pudimos guardar tu me gusta. Probá de nuevo.')).toBeInTheDocument()
   })
 
-  it('un tercero ve el total arriba a la izquierda de la foto, como texto, y nada junto al corazón', async () => {
+  it('un tercero ve el total arriba de la foto, fuera de los tres puntos, como texto, y nada junto al corazón', async () => {
     S.interacciones.mockResolvedValue(estado({ meGusta: true, meGustaCantidad: 24 }))
     render(<Contenedor />)
     await screen.findByRole('button', { name: 'Quitar me gusta' })
-    const arriba = document.querySelector('.perfil-visor__izquierda')
-    expect(within(arriba).getByText('24')).toBeInTheDocument()
-    expect(within(arriba).queryByRole('button')).toBeNull()
+    const total = document.querySelector('.perfil-visor__total')
+    expect(within(total).getByText('24')).toBeInTheDocument()
+    expect(total.tagName).not.toBe('BUTTON')
+    expect(total.closest('.perfil-visor__izquierda')).toBeNull()
     expect(document.querySelector('.perfil-visor__acciones').textContent).toBe('')
   })
 
@@ -126,7 +127,7 @@ describe('VisorFotos: me gusta y comentarios', () => {
     S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 0 }))
     render(<Contenedor />)
     await screen.findByRole('button', { name: 'Me gusta' })
-    expect(document.querySelector('.perfil-visor__izquierda')).toBeNull()
+    expect(document.querySelector('.perfil-visor__total')).toBeNull()
   })
 
   it('el total se mueve al instante al dar me gusta', async () => {
@@ -134,17 +135,17 @@ describe('VisorFotos: me gusta y comentarios', () => {
     S.darMeGusta.mockReturnValue(new Promise(() => {}))
     render(<Contenedor />)
     await userEvent.click(await screen.findByRole('button', { name: 'Me gusta' }))
-    expect(within(document.querySelector('.perfil-visor__izquierda')).getByText('25')).toBeInTheDocument()
+    expect(within(document.querySelector('.perfil-visor__total')).getByText('25')).toBeInTheDocument()
   })
 
-  it('la dueña toca el total arriba a la izquierda, junto a los tres puntos, y abre "Les gustó"', async () => {
+  it('la dueña toca el total (arriba, fuera de la foto) y abre "Les gustó"; los tres puntos siguen sobre la foto', async () => {
     S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 3, comentarios: 1 }))
     S.personasMeGusta.mockResolvedValue({ contenido: [], pagina: 0, tamanio: 20, totalElementos: 0, totalPaginas: 0 })
     render(<Contenedor propia />)
     await screen.findByRole('button', { name: 'Me gusta' })
     const arriba = document.querySelector('.perfil-visor__izquierda')
     expect(within(arriba).getByRole('button', { name: 'Más opciones de la foto' })).toBeInTheDocument()
-    await userEvent.click(within(arriba).getByRole('button', { name: 'Les gustó a 3 personas. Ver quiénes' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Les gustó a 3 personas. Ver quiénes' }))
     expect(await screen.findByRole('dialog', { name: 'Les gustó' })).toBeInTheDocument()
   })
 
