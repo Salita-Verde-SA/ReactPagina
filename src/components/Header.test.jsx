@@ -173,12 +173,12 @@ describe('Header < 768 px', () => {
     return screen.getByRole('dialog', { name: /menú/i })
   }
 
-  it('"Buscar" despliega el campo con foco y envía a /buscar?q=', async () => {
+  it('"Buscar" despliega el campo sin abrir el teclado; al tocarlo y escribir envía a /buscar?q=', async () => {
     renderHeader({ ancho: 375 })
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
     const campo = screen.getByRole('combobox')
-    expect(campo).toHaveFocus()
+    expect(campo).not.toHaveFocus()
     await userEvent.type(campo, 'techno{Enter}')
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/buscar?q=techno')
     expect(screen.queryByRole('search')).not.toBeInTheDocument()

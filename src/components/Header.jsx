@@ -56,6 +56,8 @@ function Header({ isDarkMode, toggleTheme }) {
   const campoMovilRef = useRef(null);
   const lupaRef = useRef(null);
   const focoALupa = useRef(false);
+  // Abrir con el dedo no enfoca el campo (no salta el teclado); con teclado (click con detail 0) sí.
+  const focoAlAbrir = useRef(false);
   const cabeceraRef = useRef(null);
 
   const abierto = menuUsuario || menuMovil || buscarAbierto;
@@ -121,7 +123,10 @@ function Header({ isDarkMode, toggleTheme }) {
   }, [pathname]);
 
   useEffect(() => {
-    if (buscarAbierto) campoMovilRef.current?.focus();
+    if (buscarAbierto) {
+      if (focoAlAbrir.current) campoMovilRef.current?.focus();
+      focoAlAbrir.current = false;
+    }
     else if (focoALupa.current) {
       focoALupa.current = false;
       lupaRef.current?.focus();
@@ -148,14 +153,17 @@ function Header({ isDarkMode, toggleTheme }) {
   };
 
   // Buscar (barra inferior): abre/cierra el campo del header; en /buscar manda el campo de la página, que se enfoca.
-  const alternarBuscar = () => {
+  const alternarBuscar = (evento) => {
+    const porTeclado = evento?.detail === 0;
     if (enBusqueda) {
       const campo = [...document.querySelectorAll('input[type="search"]')].find((i) => !i.closest("header"));
-      campo?.focus();
+      if (porTeclado) campo?.focus();
+      else campo?.scrollIntoView?.({ block: "center", behavior: "smooth" });
       return;
     }
     if (buscarAbierto) cerrarBuscador(false);
     else {
+      focoAlAbrir.current = porTeclado;
       setBuscarAbierto(true);
       setMenuMovil(false);
     }

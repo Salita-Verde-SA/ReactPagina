@@ -78,12 +78,14 @@ describe('Header móvil: buscador en línea que entra desde la izquierda', () =>
     expect(screen.queryByRole('combobox')).toBeNull()
   })
 
-  it('tocar la lupa expande dentro del header (no en un contenedor aparte), con el campo enfocado y "Cancelar"', async () => {
+  it('tocar la lupa expande dentro del header SIN enfocar el campo (no abre el teclado); tocar el campo lo enfoca', async () => {
     const { container } = renderHeader()
     await userEvent.click(lupa())
     const h = cabecera(container)
     expect(h).toHaveClass('ui-header--buscando')
     const campo = screen.getByRole('combobox')
+    expect(campo).not.toHaveFocus()
+    await userEvent.click(campo)
     expect(campo).toHaveFocus()
     expect(h.contains(campo)).toBe(true)
     expect(container.querySelector('.ui-header__buscar')).toBeNull()
@@ -221,15 +223,24 @@ describe('Header móvil: buscador en línea que entra desde la izquierda', () =>
     expect(screen.getByRole('combobox')).toHaveValue('')
   })
 
-  it('en /buscar, Buscar de la barra enfoca el campo de la página y no abre el del header', async () => {
+  it('con teclado (Enter en la lupa) el campo sí recibe el foco', async () => {
+    renderHeader()
+    lupa().focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('combobox')).toHaveFocus()
+  })
+
+  it('en /buscar, Buscar de la barra lleva al campo de la página sin abrir el teclado y no abre el del header', async () => {
     const { container } = renderHeader({ ruta: '/buscar?q=x' })
     const campoPagina = document.createElement('input')
     campoPagina.type = 'search'
     campoPagina.setAttribute('data-campo-pagina', '')
     document.body.appendChild(campoPagina)
+    campoPagina.scrollIntoView = vi.fn()
     await userEvent.click(lupa())
     expect(cabecera(container)).not.toHaveClass('ui-header--buscando')
-    expect(campoPagina).toHaveFocus()
+    expect(campoPagina).not.toHaveFocus()
+    expect(campoPagina.scrollIntoView).toHaveBeenCalled()
     campoPagina.remove()
   })
 
