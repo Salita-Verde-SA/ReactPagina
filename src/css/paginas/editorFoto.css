@@ -317,3 +317,13 @@
 .editor-foto__tarjeta-cabecera--fija { cursor: default; }
 .editor-foto__tarjeta[data-fija] .editor-foto__reset { right: 12px; }
 .editor-foto__tarjeta[data-abierta="true"] .editor-foto__editado { display: none; }
+
+/* Guías de imán y píldora del ángulo: solo en la vista previa (no se exportan) */
+.editor-foto__guias { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.editor-foto__guia { position: absolute; background: var(--tinta-sobre-foto); opacity: 0.9; animation: editor-foto-guia 160ms ease-out; }
+.editor-foto__guia--x { top: 0; bottom: 0; width: 1px; }
+.editor-foto__guia--y { left: 0; right: 0; height: 1px; }
+.editor-foto__guia[data-tipo="margen"] { background: var(--verde); }
+@keyframes editor-foto-guia { from { opacity: 0.2; } to { opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .editor-foto__guia { animation: none; } }
+.editor-foto__angulo { position: absolute; top: 8px; left: 50%; z-index: 4; padding: 2px 10px; border: 1px solid var(--borde-vidrio-foto); border-radius: var(--radio-pildora); background: var(--vidrio-foto); -webkit-backdrop-filter: var(--blur-vidrio); backdrop-filter: var(--blur-vidrio); color: var(--tinta-sobre-foto); font: 700 12px/1.5 var(--fuente-texto); font-variant-numeric: tabular-nums; transform: translateX(-50%); pointer-events: none; }

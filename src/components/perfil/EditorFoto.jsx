@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogo } from '../../hooks/useDialogo'
 import { useEscritorio } from '../../hooks/useEscritorio'
+import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { colorPromedio, hayAjustesPixel, procesarPixeles } from '../../utils/ajustesFoto'
 import {
   ANGULO_MAXIMO,
@@ -20,6 +21,7 @@ import {
   normalizarRecorte,
   rectRecorte,
 } from '../../utils/edicionFoto'
+import { ajustarAngulo, ajustarEscala, ajustarPosicion, cajaAlineada } from '../../utils/guiasCapas'
 import {
   TAM_MAXIMO,
   TAM_MINIMO,
@@ -30,6 +32,7 @@ import {
   dibujarMarco,
   escalarCapa,
   fuenteCss,
+  limitesCapa,
   moverCapa,
   nuevaCapa,
   quitarCapa,
@@ -217,6 +220,10 @@ function EditorFoto({
   const [error, setError] = useState('')
   const [foco, setFoco] = useState('mover')
   const [capaSel, setCapaSel] = useState(null)
+  const [guias, setGuias] = useState([])
+  const [anguloVista, setAnguloVista] = useState(null)
+  const ultimoIman = useRef([])
+  const reducido = usePrefiereMenosMovimiento()
   const escritorio = useEscritorio()
   const contadorCapas = useRef(Math.max(0, ...(restaurado?.estado.capas ?? []).map((c) => Number(/(\d+)$/.exec(c.id)?.[1] ?? 0))))
   const capasLienzo = useRef(null)
@@ -385,6 +392,12 @@ function EditorFoto({
     if (capaSel === id) setCapaSel(null)
   }
   const cajaMarco = () => marcoRef.current?.getBoundingClientRect()
+  /** Una vibración corta cuando la capa entra en un imán nuevo (si el dispositivo la tiene y no se pidió menos movimiento). */
+  const vibrarAlPegarse = (claves) => {
+    const previas = ultimoIman.current
+    if (claves.some((c) => !previas.includes(c)) && !reducido && typeof navigator !== 'undefined') navigator.vibrate?.(10)
+    ultimoIman.current = claves
+  }
 
   const alPresionarCapas = (e) => {
     const caja = e.currentTarget.getBoundingClientRect()
@@ -394,14 +407,14 @@ function EditorFoto({
     const tocada = capaEnPunto(capasRef.current, fx, fy, SALIDA_VISTA, medir, imagenesSticker)
     if (tocada) {
       setCapaSel(tocada.id)
-      arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: tocada.id }
+      arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: tocada.id, crudo: { x: tocada.x, y: tocada.y } }
       e.currentTarget.setPointerCapture?.(e.pointerId)
     } else if (herramienta === 'texto') agregarTexto(fx, fy)
     else setCapaSel(null)
   }
   const alPresionarCaja = (e) => {
     e.stopPropagation()
-    arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: capaActual.id }
+    arrastre.current = { tipo: 'capa', id: e.pointerId, x: e.clientX, y: e.clientY, capaId: capaActual.id, crudo: { x: capaActual.x, y: capaActual.y } }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const alPresionarAsa = (e) => {
@@ -421,18 +434,39 @@ function EditorFoto({
     if (a.tipo === 'asa') {
       const d = Math.hypot(e.clientX - a.cx, e.clientY - a.cy)
       const angulo = Math.atan2(e.clientY - a.cy, e.clientX - a.cx)
-      const tam = Math.min(TAM_MAXIMO, Math.max(TAM_MINIMO, (a.tam0 * d) / a.d0))
-      const rotacion = ((((a.rot0 + ((angulo - a.a0) * 180) / Math.PI + 180) % 360) + 360) % 360) - 180
-      cambiarCapa(a.capaId, { tam, rotacion }, 'capa-asa')
+      const capa = capasRef.current.find((c) => c.id === a.capaId)
+      const crudoTam = Math.min(TAM_MAXIMO, Math.max(TAM_MINIMO, (a.tam0 * d) / a.d0))
+      const giro = ajustarAngulo(a.rot0 + ((angulo - a.a0) * 180) / Math.PI, { desactivado: e.altKey })
+      const escala = ajustarEscala(crudoTam, capa?.tipo === 'sticker' ? 0.2 : 0.08, { desactivado: e.altKey })
+      cambiarCapa(a.capaId, { tam: escala.tam, rotacion: giro.angulo }, 'capa-asa')
+      setAnguloVista(Math.round(giro.angulo))
+      vibrarAlPegarse(giro.ajustado ? [`angulo${giro.angulo}`] : escala.ajustado ? ['escala'] : [])
       return
     }
-    cambiarCapas((c) => moverCapa(c, a.capaId, (e.clientX - a.x) / caja.width, (e.clientY - a.y) / caja.height), 'capa-mover')
-    arrastre.current = { ...a, x: e.clientX, y: e.clientY }
+    // El movimiento se acumula sin el ajuste (así se puede salir del imán) y se pega recién al aplicarlo.
+    const crudo = {
+      x: Math.min(1, Math.max(0, a.crudo.x + (e.clientX - a.x) / caja.width)),
+      y: Math.min(1, Math.max(0, a.crudo.y + (e.clientY - a.y) / caja.height)),
+    }
+    const alineada = (c) => {
+      const l = limitesCapa(c, SALIDA_VISTA, (texto, tam) => medir(texto, tam, c), imagenesSticker)
+      return cajaAlineada(l.ancho / SALIDA_VISTA.ancho, l.alto / SALIDA_VISTA.alto, c.rotacion)
+    }
+    const propia = capasRef.current.find((c) => c.id === a.capaId)
+    const otras = capasRef.current.filter((c) => c.id !== a.capaId).map((c) => ({ x: c.x, y: c.y, ...alineada(c) }))
+    const iman = ajustarPosicion({ ...crudo, ...(propia ? alineada(propia) : { ancho: 0, alto: 0 }) }, { marco: { ancho: caja.width, alto: caja.height }, otras, desactivado: e.altKey })
+    cambiarCapas((c) => c.map((x) => (x.id === a.capaId ? { ...x, x: Math.min(1, Math.max(0, iman.x)), y: Math.min(1, Math.max(0, iman.y)) } : x)), 'capa-mover')
+    setGuias(iman.guias)
+    vibrarAlPegarse(iman.guias.map((g) => `${g.eje}${g.pos}`))
+    arrastre.current = { ...a, x: e.clientX, y: e.clientY, crudo }
   }
   const alSoltarCapa = (e) => {
     if (arrastre.current?.id === e.pointerId) {
       e.stopPropagation()
       arrastre.current = null
+      setGuias([])
+      setAnguloVista(null)
+      ultimoIman.current = []
     }
   }
   const alTeclearCaja = (e) => {
@@ -626,6 +660,18 @@ function EditorFoto({
               onPointerCancel={alSoltar}
             />
           ))}
+          {guias.length > 0 && (
+            <div className="editor-foto__guias" aria-hidden="true">
+              {guias.map((g) => (
+                <span key={`${g.eje}${g.pos}`} className={`editor-foto__guia editor-foto__guia--${g.eje}`} data-tipo={g.tipo} style={{ [g.eje === 'x' ? 'left' : 'top']: `${g.pos * 100}%` }} />
+              ))}
+            </div>
+          )}
+          {anguloVista !== null && (
+            <span className="editor-foto__angulo" aria-hidden="true">
+              {`${anguloVista}°`}
+            </span>
+          )}
           <canvas ref={capasLienzo} className="editor-foto__capas" aria-hidden="true" width={SALIDA_VISTA.ancho} height={SALIDA_VISTA.alto} />
           {capaActual && modoCapas && !comparando && (
             <CajaCapa capa={capaActual} medir={medir} imagenes={imagenesSticker} onPresionar={alPresionarCaja} onMover={alArrastrarCapa} onSoltar={alSoltarCapa} onTeclear={alTeclearCaja} onAsa={{ presionar: alPresionarAsa, mover: alArrastrarCapa, soltar: alSoltarCapa }} />
