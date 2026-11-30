@@ -51,11 +51,7 @@
 .perfil-visor__izquierda .perfil-visor__menu { position: static; }
 .perfil-visor__izquierda .perfil-visor__menu-lista { top: 48px; left: 0; }
 .perfil-visor__total {
-  /* Total de me gusta: arriba de la foto, FUERA de la tarjeta, alineado a su borde izquierdo; texto blanco sin cápsula */
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 2px;
-  z-index: 4;
+  /* Total de me gusta / comentarios: texto blanco sin cápsula (el contenedor `.perfil-visor__contadores` lo ubica) */
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -73,7 +69,9 @@
 /* Corazón centrado con el número (sin desplazamiento de línea base) */
 .perfil-visor__total .ui-icono { display: block; flex: none; width: 14px; height: 14px; fill: currentColor; filter: var(--sombra-glifo-foto); }
 .perfil-visor__total > span { display: block; line-height: 1; }
-button.perfil-visor__total { cursor: pointer; }
+/* Arriba de la foto, FUERA de la tarjeta, alineados a su borde izquierdo: [♥ 3] [💬 5], 12 px entre sí */
+.perfil-visor__contadores { position: absolute; bottom: calc(100% + 6px); left: 2px; z-index: 4; display: flex; align-items: center; gap: 12px; }
+button.perfil-visor__total { padding: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 button.perfil-visor__total:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 .perfil-visor__nodisponible {
   margin: 0;

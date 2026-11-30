@@ -21,6 +21,7 @@ import Icono from '../ui/Icono'
 import NombreUsuario from '../ui/NombreUsuario'
 import AccionesFoto from './AccionesFoto'
 import AmigosMeGustaFoto from './AmigosMeGustaFoto'
+import ConteoComentariosFoto from './ConteoComentariosFoto'
 import ConteoMeGustaFoto from './ConteoMeGustaFoto'
 import HojaComentariosFoto from './HojaComentariosFoto'
 import HojaMeGustaFoto from './HojaMeGustaFoto'
@@ -256,8 +257,11 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             return desfase === 0 ? (
               <div key={f.id} className="perfil-visor__tarjeta" data-desfase="0">
                 {imagen}
-                {interaccionesListas && (
-                  <ConteoMeGustaFoto cantidad={meGustaFoto.cantidad} onAbrir={propia ? () => setHoja('megusta') : undefined} />
+                {interaccionesListas && (meGustaFoto.cantidad > 0 || inter.datos?.comentarios > 0) && (
+                  <div className="perfil-visor__contadores">
+                    <ConteoMeGustaFoto cantidad={meGustaFoto.cantidad} onAbrir={propia ? () => setHoja('megusta') : undefined} />
+                    <ConteoComentariosFoto cantidad={inter.datos?.comentarios} onAbrir={() => abrirComentarios(false)} />
+                  </div>
                 )}
                 {propia && (
                   <div className="perfil-visor__izquierda">
@@ -370,6 +374,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           fotoId={foto.id}
           esDuenio={propia}
           enfocarCompositor={enfocarCompositor}
+          onCambio={(delta) => inter.parchar((d) => ({ ...d, comentarios: Math.max(0, (d.comentarios ?? 0) + delta) }))}
           onCerrar={cerrarHoja}
           onNoDisponible={() => {
             cerrarHoja()

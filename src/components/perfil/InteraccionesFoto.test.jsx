@@ -7,6 +7,7 @@ vi.mock('../../services/api', () => ({ construirUrl: (r) => `/api${r}` }))
 import AmigosMeGustaFoto from './AmigosMeGustaFoto'
 import AccionesFoto from './AccionesFoto'
 import ConteoMeGustaFoto from './ConteoMeGustaFoto'
+import ConteoComentariosFoto from './ConteoComentariosFoto'
 
 const persona = (id, nombre) => ({ id, nombre, username: nombre.toLowerCase(), fotoPerfil: '' })
 
@@ -110,5 +111,28 @@ describe('ConteoMeGustaFoto', () => {
     expect(boton).toHaveTextContent('4')
     await userEvent.click(boton)
     expect(onAbrir).toHaveBeenCalled()
+  })
+})
+
+describe('ConteoComentariosFoto', () => {
+  it('muestra el número junto al ícono de comentarios y abre los comentarios al tocarlo', async () => {
+    const onAbrir = vi.fn()
+    render(<ConteoComentariosFoto cantidad={5} onAbrir={onAbrir} />)
+    const boton = screen.getByRole('button', { name: '5 comentarios. Ver comentarios' })
+    expect(boton).toHaveTextContent('5')
+    await userEvent.click(boton)
+    expect(onAbrir).toHaveBeenCalled()
+  })
+
+  it('con uno usa el singular', () => {
+    render(<ConteoComentariosFoto cantidad={1} onAbrir={() => {}} />)
+    expect(screen.getByRole('button', { name: '1 comentario. Ver comentarios' })).toBeInTheDocument()
+  })
+
+  it('con 0 o sin dato no se dibuja', () => {
+    const { container, rerender } = render(<ConteoComentariosFoto cantidad={0} onAbrir={() => {}} />)
+    expect(container).toBeEmptyDOMElement()
+    rerender(<ConteoComentariosFoto cantidad={undefined} onAbrir={() => {}} />)
+    expect(container).toBeEmptyDOMElement()
   })
 })

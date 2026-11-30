@@ -60,7 +60,7 @@ function Comentario({ comentario, onEliminar }) {
  * tercero; la dueña sigue viendo los que ya había). Eliminar pide confirmación. Escape y el foco los resuelve la
  * hoja (`useDialogo`). `onNoDisponible` avisa si la foto dejó de ser visible (403/404).
  */
-function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompositor = false, onCerrar, onNoDisponible }) {
+function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompositor = false, onCerrar, onNoDisponible, onCambio }) {
   const lateral = useEscritorio()
   const confirmar = useConfirmar()
   const { avisar } = useToast()
@@ -95,6 +95,7 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
     setErrorPublicar('')
     try {
       await publicar(texto)
+      onCambio?.(1)
       setTexto('')
     } catch (e) {
       setErrorPublicar(textoDeError(e, T.errorPublicar))
@@ -111,7 +112,8 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
     const acepto = await confirmar({ titulo: T.confirmarTitulo, mensaje: T.confirmarMensaje, textoConfirmar: T.eliminar, destructivo: true })
     if (!acepto) return
     const ok = await borrar(comentario.id)
-    if (!ok) avisar({ tipo: 'error', texto: T.errorEliminar })
+    if (ok) onCambio?.(-1)
+    else avisar({ tipo: 'error', texto: T.errorEliminar })
   }
 
   let cuerpo

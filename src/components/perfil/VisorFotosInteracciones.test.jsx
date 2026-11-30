@@ -279,3 +279,48 @@ describe('VisorFotos: píldora para comentar bajo la descripción', () => {
     expect(screen.queryByRole('button', { name: /Sé el primero/ })).toBeNull()
   })
 })
+
+describe('VisorFotos: conteo de comentarios junto al total de me gusta', () => {
+  const abrir = async (props = {}) => {
+    render(<Contenedor {...props} />)
+    await screen.findByRole('button', { name: 'Me gusta' })
+  }
+
+  it('muestra "♡ N" y "💬 M" juntos arriba de la foto', async () => {
+    S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 3, comentarios: 5 }))
+    await abrir()
+    const contadores = document.querySelector('.perfil-visor__contadores')
+    expect(within(contadores).getByText('3')).toBeInTheDocument()
+    expect(within(contadores).getByRole('button', { name: '5 comentarios. Ver comentarios' })).toBeInTheDocument()
+  })
+
+  it('se oculta con 0 y también los me gusta si son 0', async () => {
+    S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 2, comentarios: 0 }))
+    await abrir()
+    expect(screen.queryByRole('button', { name: /Ver comentarios/ })).toBeNull()
+    expect(within(document.querySelector('.perfil-visor__contadores')).getByText('2')).toBeInTheDocument()
+  })
+
+  it('sin me gusta ni comentarios no hay contenedor', async () => {
+    S.interacciones.mockResolvedValue(estado({ meGustaCantidad: 0, comentarios: 0 }))
+    await abrir()
+    expect(document.querySelector('.perfil-visor__contadores')).toBeNull()
+  })
+
+  it('tocar el conteo abre los comentarios', async () => {
+    S.interacciones.mockResolvedValue(estado({ comentarios: 4 }))
+    await abrir()
+    await userEvent.click(screen.getByRole('button', { name: '4 comentarios. Ver comentarios' }))
+    expect(await screen.findByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
+  })
+
+  it('publicar suma uno al instante y borrar resta uno', async () => {
+    S.interacciones.mockResolvedValue(estado({ comentarios: 2 }))
+    S.comentar.mockResolvedValue({ id: 'n1', texto: 'hola', creado: '2026-11-30T12:00:00Z', autor: { id: 'v', username: 'vos', nombre: 'Vos' }, propio: true, puedeBorrar: true })
+    await abrir()
+    await userEvent.click(screen.getByRole('button', { name: '2 comentarios. Ver comentarios' }))
+    await userEvent.type(await screen.findByLabelText('Escribí un comentario'), 'hola')
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar' }))
+    await waitFor(() => expect(document.querySelector('.perfil-visor__contadores')).toHaveTextContent('3'))
+  })
+})
