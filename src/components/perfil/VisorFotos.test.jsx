@@ -6,9 +6,11 @@ import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../hooks/usePrefiereMenosMovimiento', () => ({ usePrefiereMenosMovimiento: vi.fn(() => false) }))
 vi.mock('../../hooks/useEsMovil', () => ({ useEsMovil: vi.fn(() => false) }))
+vi.mock('../../hooks/useEntradaTactil', () => ({ useEntradaTactil: vi.fn(() => false) }))
 
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { useEsMovil } from '../../hooks/useEsMovil'
+import { useEntradaTactil } from '../../hooks/useEntradaTactil'
 import VisorFotos from './VisorFotos'
 
 const fotos = [
@@ -18,13 +20,14 @@ const fotos = [
 ]
 
 /** Padre mínimo: el índice vive afuera, como en la sección. */
-function Contenedor({ inicial = 0, onCerrar }) {
+function Contenedor({ inicial = 0, onCerrar, ...resto }) {
   const [indice, setIndice] = useState(inicial)
-  return <VisorFotos fotos={fotos} indice={indice} onCambiar={setIndice} onCerrar={onCerrar} />
+  return <VisorFotos fotos={fotos} indice={indice} onCambiar={setIndice} onCerrar={onCerrar} {...resto} />
 }
 
 beforeEach(() => {
   usePrefiereMenosMovimiento.mockReturnValue(false)
+  useEntradaTactil.mockReturnValue(false)
 })
 
 describe('VisorFotos', () => {
@@ -337,10 +340,188 @@ describe('VisorFotos (autor y estilo)', () => {
     expect(barra.lastElementChild).toContainElement(screen.getByText('1 de 3').closest('.perfil-visor__datos'))
   })
 
+  it('la cabecera muestra "de @usuario" del dueño, atenuado, entre el titulo y el contador', () => {
+    dibujar({ titulo: 'Sexiyo' })
+    const datos = document.querySelector('.perfil-visor__datos')
+    const hijos = [...datos.children].map((h) => h.textContent)
+    expect(hijos).toEqual(['Sexiyo', 'de @ana', '1 de 3'])
+    expect(screen.getByText('de @ana')).toHaveClass('perfil-visor__duenio')
+  })
+
+  it('sin titulo igual dice de quien son; sin autor o sin usuario no hay texto', () => {
+    dibujar()
+    expect(screen.getByText('de @ana')).toBeInTheDocument()
+  })
+
   it('el reflejo bajo la foto activa es decorativo y sigue a la foto', () => {
     dibujar({ indice: 2 })
     const reflejo = document.querySelector('.perfil-visor__reflejo')
     expect(reflejo).toHaveAttribute('aria-hidden', 'true')
     expect(reflejo).toHaveStyle({ backgroundImage: 'url(/api/usuarios/u1/fototeca/fotos/c)' })
+  })
+})
+
+describe('VisorFotos (flechas y zonas de toque)', () => {
+  /** Escenario de 400 px de ancho a partir de x = 0 (jsdom no calcula layout). */
+  function escenario() {
+    const el = screen.getByTestId('visor-escenario')
+    el.getBoundingClientRect = () => ({ left: 0, right: 400, width: 400, top: 0, bottom: 600, height: 600, x: 0, y: 0 })
+    return el
+  }
+  const tocar = (el, clientX) => fireEvent.click(el, { clientX, clientY: 300 })
+
+  it('las flechas son solo un chevron: sin el boton circular de relieve', () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    for (const nombre of ['Foto anterior', 'Foto siguiente']) {
+      const boton = screen.getByRole('button', { name: nombre })
+      expect(boton).toHaveClass('perfil-visor__flecha')
+      expect(boton).not.toHaveClass('ui-circular')
+      expect(boton.querySelector('svg')).not.toBeNull()
+    }
+  })
+
+  it('en tactil, tocar el lado izquierdo retrocede y el derecho avanza (como historias)', () => {
+    useEntradaTactil.mockReturnValue(true)
+    render(<Contenedor inicial={1} onCerrar={() => {}} />)
+    const el = escenario()
+    tocar(el, 300)
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+    tocar(el, 40)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+    tocar(el, 100)
+    expect(screen.getByText('1 de 3')).toBeInTheDocument()
+  })
+
+  it('en tactil el centro no hace nada y los bordes no pasan de la primera ni la ultima', () => {
+    useEntradaTactil.mockReturnValue(true)
+    render(<Contenedor inicial={1} onCerrar={() => {}} />)
+    const el = escenario()
+    tocar(el, 200)
+    tocar(el, 150)
+    tocar(el, 250)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+    tocar(el, 390)
+    tocar(el, 390)
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
+  })
+
+  it('en tactil tocar una vecina avanza una sola vez (no suma la zona)', async () => {
+    useEntradaTactil.mockReturnValue(true)
+    render(<Contenedor onCerrar={() => {}} />)
+    escenario()
+    await userEvent.click(screen.getByRole('button', { name: 'Ir a la foto 2 de 3' }))
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+
+  it('en puntero fino tocar el escenario no navega (solo las flechas, vecinas y teclado)', () => {
+    render(<Contenedor inicial={1} onCerrar={() => {}} />)
+    const el = escenario()
+    tocar(el, 390)
+    tocar(el, 10)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+
+  it('en tactil el menu de la dueña no dispara las zonas', async () => {
+    useEntradaTactil.mockReturnValue(true)
+    const onEditarFoto = vi.fn()
+    render(
+      <MemoryRouter>
+        <Contenedor inicial={1} onCerrar={() => {}} propia onEditarFoto={onEditarFoto} onEliminar={() => {}} />
+      </MemoryRouter>
+    )
+    escenario()
+    await userEvent.click(screen.getByRole('button', { name: 'Más opciones de la foto' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Editar foto' }))
+    expect(onEditarFoto).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
+  })
+})
+
+describe('VisorFotos (menu de la dueña)', () => {
+  const dibujar = (props = {}) => {
+    const manejadores = { onEditarFoto: vi.fn(), onEliminar: vi.fn(), onLeyenda: vi.fn().mockResolvedValue(undefined), onCerrar: vi.fn() }
+    function Padre() {
+      const [indice, setIndice] = useState(0)
+      return <VisorFotos fotos={fotos} indice={indice} onCambiar={setIndice} {...manejadores} {...props} />
+    }
+    render(<Padre />)
+    return manejadores
+  }
+  const BOTON = 'Más opciones de la foto'
+
+  it('un tercero no ve el menu', () => {
+    dibujar({ propia: false })
+    expect(screen.queryByRole('button', { name: BOTON })).toBeNull()
+  })
+
+  it('la dueña lo ve en la foto activa, cerrado, y lo abre con tres opciones', async () => {
+    dibujar({ propia: true })
+    const boton = screen.getByRole('button', { name: BOTON })
+    expect(boton).toHaveAttribute('aria-expanded', 'false')
+    expect(boton.closest('.perfil-visor__tarjeta')).toHaveAttribute('data-desfase', '0')
+    await userEvent.click(boton)
+    expect(boton).toHaveAttribute('aria-expanded', 'true')
+    const items = screen.getAllByRole('menuitem').map((i) => i.textContent)
+    expect(items).toEqual(['Editar foto', 'Editar descripción', 'Eliminar'])
+  })
+
+  it('Editar foto y Eliminar llaman con la foto activa y cierran el menu', async () => {
+    const { onEditarFoto, onEliminar } = dibujar({ propia: true })
+    await userEvent.click(screen.getByRole('button', { name: BOTON }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Editar foto' }))
+    expect(onEditarFoto).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }))
+    expect(screen.queryByRole('menu')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: BOTON }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar' }))
+    expect(onEliminar).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }))
+  })
+
+  it('Editar descripcion abre el campo de siempre', async () => {
+    dibujar({ propia: true })
+    await userEvent.click(screen.getByRole('button', { name: BOTON }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Editar descripción' }))
+    expect(screen.getByLabelText('Descripción de la foto')).toHaveValue('La previa')
+  })
+
+  it('Escape cierra solo el menu (no el visor) y devuelve el foco al boton', async () => {
+    const { onCerrar } = dibujar({ propia: true })
+    const boton = screen.getByRole('button', { name: BOTON })
+    await userEvent.click(boton)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(onCerrar).not.toHaveBeenCalled()
+    expect(boton).toHaveFocus()
+  })
+
+  it('un clic afuera lo cierra y las flechas del teclado recorren las opciones', async () => {
+    dibujar({ propia: true })
+    await userEvent.click(screen.getByRole('button', { name: BOTON }))
+    expect(screen.getByRole('menuitem', { name: 'Editar foto' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menuitem', { name: 'Editar descripción' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}')
+    expect(screen.getByRole('menuitem', { name: 'Eliminar' })).toHaveFocus()
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+})
+
+describe('VisorFotos (cabecera sin autor)', () => {
+  it('sin autor no muestra "de @"', () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    expect(screen.queryByText(/^de @/)).toBeNull()
+  })
+
+  it('al abrir enfoca el dialogo y no el boton Cerrar (sin anillo verde tras un clic)', () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    expect(screen.getByRole('dialog', { name: 'Fotos' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Cerrar' })).not.toHaveFocus()
+  })
+
+  it('con teclado el primer Tab llega a Cerrar', async () => {
+    render(<Contenedor onCerrar={() => {}} />)
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveFocus()
   })
 })

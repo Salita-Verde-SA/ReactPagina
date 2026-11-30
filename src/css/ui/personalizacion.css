@@ -4,16 +4,19 @@
 .ui-evento-contenedor { position: relative; min-width: 0; }
 .ui-evento-contenedor .ui-evento__opciones.ui-circular {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 0;
+  right: 0;
   z-index: 1;
-  background: var(--vidrio-foto);
-  -webkit-backdrop-filter: var(--blur-vidrio);
-  backdrop-filter: var(--blur-vidrio);
-  border: 1px solid var(--borde-vidrio-foto);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
   box-shadow: none;
   color: var(--tinta-sobre-foto);
 }
+/* Sobre la foto: solo tres puntos blancos (sin caja); el área de toque es de 44 px aunque no se vea */
+.ui-evento-contenedor .ui-evento__opciones .ui-icono { filter: var(--sombra-glifo-foto); }
+.ui-evento-contenedor .ui-evento__opciones.ui-circular:focus-visible { outline: 2px solid var(--verde); outline-offset: -4px; }
 .ui-evento-contenedor--horizontal .ui-evento__opciones.ui-circular {
   background: transparent;
   -webkit-backdrop-filter: none;
@@ -22,9 +25,10 @@
   color: var(--tinta-suave);
 }
 .ui-evento-contenedor--horizontal .ui-evento__opciones.ui-circular:hover { color: var(--tinta); }
+.ui-evento-contenedor--horizontal .ui-evento__opciones .ui-icono { filter: none; }
 .ui-evento-contenedor--horizontal .ui-evento--horizontal { padding-right: 44px; }
-.ui-evento-contenedor .ui-evento__opciones.ui-circular { width: 30px; height: 30px; min-height: 0; padding: 0; }
-.ui-evento-contenedor .ui-evento__opciones .ui-icono { width: 16px; height: 16px; }
+.ui-evento-contenedor .ui-evento__opciones.ui-circular { width: 44px; height: 44px; min-height: 0; padding: 0; }
+.ui-evento-contenedor .ui-evento__opciones .ui-icono { width: 22px; height: 22px; }
 /* Con puntero fino el botón aparece al pasar o enfocar la tarjeta (o con el menú abierto); en táctil siempre se ve */
 @media (hover: hover) and (pointer: fine) {
   .ui-evento-contenedor .ui-evento__opciones.ui-circular { opacity: 0; transition: opacity 0.15s ease; }

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useCierreConAtras } from '../../hooks/useCierreConAtras'
 import { useDialogo } from '../../hooks/useDialogo'
+import { useEntradaTactil } from '../../hooks/useEntradaTactil'
 import { useEsMovil } from '../../hooks/useEsMovil'
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { FototecaService } from '../../services/fototecaService'
@@ -13,7 +14,9 @@ import { textoDeError } from '../../utils/textos'
 import BotonCircular from '../ui/BotonCircular'
 import Avatar from '../ui/Avatar'
 import Campo from '../ui/Campo'
+import Icono from '../ui/Icono'
 import NombreUsuario from '../ui/NombreUsuario'
+import MenuFoto from './MenuFoto'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
@@ -43,10 +46,11 @@ function ChipAutor({ autor, onCerrar }) {
  * (`propia`) agrega o edita la descripción (140) bajo la foto con el lápiz: `onLeyenda(fotoId, texto)`; Enter guarda,
  * Escape cancela sin cerrar el visor.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, titulo = null, autor = null }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onEliminar, titulo = null, autor = null }) {
   const reducido = usePrefiereMenosMovimiento()
+  const tactil = useEntradaTactil()
   const movil = useEsMovil()
-  const ref = useDialogo(true, onCerrar)
+  const ref = useDialogo(true, onCerrar, { focoInicial: 'contenedor' })
   // El marcador de historial se agrega después de montar: en desarrollo StrictMode monta, desmonta y vuelve a montar,
   // y el `history.back()` de esa limpieza dispararía un popstate tardío que cerraría el visor recién abierto.
   const [atrasListo, setAtrasListo] = useState(false)
@@ -125,6 +129,16 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
   if (!foto) return null
 
   const alAmbiguo = fototecaTextos.altSinLeyenda(indice + 1, total)
+  // Táctil: tocar el tercio izquierdo/derecho del escenario retrocede/avanza (como historias). El centro, los botones
+  // y los enlaces (vecinas, chip del autor, menú "•••") conservan su propio comportamiento.
+  const alClicEscenario = (e) => {
+    if (!tactil || e.target.closest?.('button, a, input, textarea, [role="menu"]')) return
+    const caja = e.currentTarget.getBoundingClientRect()
+    if (!caja.width) return
+    const fraccion = (e.clientX - caja.left) / caja.width
+    if (fraccion < 0.35) ir(-1)
+    else if (fraccion > 0.65) ir(1)
+  }
   const alTocar = (e) => {
     const t = e.touches[0]
     toque.current = { x: t.clientX, y: t.clientY, t: Date.now() }
@@ -156,19 +170,22 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
         <BotonCircular etiqueta={T.cerrar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
         <div className="perfil-visor__datos">
           {titulo && <p className="perfil-visor__titulo">{titulo}</p>}
+          {autor?.username && <p className="perfil-visor__duenio">{T.deUsuario(autor.username)}</p>}
           <p className="perfil-visor__contador" aria-live="polite">
             {T.contador(indice + 1, total)}
           </p>
         </div>
       </div>
-      <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchEnd={alSoltar}>
-        <BotonCircular
-          etiqueta={T.anterior}
-          icono="chevron"
-          className="perfil-visor__flecha perfil-visor__flecha--atras ui-circular--atras"
+      <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchEnd={alSoltar} onClick={alClicEscenario}>
+        <button
+          type="button"
+          aria-label={T.anterior}
+          className="perfil-visor__flecha perfil-visor__flecha--atras"
           disabled={!hayAnterior}
           onClick={() => ir(-1)}
-        />
+        >
+          <Icono nombre="chevron-izq" />
+        </button>
         <div className="perfil-visor__carrusel">
           <div
             className="perfil-visor__reflejo"
@@ -187,6 +204,13 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             return desfase === 0 ? (
               <div key={f.id} className="perfil-visor__tarjeta" data-desfase="0">
                 {imagen}
+                {propia && (
+                  <MenuFoto
+                    onEditarFoto={() => onEditarFoto?.(f)}
+                    onEditarDescripcion={abrirEdicion}
+                    onEliminar={() => onEliminar?.(f)}
+                  />
+                )}
                 {autor && <ChipAutor autor={autor} onCerrar={onCerrar} />}
               </div>
             ) : (
@@ -204,13 +228,15 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
             )
           })}
         </div>
-        <BotonCircular
-          etiqueta={T.siguiente}
-          icono="chevron"
+        <button
+          type="button"
+          aria-label={T.siguiente}
           className="perfil-visor__flecha perfil-visor__flecha--adelante"
           disabled={!haySiguiente}
           onClick={() => ir(1)}
-        />
+        >
+          <Icono nombre="chevron" />
+        </button>
       </div>
       {propia && editando ? (
         <form className="perfil-visor__edicion" onSubmit={guardar} onKeyDown={alTeclearCampo}>

@@ -7,8 +7,10 @@ const FOCALIZABLES =
  * Comportamiento accesible de un diálogo modal: foco inicial dentro, foco atrapado con Tab,
  * Escape para cerrar y foco devuelto al elemento previo al cerrar.
  * Devuelve el `ref` que va en el contenedor `role="dialog"`.
+ * `focoInicial: 'contenedor'` enfoca el propio diálogo (tabindex -1) en vez del primer control: así un botón como
+ * "Cerrar" no muestra el anillo de foco al abrir con el ratón o el dedo; con teclado el primer Tab llega al control.
  */
-export function useDialogo(abierto, alCerrar) {
+export function useDialogo(abierto, alCerrar, { focoInicial = 'primero' } = {}) {
   const dialogoRef = useRef(null)
   const alCerrarRef = useRef(alCerrar)
   alCerrarRef.current = alCerrar
@@ -17,7 +19,12 @@ export function useDialogo(abierto, alCerrar) {
     if (!abierto) return undefined
     const previo = document.activeElement
     const dialogo = dialogoRef.current
-    dialogo?.querySelector(FOCALIZABLES)?.focus()
+    if (focoInicial === 'contenedor' && dialogo) {
+      if (!dialogo.hasAttribute('tabindex')) dialogo.setAttribute('tabindex', '-1')
+      dialogo.focus({ preventScroll: true })
+    } else {
+      dialogo?.querySelector(FOCALIZABLES)?.focus()
+    }
 
     const alTeclear = (e) => {
       if (e.key === 'Escape') {
@@ -30,7 +37,7 @@ export function useDialogo(abierto, alCerrar) {
       if (elementos.length === 0) return
       const primero = elementos[0]
       const ultimo = elementos[elementos.length - 1]
-      if (e.shiftKey && document.activeElement === primero) {
+      if (e.shiftKey && (document.activeElement === primero || document.activeElement === dialogo)) {
         e.preventDefault()
         ultimo.focus()
       } else if (!e.shiftKey && document.activeElement === ultimo) {
@@ -43,6 +50,7 @@ export function useDialogo(abierto, alCerrar) {
       document.removeEventListener('keydown', alTeclear)
       if (previo && typeof previo.focus === 'function') previo.focus()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto])
 
   return dialogoRef

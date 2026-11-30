@@ -30,6 +30,8 @@
   /* Tick sobre fotos y vidrio oscuro (visor): siempre el de marca, también en el tema claro */
   --tick-fondo-foto: var(--verde);
   --tick-check-foto: var(--verde-tinta);
+  /* Sombra del glifo (chevrons) sobre fotos: solo contorno de luz para fotos claras, sin caja */
+  --sombra-glifo-foto: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
   --peligro: #c62828;
   --peligro-tinta: #ffffff;
 
@@ -246,6 +248,8 @@ body.claro {
   --verde-tinta: #04210f;
   --tick-fondo-foto: var(--verde);
   --tick-check-foto: var(--verde-tinta);
+  /* Sombra del glifo (chevrons) sobre fotos: solo contorno de luz para fotos claras, sin caja */
+  --sombra-glifo-foto: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
   --peligro: #c62828;
   --peligro-tinta: #ffffff;
 

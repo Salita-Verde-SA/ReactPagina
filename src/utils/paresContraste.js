@@ -60,6 +60,9 @@ export const PARES_CONTRASTE = [
   { texto: '--tinta', fondo: '--vidrio-header', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header sobre contenido de brillo medio' },
   { texto: '--tinta-sobre-foto', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS, nota: 'fallback sin transparencia' },
   { texto: '--tinta-sobre-foto-suave', fondo: '--vidrio-foto-solido', minimo: 4.5, temas: AMBOS },
+  { texto: '--tick-check-foto', fondo: '--tick-fondo-foto', minimo: 3, temas: AMBOS, nota: 'tick de verificado sobre fotos y el visor (siempre el de marca)' },
+  { texto: '--tick-fondo-foto', fondo: '--vidrio-foto-solido', minimo: 3, temas: AMBOS, nota: 'disco del tick contra el vidrio oscuro del visor' },
+  { texto: '--verde-texto', fondo: '--vidrio', sobre: '#808080', minimo: 3, temas: AMBOS, nota: 'herramienta activa en la barra flotante del editor (ícono)' },
   { texto: '--tinta-suave', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS, nota: 'header y barra de filtros (constantes)' },
   { texto: '--tinta', fondo: '--vidrio-barra', sobre: '#808080', minimo: 4.5, temas: AMBOS },
   // Talón (entradas, CTA y carrito): texto sobre el cuerpo y el troquel, y sobre los extremos de la punta con volumen
