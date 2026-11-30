@@ -327,3 +327,5 @@
 @keyframes editor-foto-guia { from { opacity: 0.2; } to { opacity: 0.9; } }
 @media (prefers-reduced-motion: reduce) { .editor-foto__guia { animation: none; } }
 .editor-foto__angulo { position: absolute; top: 8px; left: 50%; z-index: 4; padding: 2px 10px; border: 1px solid var(--borde-vidrio-foto); border-radius: var(--radio-pildora); background: var(--vidrio-foto); -webkit-backdrop-filter: var(--blur-vidrio); backdrop-filter: var(--blur-vidrio); color: var(--tinta-sobre-foto); font: 700 12px/1.5 var(--fuente-texto); font-variant-numeric: tabular-nums; transform: translateX(-50%); pointer-events: none; }
+.editor-foto__capa-fila { display: flex; align-items: center; gap: 4px; }
+.editor-foto__capa-fila .editor-foto__capa-item { flex: 1 1 auto; min-width: 0; width: auto; }

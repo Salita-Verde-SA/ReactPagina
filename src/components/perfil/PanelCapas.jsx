@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useReordenable } from '../../hooks/useReordenable'
 import { FUENTES, MARCOS, limitesCapa } from '../../utils/capasFoto'
 import { anotarReciente, leerRecientes, paquetes, resolverSticker } from '../../utils/stickersFoto'
 import { fototecaTextos } from '../../utils/textos'
+import AsaArrastre from '../ui/AsaArrastre'
 import Boton from '../ui/Boton'
 import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
@@ -33,28 +35,39 @@ function resumen(capa) {
 }
 const iconoCapa = (capa) => (capa.tipo === 'texto' ? 'T' : resolverSticker(capa.paquete, capa.stickerId)?.tipo === 'emoji' ? capa.stickerId : 'S')
 
-/** Lista de capas (texto y emoji): botón por capa, la elegida con `aria-pressed`. */
-function ListaCapas({ capas, seleccionada, onSeleccionar }) {
+/**
+ * Lista de capas (texto y sticker): botón por capa, la elegida con `aria-pressed`, y un asa "⋮⋮" por fila para reordenar
+ * arrastrando o con el teclado. El orden de la lista es el orden de apilado (la última queda arriba) y es el mismo en la
+ * exportación.
+ */
+function ListaCapas({ capas, seleccionada, onSeleccionar, onReordenar }) {
+  const reordenar = useReordenable({ cantidad: capas.length, alMover: onReordenar })
   if (capas.length === 0) return <p className="editor-foto__ayuda">{C.sinSeleccion}</p>
   return (
-    <ul className="editor-foto__capas-lista" aria-label={C.lista}>
-      {capas.map((capa, i) => (
-        <li key={capa.id}>
-          <button
-            type="button"
-            className="editor-foto__capa-item"
-            aria-pressed={capa.id === seleccionada}
-            aria-label={C.capaN(i + 1, resumen(capa))}
-            onClick={() => onSeleccionar(capa.id)}
-          >
-            <span aria-hidden="true">{iconoCapa(capa)}</span>
-            <span aria-hidden="true" className="editor-foto__capa-texto">
-              {resumen(capa)}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="editor-foto__capas-lista" aria-label={C.lista}>
+        {capas.map((capa, i) => (
+          <li key={capa.id} ref={reordenar.refFila(i)} className="editor-foto__capa-fila" {...reordenar.estadoFila(i)}>
+            <button
+              type="button"
+              className="editor-foto__capa-item"
+              aria-pressed={capa.id === seleccionada}
+              aria-label={C.capaN(i + 1, resumen(capa))}
+              onClick={() => onSeleccionar(capa.id)}
+            >
+              <span aria-hidden="true">{iconoCapa(capa)}</span>
+              <span aria-hidden="true" className="editor-foto__capa-texto">
+                {resumen(capa)}
+              </span>
+            </button>
+            <AsaArrastre etiqueta={C.reordenar(i + 1, resumen(capa))} {...reordenar.propsAsa(i)} />
+          </li>
+        ))}
+      </ul>
+      <p role="status" className="editor-foto__solo-lectores">
+        {reordenar.anuncio}
+      </p>
+    </>
   )
 }
 
@@ -75,10 +88,10 @@ function ControlesCapa({ capa, onCambiar, onEliminar, completa }) {
 }
 
 /** Tarjeta "Capas": lista única de textos y emoji (la elegida con `aria-pressed`); se ve con Texto y con Emoji. */
-export function TarjetaCapas({ activa, capas, seleccionada, onSeleccionar }) {
+export function TarjetaCapas({ activa, capas, seleccionada, onSeleccionar, onReordenar }) {
   return (
     <Tarjeta id="editor-foto-capas" grupo="capas" activa={activa} creativa editada={capas.length > 0} nombre={C.lista}>
-      <ListaCapas capas={capas} seleccionada={seleccionada} onSeleccionar={onSeleccionar} />
+      <ListaCapas capas={capas} seleccionada={seleccionada} onSeleccionar={onSeleccionar} onReordenar={onReordenar} />
     </Tarjeta>
   )
 }

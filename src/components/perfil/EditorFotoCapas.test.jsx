@@ -127,11 +127,11 @@ describe('EditorFoto (capas de texto)', () => {
     await tocar(0.2, 0.2)
     await tocar(0.8, 0.8)
     const lista = screen.getByRole('list', { name: 'Capas' })
-    expect(within(lista).getAllByRole('button')).toHaveLength(2)
+    expect(within(lista).getAllByRole('button', { name: /^Capa \d/ })).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'Capa 1: Tu texto' }))
     expect(screen.getByRole('button', { name: 'Capa 1: Tu texto' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar capa' }))
-    expect(within(screen.getByRole('list', { name: 'Capas' })).getAllByRole('button')).toHaveLength(1)
+    expect(within(screen.getByRole('list', { name: 'Capas' })).getAllByRole('button', { name: /^Capa \d/ })).toHaveLength(1)
   })
 
   it('"Agregar texto" suma una capa al centro', async () => {
@@ -261,6 +261,59 @@ describe('EditorFoto (capas de texto)', () => {
   })
 })
 
+describe('EditorFoto (orden de las capas)', () => {
+  async function conTres() {
+    dibujar()
+    await marco()
+    await herramienta('Texto')
+    for (const texto of ['Uno', 'Dos', 'Tres']) {
+      await userEvent.click(screen.getByRole('button', { name: 'Agregar texto' }))
+      fireEvent.change(screen.getByLabelText('Texto de la capa'), { target: { value: texto } })
+    }
+  }
+  const nombres = () => within(screen.getByRole('list', { name: 'Capas' })).getAllByRole('button', { name: /^Capa \d/ }).map((b) => b.getAttribute('aria-label'))
+
+  it('cada capa tiene un asa para reordenar', async () => {
+    await conTres()
+    expect(screen.getByRole('button', { name: 'Reordenar capa 1: Uno' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Reordenar capa/ })).toHaveLength(3)
+  })
+
+  it('mover una capa con el teclado cambia el orden de la lista y el de apilado exportado', async () => {
+    await conTres()
+    expect(nombres()).toEqual(['Capa 1: Uno', 'Capa 2: Dos', 'Capa 3: Tres'])
+    const asa = screen.getByRole('button', { name: 'Reordenar capa 1: Uno' })
+    asa.focus()
+    await userEvent.keyboard(' {ArrowDown}{ArrowDown} ')
+    expect(nombres()).toEqual(['Capa 1: Dos', 'Capa 2: Tres', 'Capa 3: Uno'])
+    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
+    await waitFor(() => expect(exportarFoto).toHaveBeenCalled())
+    expect(exportarFoto.mock.calls.at(-1)[1].capas.map((c) => c.texto)).toEqual(['Dos', 'Tres', 'Uno'])
+  })
+
+  it('reordenar se puede deshacer de una sola vez', async () => {
+    await conTres()
+    screen.getByRole('button', { name: 'Reordenar capa 3: Tres' }).focus()
+    await userEvent.keyboard(' {ArrowUp}{ArrowUp} ')
+    expect(nombres()).toEqual(['Capa 1: Tres', 'Capa 2: Uno', 'Capa 3: Dos'])
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(nombres()).toEqual(['Capa 1: Uno', 'Capa 2: Dos', 'Capa 3: Tres'])
+  })
+
+  it('arrastrar el asa con el puntero tambien reordena', async () => {
+    await conTres()
+    within(screen.getByRole('list', { name: 'Capas' })).getAllByRole('listitem').forEach((li, i) => {
+      li.getBoundingClientRect = () => ({ top: i * 44, bottom: i * 44 + 44, height: 44, left: 0, right: 200, width: 200, x: 0, y: i * 44 })
+    })
+    const asa = screen.getByRole('button', { name: 'Reordenar capa 3: Tres' })
+    asa.setPointerCapture = vi.fn()
+    fireEvent.pointerDown(asa, { pointerId: 9, pointerType: 'touch', clientX: 5, clientY: 110 })
+    fireEvent.pointerMove(asa, { pointerId: 9, pointerType: 'touch', clientX: 5, clientY: 10 })
+    fireEvent.pointerUp(asa, { pointerId: 9, pointerType: 'touch' })
+    expect(nombres()).toEqual(['Capa 1: Tres', 'Capa 2: Uno', 'Capa 3: Dos'])
+  })
+})
+
 describe('EditorFoto (stickers y marco)', () => {
   it('un sticker se agrega como capa {tipo, paquete, stickerId} y se puede escalar como cualquiera', async () => {
     dibujar()
@@ -318,7 +371,7 @@ describe('EditorFoto (stickers y marco)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Agregar 🔥' }))
     await herramienta('Texto')
     await userEvent.click(screen.getByRole('button', { name: 'Agregar texto' }))
-    const nombres = within(screen.getByRole('list', { name: 'Capas' })).getAllByRole('button').map((b) => b.getAttribute('aria-label'))
+    const nombres = within(screen.getByRole('list', { name: 'Capas' })).getAllByRole('button', { name: /^Capa \d/ }).map((b) => b.getAttribute('aria-label'))
     expect(nombres).toEqual(['Capa 1: 🔥', 'Capa 2: Tu texto'])
   })
 

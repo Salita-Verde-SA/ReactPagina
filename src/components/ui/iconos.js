@@ -128,6 +128,7 @@ export const ICONOS = {
   emoji: [t('circle', { cx: 12, cy: 12, r: 9 }), t('path', { d: 'M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2M9 9.5v.5M15 9.5v.5' })],
   marco: [t('rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }), t('rect', { x: 7, y: 7, width: 10, height: 10, rx: 1 })],
   curvas: [t('path', { d: 'M3 21h18M3 21V3M6 18C10 18 11 6 18 6' }), t('circle', { cx: 12, cy: 12, r: 1.6 })],
+  arrastrar: [t('circle', { cx: 9, cy: 6, r: 1.5, fill: 'currentColor' }), t('circle', { cx: 15, cy: 6, r: 1.5, fill: 'currentColor' }), t('circle', { cx: 9, cy: 12, r: 1.5, fill: 'currentColor' }), t('circle', { cx: 15, cy: 12, r: 1.5, fill: 'currentColor' }), t('circle', { cx: 9, cy: 18, r: 1.5, fill: 'currentColor' }), t('circle', { cx: 15, cy: 18, r: 1.5, fill: 'currentColor' })],
   mover: [t('path', { d: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3' })],
   deshacer: [t('path', { d: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3' })],
   rehacer: [t('path', { d: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3' })],

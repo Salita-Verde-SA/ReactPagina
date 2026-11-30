@@ -39,6 +39,7 @@ import {
   rotarCapa,
 } from '../../utils/capasFoto'
 import { hayStickersDeImagen, precargarStickers } from '../../utils/stickersFoto'
+import { moverIndice } from '../../utils/reordenar'
 import { deshacer, historialNuevo, puedeDeshacer, puedeRehacer, registrar, rehacer } from '../../utils/historialEdicion'
 import { estadoParaBorrador, restaurarBorrador } from '../../utils/borradorFoto'
 import { abrirImagen, exportarFoto, exportarOriginalReducido } from '../../utils/imagenFototeca'
@@ -845,7 +846,7 @@ function EditorFoto({
 
         {bitmap && (
           <div className="editor-foto__tarjetas">
-            <TarjetaCapas activa={modoCapas} capas={capas} seleccionada={capaSel} onSeleccionar={setCapaSel} />
+            <TarjetaCapas activa={modoCapas} capas={capas} seleccionada={capaSel} onSeleccionar={setCapaSel} onReordenar={(desde, hasta) => cambiarCapas((c) => moverIndice(c, desde, hasta))} />
             <TarjetaTexto activa={grupoActivo === 'texto'} capas={capas} seleccionada={capaSel} onAgregar={() => agregarTexto()} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
             <TarjetaStickers activa={grupoActivo === 'stickers'} capas={capas} seleccionada={capaSel} onAgregar={agregarSticker} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
             <TarjetaMarco activa={grupoActivo === 'marco'} marco={estado.marco} onElegir={(m) => aplicar((e) => ({ ...e, marco: m }))} />

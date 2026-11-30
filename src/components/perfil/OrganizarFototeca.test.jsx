@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 vi.mock('../../services/fototecaService', () => ({
@@ -47,37 +47,53 @@ describe('OrganizarFototeca', () => {
     expect(screen.getByRole('dialog', { name: 'Organizar fotos' })).toBeInTheDocument()
     expect(filas()).toHaveLength(3)
     expect(leyendasEnOrden()).toEqual(['La previa', '', 'Cierre'])
-    expect(screen.getByRole('button', { name: 'Subir foto 1' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Bajar foto 3' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Bajar foto 1' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Reordenar foto 1' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: /^(Subir|Bajar) foto/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Eliminar foto 2' })).toBeInTheDocument()
   })
 
-  it('bajar y subir reordenan, anuncian la posición en la región aria-live y conservan el foco', async () => {
+  it('el asa reordena con el teclado, anuncia la posición en la región aria-live y conserva el foco', async () => {
     renderHoja()
-    const bajar = screen.getByRole('button', { name: 'Bajar foto 1' })
-    bajar.focus()
-    await userEvent.click(bajar)
+    const asa = screen.getByRole('button', { name: 'Reordenar foto 1' })
+    asa.focus()
+    await userEvent.keyboard(' {ArrowDown} ')
     expect(leyendasEnOrden()).toEqual(['', 'La previa', 'Cierre'])
-    expect(screen.getByRole('status')).toHaveTextContent('Foto 2 de 3')
-    expect(screen.getByRole('button', { name: 'Bajar foto 2' })).toHaveFocus()
-    await userEvent.click(screen.getByRole('button', { name: 'Subir foto 3' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Soltado en la posición 2 de 3')
+    await userEvent.keyboard(' {ArrowDown} ')
     expect(leyendasEnOrden()).toEqual(['', 'Cierre', 'La previa'])
   })
 
-  it('en los bordes los botones no hacen nada (y el foco pasa al opuesto)', async () => {
+  it('en los bordes las flechas no pasan y Escape cancela', async () => {
     renderHoja()
-    const bajar = screen.getByRole('button', { name: 'Bajar foto 2' })
-    await userEvent.click(bajar)
-    // la foto b quedó última: "Bajar" deshabilitado y el foco en "Subir"
-    expect(screen.getByRole('button', { name: 'Bajar foto 3' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Subir foto 3' })).toHaveFocus()
+    const asa = screen.getByRole('button', { name: 'Reordenar foto 3' })
+    asa.focus()
+    await userEvent.keyboard(' {ArrowDown}{ArrowDown} ')
+    expect(leyendasEnOrden()).toEqual(['La previa', '', 'Cierre'])
+    await userEvent.keyboard(' {ArrowUp}{Escape}')
+    expect(leyendasEnOrden()).toEqual(['La previa', '', 'Cierre'])
+  })
+
+  it('arrastrar el asa con el puntero reordena', async () => {
+    renderHoja()
+    filas().forEach((li, i) => {
+      li.getBoundingClientRect = () => ({ top: i * 60, bottom: i * 60 + 60, height: 60, left: 0, right: 300, width: 300, x: 0, y: i * 60 })
+    })
+    const asa = screen.getByRole('button', { name: 'Reordenar foto 3' })
+    asa.setPointerCapture = vi.fn()
+    fireEvent.pointerDown(asa, { pointerId: 2, pointerType: 'touch', clientX: 5, clientY: 150 })
+    fireEvent.pointerMove(asa, { pointerId: 2, pointerType: 'touch', clientX: 5, clientY: 20 })
+    fireEvent.pointerUp(asa, { pointerId: 2, pointerType: 'touch' })
+    expect(leyendasEnOrden()).toEqual(['Cierre', 'La previa', ''])
   })
 
   it('"Guardar orden" envía la lista completa de ids una sola vez, avisa y cierra', async () => {
     const { onCerrar, onCambio } = renderHoja()
-    await userEvent.click(screen.getByRole('button', { name: 'Bajar foto 1' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Subir foto 3' }))
+    const a1 = screen.getByRole('button', { name: 'Reordenar foto 1' })
+    a1.focus()
+    await userEvent.keyboard(' {ArrowDown} ')
+    const a3 = screen.getByRole('button', { name: 'Reordenar foto 3' })
+    a3.focus()
+    await userEvent.keyboard(' {ArrowUp} ')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar orden' }))
     await waitFor(() => expect(onCerrar).toHaveBeenCalled())
     expect(FototecaService.guardarOrden).toHaveBeenCalledTimes(1)

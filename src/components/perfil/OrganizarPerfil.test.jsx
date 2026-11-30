@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -27,6 +27,13 @@ function renderHoja(props) {
 
 const titulosEnLista = () => screen.getAllByRole('listitem').map((li) => within(li).getByRole('heading', { level: 3 }).textContent)
 
+/** Mueve "Próximas salidas" una posición abajo con el teclado desde su asa. */
+async function moverPrimeroAbajo() {
+  const asa = await screen.findByRole('button', { name: 'Reordenar Próximas salidas' })
+  asa.focus()
+  await userEvent.keyboard(' {ArrowDown} ')
+}
+
 beforeEach(() => {
   Object.values(PerfilSeccionesService).forEach((fn) => fn.mockReset())
   PerfilSeccionesService.configuracion.mockResolvedValue({ secciones: porDefecto() })
@@ -43,33 +50,55 @@ describe('OrganizarPerfil', () => {
     expect(screen.getByRole('switch', { name: 'Mostrar Mis géneros' })).not.toBeChecked()
   })
 
-  it('bajar mueve la sección, la anuncia y conserva el foco en el mismo botón', async () => {
-    renderHoja()
-    const bajar = await screen.findByRole('button', { name: 'Bajar Próximas salidas' })
-    bajar.focus()
-    await userEvent.click(bajar)
-    expect(titulosEnLista().slice(0, 2)).toEqual(['Fui', 'Próximas salidas'])
-    expect(screen.getByRole('status')).toHaveTextContent('Próximas salidas, posición 2 de 7')
-    expect(screen.getByRole('button', { name: 'Bajar Próximas salidas' })).toHaveFocus()
-  })
-
-  it('el primero no sube, el último no baja y si el movimiento llega al borde el foco pasa al botón opuesto', async () => {
+  it('cada fila tiene un asa para reordenar y ya no hay botones de subir ni bajar', async () => {
     renderHoja()
     await screen.findByRole('heading', { level: 3, name: 'Fui' })
-    expect(screen.getByRole('button', { name: 'Subir Próximas salidas' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Bajar Fototeca' })).toBeDisabled()
-    const subir = screen.getByRole('button', { name: 'Subir Fui' })
-    subir.focus()
-    await userEvent.click(subir)
-    expect(titulosEnLista()[0]).toBe('Fui')
-    expect(screen.getByRole('button', { name: 'Subir Fui' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Bajar Fui' })).toHaveFocus()
+    for (const nombre of ['Próximas salidas', 'Fui', 'Fototeca']) {
+      expect(screen.getByRole('button', { name: `Reordenar ${nombre}` })).toBeInTheDocument()
+    }
+    expect(screen.queryByRole('button', { name: /^(Subir|Bajar) / })).toBeNull()
+  })
+
+  it('con el teclado desde el asa: Espacio toma, flecha mueve, Espacio suelta, y se anuncia', async () => {
+    renderHoja()
+    const asa = await screen.findByRole('button', { name: 'Reordenar Próximas salidas' })
+    asa.focus()
+    await userEvent.keyboard(' ')
+    expect(screen.getByRole('status')).toHaveTextContent('Elemento tomado, posición 1 de 7')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(screen.getByRole('status')).toHaveTextContent('Movido a la posición 2 de 7')
+    await userEvent.keyboard(' ')
+    expect(titulosEnLista().slice(0, 2)).toEqual(['Fui', 'Próximas salidas'])
+    expect(screen.getByRole('status')).toHaveTextContent('Soltado en la posición 2 de 7')
+  })
+
+  it('Escape cancela y deja el orden como estaba', async () => {
+    renderHoja()
+    const asa = await screen.findByRole('button', { name: 'Reordenar Fui' })
+    asa.focus()
+    await userEvent.keyboard(' {ArrowDown}{ArrowDown}{Escape}')
+    expect(titulosEnLista()[1]).toBe('Fui')
+    expect(screen.getByRole('status')).toHaveTextContent('Movimiento cancelado')
+  })
+
+  it('arrastrando el asa con el puntero cambia el orden', async () => {
+    renderHoja()
+    await screen.findByRole('heading', { level: 3, name: 'Fui' })
+    screen.getAllByRole('listitem').forEach((li, i) => {
+      li.getBoundingClientRect = () => ({ top: i * 50, bottom: i * 50 + 50, height: 50, left: 0, right: 300, width: 300, x: 0, y: i * 50 })
+    })
+    const asa = screen.getByRole('button', { name: 'Reordenar Próximas salidas' })
+    asa.setPointerCapture = vi.fn()
+    fireEvent.pointerDown(asa, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 5, clientY: 25 })
+    fireEvent.pointerMove(asa, { pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 80 })
+    fireEvent.pointerUp(asa, { pointerId: 1, pointerType: 'mouse' })
+    expect(titulosEnLista().slice(0, 2)).toEqual(['Fui', 'Próximas salidas'])
   })
 
   it('"Guardar" envía el orden y la visibilidad, avisa, recarga y cierra', async () => {
     PerfilSeccionesService.guardar.mockResolvedValue({ secciones: [] })
     const { onCerrar, onGuardado } = renderHoja()
-    await userEvent.click(await screen.findByRole('button', { name: 'Bajar Próximas salidas' }))
+    await moverPrimeroAbajo()
     await userEvent.click(screen.getByRole('switch', { name: 'Mostrar Fui' }))
     await userEvent.click(screen.getByRole('switch', { name: 'Mostrar Mis géneros' }))
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
@@ -86,7 +115,7 @@ describe('OrganizarPerfil', () => {
 
   it('"Restablecer" vuelve al orden por defecto sin enviar nada', async () => {
     const { onCerrar } = renderHoja()
-    await userEvent.click(await screen.findByRole('button', { name: 'Bajar Próximas salidas' }))
+    await moverPrimeroAbajo()
     await userEvent.click(screen.getByRole('button', { name: 'Restablecer' }))
     expect(titulosEnLista()[0]).toBe('Próximas salidas')
     expect(PerfilSeccionesService.guardar).not.toHaveBeenCalled()

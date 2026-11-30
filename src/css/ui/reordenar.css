@@ -1,0 +1,18 @@
+/* Reordenar arrastrando: asa, fila levantada, reacomodo suave e indicador de destino. Solo tokens. */
+.ui-asa { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radio-control); background: none; color: var(--tinta-suave); cursor: grab; touch-action: none; }
+.ui-asa .ui-icono { width: 20px; height: 20px; }
+.ui-asa:hover { color: var(--tinta); background: var(--elevado-hover); }
+.ui-asa:active { cursor: grabbing; }
+.ui-asa[aria-pressed="true"] { color: var(--verde-texto); background: var(--elevado-hover); box-shadow: var(--hundido); }
+.ui-asa:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+/* Filas reordenables: la tomada se levanta y sigue al puntero; las de en medio dejan lugar con una transición corta */
+[data-arrastre] { position: relative; }
+[data-arrastre="tomada"] { z-index: 5; transition: none; box-shadow: var(--sombra-flotante); border-radius: var(--radio-tarjeta); background: var(--elevado); scale: 1.02; }
+[data-arrastre="desplazada"] { transition: transform 180ms ease; }
+[data-destino]::after { content: ""; position: absolute; left: 0; right: 0; z-index: 4; height: 2px; border-radius: 1px; background: var(--verde); pointer-events: none; }
+[data-destino="abajo"]::after { bottom: -2px; }
+[data-destino="arriba"]::after { top: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-arrastre="desplazada"] { transition: none; }
+}

@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useReordenable } from '../../hooks/useReordenable'
 import { PerfilSeccionesService } from '../../services/perfilSeccionesService'
-import { CATALOGO, alternarVisible, moverSeccion, porDefecto, posicionDe } from '../../utils/seccionesPerfil'
+import { moverIndice } from '../../utils/reordenar'
+import { CATALOGO, alternarVisible, porDefecto } from '../../utils/seccionesPerfil'
 import { perfilSecciones, textoDeError } from '../../utils/textos'
 import { useToast } from '../feedback/Toast'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
-import BotonCircular from '../ui/BotonCircular'
+import AsaArrastre from '../ui/AsaArrastre'
 import HojaDialogo from '../ui/HojaDialogo'
 import Icono from '../ui/Icono'
 import Spinner from '../ui/Spinner'
@@ -16,9 +18,9 @@ import '../../css/paginas/perfil.css'
 const T = perfilSecciones.organizar
 
 /**
- * Hoja "Organizar perfil": una fila por sección con "Mostrar" y botones subir/bajar (sin arrastrar: funciona con
- * teclado, táctil y lector de pantalla). El foco se conserva en el botón usado (si llega al borde pasa al opuesto)
- * y cada movimiento se anuncia en una región `aria-live`. "Guardar" envía el orden; "Restablecer" vuelve al defecto
+ * Hoja "Organizar perfil": una fila por sección con "Mostrar" y un asa "⋮⋮" para reordenar arrastrando (o con el
+ * teclado desde el asa: Espacio toma, flechas mueven, Espacio suelta, Escape cancela). Cada movimiento se anuncia en una
+ * región `aria-live`. "Guardar" envía el orden; "Restablecer" vuelve al defecto
  * en la hoja (sin guardar). `onGuardado()` permite recargar el perfil; la hoja se cierra sola al guardar.
  */
 function OrganizarPerfil({ onCerrar, onGuardado }) {
@@ -27,9 +29,7 @@ function OrganizarPerfil({ onCerrar, onGuardado }) {
   const [errorCarga, setErrorCarga] = useState(null)
   const [errorGuardar, setErrorGuardar] = useState(null)
   const [guardando, setGuardando] = useState(false)
-  const [anuncio, setAnuncio] = useState('')
-  const [foco, setFoco] = useState(null)
-  const botones = useRef({})
+  const reordenar = useReordenable({ cantidad: lista?.length ?? 0, alMover: (desde, hasta) => setLista((l) => moverIndice(l, desde, hasta)) })
 
   useEffect(() => {
     let vigente = true
@@ -40,23 +40,6 @@ function OrganizarPerfil({ onCerrar, onGuardado }) {
       vigente = false
     }
   }, [])
-
-  // Tras mover, devuelve el foco al mismo botón; si quedó deshabilitado (borde), al opuesto de la misma fila.
-  useEffect(() => {
-    if (!foco) return
-    const mismo = botones.current[`${foco.tipo}:${foco.sentido}`]
-    const opuesto = botones.current[`${foco.tipo}:${foco.sentido === 'subir' ? 'bajar' : 'subir'}`]
-    ;(mismo && !mismo.disabled ? mismo : opuesto)?.focus()
-    setFoco(null)
-  }, [foco, lista])
-
-  const mover = (indice, delta, sentido) => {
-    const tipo = lista[indice].tipo
-    const nueva = moverSeccion(lista, indice, delta)
-    setLista(nueva)
-    setAnuncio(T.posicion(CATALOGO[tipo].titulo, posicionDe(nueva, tipo), nueva.length))
-    setFoco({ tipo, sentido })
-  }
 
   const guardar = async () => {
     setGuardando(true)
@@ -84,40 +67,19 @@ function OrganizarPerfil({ onCerrar, onGuardado }) {
               {lista.map((s, i) => {
                 const { titulo, icono } = CATALOGO[s.tipo]
                 return (
-                  <li key={s.tipo} className="perfil-organizar__fila">
+                  <li key={s.tipo} ref={reordenar.refFila(i)} className="perfil-organizar__fila" {...reordenar.estadoFila(i)}>
                     <span className="perfil-organizar__icono" aria-hidden="true">
                       <Icono nombre={icono} />
                     </span>
                     <h3>{titulo}</h3>
                     <Switch marcado={s.visible} etiqueta={`${T.mostrar} ${titulo}`} onCambio={() => setLista(alternarVisible(lista, s.tipo))} />
-                    <BotonCircular
-                      ref={(el) => {
-                        botones.current[`${s.tipo}:subir`] = el
-                      }}
-                      etiqueta={T.subir(titulo)}
-                      icono="chevron"
-                      tamanio="sm"
-                      className="perfil-organizar__subir"
-                      disabled={i === 0}
-                      onClick={() => mover(i, -1, 'subir')}
-                    />
-                    <BotonCircular
-                      ref={(el) => {
-                        botones.current[`${s.tipo}:bajar`] = el
-                      }}
-                      etiqueta={T.bajar(titulo)}
-                      icono="chevron"
-                      tamanio="sm"
-                      className="perfil-organizar__bajar"
-                      disabled={i === lista.length - 1}
-                      onClick={() => mover(i, 1, 'bajar')}
-                    />
+                    <AsaArrastre etiqueta={T.reordenar(titulo)} {...reordenar.propsAsa(i)} />
                   </li>
                 )
               })}
             </ul>
             <p role="status" aria-live="polite" className="solo-lectores">
-              {anuncio}
+              {reordenar.anuncio}
             </p>
             <p className="perfil-organizar__nota">
               {T.notaAudiencia} <Link to="/configuracion/privacidad">{T.enlaceAudiencia}</Link>
