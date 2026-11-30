@@ -9,7 +9,7 @@ const NUEVOS = [
   'estadisticas', 'engranaje', 'ajustes', 'salir-sesion', 'papelera', 'editar', 'guardar', 'subir',
   'imagen', 'camara', 'documento', 'escudo', 'compartir', 'mas-opciones', 'globo', 'edificio', 'tienda',
   'musica', 'microfono', 'etiqueta', 'qr', 'reloj', 'enviar', 'enlace-externo', 'regalo', 'brujula',
-  'carrito-vacio', 'rotar-izq', 'rotar-der', 'espejo', 'recortar', 'varita', 'mover', 'deshacer', 'rehacer', 'bloquear', 'menos', 'arriba', 'abajo', 'enlace', 'asistire',
+  'carrito-vacio', 'rotar-izq', 'rotar-der', 'espejo', 'recortar', 'varita', 'mover', 'deshacer', 'rehacer', 'curvas', 'bloquear', 'menos', 'arriba', 'abajo', 'enlace', 'asistire',
 ]
 
 const html = (nombre) => render(<Icono nombre={nombre} />).container.innerHTML

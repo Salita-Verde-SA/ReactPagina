@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogo } from '../../hooks/useDialogo'
+import { colorPromedio, hayAjustesPixel, procesarPixeles } from '../../utils/ajustesFoto'
 import {
-  AJUSTE_MAXIMO,
+  ANGULO_MAXIMO,
   FILTROS,
+  SALIDA,
   ZOOM_MAXIMO,
   dimensionesGiradas,
   espejar,
@@ -26,6 +28,7 @@ import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
 import Spinner from '../ui/Spinner'
+import CurvasTono from './CurvasTono'
 import '../../css/paginas/editorFoto.css'
 
 const T = fototecaTextos.editor
@@ -37,22 +40,67 @@ const LEYENDA_MAXIMA = 140
 const MINIATURA = { ancho: 56, alto: 70 }
 const RESULTADO = { ancho: 192, alto: 240 }
 
-/** Herramientas de la barra. `tipo`: `modo` (cambia la tarjeta activa), `accion` (aplica al instante). */
+/** Herramientas de la barra. `modo` cambia la(s) tarjeta(s) activa(s); `accion` aplica al instante. */
 const BARRA = [
   { id: 'mover', etiqueta: T.mover, icono: 'mover', tipo: 'modo' },
   { id: 'recortar', etiqueta: T.recortar, icono: 'recortar', tipo: 'modo' },
   { id: 'girar', etiqueta: T.girar, icono: 'rotar-der', tipo: 'accion' },
   { id: 'espejar', etiqueta: T.espejar, icono: 'espejo', tipo: 'accion' },
   { id: 'ajustes', etiqueta: T.ajustes, icono: 'ajustes', tipo: 'modo' },
+  { id: 'curvas', etiqueta: T.curvas, icono: 'curvas', tipo: 'modo' },
   { id: 'filtros', etiqueta: T.filtros, icono: 'varita', tipo: 'modo' },
   { id: 'deshacer', etiqueta: T.deshacer, icono: 'deshacer', tipo: 'accion' },
   { id: 'rehacer', etiqueta: T.rehacer, icono: 'rehacer', tipo: 'accion' },
 ]
-const AJUSTES = [
-  { clave: 'brillo', etiqueta: T.brillo },
-  { clave: 'contraste', etiqueta: T.contraste },
-  { clave: 'saturacion', etiqueta: T.saturacion },
-]
+/** Qué tarjetas muestra (en móvil) cada herramienta de modo. */
+const GRUPO_DE = { mover: 'recorte', recortar: 'recorte', ajustes: 'ajustes', curvas: 'curvas', filtros: 'filtros' }
+
+const signo = (v) => (v > 0 ? `+${v}` : `${v}`)
+const SECCIONES = {
+  recorte: {
+    grupo: 'recorte',
+    nombre: T.secciones.recorte,
+    neutro: { zoom: 1, cx: 0.5, cy: 0.5, angulo: 0 },
+    controles: [
+      { clave: 'zoom', etiqueta: T.zoom, min: 1, max: ZOOM_MAXIMO, paso: 0.05, neutro: 1, formato: (v) => `${v.toFixed(1)}×` },
+      { clave: 'angulo', etiqueta: T.enderezar, min: -ANGULO_MAXIMO, max: ANGULO_MAXIMO, paso: 0.5, neutro: 0, formato: (v) => `${v > 0 ? '+' : ''}${v}°` },
+    ],
+  },
+  luz: {
+    grupo: 'ajustes',
+    nombre: T.secciones.luz,
+    neutro: { brillo: 0, contraste: 0, luces: 0, sombras: 0 },
+    controles: [
+      { clave: 'brillo', etiqueta: T.brillo, min: -50, max: 50, paso: 1, neutro: 0, formato: signo },
+      { clave: 'contraste', etiqueta: T.contraste, min: -50, max: 50, paso: 1, neutro: 0, formato: signo },
+      { clave: 'luces', etiqueta: T.luces, min: -100, max: 100, paso: 1, neutro: 0, formato: signo },
+      { clave: 'sombras', etiqueta: T.sombras, min: -100, max: 100, paso: 1, neutro: 0, formato: signo },
+    ],
+  },
+  color: {
+    grupo: 'ajustes',
+    nombre: T.secciones.color,
+    neutro: { temperatura: 0, tinte: 0, saturacion: 0, vibrancia: 0 },
+    controles: [
+      { clave: 'temperatura', etiqueta: T.temperatura, min: -100, max: 100, paso: 1, neutro: 0, formato: signo },
+      { clave: 'tinte', etiqueta: T.tinte, min: -100, max: 100, paso: 1, neutro: 0, formato: signo },
+      { clave: 'saturacion', etiqueta: T.saturacion, min: -50, max: 50, paso: 1, neutro: 0, formato: signo },
+      { clave: 'vibrancia', etiqueta: T.vibrancia, min: -100, max: 100, paso: 1, neutro: 0, formato: signo },
+    ],
+  },
+  detalle: {
+    grupo: 'ajustes',
+    nombre: T.secciones.detalle,
+    neutro: { nitidez: 0, vineta: 0, grano: 0 },
+    controles: [
+      { clave: 'nitidez', etiqueta: T.nitidez, min: 0, max: 100, paso: 1, neutro: 0, formato: (v) => `${v}` },
+      { clave: 'vineta', etiqueta: T.vineta, min: 0, max: 100, paso: 1, neutro: 0, formato: (v) => `${v}` },
+      { clave: 'grano', etiqueta: T.grano, min: 0, max: 100, paso: 1, neutro: 0, formato: (v) => `${v}` },
+    ],
+  },
+}
+const CURVAS = { grupo: 'curvas', nombre: T.secciones.curvas, neutro: { curvaSombras: 0, curvaMedios: 0, curvaLuces: 0 } }
+const CLAVE_CURVA = { sombras: 'curvaSombras', medios: 'curvaMedios', luces: 'curvaLuces' }
 const ESQUINAS = [
   { id: 'nw', lado: -1 },
   { id: 'ne', lado: 1 },
@@ -60,21 +108,56 @@ const ESQUINAS = [
   { id: 'se', lado: 1 },
 ]
 
-/** Control deslizante con su valor a la derecha; pista fina, todo con nombre accesible. */
-function Rango({ etiqueta, valor, min, max, paso, onCambio, formato = (v) => v }) {
+/**
+ * Control deslizante: etiqueta a la izquierda, valor a la derecha, pista fina. Doble clic o Suprimir lo devuelven a
+ * `neutro`.
+ */
+function Rango({ etiqueta, valor, min, max, paso, neutro = 0, onCambio, formato = (v) => v }) {
   return (
-    <label className="editor-foto__rango">
+    <label className="editor-foto__rango" title={T.dobleClic}>
       <span className="editor-foto__rango-cabecera">
         <span>{etiqueta}</span>
         <output>{formato(valor)}</output>
       </span>
-      <input type="range" aria-label={etiqueta} min={min} max={max} step={paso} value={valor} onChange={(e) => onCambio(Number(e.target.value))} />
+      <input
+        type="range"
+        aria-label={etiqueta}
+        min={min}
+        max={max}
+        step={paso}
+        value={valor}
+        onChange={(e) => onCambio(Number(e.target.value))}
+        onDoubleClick={() => onCambio(neutro)}
+        onKeyDown={(e) => {
+          if (e.key === 'Delete' || e.key === 'Backspace') {
+            e.preventDefault()
+            onCambio(neutro)
+          }
+        }}
+      />
     </label>
   )
 }
 
-/** Dibuja el resultado (recorte 4:5 con giro, espejo y filtro) de `bitmap` en un lienzo de `ancho`×`alto`. */
-function LienzoResultado({ bitmap, estado, ancho, alto, className = '', ...resto }) {
+/** Tarjeta de panel: vidrio, título y "Restablecer" propio de la sección. Solo la(s) del grupo activo se ven en móvil. */
+function Tarjeta({ id, grupo, activa, nombre, onRestablecer, children }) {
+  return (
+    <section className="editor-foto__tarjeta" data-activa={activa} data-grupo={grupo} aria-labelledby={id}>
+      <div className="editor-foto__tarjeta-cabecera">
+        <h3 id={id}>{nombre}</h3>
+        {onRestablecer && (
+          <button type="button" className="editor-foto__reset" aria-label={T.restablecerSeccion(nombre)} onClick={onRestablecer}>
+            {fototecaTextos.editor.restablecer}
+          </button>
+        )}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Dibuja el resultado (recorte 4:5 con giro, espejo, enderezado, filtro y ajustes) en un lienzo de `ancho`×`alto`. */
+function LienzoResultado({ bitmap, estado, ancho, alto, conPixeles = false, className = '', ...resto }) {
   const ref = useRef(null)
   const filtro = filtroCss(estado)
   useEffect(() => {
@@ -88,7 +171,12 @@ function LienzoResultado({ bitmap, estado, ancho, alto, className = '', ...resto
     contexto.filter = filtro
     contexto.setTransform(...matrizExportacion(bitmap.width, bitmap.height, estado, { ancho, alto }))
     contexto.drawImage(bitmap, 0, 0)
-  }, [bitmap, estado, ancho, alto, filtro])
+    if (conPixeles && hayAjustesPixel(estado)) {
+      contexto.setTransform(1, 0, 0, 1, 0, 0)
+      contexto.filter = 'none'
+      contexto.putImageData(procesarPixeles(contexto.getImageData(0, 0, ancho, alto), estado), 0, 0)
+    }
+  }, [bitmap, estado, ancho, alto, filtro, conPixeles])
   return <canvas ref={ref} className={className} {...resto} />
 }
 
@@ -106,11 +194,12 @@ function MiniaturaLote({ archivo }) {
 
 /**
  * Editor de fotos de la Fototeca, a pantalla completa (diálogo modal). Escritorio (≥ 1024 px): lote a la izquierda,
- * escenario con el marco 4:5 al centro (barra flotante de vidrio abajo) y tarjetas de la herramienta a la derecha con
- * el botón primario al pie. Móvil: lote en una tira, escenario arriba, barra en una fila, tarjeta de la herramienta
- * activa y botón primario fijo abajo. Sin dependencias: `canvas` + funciones puras (`utils/edicionFoto`,
- * `utils/historialEdicion`). Recorte bloqueado en 4:5 (se mueve arrastrando o con flechas; se acerca con el control, las
- * esquinas o + y -); giro de 90°, espejo, ajustes de -50 a +50, filtros y deshacer/rehacer. Siempre exporta 1080×1350.
+ * escenario oscuro con el marco 4:5 al centro (barra flotante de vidrio abajo) y tarjetas de vidrio a la derecha con el
+ * botón primario al pie; detrás, un resplandor del color de la foto. Móvil: lote en una tira, escenario arriba, barra en
+ * una fila, tarjetas de la herramienta activa y botón primario fijo abajo. Sin dependencias: `canvas` 2D (filtro CSS para
+ * exposición, contraste, saturación y presets) y `ImageData` para el resto (`utils/ajustesFoto`); la vista previa va a
+ * escala reducida y la exportación a 1080×1350. Recorte bloqueado en 4:5 (arrastrar, flechas, esquinas, + y -), enderezar
+ * ±15°, giro de 90°, espejo, curvas, filtros, comparar con el original (mantener presionado) y deshacer/rehacer.
  *
  * `fuente`: `File`/`Blob` o URL de una foto ya subida (se baja con la sesión). `lote`/`indiceLote` (opcionales) muestran
  * las fotos de la tanda; `onAgregar(files)` agrega más. `onConfirmar({ archivo, leyenda })` recibe el resultado;
@@ -134,9 +223,12 @@ function EditorFoto({
   const [errorAbrir, setErrorAbrir] = useState(false)
   const [historial, setHistorial] = useState(() => historialNuevo(estadoInicial()))
   const [herramienta, setHerramienta] = useState('mover')
+  const [comparando, setComparando] = useState(false)
+  const [ambiente, setAmbiente] = useState(null)
   const [leyenda, setLeyenda] = useState(leyendaInicial ?? '')
   const [procesando, setProcesando] = useState(false)
   const [error, setError] = useState('')
+  const [foco, setFoco] = useState('mover')
   const lienzo = useRef(null)
   const escenario = useRef(null)
   const barra = useRef(null)
@@ -179,25 +271,57 @@ function EditorFoto({
     }
   }, [fuente])
 
+  // Resplandor ambiente: el color promedio de la foto (miniatura de 16×16), una sola vez al abrirla.
+  useEffect(() => {
+    if (!bitmap) return
+    const mini = document.createElement('canvas')
+    mini.width = 16
+    mini.height = 16
+    const contexto = mini.getContext?.('2d')
+    if (!contexto) return
+    contexto.drawImage(bitmap, 0, 0, 16, 16)
+    const { r, g, b } = colorPromedio(contexto.getImageData(0, 0, 16, 16))
+    setAmbiente(`rgb(${r} ${g} ${b})`)
+  }, [bitmap])
+
   const ancho = bitmap?.width ?? 0
   const alto = bitmap?.height ?? 0
   const girada = bitmap ? dimensionesGiradas(ancho, alto, estado.giro) : { ancho: 1, alto: 1 }
-  const filtro = filtroCss(estado)
+  // "Comparar": el original con la misma geometría (giro, espejo, enderezado y recorte), sin filtro ni ajustes.
+  const vista = useMemo(
+    () =>
+      comparando
+        ? { ...estadoInicial(), giro: estado.giro, espejo: estado.espejo, angulo: estado.angulo, zoom: estado.zoom, cx: estado.cx, cy: estado.cy }
+        : estado,
+    [comparando, estado]
+  )
 
-  // Vista previa en vivo: la imagen girada/espejada completa con el filtro; el marco se superpone con CSS.
+  // Vista previa en vivo: la imagen girada/espejada/enderezada completa a escala reducida; el marco se superpone con CSS.
   useEffect(() => {
     const canvas = lienzo.current
-    if (!bitmap || !canvas) return
-    const escala = Math.min(1, LADO_VISTA / Math.max(girada.ancho, girada.alto))
-    canvas.width = Math.max(1, Math.round(girada.ancho * escala))
-    canvas.height = Math.max(1, Math.round(girada.alto * escala))
-    const contexto = canvas.getContext('2d')
-    if (!contexto) return
-    contexto.imageSmoothingQuality = 'high'
-    contexto.filter = filtro
-    contexto.setTransform(...matrizVista(ancho, alto, estado, escala))
-    contexto.drawImage(bitmap, 0, 0)
-  }, [bitmap, ancho, alto, girada.ancho, girada.alto, estado.giro, estado.espejo, filtro]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!bitmap || !canvas) return undefined
+    const pedir = window.requestAnimationFrame ?? ((f) => setTimeout(f, 0))
+    const cancelar = window.cancelAnimationFrame ?? clearTimeout
+    const id = pedir(() => {
+      const escala = Math.min(1, LADO_VISTA / Math.max(girada.ancho, girada.alto))
+      canvas.width = Math.max(1, Math.round(girada.ancho * escala))
+      canvas.height = Math.max(1, Math.round(girada.alto * escala))
+      const contexto = canvas.getContext('2d')
+      if (!contexto) return
+      contexto.imageSmoothingQuality = 'high'
+      contexto.filter = filtroCss(vista)
+      contexto.setTransform(...matrizVista(ancho, alto, vista, escala))
+      contexto.drawImage(bitmap, 0, 0)
+      if (hayAjustesPixel(vista)) {
+        contexto.setTransform(1, 0, 0, 1, 0, 0)
+        contexto.filter = 'none'
+        const r = rectRecorte(ancho, alto, vista)
+        const region = { x: r.x * escala, y: r.y * escala, ancho: r.ancho * escala, alto: r.alto * escala }
+        contexto.putImageData(procesarPixeles(contexto.getImageData(0, 0, canvas.width, canvas.height), vista, { region }), 0, 0)
+      }
+    })
+    return () => cancelar(id)
+  }, [bitmap, ancho, alto, girada.ancho, girada.alto, vista])
 
   const recorte = bitmap ? rectRecorte(ancho, alto, estado) : null
 
@@ -205,11 +329,14 @@ function EditorFoto({
   const aplicar = (cambio, clave = null) =>
     setHistorial((h) => registrar(h, cambio(h.presente), { clave, ahora: Date.now() }))
   const moverFraccion = (dx, dy) => aplicar((e) => mover(ancho, alto, e, dx, dy), 'marco')
-  const cambiarZoom = (zoom) =>
-    aplicar(
-      (e) => normalizarRecorte(ancho, alto, { ...e, zoom: Math.min(ZOOM_MAXIMO, Math.max(1, zoom)) }),
-      'zoom'
-    )
+  /** Cambia un valor del estado; el recorte vuelve a acotarse (zoom y enderezado cambian el tamaño máximo del marco). */
+  const poner = (clave, valor) =>
+    aplicar((e) => {
+      const siguiente = { ...e, [clave]: valor }
+      return clave === 'zoom' || clave === 'angulo' ? normalizarRecorte(ancho, alto, siguiente) : siguiente
+    }, clave)
+  const restablecer = (neutro) => aplicar((e) => normalizarRecorte(ancho, alto, { ...e, ...neutro }))
+  const cambiarZoom = (zoom) => poner('zoom', Math.min(ZOOM_MAXIMO, Math.max(1, zoom)))
 
   const alPresionar = (e) => {
     arrastre.current = { tipo: 'marco', id: e.pointerId, x: e.clientX, y: e.clientY }
@@ -254,7 +381,7 @@ function EditorFoto({
   }
 
   const usarHerramienta = (id) => {
-    if (id === 'girar') aplicar((e) => girar(e, 1))
+    if (id === 'girar') aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1)))
     else if (id === 'espejar') aplicar(espejar)
     else if (id === 'deshacer') setHistorial(deshacer)
     else if (id === 'rehacer') setHistorial(rehacer)
@@ -276,7 +403,6 @@ function EditorFoto({
     else destino = botones.length - 1
     botones[destino].focus()
   }
-  const [foco, setFoco] = useState('mover')
 
   const confirmar = async (estadoUsado) => {
     setProcesando(true)
@@ -298,8 +424,11 @@ function EditorFoto({
     }
   }
 
-  const ajustar = (clave) => (valor) => aplicar((e) => ({ ...e, [clave]: valor }), clave)
-  const enModoRecorte = herramienta === 'mover' || herramienta === 'recortar'
+  const grupoActivo = GRUPO_DE[herramienta]
+  const rangos = (seccion) =>
+    seccion.controles.map((c) => (
+      <Rango key={c.clave} etiqueta={c.etiqueta} valor={estado[c.clave]} min={c.min} max={c.max} paso={c.paso} neutro={c.neutro} formato={c.formato} onCambio={(v) => poner(c.clave, v)} />
+    ))
 
   let centro
   if (errorAbrir) {
@@ -354,7 +483,31 @@ function EditorFoto({
               onPointerCancel={alSoltar}
             />
           ))}
+          <span className="editor-foto__medida">{`${SALIDA.ancho} × ${SALIDA.alto} px`}</span>
         </div>
+        <button
+          type="button"
+          className="editor-foto__comparar"
+          aria-label={T.comparar}
+          title={T.compararAyuda}
+          aria-pressed={comparando}
+          onPointerDown={() => setComparando(true)}
+          onPointerUp={() => setComparando(false)}
+          onPointerLeave={() => setComparando(false)}
+          onPointerCancel={() => setComparando(false)}
+          onBlur={() => setComparando(false)}
+          onKeyDown={(e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault()
+              setComparando(true)
+            }
+          }}
+          onKeyUp={(e) => {
+            if (e.key === ' ' || e.key === 'Enter') setComparando(false)
+          }}
+        >
+          <Icono nombre="ojo" />
+        </button>
       </div>
     )
   }
@@ -362,7 +515,14 @@ function EditorFoto({
   const hayLote = Array.isArray(lote) && lote.length > 0
 
   return createPortal(
-    <div ref={dialogo} role="dialog" aria-modal="true" aria-label={titulo} className="editor-foto">
+    <div
+      ref={dialogo}
+      role="dialog"
+      aria-modal="true"
+      aria-label={titulo}
+      className="editor-foto"
+      style={ambiente ? { '--ambiente': ambiente } : undefined}
+    >
       <header className="editor-foto__cabecera">
         <h2>{titulo}</h2>
         <BotonCircular etiqueta={`Cerrar ${titulo.toLowerCase()}`} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
@@ -448,6 +608,7 @@ function EditorFoto({
               estado={estado}
               ancho={RESULTADO.ancho}
               alto={RESULTADO.alto}
+              conPixeles
               className="editor-foto__resultado"
               role="img"
               aria-label={T.resultado}
@@ -457,51 +618,40 @@ function EditorFoto({
 
         {bitmap && (
           <div className="editor-foto__tarjetas">
-            <section className="editor-foto__tarjeta" data-activa={enModoRecorte} aria-labelledby="editor-foto-recorte">
-              <h3 id="editor-foto-recorte">{T.recorteTitulo}</h3>
+            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={SECCIONES.recorte.nombre} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
               <p className="editor-foto__ayuda">{T.recorteInfo}</p>
-              <Rango
-                etiqueta={T.zoom}
-                valor={estado.zoom}
-                min={1}
-                max={ZOOM_MAXIMO}
-                paso={0.05}
-                onCambio={cambiarZoom}
-                formato={(v) => `${v.toFixed(1)}×`}
-              />
+              {rangos(SECCIONES.recorte)}
               <div className="editor-foto__giros">
-                <BotonCircular etiqueta={T.girarIzquierda} icono="rotar-izq" tamanio="sm" onClick={() => aplicar((e) => girar(e, -1))} />
-                <BotonCircular etiqueta={T.girarDerecha} icono="rotar-der" tamanio="sm" onClick={() => aplicar((e) => girar(e, 1))} />
+                <BotonCircular etiqueta={T.girarIzquierda} icono="rotar-izq" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, -1)))} />
+                <BotonCircular etiqueta={T.girarDerecha} icono="rotar-der" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1)))} />
               </div>
-            </section>
+            </Tarjeta>
 
-            <section className="editor-foto__tarjeta" data-activa={herramienta === 'ajustes'} aria-labelledby="editor-foto-ajustes">
-              <h3 id="editor-foto-ajustes">{T.ajustes}</h3>
-              {AJUSTES.map(({ clave, etiqueta }) => (
-                <Rango
-                  key={clave}
-                  etiqueta={etiqueta}
-                  valor={estado[clave]}
-                  min={-AJUSTE_MAXIMO}
-                  max={AJUSTE_MAXIMO}
-                  paso={1}
-                  onCambio={ajustar(clave)}
-                  formato={(v) => (v > 0 ? `+${v}` : `${v}`)}
-                />
-              ))}
-            </section>
+            {['luz', 'color', 'detalle'].map((clave) => (
+              <Tarjeta
+                key={clave}
+                id={`editor-foto-${clave}`}
+                grupo="ajustes"
+                activa={grupoActivo === 'ajustes'}
+                nombre={SECCIONES[clave].nombre}
+                onRestablecer={() => restablecer(SECCIONES[clave].neutro)}
+              >
+                {rangos(SECCIONES[clave])}
+              </Tarjeta>
+            ))}
 
-            <section className="editor-foto__tarjeta" data-activa={herramienta === 'filtros'} aria-labelledby="editor-foto-filtros">
-              <h3 id="editor-foto-filtros">{T.filtros}</h3>
+            <Tarjeta id="editor-foto-curvas" grupo="curvas" activa={grupoActivo === 'curvas'} nombre={CURVAS.nombre} onRestablecer={() => restablecer(CURVAS.neutro)}>
+              <p className="editor-foto__ayuda">{T.curvasAyuda}</p>
+              <CurvasTono
+                valores={{ sombras: estado.curvaSombras, medios: estado.curvaMedios, luces: estado.curvaLuces }}
+                onCambio={(clave, valor) => poner(CLAVE_CURVA[clave], valor)}
+              />
+            </Tarjeta>
+
+            <Tarjeta id="editor-foto-filtros" grupo="filtros" activa={grupoActivo === 'filtros'} nombre={T.secciones.filtros} onRestablecer={() => restablecer({ filtro: 'original' })}>
               <div className="editor-foto__filtros">
                 {FILTROS.map(({ id }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="editor-foto__filtro"
-                    aria-pressed={estado.filtro === id}
-                    onClick={() => aplicar((e) => ({ ...e, filtro: id }))}
-                  >
+                  <button key={id} type="button" className="editor-foto__filtro" aria-pressed={estado.filtro === id} onClick={() => aplicar((e) => ({ ...e, filtro: id }))}>
                     <LienzoResultado
                       bitmap={bitmap}
                       estado={{ ...estadoInicial(), giro: estado.giro, espejo: estado.espejo, filtro: id }}
@@ -513,19 +663,13 @@ function EditorFoto({
                   </button>
                 ))}
               </div>
-            </section>
+            </Tarjeta>
           </div>
         )}
 
         {bitmap && (
-          <section className="editor-foto__tarjeta">
-            <Campo
-              etiqueta={T.descripcion}
-              value={leyenda}
-              maxLength={LEYENDA_MAXIMA}
-              onChange={(e) => setLeyenda(e.target.value)}
-              disabled={procesando}
-            />
+          <section className="editor-foto__tarjeta" data-grupo="descripcion">
+            <Campo etiqueta={T.descripcion} value={leyenda} maxLength={LEYENDA_MAXIMA} onChange={(e) => setLeyenda(e.target.value)} disabled={procesando} />
           </section>
         )}
 

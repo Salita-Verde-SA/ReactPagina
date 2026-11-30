@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ASPECTO,
   SALIDA,
+  ANGULO_MAXIMO,
   ZOOM_MAXIMO,
   dimensionesGiradas,
   espejar,
@@ -214,5 +215,103 @@ describe('matrizVista', () => {
     const espejado = aplicar(matrizVista(400, 300, espejar(estadoInicial()), 1), 100, 50)
     expect(normal.x + espejado.x).toBeCloseTo(400, 6)
     expect(normal.y).toBeCloseTo(espejado.y, 6)
+  })
+})
+
+/** Las 4 esquinas del marco, vistas en la imagen girada SIN enderezar, deben caer dentro de ella. */
+function esquinasDentro(ancho, alto, estado, tolerancia = 1e-3) {
+  const r = rectRecorte(ancho, alto, estado)
+  const g = dimensionesGiradas(ancho, alto, estado.giro)
+  const t = (estado.angulo * Math.PI) / 180
+  const cx = g.ancho / 2
+  const cy = g.alto / 2
+  return [
+    [r.x, r.y],
+    [r.x + r.ancho, r.y],
+    [r.x, r.y + r.alto],
+    [r.x + r.ancho, r.y + r.alto],
+  ].every(([qx, qy]) => {
+    const u = qx - cx
+    const v = qy - cy
+    const px = u * Math.cos(t) + v * Math.sin(t)
+    const py = -u * Math.sin(t) + v * Math.cos(t)
+    return Math.abs(px) <= g.ancho / 2 + tolerancia && Math.abs(py) <= g.alto / 2 + tolerancia
+  })
+}
+
+describe('enderezar (angulo)', () => {
+  it('el maximo es 15 grados y por defecto no hay angulo', () => {
+    expect(ANGULO_MAXIMO).toBe(15)
+    expect(estadoInicial().angulo).toBe(0)
+  })
+
+  it('con angulo el marco sigue 4:5, es mas chico y queda dentro de la imagen rotada', () => {
+    const plano = rectRecorte(4000, 3000, estadoInicial())
+    for (const angulo of [3, 7.5, 15, -3, -15]) {
+      const e = { ...estadoInicial(), angulo }
+      const r = rectRecorte(4000, 3000, e)
+      expect(r.ancho / r.alto).toBeCloseTo(ASPECTO, 6)
+      expect(r.ancho).toBeLessThan(plano.ancho)
+      expect(esquinasDentro(4000, 3000, e), `angulo ${angulo}`).toBe(true)
+    }
+  })
+
+  it('cuanto mas angulo, mas chico, y es simetrico para +/-', () => {
+    const tam = (angulo) => rectRecorte(4000, 3000, { ...estadoInicial(), angulo }).ancho
+    expect(tam(10)).toBeLessThan(tam(5))
+    expect(tam(5)).toBeLessThan(tam(0))
+    expect(tam(-8)).toBeCloseTo(tam(8), 6)
+  })
+
+  it('acota el angulo a 15 grados', () => {
+    const e = rectRecorte(4000, 3000, { ...estadoInicial(), angulo: 40 })
+    const t = rectRecorte(4000, 3000, { ...estadoInicial(), angulo: 15 })
+    expect(e.ancho).toBeCloseTo(t.ancho, 6)
+  })
+
+  it('mover con angulo nunca saca el marco de la imagen', () => {
+    for (const angulo of [12, -12]) {
+      const base = { ...estadoInicial(), angulo, zoom: 1.5 }
+      for (const [dx, dy] of [[5, 5], [-5, 5], [5, -5], [-5, -5], [0.2, 0]]) {
+        const m = mover(4000, 3000, base, dx, dy)
+        expect(esquinasDentro(4000, 3000, m), `angulo ${angulo} d ${dx},${dy}`).toBe(true)
+      }
+    }
+  })
+
+  it('el zoom con angulo parte del tamano maximo valido', () => {
+    const e = { ...estadoInicial(), angulo: 10 }
+    const uno = rectRecorte(4000, 3000, e)
+    const dos = rectRecorte(4000, 3000, { ...e, zoom: 2 })
+    expect(dos.ancho).toBeCloseTo(uno.ancho / 2, 6)
+  })
+
+  it('la matriz de exportacion con angulo manda el centro de la imagen al centro de la salida', () => {
+    for (const angulo of [-15, 6, 15]) {
+      const m = matrizExportacion(400, 300, { ...estadoInicial(), angulo })
+      cerca(aplicar(m, 200, 150), { x: SALIDA.ancho / 2, y: SALIDA.alto / 2 })
+    }
+  })
+
+  it('angulo positivo gira horario: un punto a la derecha del centro baja', () => {
+    const sin = aplicar(matrizExportacion(400, 300, estadoInicial()), 300, 150)
+    const con = aplicar(matrizExportacion(400, 300, { ...estadoInicial(), angulo: 10 }), 300, 150)
+    expect(con.y).toBeGreaterThan(sin.y)
+  })
+
+  it('la matriz de vista con angulo conserva el centro', () => {
+    const m = matrizVista(400, 300, { ...estadoInicial(), angulo: 9 }, 0.5)
+    cerca(aplicar(m, 200, 150), { x: 100, y: 75 })
+  })
+
+  it('girar 90 conserva el angulo pero recentra el marco', () => {
+    const g = girar({ ...estadoInicial(), angulo: 5, zoom: 2, cx: 0.9 }, 1)
+    expect(g).toMatchObject({ angulo: 5, zoom: 1, cx: 0.5, cy: 0.5 })
+  })
+
+  it('hayCambios detecta el angulo y los ajustes nuevos', () => {
+    for (const cambio of [{ angulo: 1 }, { grano: 5 }, { curvaLuces: 3 }, { temperatura: -2 }]) {
+      expect(hayCambios({ ...estadoInicial(), ...cambio })).toBe(true)
+    }
   })
 })

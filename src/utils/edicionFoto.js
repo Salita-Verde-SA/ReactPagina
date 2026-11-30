@@ -10,6 +10,7 @@
 export const ASPECTO = 4 / 5
 export const SALIDA = { ancho: 1080, alto: 1350 }
 export const ZOOM_MAXIMO = 4
+export const ANGULO_MAXIMO = 15
 export const AJUSTE_MAXIMO = 50
 
 /** Presets: `css` se antepone a los ajustes manuales. "original" no cambia nada. */
@@ -31,6 +32,18 @@ export const estadoInicial = () => ({
   contraste: 0,
   saturacion: 0,
   filtro: 'original',
+  angulo: 0,
+  luces: 0,
+  sombras: 0,
+  temperatura: 0,
+  tinte: 0,
+  vibrancia: 0,
+  nitidez: 0,
+  vineta: 0,
+  grano: 0,
+  curvaSombras: 0,
+  curvaMedios: 0,
+  curvaLuces: 0,
 })
 
 const acotar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor))
@@ -40,18 +53,61 @@ export function dimensionesGiradas(ancho, alto, giro) {
   return giro === 90 || giro === 270 ? { ancho: alto, alto: ancho } : { ancho, alto }
 }
 
+const aRadianes = (grados) => (acotar(grados, -ANGULO_MAXIMO, ANGULO_MAXIMO) * Math.PI) / 180
+
 /**
- * Marco 4:5 dentro de una imagen de `ancho` x `alto`: el mayor posible dividido por `zoom`, centrado en
- * (`cx`, `cy`) pero siempre dentro de la imagen. Devuelve `{ x, y, ancho, alto }` en pixeles.
+ * Centro (en pixeles) del marco `w`x`h` acotado para que sus cuatro esquinas, vistas en la imagen sin enderezar,
+ * queden dentro de ella. Sin angulo es un simple acotado; con angulo se proyecta de a una restriccion por vez
+ * (el conjunto permitido es convexo, converge).
  */
-export function recorteParaAspecto(ancho, alto, { zoom = 1, cx = 0.5, cy = 0.5 } = {}, aspecto = ASPECTO) {
+function acotarCentro(ancho, alto, w, h, cx, cy, angulo) {
+  if (!angulo) {
+    return { x: acotar(cx * ancho, w / 2, ancho - w / 2), y: acotar(cy * alto, h / 2, alto - h / 2) }
+  }
+  const c = Math.cos(angulo)
+  const s = Math.sin(angulo)
+  let dx = cx * ancho - ancho / 2
+  let dy = cy * alto - alto / 2
+  for (let vuelta = 0; vuelta < 40; vuelta += 1) {
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        const u = dx + (sx * w) / 2
+        const v = dy + (sy * h) / 2
+        let px = u * c + v * s
+        if (Math.abs(px) > ancho / 2) {
+          const exceso = px - Math.sign(px) * (ancho / 2)
+          dx -= exceso * c
+          dy -= exceso * s
+        }
+        const u2 = dx + (sx * w) / 2
+        const v2 = dy + (sy * h) / 2
+        px = -u2 * s + v2 * c
+        if (Math.abs(px) > alto / 2) {
+          const exceso = px - Math.sign(px) * (alto / 2)
+          dx -= exceso * -s
+          dy -= exceso * c
+        }
+      }
+    }
+  }
+  return { x: dx + ancho / 2, y: dy + alto / 2 }
+}
+
+/**
+ * Marco 4:5 dentro de una imagen de `ancho` x `alto`: el mayor posible (si hay `angulo`, el mayor que cabe dentro de
+ * la imagen enderezada) dividido por `zoom`, centrado en (`cx`, `cy`) pero siempre dentro de la imagen.
+ * Devuelve `{ x, y, ancho, alto }` en pixeles.
+ */
+export function recorteParaAspecto(ancho, alto, { zoom = 1, cx = 0.5, cy = 0.5, angulo = 0 } = {}, aspecto = ASPECTO) {
   const z = acotar(zoom, 1, ZOOM_MAXIMO)
-  const baseAncho = ancho / alto >= aspecto ? alto * aspecto : ancho
-  const w = baseAncho / z
-  const h = w / aspecto
-  const x = acotar(cx * ancho - w / 2, 0, ancho - w)
-  const y = acotar(cy * alto - h / 2, 0, alto - h)
-  return { x, y, ancho: w, alto: h }
+  const t = Math.abs(aRadianes(angulo))
+  const c = Math.cos(t)
+  const s = Math.sin(t)
+  const altoBase = Math.min(ancho / (aspecto * c + s), alto / (aspecto * s + c))
+  const h = altoBase / z
+  const w = h * aspecto
+  const centro = acotarCentro(ancho, alto, w, h, cx, cy, aRadianes(angulo))
+  return { x: centro.x - w / 2, y: centro.y - h / 2, ancho: w, alto: h }
 }
 
 /** Marco de recorte (en pixeles de la imagen girada) para el estado dado. */
@@ -99,7 +155,7 @@ const multiplicar = (A, B) => {
   ]
 }
 
-/** Giro y espejo: lleva la imagen original a la imagen "girada" (sin recorte ni escala). */
+/** Giro y espejo: lleva la imagen original a la imagen "girada" (sin enderezar, recortar ni escalar). */
 function matrizOrientacion(ancho, alto, estado) {
   const g = dimensionesGiradas(ancho, alto, estado.giro)
   const giro = {
@@ -112,20 +168,32 @@ function matrizOrientacion(ancho, alto, estado) {
   return multiplicar(espejo, giro)
 }
 
+/** Giro y espejo y, ademas, el enderezado (rotacion de `angulo` grados alrededor del centro de la imagen girada). */
+function matrizEnderezada(ancho, alto, estado) {
+  const g = dimensionesGiradas(ancho, alto, estado.giro)
+  const t = aRadianes(estado.angulo ?? 0)
+  const c = Math.cos(t)
+  const s = Math.sin(t)
+  const cx = g.ancho / 2
+  const cy = g.alto / 2
+  const enderezar = [c, s, -s, c, cx - (c * cx - s * cy), cy - (s * cx + c * cy)]
+  return multiplicar(enderezar, matrizOrientacion(ancho, alto, estado))
+}
+
 /**
  * Matriz 2D (para `ctx.setTransform(...matriz)`) que lleva los pixeles de la imagen original al lienzo de salida:
- * giro -> espejo -> recorte -> escala a `salida`. Se dibuja con `drawImage(imagen, 0, 0)`.
+ * giro -> espejo -> enderezado -> recorte -> escala a `salida`. Se dibuja con `drawImage(imagen, 0, 0)`.
  */
 export function matrizExportacion(ancho, alto, estado, salida = SALIDA) {
   const g = dimensionesGiradas(ancho, alto, estado.giro)
   const r = recorteParaAspecto(g.ancho, g.alto, estado)
   const k = salida.ancho / r.ancho
-  return multiplicar([k, 0, 0, k, -r.x * k, -r.y * k], matrizOrientacion(ancho, alto, estado))
+  return multiplicar([k, 0, 0, k, -r.x * k, -r.y * k], matrizEnderezada(ancho, alto, estado))
 }
 
 /** Igual pero para la vista previa del editor: la imagen girada y espejada completa, a `escala`, sin recorte. */
 export function matrizVista(ancho, alto, estado, escala) {
-  return multiplicar([escala, 0, 0, escala, 0, 0], matrizOrientacion(ancho, alto, estado))
+  return multiplicar([escala, 0, 0, escala, 0, 0], matrizEnderezada(ancho, alto, estado))
 }
 
 /** Valor del filtro CSS/canvas (`ctx.filter`) del preset mas los ajustes. "none" si no hay nada que aplicar. */

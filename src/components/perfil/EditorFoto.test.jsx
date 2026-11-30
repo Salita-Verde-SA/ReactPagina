@@ -58,7 +58,7 @@ describe('EditorFoto (estructura)', () => {
     dibujar()
     await listo()
     const nombres = within(barra()).getAllByRole('button').map((b) => b.getAttribute('aria-label'))
-    expect(nombres).toEqual(['Mover', 'Recortar', 'Girar', 'Espejar', 'Ajustes', 'Filtros', 'Deshacer', 'Rehacer'])
+    expect(nombres).toEqual(['Mover', 'Recortar', 'Girar', 'Espejar', 'Ajustes', 'Curvas', 'Filtros', 'Deshacer', 'Rehacer'])
     expect(screen.getByRole('button', { name: 'Mover' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Filtros' })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -68,13 +68,18 @@ describe('EditorFoto (estructura)', () => {
     await listo()
     const tarjeta = (nombre) => screen.getByRole('heading', { name: nombre }).closest('section')
     expect(tarjeta('Recorte 4:5')).toHaveAttribute('data-activa', 'true')
-    expect(tarjeta('Ajustes')).toHaveAttribute('data-activa', 'false')
+    expect(tarjeta('Luz')).toHaveAttribute('data-activa', 'false')
     await userEvent.click(screen.getByRole('button', { name: 'Ajustes' }))
-    expect(tarjeta('Ajustes')).toHaveAttribute('data-activa', 'true')
+    expect(tarjeta('Luz')).toHaveAttribute('data-activa', 'true')
     expect(tarjeta('Recorte 4:5')).toHaveAttribute('data-activa', 'false')
     expect(screen.getByRole('button', { name: 'Ajustes' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Curvas' }))
+    expect(tarjeta('Curvas')).toHaveAttribute('data-activa', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Filtros' }))
     expect(tarjeta('Filtros')).toHaveAttribute('data-activa', 'true')
+    // Ajustes activa las tres tarjetas de ajuste a la vez
+    await userEvent.click(screen.getByRole('button', { name: 'Ajustes' }))
+    for (const nombre of ['Luz', 'Color', 'Detalle']) expect(tarjeta(nombre)).toHaveAttribute('data-activa', 'true')
   })
 
   it('las flechas recorren la barra (un solo tab stop) y Home/End saltan a los extremos', async () => {
@@ -193,21 +198,21 @@ describe('EditorFoto (edicion y exportacion)', () => {
   it('los movimientos seguidos de un control cuentan como un solo paso para deshacer', async () => {
     dibujar()
     await listo()
-    const brillo = screen.getByRole('slider', { name: 'Brillo' })
+    const brillo = screen.getByRole('slider', { name: 'Exposición' })
     for (const v of ['5', '10', '20']) fireEvent.change(brillo, { target: { value: v } })
     expect(brillo).toHaveValue('20')
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
-    expect(screen.getByRole('slider', { name: 'Brillo' })).toHaveValue('0')
+    expect(screen.getByRole('slider', { name: 'Exposición' })).toHaveValue('0')
     expect(screen.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
   })
 
   it('los ajustes y los filtros viajan en el estado exportado', async () => {
     dibujar()
     await listo()
-    fireEvent.change(screen.getByRole('slider', { name: 'Brillo' }), { target: { value: '20' } })
+    fireEvent.change(screen.getByRole('slider', { name: 'Exposición' }), { target: { value: '20' } })
     fireEvent.change(screen.getByRole('slider', { name: 'Contraste' }), { target: { value: '-10' } })
     fireEvent.change(screen.getByRole('slider', { name: 'Saturación' }), { target: { value: '35' } })
-    expect(screen.getByRole('slider', { name: 'Brillo' }).closest('label')).toHaveTextContent('+20')
+    expect(screen.getByRole('slider', { name: 'Exposición' }).closest('label')).toHaveTextContent('+20')
     await userEvent.click(screen.getByRole('button', { name: 'Neón' }))
     expect(screen.getByRole('button', { name: 'Neón' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Original' })).toHaveAttribute('aria-pressed', 'false')
@@ -219,7 +224,7 @@ describe('EditorFoto (edicion y exportacion)', () => {
   it('los ajustes van de -50 a +50', async () => {
     dibujar()
     await listo()
-    const brillo = screen.getByRole('slider', { name: 'Brillo' })
+    const brillo = screen.getByRole('slider', { name: 'Exposición' })
     expect(brillo).toHaveAttribute('min', '-50')
     expect(brillo).toHaveAttribute('max', '50')
   })
@@ -340,6 +345,230 @@ describe('EditorFoto (acciones)', () => {
     const campo = screen.getByLabelText('Descripción (opcional)')
     expect(campo).toHaveValue('La de antes')
     expect(campo).toHaveAttribute('maxlength', '140')
+  })
+})
+
+describe('EditorFoto (ajustes profesionales)', () => {
+  const RANGOS = {
+    Zoom: [1, 4],
+    Enderezar: [-15, 15],
+    Exposición: [-50, 50],
+    Contraste: [-50, 50],
+    Luces: [-100, 100],
+    Sombras: [-100, 100],
+    Temperatura: [-100, 100],
+    Tinte: [-100, 100],
+    Saturación: [-50, 50],
+    Vibrancia: [-100, 100],
+    Nitidez: [0, 100],
+    Viñeta: [0, 100],
+    Grano: [0, 100],
+  }
+  const poner = (nombre, valor) => fireEvent.change(screen.getByRole('slider', { name: nombre }), { target: { value: String(valor) } })
+
+  it('hay un control por cada ajuste, con su rango y el valor visible a la derecha', async () => {
+    dibujar()
+    await listo()
+    for (const [nombre, [minimo, maximo]] of Object.entries(RANGOS)) {
+      const control = screen.getByRole('slider', { name: nombre })
+      expect(control, nombre).toHaveAttribute('min', String(minimo))
+      expect(control, nombre).toHaveAttribute('max', String(maximo))
+      expect(control.closest('label').querySelector('output'), nombre).not.toBeNull()
+    }
+    poner('Temperatura', 30)
+    expect(screen.getByRole('slider', { name: 'Temperatura' }).closest('label')).toHaveTextContent('+30')
+    poner('Enderezar', -4.5)
+    expect(screen.getByRole('slider', { name: 'Enderezar' }).closest('label')).toHaveTextContent('-4.5°')
+  })
+
+  it('los ajustes nuevos viajan en el estado exportado', async () => {
+    dibujar()
+    await listo()
+    poner('Luces', -20)
+    poner('Sombras', 40)
+    poner('Temperatura', 15)
+    poner('Tinte', -5)
+    poner('Vibrancia', 60)
+    poner('Nitidez', 25)
+    poner('Viñeta', 35)
+    poner('Grano', 10)
+    poner('Enderezar', 3)
+    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
+    await waitFor(() => expect(exportarFoto).toHaveBeenCalled())
+    expect(exportarFoto.mock.calls[0][1]).toMatchObject({ luces: -20, sombras: 40, temperatura: 15, tinte: -5, vibrancia: 60, nitidez: 25, vineta: 35, grano: 10, angulo: 3 })
+  })
+
+  it('doble clic en un control lo devuelve a su valor neutro (el zoom, a 1)', async () => {
+    dibujar()
+    await listo()
+    const temperatura = screen.getByRole('slider', { name: 'Temperatura' })
+    poner('Temperatura', 70)
+    fireEvent.doubleClick(temperatura)
+    expect(temperatura).toHaveValue('0')
+    const zoom = screen.getByRole('slider', { name: 'Zoom' })
+    poner('Zoom', 3)
+    fireEvent.doubleClick(zoom)
+    expect(zoom).toHaveValue('1')
+  })
+
+  it('Suprimir sobre un control tambien lo restablece', async () => {
+    dibujar()
+    await listo()
+    const grano = screen.getByRole('slider', { name: 'Grano' })
+    poner('Grano', 40)
+    grano.focus()
+    await userEvent.keyboard('{Delete}')
+    expect(grano).toHaveValue('0')
+  })
+
+  it('cada seccion tiene su propio Restablecer y solo toca sus controles', async () => {
+    dibujar()
+    await listo()
+    poner('Luces', 30)
+    poner('Temperatura', 30)
+    await userEvent.click(screen.getByRole('button', { name: 'Restablecer luz' }))
+    expect(screen.getByRole('slider', { name: 'Luces' })).toHaveValue('0')
+    expect(screen.getByRole('slider', { name: 'Temperatura' })).toHaveValue('30')
+    await userEvent.click(screen.getByRole('button', { name: 'Restablecer color' }))
+    expect(screen.getByRole('slider', { name: 'Temperatura' })).toHaveValue('0')
+  })
+
+  it('Restablecer recorte vuelve zoom y angulo a su valor inicial', async () => {
+    dibujar()
+    await listo()
+    poner('Zoom', 2)
+    poner('Enderezar', 8)
+    await userEvent.click(screen.getByRole('button', { name: 'Restablecer recorte 4:5' }))
+    expect(screen.getByRole('slider', { name: 'Zoom' })).toHaveValue('1')
+    expect(screen.getByRole('slider', { name: 'Enderezar' })).toHaveValue('0')
+  })
+
+  it('enderezar achica el marco para que siga dentro de la imagen', async () => {
+    dibujar()
+    await listo()
+    const marco = await marcoDe()
+    const antes = parseFloat(marco.style.width)
+    poner('Enderezar', 10)
+    expect(parseFloat(marco.style.width)).toBeLessThan(antes)
+  })
+
+  it('muestra la medida final de la foto sobre el marco', async () => {
+    dibujar()
+    await listo()
+    expect(screen.getByText('1080 × 1350 px')).toBeInTheDocument()
+  })
+
+  it('varios movimientos seguidos de un ajuste se deshacen de una sola vez', async () => {
+    dibujar()
+    await listo()
+    for (const v of [10, 30, 55]) poner('Viñeta', v)
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(screen.getByRole('slider', { name: 'Viñeta' })).toHaveValue('0')
+  })
+})
+
+describe('EditorFoto (curvas)', () => {
+  const punto = (nombre) => screen.getByRole('slider', { name: `Curva: ${nombre}` })
+
+  it('tiene tres puntos accesibles (sombras, medios y luces) de -50 a +50', async () => {
+    dibujar()
+    await listo()
+    for (const nombre of ['sombras', 'medios', 'luces']) {
+      expect(punto(nombre)).toHaveAttribute('aria-valuemin', '-50')
+      expect(punto(nombre)).toHaveAttribute('aria-valuemax', '50')
+      expect(punto(nombre)).toHaveAttribute('aria-valuenow', '0')
+      expect(punto(nombre)).toHaveAttribute('tabindex', '0')
+    }
+  })
+
+  it('las flechas arriba y abajo mueven el punto (Mayus de a 5) y llegan al exportado', async () => {
+    dibujar()
+    await listo()
+    punto('medios').focus()
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}')
+    expect(punto('medios')).toHaveAttribute('aria-valuenow', '2')
+    await userEvent.keyboard('{Shift>}{ArrowUp}{/Shift}')
+    expect(punto('medios')).toHaveAttribute('aria-valuenow', '7')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(punto('medios')).toHaveAttribute('aria-valuenow', '6')
+    punto('luces').focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
+    await waitFor(() => expect(exportarFoto).toHaveBeenCalled())
+    expect(exportarFoto.mock.calls[0][1]).toMatchObject({ curvaMedios: 6, curvaLuces: -1, curvaSombras: 0 })
+  })
+
+  it('no pasa de los extremos y Suprimir o doble clic restablecen el punto', async () => {
+    dibujar()
+    await listo()
+    punto('sombras').focus()
+    await userEvent.keyboard('{End}')
+    expect(punto('sombras')).toHaveAttribute('aria-valuenow', '50')
+    await userEvent.keyboard('{ArrowUp}')
+    expect(punto('sombras')).toHaveAttribute('aria-valuenow', '50')
+    await userEvent.keyboard('{Delete}')
+    expect(punto('sombras')).toHaveAttribute('aria-valuenow', '0')
+    fireEvent.keyDown(punto('luces'), { key: 'Home' })
+    expect(punto('luces')).toHaveAttribute('aria-valuenow', '-50')
+    fireEvent.doubleClick(punto('luces'))
+    expect(punto('luces')).toHaveAttribute('aria-valuenow', '0')
+  })
+
+  it('arrastrar el punto verticalmente cambia su valor', async () => {
+    dibujar()
+    await listo()
+    const p = punto('medios')
+    p.closest('svg').getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200, right: 200, bottom: 200, x: 0, y: 0 })
+    p.setPointerCapture = vi.fn()
+    fireEvent.pointerDown(p, { pointerId: 3, clientX: 100, clientY: 100 })
+    // x = 0,5: sin curva el punto esta a la mitad; subir hasta y = 60 (70 % de alto) = +20
+    fireEvent.pointerMove(p, { pointerId: 3, clientX: 100, clientY: 60 })
+    fireEvent.pointerUp(p, { pointerId: 3 })
+    expect(p).toHaveAttribute('aria-valuenow', '20')
+  })
+
+  it('Restablecer curvas deja los tres puntos en 0', async () => {
+    dibujar()
+    await listo()
+    punto('medios').focus()
+    await userEvent.keyboard('{ArrowUp}')
+    await userEvent.click(screen.getByRole('button', { name: 'Restablecer curvas' }))
+    expect(punto('medios')).toHaveAttribute('aria-valuenow', '0')
+  })
+})
+
+describe('EditorFoto (comparar)', () => {
+  const boton = () => screen.getByRole('button', { name: 'Comparar con el original' })
+
+  it('mantener presionado muestra el original y soltar vuelve a la edicion', async () => {
+    dibujar()
+    await listo()
+    expect(boton()).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.pointerDown(boton())
+    expect(boton()).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.pointerUp(boton())
+    expect(boton()).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('tambien con teclado (Espacio mantenido) y al salir del boton', async () => {
+    dibujar()
+    await listo()
+    boton().focus()
+    fireEvent.keyDown(boton(), { key: ' ' })
+    expect(boton()).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.keyUp(boton(), { key: ' ' })
+    expect(boton()).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.pointerDown(boton())
+    fireEvent.pointerLeave(boton())
+    expect(boton()).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('comparar no agrega pasos al historial', async () => {
+    dibujar()
+    await listo()
+    fireEvent.pointerDown(boton())
+    fireEvent.pointerUp(boton())
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
   })
 })
 

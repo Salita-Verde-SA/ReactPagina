@@ -79,7 +79,15 @@ describe('exportarFoto / exportarSinEdicion', () => {
   })
 
   function lienzoFalso({ tipoQueDevuelve = 'image/webp', contexto = true } = {}) {
-    const ctx = { setTransform: vi.fn(), drawImage: vi.fn(), filter: '', imageSmoothingQuality: '', imageSmoothingEnabled: false }
+    const ctx = {
+      setTransform: vi.fn(),
+      drawImage: vi.fn(),
+      getImageData: vi.fn((x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(128), width: w, height: h })),
+      putImageData: vi.fn(),
+      filter: '',
+      imageSmoothingQuality: '',
+      imageSmoothingEnabled: false,
+    }
     const lienzo = {
       width: 0,
       height: 0,
@@ -116,6 +124,27 @@ describe('exportarFoto / exportarSinEdicion', () => {
   it('sin contexto de canvas rechaza', async () => {
     lienzoFalso({ contexto: false })
     await expect(exportarFoto({ width: 10, height: 10 }, estadoInicial(), 'x.png')).rejects.toThrow()
+  })
+
+  it('sin ajustes de pixel no lee ni escribe pixeles (solo filtro CSS)', async () => {
+    const { ctx } = lienzoFalso()
+    await exportarFoto({ width: 100, height: 100 }, { ...estadoInicial(), brillo: 20, filtro: 'bn' }, 'x.png')
+    expect(ctx.getImageData).not.toHaveBeenCalled()
+    expect(ctx.putImageData).not.toHaveBeenCalled()
+  })
+
+  it('con ajustes de pixel procesa el lienzo completo de 1080x1350 despues de dibujar', async () => {
+    const { ctx } = lienzoFalso()
+    await exportarFoto({ width: 100, height: 100 }, { ...estadoInicial(), temperatura: 50 }, 'x.png')
+    expect(ctx.getImageData).toHaveBeenCalledWith(0, 0, 1080, 1350)
+    expect(ctx.putImageData).toHaveBeenCalledTimes(1)
+    const [datos] = ctx.putImageData.mock.calls[0]
+    // la temperatura calida subio el rojo y bajo el azul sobre el gris de partida
+    expect(datos.data[0]).toBeGreaterThan(128)
+    expect(datos.data[2]).toBeLessThan(128)
+    expect(ctx.drawImage.mock.invocationCallOrder[0]).toBeLessThan(ctx.getImageData.mock.invocationCallOrder[0])
+    // el filtro ya no se aplica al volver a escribir los pixeles
+    expect(ctx.setTransform).toHaveBeenLastCalledWith(1, 0, 0, 1, 0, 0)
   })
 
   it('abrirImagen aplica la orientacion EXIF', async () => {

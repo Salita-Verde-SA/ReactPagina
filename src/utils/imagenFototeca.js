@@ -5,6 +5,7 @@
  * servidor igual limpia siempre, sin confiar en esto.
  */
 
+import { hayAjustesPixel, procesarPixeles } from './ajustesFoto'
 import { SALIDA, estadoInicial, filtroCss, matrizExportacion } from './edicionFoto'
 
 export const LADO_MAXIMO = 2048
@@ -36,7 +37,7 @@ async function codificar(canvas, nombre) {
 export const abrirImagen = (blob) => createImageBitmap(blob, { imageOrientation: 'from-image' })
 
 /**
- * Dibuja `bitmap` según el `estado` del editor (giro, espejo, recorte 4:5, filtro) en un lienzo de exactamente
+ * Dibuja `bitmap` según el `estado` del editor (giro, espejo, enderezado, recorte 4:5, filtro y ajustes) en un lienzo de exactamente
  * 1080×1350 px y lo exporta (WebP, o JPEG si no hay WebP). Una imagen más chica se agranda hasta llenar el lienzo
  * (sin ganar detalle). Rechaza si el navegador no da contexto de canvas o no exporta.
  */
@@ -51,6 +52,13 @@ export async function exportarFoto(bitmap, estado, nombre = 'foto') {
   contexto.filter = filtroCss(estado)
   contexto.setTransform(...matrizExportacion(bitmap.width, bitmap.height, estado, SALIDA))
   contexto.drawImage(bitmap, 0, 0)
+  if (hayAjustesPixel(estado)) {
+    // Ajustes que el filtro CSS no cubre (luces, sombras, temperatura, curvas, viñeta, grano...): por pixel, a tamaño final.
+    contexto.setTransform(1, 0, 0, 1, 0, 0)
+    contexto.filter = 'none'
+    const imagen = contexto.getImageData(0, 0, SALIDA.ancho, SALIDA.alto)
+    contexto.putImageData(procesarPixeles(imagen, estado), 0, 0)
+  }
   const archivo = await codificar(canvas, nombre)
   if (!archivo) throw new Error('no se pudo exportar la imagen')
   return archivo

@@ -124,6 +124,7 @@ export const ICONOS = {
   'rotar-izq': [t('path', { d: 'M4 9V4M4 9h5M4.6 9A8 8 0 1 1 4 13' })],
   'rotar-der': [t('path', { d: 'M20 9V4M20 9h-5M19.4 9A8 8 0 1 0 20 13' })],
   espejo: [t('path', { d: 'M12 3v18M8 7 3 17h5zM16 7l5 10h-5z' })],
+  curvas: [t('path', { d: 'M3 21h18M3 21V3M6 18C10 18 11 6 18 6' }), t('circle', { cx: 12, cy: 12, r: 1.6 })],
   mover: [t('path', { d: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3' })],
   deshacer: [t('path', { d: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3' })],
   rehacer: [t('path', { d: 'm15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3' })],
