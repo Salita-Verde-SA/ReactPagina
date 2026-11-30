@@ -192,7 +192,7 @@ export const fototecaTextos = {
     brillo: 'Exposición',
     contraste: 'Contraste',
     saturacion: 'Saturación',
-    filtro: { original: 'Original', noche: 'Noche', calido: 'Cálido', bn: 'B&N', neon: 'Neón' },
+    filtro: { original: 'Original', noche: 'Noche', calido: 'Cálido', frio: 'Frío', bn: 'B&N', neon: 'Neón', mate: 'Mate', vivido: 'Vívido', cine: 'Cine', vintage: 'Vintage', dramatico: 'Dramático' },
     descripcion: 'Descripción (opcional)',
     restablecer: 'Restablecer',
     saltar: 'Saltar edición',

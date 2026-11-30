@@ -100,13 +100,48 @@ describe('EditorFoto (estructura)', () => {
     expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus()
   })
 
-  it('muestra el resultado (vista previa 4:5) y miniaturas de cada filtro', async () => {
+  it('muestra el resultado (vista previa 4:5) y una miniatura cuadrada y chica por filtro, sin rotulo visible', async () => {
     dibujar()
     await listo()
     expect(screen.getByRole('img', { name: 'Así queda' })).toBeInTheDocument()
-    for (const nombre of ['Original', 'Noche', 'Cálido', 'B&N', 'Neón']) {
-      expect(screen.getByRole('button', { name: nombre }).querySelector('canvas')).not.toBeNull()
+    const nombres = ['Original', 'Noche', 'Cálido', 'Frío', 'B&N', 'Neón', 'Mate', 'Vívido', 'Cine', 'Vintage', 'Dramático']
+    for (const nombre of nombres) {
+      const filtro = screen.getByRole('button', { name: nombre })
+      expect(filtro.querySelector('canvas'), nombre).not.toBeNull()
+      // el nombre va como tooltip (title y data-nombre) y para lectores; no como texto debajo
+      expect(filtro, nombre).toHaveAttribute('title', nombre)
+      expect(filtro, nombre).toHaveAttribute('data-nombre', nombre)
+      expect(filtro.textContent, nombre).toBe('')
     }
+    expect(document.querySelectorAll('.editor-foto__filtro')).toHaveLength(nombres.length)
+  })
+
+  it('el filtro activo se marca con aria-pressed (anillo verde por CSS)', async () => {
+    dibujar()
+    await listo()
+    expect(screen.getByRole('button', { name: 'Original' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Cine' }))
+    expect(screen.getByRole('button', { name: 'Cine' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Original' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('reparte las tarjetas: izquierda = filtros y recorte; derecha = luz, color, detalle y curvas', async () => {
+    dibujar()
+    await listo()
+    const izq = document.querySelector('.editor-foto__izq')
+    const der = document.querySelector('.editor-foto__panel')
+    const tarjeta = (nombre) => screen.getByRole('heading', { name: nombre }).closest('section')
+    for (const nombre of ['Filtros', 'Recorte 4:5']) expect(izq).toContainElement(tarjeta(nombre))
+    for (const nombre of ['Luz', 'Color', 'Detalle', 'Curvas']) expect(der).toContainElement(tarjeta(nombre))
+    expect(der).toContainElement(screen.getByRole('img', { name: 'Así queda' }))
+    expect(der).toContainElement(screen.getByRole('button', { name: 'Subir' }))
+  })
+
+  it('el lote queda arriba a la izquierda, antes de las tarjetas', async () => {
+    dibujar({ lote: [{ id: 'a', nombre: 'a.jpg', archivo: new File(['1'], 'a.jpg') }] })
+    await listo()
+    const izq = document.querySelector('.editor-foto__izq')
+    expect(izq.firstElementChild).toBe(screen.getByLabelText('Fotos para subir'))
   })
 })
 
@@ -464,6 +499,52 @@ describe('EditorFoto (ajustes profesionales)', () => {
     for (const v of [10, 30, 55]) poner('Viñeta', v)
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
     expect(screen.getByRole('slider', { name: 'Viñeta' })).toHaveValue('0')
+  })
+})
+
+describe('EditorFoto (controles deslizantes)', () => {
+  const poner = (nombre, valor) => fireEvent.change(screen.getByRole('slider', { name: nombre }), { target: { value: String(valor) } })
+  const tramo = (nombre) => {
+    const el = screen.getByRole('slider', { name: nombre })
+    return [el.style.getPropertyValue('--desde'), el.style.getPropertyValue('--hasta')]
+  }
+
+  it('un control bipolar pinta desde el centro hasta el valor', async () => {
+    dibujar()
+    await listo()
+    expect(tramo('Exposición')).toEqual(['50%', '50%'])
+    poner('Exposición', 25)
+    expect(tramo('Exposición')).toEqual(['50%', '75%'])
+    poner('Exposición', -25)
+    expect(tramo('Exposición')).toEqual(['25%', '50%'])
+    poner('Temperatura', 50)
+    expect(tramo('Temperatura')).toEqual(['50%', '75%'])
+  })
+
+  it('los de 0 a max y el zoom pintan desde el inicio', async () => {
+    dibujar()
+    await listo()
+    poner('Grano', 40)
+    expect(tramo('Grano')).toEqual(['0%', '40%'])
+    poner('Zoom', 2.5)
+    expect(tramo('Zoom')).toEqual(['0%', '50%'])
+    poner('Enderezar', 7.5)
+    expect(tramo('Enderezar')).toEqual(['50%', '75%'])
+  })
+
+  it('siguen siendo sliders nativos: nombre, valor, teclado y reset', async () => {
+    dibujar()
+    await listo()
+    const brillo = screen.getByRole('slider', { name: 'Exposición' })
+    // nativo: el teclado (flechas) y arrastrar toda la pista los resuelve el navegador
+    expect(brillo.tagName).toBe('INPUT')
+    expect(brillo).toHaveAttribute('type', 'range')
+    expect(brillo).toHaveAttribute('step', '1')
+    fireEvent.change(brillo, { target: { value: '2' } })
+    expect(brillo.closest('label').querySelector('output')).toHaveTextContent('+2')
+    fireEvent.doubleClick(brillo)
+    expect(brillo).toHaveValue('0')
+    expect(tramo('Exposición')).toEqual(['50%', '50%'])
   })
 })
 

@@ -20,6 +20,12 @@ export const FILTROS = [
   { id: 'calido', css: 'sepia(0.35) saturate(1.2) brightness(1.04)' },
   { id: 'bn', css: 'grayscale(1) contrast(1.1)' },
   { id: 'neon', css: 'saturate(1.9) contrast(1.15) hue-rotate(-8deg)' },
+  { id: 'frio', css: 'saturate(1.1) hue-rotate(12deg) brightness(1.02)' },
+  { id: 'mate', css: 'contrast(0.88) brightness(1.06) saturate(0.8)' },
+  { id: 'vivido', css: 'saturate(1.5) contrast(1.1)' },
+  { id: 'cine', css: 'contrast(1.15) saturate(0.9) sepia(0.15) hue-rotate(-10deg)' },
+  { id: 'vintage', css: 'sepia(0.5) contrast(0.92) brightness(1.05) saturate(0.9)' },
+  { id: 'dramatico', css: 'contrast(1.35) saturate(0.8) brightness(0.92)' },
 ]
 
 export const estadoInicial = () => ({

@@ -21,6 +21,7 @@ import {
 } from '../../utils/edicionFoto'
 import { deshacer, historialNuevo, puedeDeshacer, puedeRehacer, registrar, rehacer } from '../../utils/historialEdicion'
 import { abrirImagen, exportarFoto } from '../../utils/imagenFototeca'
+import { segmentoRango } from '../../utils/segmentoRango'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
@@ -109,10 +110,11 @@ const ESQUINAS = [
 ]
 
 /**
- * Control deslizante: etiqueta a la izquierda, valor a la derecha, pista fina. Doble clic o Suprimir lo devuelven a
- * `neutro`.
+ * Control deslizante: etiqueta a la izquierda, valor a la derecha, pista fina con el valor como tramo verde (desde el
+ * centro si el rango es bipolar, desde el inicio si no; `--desde`/`--hasta`). Doble clic o Suprimir lo devuelven a `neutro`.
  */
 function Rango({ etiqueta, valor, min, max, paso, neutro = 0, onCambio, formato = (v) => v }) {
+  const { desde, hasta } = segmentoRango(valor, min, max, neutro)
   return (
     <label className="editor-foto__rango" title={T.dobleClic}>
       <span className="editor-foto__rango-cabecera">
@@ -126,6 +128,7 @@ function Rango({ etiqueta, valor, min, max, paso, neutro = 0, onCambio, formato 
         max={max}
         step={paso}
         value={valor}
+        style={{ '--desde': `${desde}%`, '--hasta': `${hasta}%` }}
         onChange={(e) => onCambio(Number(e.target.value))}
         onDoubleClick={() => onCambio(neutro)}
         onKeyDown={(e) => {
@@ -528,45 +531,85 @@ function EditorFoto({
         <BotonCircular etiqueta={`Cerrar ${titulo.toLowerCase()}`} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={onCerrar} />
       </header>
 
-      {hayLote && (
-        <aside className="editor-foto__lote" aria-label={T.lote}>
-          <ul className="editor-foto__lote-lista">
-            {lote.map((item, i) => {
-              const estadoItem = i < indiceLote ? 'lista' : i === indiceLote ? 'actual' : 'pendiente'
-              return (
-                <li
-                  key={item.id}
-                  className={`editor-foto__lote-item editor-foto__lote-item--${estadoItem}`}
-                  aria-current={estadoItem === 'actual' ? 'true' : undefined}
-                  aria-label={T.fotoLote(i + 1, item.nombre, T.estadoLote[estadoItem])}
-                >
-                  <MiniaturaLote archivo={item.archivo} />
-                  {estadoItem === 'lista' && <Icono nombre="check" className="editor-foto__lote-check" />}
-                </li>
-              )
-            })}
-          </ul>
-          {onAgregar && (
-            <>
-              <Boton variante="secundario" className="editor-foto__agregar" onClick={() => entrada.current?.click()}>
-                <Icono nombre="mas" />
-                {T.agregarFoto}
-              </Boton>
-              <input
-                ref={entrada}
-                type="file"
-                hidden
-                multiple
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => {
-                  onAgregar([...(e.target.files ?? [])])
-                  e.target.value = ''
-                }}
-              />
-            </>
-          )}
-        </aside>
-      )}
+      <div className="editor-foto__izq">
+        {hayLote && (
+          <aside className="editor-foto__lote" aria-label={T.lote}>
+            <ul className="editor-foto__lote-lista">
+              {lote.map((item, i) => {
+                const estadoItem = i < indiceLote ? 'lista' : i === indiceLote ? 'actual' : 'pendiente'
+                return (
+                  <li
+                    key={item.id}
+                    className={`editor-foto__lote-item editor-foto__lote-item--${estadoItem}`}
+                    aria-current={estadoItem === 'actual' ? 'true' : undefined}
+                    aria-label={T.fotoLote(i + 1, item.nombre, T.estadoLote[estadoItem])}
+                  >
+                    <MiniaturaLote archivo={item.archivo} />
+                    {estadoItem === 'lista' && <Icono nombre="check" className="editor-foto__lote-check" />}
+                  </li>
+                )
+              })}
+            </ul>
+            {onAgregar && (
+              <>
+                <Boton variante="secundario" className="editor-foto__agregar" onClick={() => entrada.current?.click()}>
+                  <Icono nombre="mas" />
+                  {T.agregarFoto}
+                </Boton>
+                <input
+                  ref={entrada}
+                  type="file"
+                  hidden
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    onAgregar([...(e.target.files ?? [])])
+                    e.target.value = ''
+                  }}
+                />
+              </>
+            )}
+          </aside>
+        )}
+
+        {bitmap && (
+          <div className="editor-foto__tarjetas">
+            <Tarjeta id="editor-foto-filtros" grupo="filtros" activa={grupoActivo === 'filtros'} nombre={T.secciones.filtros} onRestablecer={() => restablecer({ filtro: 'original' })}>
+              <div className="editor-foto__filtros">
+                {FILTROS.map(({ id }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="editor-foto__filtro"
+                    aria-label={T.filtro[id]}
+                    title={T.filtro[id]}
+                    data-nombre={T.filtro[id]}
+                    aria-pressed={estado.filtro === id}
+                    onClick={() => aplicar((e) => ({ ...e, filtro: id }))}
+                  >
+                    <LienzoResultado
+                      bitmap={bitmap}
+                      estado={{ ...estadoInicial(), giro: estado.giro, espejo: estado.espejo, filtro: id }}
+                      ancho={MINIATURA.ancho}
+                      alto={MINIATURA.alto}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+              </div>
+            </Tarjeta>
+
+            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={SECCIONES.recorte.nombre} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
+              <p className="editor-foto__ayuda">{T.recorteInfo}</p>
+              {rangos(SECCIONES.recorte)}
+              <div className="editor-foto__giros">
+                <BotonCircular etiqueta={T.girarIzquierda} icono="rotar-izq" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, -1)))} />
+                <BotonCircular etiqueta={T.girarDerecha} icono="rotar-der" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1)))} />
+              </div>
+            </Tarjeta>
+          </div>
+        )}
+      </div>
 
       <div className="editor-foto__centro">
         {centro}
@@ -618,14 +661,6 @@ function EditorFoto({
 
         {bitmap && (
           <div className="editor-foto__tarjetas">
-            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={SECCIONES.recorte.nombre} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
-              <p className="editor-foto__ayuda">{T.recorteInfo}</p>
-              {rangos(SECCIONES.recorte)}
-              <div className="editor-foto__giros">
-                <BotonCircular etiqueta={T.girarIzquierda} icono="rotar-izq" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, -1)))} />
-                <BotonCircular etiqueta={T.girarDerecha} icono="rotar-der" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1)))} />
-              </div>
-            </Tarjeta>
 
             {['luz', 'color', 'detalle'].map((clave) => (
               <Tarjeta
@@ -648,22 +683,6 @@ function EditorFoto({
               />
             </Tarjeta>
 
-            <Tarjeta id="editor-foto-filtros" grupo="filtros" activa={grupoActivo === 'filtros'} nombre={T.secciones.filtros} onRestablecer={() => restablecer({ filtro: 'original' })}>
-              <div className="editor-foto__filtros">
-                {FILTROS.map(({ id }) => (
-                  <button key={id} type="button" className="editor-foto__filtro" aria-pressed={estado.filtro === id} onClick={() => aplicar((e) => ({ ...e, filtro: id }))}>
-                    <LienzoResultado
-                      bitmap={bitmap}
-                      estado={{ ...estadoInicial(), giro: estado.giro, espejo: estado.espejo, filtro: id }}
-                      ancho={MINIATURA.ancho}
-                      alto={MINIATURA.alto}
-                      aria-hidden="true"
-                    />
-                    <span>{T.filtro[id]}</span>
-                  </button>
-                ))}
-              </div>
-            </Tarjeta>
           </div>
         )}
 
