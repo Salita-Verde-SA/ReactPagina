@@ -386,3 +386,11 @@ button.perfil-visor__tarjeta { cursor: pointer; }
 .perfil-visor__tarjeta[data-desfase="0"] > img,
 .perfil-visor__tarjeta[data-desfase="0"]::before,
 .perfil-visor__tarjeta[data-desfase="0"]::after { border-radius: inherit; }
+
+/* Gestos del celular: al bajar el dedo la foto lo sigue y el fondo se desvanece; al soltar sin cerrar vuelve suave */
+.perfil-visor { background: color-mix(in srgb, var(--vidrio-foto-solido) calc(var(--visor-fondo, 1) * 100%), transparent); }
+.perfil-visor__fondo { opacity: calc(0.85 * var(--visor-fondo, 1)); }
+.perfil-visor__escenario { touch-action: none; transform: translateY(var(--visor-dy, 0px)); }
+.perfil-visor--vuelve .perfil-visor__escenario { transition: transform 200ms ease-out; }
+.perfil-visor--vuelve, .perfil-visor--vuelve .perfil-visor__fondo { transition: background 200ms ease-out, opacity 200ms ease-out; }
+.perfil-visor--sin-movimiento.perfil-visor--vuelve .perfil-visor__escenario, .perfil-visor--sin-movimiento .perfil-visor__escenario { transition: none; }

@@ -23,3 +23,55 @@ describe('detectarDeslizamiento', () => {
     expect(detectarDeslizamiento(-120, 0, 1500)).toBeNull()
   })
 })
+
+import { UMBRAL_CIERRE, desplazamientoCierre, decidirSoltar, detectarVertical, opacidadFondo } from './gestos'
+
+describe('detectarVertical', () => {
+  it('detecta abajo y arriba con el eje vertical dominante y más de 80 px', () => {
+    expect(detectarVertical(10, 120, 400)).toBe('abajo')
+    expect(detectarVertical(-15, -100, 400)).toBe('arriba')
+    expect(UMBRAL_CIERRE).toBe(80)
+  })
+
+  it('un gesto corto no cuenta, salvo que sea rápido (velocidad)', () => {
+    expect(detectarVertical(0, 60, 400)).toBeNull()
+    expect(detectarVertical(0, 50, 60)).toBe('abajo')
+    expect(detectarVertical(0, -45, 60)).toBe('arriba')
+    expect(detectarVertical(0, 20, 10)).toBeNull() // muy corto aunque sea instantáneo
+  })
+
+  it('si domina el eje horizontal no es vertical', () => {
+    expect(detectarVertical(120, 100, 300)).toBeNull()
+    expect(detectarVertical(-90, 90, 300)).toBeNull()
+  })
+
+  it('un arrastre muy lento sin velocidad pero largo igual cuenta (se sigue con el dedo)', () => {
+    expect(detectarVertical(0, 200, 3000)).toBe('abajo')
+  })
+})
+
+describe('desplazamientoCierre y opacidadFondo (seguir el dedo al bajar)', () => {
+  it('solo acompaña hacia abajo y con resistencia nula (1:1)', () => {
+    expect(desplazamientoCierre(120)).toBe(120)
+    expect(desplazamientoCierre(-40)).toBe(0)
+    expect(desplazamientoCierre(0)).toBe(0)
+  })
+
+  it('el fondo se desvanece hasta un mínimo mientras se baja', () => {
+    expect(opacidadFondo(0)).toBe(1)
+    expect(opacidadFondo(150)).toBeCloseTo(0.5, 5)
+    expect(opacidadFondo(10000)).toBeCloseTo(0.2, 5)
+    expect(opacidadFondo(-30)).toBe(1)
+  })
+})
+
+describe('decidirSoltar', () => {
+  it('cierra al bajar lo suficiente o rápido, abre los comentarios al subir, y si no vuelve', () => {
+    expect(decidirSoltar(0, 100, 500)).toBe('cerrar')
+    expect(decidirSoltar(0, 50, 60)).toBe('cerrar')
+    expect(decidirSoltar(0, -100, 500)).toBe('comentarios')
+    expect(decidirSoltar(0, 40, 500)).toBe('volver')
+    expect(decidirSoltar(0, -30, 500)).toBe('volver')
+    expect(decidirSoltar(120, 60, 500)).toBe('volver') // domina lo horizontal: lo maneja el deslizamiento lateral
+  })
+})

@@ -12,7 +12,7 @@ import { useUltimoComentarioFoto } from '../../hooks/useUltimoComentarioFoto'
 import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { FototecaService } from '../../services/fototecaService'
 import { posicionesCoverflow } from '../../utils/coverflow'
-import { detectarDeslizamiento } from '../../utils/gestos'
+import { decidirSoltar, desplazamientoCierre, detectarDeslizamiento, opacidadFondo } from '../../utils/gestos'
 import { fototecaInteraccionesTextos, fototecaTextos, textoDeError } from '../../utils/textos'
 import { useToast } from '../feedback/Toast'
 import BotonCircular from '../ui/BotonCircular'
@@ -228,16 +228,56 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     if (fraccion < 0.35) ir(-1)
     else if (fraccion > 0.65) ir(1)
   }
+  // Gestos táctiles: horizontal = foto anterior o siguiente; hacia abajo = cerrar (la foto sigue al dedo y el fondo se
+  // desvanece, salvo con movimiento reducido); hacia arriba = abrir los comentarios. Con una hoja abierta o editando
+  // la descripción no se interpretan.
   const alTocar = (e) => {
     const t = e.touches[0]
-    toque.current = { x: t.clientX, y: t.clientY, t: Date.now() }
+    toque.current = { x: t.clientX, y: t.clientY, t: Date.now(), vertical: false }
+  }
+  const restablecerArrastre = (conTransicion) => {
+    const el = ref.current
+    if (!el) return
+    if (conTransicion) {
+      el.classList.add('perfil-visor--vuelve')
+      setTimeout(() => el.classList.remove('perfil-visor--vuelve'), 220)
+    }
+    el.style.removeProperty('--visor-dy')
+    el.style.removeProperty('--visor-fondo')
+  }
+  const alMover = (e) => {
+    const inicio = toque.current
+    const t = e.touches[0]
+    if (!inicio || !t || reducido || hojaAbierta.current || editando) return
+    const dx = t.clientX - inicio.x
+    const dy = t.clientY - inicio.y
+    if (!inicio.vertical && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) inicio.vertical = true
+    if (inicio.vertical && ref.current) {
+      ref.current.style.setProperty('--visor-dy', `${desplazamientoCierre(dy)}px`)
+      ref.current.style.setProperty('--visor-fondo', String(opacidadFondo(dy)))
+    }
   }
   const alSoltar = (e) => {
     const inicio = toque.current
     toque.current = null
     const t = e.changedTouches[0]
     if (!inicio || !t) return
-    const gesto = detectarDeslizamiento(t.clientX - inicio.x, t.clientY - inicio.y, Date.now() - inicio.t)
+    const dx = t.clientX - inicio.x
+    const dy = t.clientY - inicio.y
+    const dt = Date.now() - inicio.t
+    if (hojaAbierta.current || editando) return
+    const accion = decidirSoltar(dx, dy, dt)
+    if (accion === 'cerrar') {
+      restablecerArrastre(false)
+      onCerrar()
+      return
+    }
+    restablecerArrastre(inicio.vertical && !reducido)
+    if (accion === 'comentarios') {
+      if (interaccionesListas) abrirComentarios(false)
+      return
+    }
+    const gesto = detectarDeslizamiento(dx, dy, dt)
     if (gesto === 'izquierda') ir(1)
     else if (gesto === 'derecha') ir(-1)
   }
@@ -265,7 +305,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           </p>
         </div>
       </div>
-      <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchEnd={alSoltar} onClick={alClicEscenario}>
+      <div className="perfil-visor__escenario" data-testid="visor-escenario" onTouchStart={alTocar} onTouchMove={alMover} onTouchEnd={alSoltar} onTouchCancel={() => { toque.current = null; restablecerArrastre(true) }} onClick={alClicEscenario}>
         <button
           type="button"
           aria-label={T.anterior}
