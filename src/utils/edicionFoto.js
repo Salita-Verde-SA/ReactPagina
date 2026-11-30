@@ -1,0 +1,141 @@
+/**
+ * Geometria y ajustes del editor de fotos de la Fototeca (funciones puras, sin DOM). Todas las fotos salen 4:5 a
+ * 1080x1350 px: el marco de recorte esta bloqueado en 4:5 y solo se mueve y se acerca.
+ *
+ * Estado: `{ giro (0|90|180|270, horario), espejo, zoom (1..ZOOM_MAXIMO), cx, cy (centro del marco como fraccion 0..1
+ * de la imagen ya girada), brillo, contraste, saturacion (-50..+50), filtro (id de FILTROS) }`.
+ * El espejo se aplica despues del giro, sobre lo que se ve.
+ */
+
+export const ASPECTO = 4 / 5
+export const SALIDA = { ancho: 1080, alto: 1350 }
+export const ZOOM_MAXIMO = 4
+export const AJUSTE_MAXIMO = 50
+
+/** Presets: `css` se antepone a los ajustes manuales. "original" no cambia nada. */
+export const FILTROS = [
+  { id: 'original', css: '' },
+  { id: 'noche', css: 'brightness(0.82) contrast(1.18) saturate(0.85) hue-rotate(-12deg)' },
+  { id: 'calido', css: 'sepia(0.35) saturate(1.2) brightness(1.04)' },
+  { id: 'bn', css: 'grayscale(1) contrast(1.1)' },
+  { id: 'neon', css: 'saturate(1.9) contrast(1.15) hue-rotate(-8deg)' },
+]
+
+export const estadoInicial = () => ({
+  giro: 0,
+  espejo: false,
+  zoom: 1,
+  cx: 0.5,
+  cy: 0.5,
+  brillo: 0,
+  contraste: 0,
+  saturacion: 0,
+  filtro: 'original',
+})
+
+const acotar = (valor, minimo, maximo) => Math.min(maximo, Math.max(minimo, valor))
+
+/** Lados de la imagen despues de girarla. */
+export function dimensionesGiradas(ancho, alto, giro) {
+  return giro === 90 || giro === 270 ? { ancho: alto, alto: ancho } : { ancho, alto }
+}
+
+/**
+ * Marco 4:5 dentro de una imagen de `ancho` x `alto`: el mayor posible dividido por `zoom`, centrado en
+ * (`cx`, `cy`) pero siempre dentro de la imagen. Devuelve `{ x, y, ancho, alto }` en pixeles.
+ */
+export function recorteParaAspecto(ancho, alto, { zoom = 1, cx = 0.5, cy = 0.5 } = {}, aspecto = ASPECTO) {
+  const z = acotar(zoom, 1, ZOOM_MAXIMO)
+  const baseAncho = ancho / alto >= aspecto ? alto * aspecto : ancho
+  const w = baseAncho / z
+  const h = w / aspecto
+  const x = acotar(cx * ancho - w / 2, 0, ancho - w)
+  const y = acotar(cy * alto - h / 2, 0, alto - h)
+  return { x, y, ancho: w, alto: h }
+}
+
+/** Marco de recorte (en pixeles de la imagen girada) para el estado dado. */
+export function rectRecorte(ancho, alto, estado) {
+  const g = dimensionesGiradas(ancho, alto, estado.giro)
+  return recorteParaAspecto(g.ancho, g.alto, estado)
+}
+
+/** Devuelve el estado con zoom y centro acotados para que el marco quede dentro de la imagen. */
+export function normalizarRecorte(ancho, alto, estado) {
+  const g = dimensionesGiradas(ancho, alto, estado.giro)
+  const r = recorteParaAspecto(g.ancho, g.alto, estado)
+  return { ...estado, zoom: acotar(estado.zoom, 1, ZOOM_MAXIMO), cx: (r.x + r.ancho / 2) / g.ancho, cy: (r.y + r.alto / 2) / g.alto }
+}
+
+/** Mueve el marco `dx`, `dy` (fracciones del ancho y alto de la imagen girada) y lo mantiene dentro. */
+export function mover(ancho, alto, estado, dx, dy) {
+  return normalizarRecorte(ancho, alto, { ...estado, cx: estado.cx + dx, cy: estado.cy + dy })
+}
+
+/** Gira 90 grados (`sentido` 1 = horario, -1 = antihorario). El marco vuelve al centro con zoom 1. */
+export function girar(estado, sentido) {
+  return { ...estado, giro: (((estado.giro + 90 * sentido) % 360) + 360) % 360, zoom: 1, cx: 0.5, cy: 0.5 }
+}
+
+export const espejar = (estado) => ({ ...estado, espejo: !estado.espejo })
+
+/** Hay algo que restablecer (cualquier diferencia con `estadoInicial`). */
+export function hayCambios(estado) {
+  const base = estadoInicial()
+  return Object.keys(base).some((clave) => estado[clave] !== base[clave])
+}
+
+const multiplicar = (A, B) => {
+  // A . B: se aplica primero B y despues A. Matriz [a, b, c, d, e, f]: x' = a x + c y + e, y' = b x + d y + f.
+  const [a1, b1, c1, d1, e1, f1] = A
+  const [a2, b2, c2, d2, e2, f2] = B
+  return [
+    a1 * a2 + c1 * b2,
+    b1 * a2 + d1 * b2,
+    a1 * c2 + c1 * d2,
+    b1 * c2 + d1 * d2,
+    a1 * e2 + c1 * f2 + e1,
+    b1 * e2 + d1 * f2 + f1,
+  ]
+}
+
+/** Giro y espejo: lleva la imagen original a la imagen "girada" (sin recorte ni escala). */
+function matrizOrientacion(ancho, alto, estado) {
+  const g = dimensionesGiradas(ancho, alto, estado.giro)
+  const giro = {
+    0: [1, 0, 0, 1, 0, 0],
+    90: [0, 1, -1, 0, alto, 0],
+    180: [-1, 0, 0, -1, ancho, alto],
+    270: [0, -1, 1, 0, 0, ancho],
+  }[estado.giro]
+  const espejo = estado.espejo ? [-1, 0, 0, 1, g.ancho, 0] : [1, 0, 0, 1, 0, 0]
+  return multiplicar(espejo, giro)
+}
+
+/**
+ * Matriz 2D (para `ctx.setTransform(...matriz)`) que lleva los pixeles de la imagen original al lienzo de salida:
+ * giro -> espejo -> recorte -> escala a `salida`. Se dibuja con `drawImage(imagen, 0, 0)`.
+ */
+export function matrizExportacion(ancho, alto, estado, salida = SALIDA) {
+  const g = dimensionesGiradas(ancho, alto, estado.giro)
+  const r = recorteParaAspecto(g.ancho, g.alto, estado)
+  const k = salida.ancho / r.ancho
+  return multiplicar([k, 0, 0, k, -r.x * k, -r.y * k], matrizOrientacion(ancho, alto, estado))
+}
+
+/** Igual pero para la vista previa del editor: la imagen girada y espejada completa, a `escala`, sin recorte. */
+export function matrizVista(ancho, alto, estado, escala) {
+  return multiplicar([escala, 0, 0, escala, 0, 0], matrizOrientacion(ancho, alto, estado))
+}
+
+/** Valor del filtro CSS/canvas (`ctx.filter`) del preset mas los ajustes. "none" si no hay nada que aplicar. */
+export function filtroCss(estado) {
+  const partes = []
+  const preset = FILTROS.find((f) => f.id === estado.filtro)
+  if (preset?.css) partes.push(preset.css)
+  const factor = (v) => Number((1 + acotar(v, -AJUSTE_MAXIMO, AJUSTE_MAXIMO) / 100).toFixed(2))
+  if (estado.brillo) partes.push(`brightness(${factor(estado.brillo)})`)
+  if (estado.contraste) partes.push(`contrast(${factor(estado.contraste)})`)
+  if (estado.saturacion) partes.push(`saturate(${factor(estado.saturacion)})`)
+  return partes.length ? partes.join(' ') : 'none'
+}

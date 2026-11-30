@@ -5,6 +5,8 @@
  * servidor igual limpia siempre, sin confiar en esto.
  */
 
+import { SALIDA, estadoInicial, filtroCss, matrizExportacion } from './edicionFoto'
+
 export const LADO_MAXIMO = 2048
 const CALIDAD = 0.85
 
@@ -18,6 +20,51 @@ export function dimensionesDestino(ancho, alto, maximo = LADO_MAXIMO) {
 
 const aBlob = (canvas, tipo) => new Promise((resolve) => canvas.toBlob(resolve, tipo, CALIDAD))
 const sinExtension = (nombre) => nombre.replace(/\.[^./\\]+$/, '') || 'foto'
+
+/** WebP; si el navegador no lo exporta, JPEG. Devuelve un `File` o `null`. */
+async function codificar(canvas, nombre) {
+  let blob = await aBlob(canvas, 'image/webp')
+  let extension = 'webp'
+  if (!blob || blob.type !== 'image/webp') {
+    blob = await aBlob(canvas, 'image/jpeg')
+    extension = 'jpg'
+  }
+  return blob ? new File([blob], `${sinExtension(nombre)}.${extension}`, { type: blob.type }) : null
+}
+
+/** Decodifica aplicando la orientación EXIF. Quien la llama cierra el bitmap (`close()`). */
+export const abrirImagen = (blob) => createImageBitmap(blob, { imageOrientation: 'from-image' })
+
+/**
+ * Dibuja `bitmap` según el `estado` del editor (giro, espejo, recorte 4:5, filtro) en un lienzo de exactamente
+ * 1080×1350 px y lo exporta (WebP, o JPEG si no hay WebP). Una imagen más chica se agranda hasta llenar el lienzo
+ * (sin ganar detalle). Rechaza si el navegador no da contexto de canvas o no exporta.
+ */
+export async function exportarFoto(bitmap, estado, nombre = 'foto') {
+  const canvas = document.createElement('canvas')
+  canvas.width = SALIDA.ancho
+  canvas.height = SALIDA.alto
+  const contexto = canvas.getContext('2d')
+  if (!contexto) throw new Error('canvas no disponible')
+  contexto.imageSmoothingEnabled = true
+  contexto.imageSmoothingQuality = 'high'
+  contexto.filter = filtroCss(estado)
+  contexto.setTransform(...matrizExportacion(bitmap.width, bitmap.height, estado, SALIDA))
+  contexto.drawImage(bitmap, 0, 0)
+  const archivo = await codificar(canvas, nombre)
+  if (!archivo) throw new Error('no se pudo exportar la imagen')
+  return archivo
+}
+
+/** "Saltar edición": recorte centrado 4:5 a 1080×1350 sin ajustes. */
+export async function exportarSinEdicion(archivo) {
+  const bitmap = await abrirImagen(archivo)
+  try {
+    return await exportarFoto(bitmap, estadoInicial(), archivo.name)
+  } finally {
+    bitmap.close?.()
+  }
+}
 
 /**
  * Devuelve un `File` reducido y sin metadatos, o el archivo original si el navegador no puede prepararlo
@@ -35,14 +82,7 @@ export async function prepararFoto(archivo) {
     const contexto = canvas.getContext('2d')
     if (!contexto) return archivo
     contexto.drawImage(bitmap, 0, 0, ancho, alto)
-    let blob = await aBlob(canvas, 'image/webp')
-    let extension = 'webp'
-    if (!blob || blob.type !== 'image/webp') {
-      blob = await aBlob(canvas, 'image/jpeg')
-      extension = 'jpg'
-    }
-    if (!blob) return archivo
-    return new File([blob], `${sinExtension(archivo.name)}.${extension}`, { type: blob.type })
+    return (await codificar(canvas, archivo.name)) ?? archivo
   } catch {
     return archivo
   } finally {

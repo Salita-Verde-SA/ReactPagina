@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFototeca } from '../../hooks/useFototeca'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
+import { useConfirmar } from '../feedback/Confirmar'
+import { useToast } from '../feedback/Toast'
 import Alerta from '../ui/Alerta'
 import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
@@ -11,6 +13,7 @@ import SeccionCabecera from '../ui/SeccionCabecera'
 import { FototecaService } from '../../services/fototecaService'
 import { agruparEnAlbumes } from '../../utils/albumesFototeca'
 import AlbumFototeca from './AlbumFototeca'
+import EditorFoto from './EditorFoto'
 import OrganizarFototeca from './OrganizarFototeca'
 import SubirFotos from './SubirFotos'
 import VisorFotos from './VisorFotos'
@@ -37,6 +40,9 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
   const [visor, setVisor] = useState(null) // { album, foto }
   const [subiendo, setSubiendo] = useState(false)
   const [organizando, setOrganizando] = useState(false)
+  const [edicion, setEdicion] = useState(null) // { foto, visor }: la foto que se edita y el visor al que se vuelve
+  const { avisar } = useToast()
+  const confirmar = useConfirmar()
   const lapiz = useRef(null)
 
   const datos = useFototeca(usuarioId, {
@@ -53,6 +59,42 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
   const cambiarLeyenda = async (fotoId, texto) => {
     await FototecaService.cambiarLeyenda(fotoId, texto)
     await datos.recargar()
+  }
+  const TM = T.menuFoto
+  // "Editar foto": el visor se retira mientras dura el editor y se retoma en la misma foto al guardar o cancelar.
+  const editarFoto = (f) => {
+    setEdicion({ foto: f, visor })
+    setVisor(null)
+  }
+  const cerrarEditor = () => {
+    setVisor(edicion?.visor ?? null)
+    setEdicion(null)
+  }
+  const guardarEdicion = async ({ archivo, leyenda }) => {
+    const f = edicion.foto
+    await FototecaService.reemplazarImagen(f.id, archivo)
+    if (leyenda !== (f.leyenda ?? '')) await FototecaService.cambiarLeyenda(f.id, leyenda)
+    await datos.recargar()
+    avisar({ tipo: 'exito', texto: TM.actualizada })
+    cerrarEditor()
+  }
+  const eliminarFoto = async (f) => {
+    const acepto = await confirmar({
+      titulo: TM.confirmarTitulo,
+      mensaje: TM.confirmarMensaje,
+      textoConfirmar: TM.eliminar,
+      destructivo: true,
+    })
+    if (!acepto) return
+    try {
+      await FototecaService.borrar(f.id)
+      const quedan = fotosDelVisor.filter((x) => x.id !== f.id)
+      setVisor(quedan.length === 0 ? null : { ...visor, foto: Math.min(visor.foto, quedan.length - 1) })
+      avisar({ tipo: 'exito', texto: TM.eliminada })
+      await datos.recargar()
+    } catch (e) {
+      avisar({ tipo: 'error', texto: textoDeError(e, TM.errorEliminar) })
+    }
   }
   const fotosDelVisor = visor ? (albumes[visor.album]?.fotos ?? []) : []
   const libres = Math.max(0, (datos.maximo ?? MAXIMO) - (propia ? datos.cantidad : fotos.length))
@@ -192,6 +234,20 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           autor={duenio ? { ...duenio, propio: propia } : null}
           propia={propia}
           onLeyenda={cambiarLeyenda}
+          onEditarFoto={editarFoto}
+          onEliminar={eliminarFoto}
+        />
+      )}
+      {edicion && (
+        <EditorFoto
+          key={edicion.foto.id}
+          fuente={FototecaService.urlFoto(edicion.foto)}
+          nombre={`foto-${edicion.foto.id}`}
+          leyendaInicial={edicion.foto.leyenda ?? ''}
+          titulo={T.editor.titulo}
+          accion={T.editor.guardar}
+          onConfirmar={guardarEdicion}
+          onCerrar={cerrarEditor}
         />
       )}
       {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onCerrar={() => setSubiendo(false)} />}

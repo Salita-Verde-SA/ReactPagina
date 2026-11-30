@@ -37,6 +37,17 @@ describe('FototecaService', () => {
     expect(api.subirConProgreso.mock.calls[1][1].has('leyenda')).toBe(false)
   })
 
+  it('reemplaza la imagen de una foto con PUT multipart y sin leyenda', async () => {
+    const archivo = new File(['x'], 'nueva.webp', { type: 'image/webp' })
+    const onProgreso = vi.fn()
+    await FototecaService.reemplazarImagen('f 1', archivo, { onProgreso })
+    const [ruta, form, opciones] = api.subirConProgreso.mock.calls[0]
+    expect(ruta).toBe('/usuarios/me/fototeca/fotos/f%201/imagen')
+    expect(form.get('archivo')).toBeInstanceOf(File)
+    expect(form.has('leyenda')).toBe(false)
+    expect(opciones).toEqual({ onProgreso, signal: undefined, metodo: 'PUT' })
+  })
+
   it('titula un álbum por índice', async () => {
     await FototecaService.titularAlbum(1, 'Verano')
     expect(api.patch).toHaveBeenCalledWith('/usuarios/me/fototeca/albumes/1', { titulo: 'Verano' }, undefined)
@@ -56,5 +67,7 @@ describe('FototecaService', () => {
   it('urlFoto quita el /api que trae el servidor y pasa por construirUrl (nunca hardcodea el host)', () => {
     expect(FototecaService.urlFoto({ url: '/api/usuarios/u1/fototeca/fotos/f1' })).toBe('/api/usuarios/u1/fototeca/fotos/f1')
     expect(FototecaService.urlFoto({ url: '/usuarios/u2/fototeca/fotos/f2' })).toBe('/api/usuarios/u2/fototeca/fotos/f2')
+    // la version del servidor (?v=) rompe la caché y sobrevive
+    expect(FototecaService.urlFoto({ url: '/api/usuarios/u1/fototeca/fotos/f1?v=2' })).toBe('/api/usuarios/u1/fototeca/fotos/f1?v=2')
   })
 })

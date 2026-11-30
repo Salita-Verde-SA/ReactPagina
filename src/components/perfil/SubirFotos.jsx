@@ -9,9 +9,11 @@ import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
 import CampoArchivo from '../ui/CampoArchivo'
 import HojaDialogo from '../ui/HojaDialogo'
+import EditorFoto from './EditorFoto'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.subir
+const E = fototecaTextos.editor
 const LEYENDA_MAXIMA = 140
 
 /**
@@ -22,7 +24,7 @@ const LEYENDA_MAXIMA = 140
  */
 function SubirFotos({ lugares, onSubidas, onCerrar }) {
   const { avisar } = useToast()
-  const { items, subiendo, elegir, ponerLeyenda, quitar, subir, cancelar } = useSubidaFotos({ lugares })
+  const { items, subiendo, elegir, ponerLeyenda, quitar, aplicarEdicion, quitarSinEditar, subir, cancelar } = useSubidaFotos({ lugares })
   const [audiencia, setAudiencia] = useState(null)
   const [recorte, setRecorte] = useState(null)
 
@@ -59,6 +61,32 @@ function SubirFotos({ lugares, onSubidas, onCerrar }) {
 
   const pendientes = items.filter((i) => i.estado !== 'listo')
   const libres = Math.max(0, lugares - pendientes.length)
+
+  // Cada foto elegida pasa por el editor, de a una; al confirmar la última, se sube la tanda sin más pasos.
+  const porEditar = subiendo ? undefined : items.find((i) => !i.editada && i.estado !== 'listo')
+  if (porEditar) {
+    const posicion = items.indexOf(porEditar)
+    const esUltima = !items.some((i) => i !== porEditar && !i.editada && i.estado !== 'listo')
+    return (
+      <EditorFoto
+        key={porEditar.id}
+        fuente={porEditar.archivo}
+        nombre={porEditar.nombre}
+        leyendaInicial={porEditar.leyenda}
+        titulo={items.length > 1 ? E.tituloDe(posicion + 1, items.length) : E.titulo}
+        accion={esUltima ? E.subir : E.siguiente}
+        permitirSaltar
+        lote={items.map(({ id, nombre, archivo }) => ({ id, nombre, archivo }))}
+        indiceLote={posicion}
+        onAgregar={elegir}
+        onConfirmar={async ({ archivo, leyenda }) => {
+          aplicarEdicion(porEditar.id, archivo, leyenda)
+          if (esUltima) await alSubir()
+        }}
+        onCerrar={quitarSinEditar}
+      />
+    )
+  }
 
   return (
     <HojaDialogo titulo={T.titulo} onCerrar={alCancelar}>

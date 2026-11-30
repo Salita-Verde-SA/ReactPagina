@@ -23,6 +23,17 @@ export const FototecaService = {
     return api.subirConProgreso('/usuarios/me/fototeca/fotos', formulario, { onProgreso, signal })
   },
 
+  /** Reemplaza la imagen de una foto propia (editor). Conserva id, leyenda y posición; devuelve la foto con `url?v=`. */
+  reemplazarImagen: (fotoId, archivo, { onProgreso, signal } = {}) => {
+    const formulario = new FormData()
+    formulario.append('archivo', archivo)
+    return api.subirConProgreso(`/usuarios/me/fototeca/fotos/${enc(fotoId)}/imagen`, formulario, {
+      onProgreso,
+      signal,
+      metodo: 'PUT',
+    })
+  },
+
   /** `null` o texto en blanco borran la leyenda. */
   cambiarLeyenda: (fotoId, leyenda, opciones) =>
     api.patch(`/usuarios/me/fototeca/fotos/${enc(fotoId)}`, { leyenda }, opciones),

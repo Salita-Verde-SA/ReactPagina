@@ -6,7 +6,8 @@ import { textoErrorSubida } from '../utils/textos'
 /**
  * Cola de subida de fotos: una a la vez (secuencial), con progreso por archivo y error por archivo mapeado a copy.
  * Nunca acepta más archivos que los `lugares` libres (`elegir` devuelve cuántos recortó). Cada foto se prepara en el
- * cliente (orientación, 2048 px, sin metadatos) antes de subir. `cancelar()` aborta la subida en curso y deja el
+ * cliente antes de subir: las que pasaron por el editor ya salen recortadas a 4:5 y 1080×1350 (`aplicarEdicion`) y no se
+ * vuelven a procesar; el resto se reduce a 2048 px sin metadatos (`prepararFoto`). `cancelar()` aborta la subida en curso y deja el
  * resto pendiente. `subir()` resuelve `{ subidas, fallidas }`.
  */
 export function useSubidaFotos({ lugares }) {
@@ -39,6 +40,8 @@ export function useSubidaFotos({ lugares }) {
           archivo,
           nombre: archivo.name,
           leyenda: '',
+          editada: false,
+          preparada: false,
           estado: 'pendiente',
           progreso: 0,
           error: null,
@@ -51,6 +54,13 @@ export function useSubidaFotos({ lugares }) {
 
   const ponerLeyenda = useCallback((id, leyenda) => cambiar(id, { leyenda }), [cambiar])
   const quitar = useCallback((id) => poner((lista) => lista.filter((i) => i.id !== id)), [poner])
+  /** Guarda el resultado del editor (ya recortado a 1080×1350 y sin metadatos): se sube sin volver a prepararlo. */
+  const aplicarEdicion = useCallback(
+    (id, archivo, leyenda) => cambiar(id, { archivo, leyenda, editada: true, preparada: true }),
+    [cambiar]
+  )
+  /** Cancelar el editor: descarta las que todavía no se editaron y conserva las ya listas para subir. */
+  const quitarSinEditar = useCallback(() => poner((lista) => lista.filter((i) => i.editada || i.estado === 'listo')), [poner])
 
   const subir = useCallback(async () => {
     const cola = itemsRef.current.filter((i) => i.estado === 'pendiente' || i.estado === 'error')
@@ -64,7 +74,7 @@ export function useSubidaFotos({ lugares }) {
       cambiar(item.id, { estado: 'subiendo', progreso: 0, error: null })
       control.current = new AbortController()
       try {
-        const preparada = await prepararFoto(item.archivo)
+        const preparada = item.preparada ? item.archivo : await prepararFoto(item.archivo)
         await FototecaService.subir(preparada, item.leyenda.trim(), {
           signal: control.current.signal,
           onProgreso: (p) => cambiar(item.id, { progreso: p }),
@@ -90,5 +100,5 @@ export function useSubidaFotos({ lugares }) {
     control.current?.abort()
   }, [])
 
-  return { items, subiendo, elegir, ponerLeyenda, quitar, subir, cancelar }
+  return { items, subiendo, elegir, ponerLeyenda, quitar, aplicarEdicion, quitarSinEditar, subir, cancelar }
 }

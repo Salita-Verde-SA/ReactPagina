@@ -39,6 +39,14 @@ afterEach(() => {
 })
 
 describe('api.subirConProgreso', () => {
+  it('permite usar otro metodo (PUT para reemplazar una imagen)', async () => {
+    const promesa = api.subirConProgreso('/usuarios/me/fototeca/fotos/f1/imagen', new FormData(), { metodo: 'PUT' })
+    const xhr = XhrFalso.ultimo
+    expect(xhr.metodo).toBe('PUT')
+    xhr.responder(200, '{"id":"f1"}')
+    await expect(promesa).resolves.toEqual({ id: 'f1' })
+  })
+
   it('hace POST multipart a la URL de la API con cookies (withCredentials)', async () => {
     const form = new FormData()
     const promesa = api.subirConProgreso('/usuarios/me/fototeca/fotos', form)

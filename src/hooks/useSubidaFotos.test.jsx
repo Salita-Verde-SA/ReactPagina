@@ -142,4 +142,48 @@ describe('useSubidaFotos', () => {
     act(() => result.current.quitar(result.current.items[0].id))
     expect(result.current.items.map((i) => i.nombre)).toEqual(['b.jpg'])
   })
+
+  it('las fotos recien elegidas no estan editadas ni preparadas', () => {
+    const { result } = renderHook(() => useSubidaFotos({ lugares: 5 }))
+    act(() => {
+      result.current.elegir([archivo('a.jpg')])
+    })
+    expect(result.current.items[0]).toMatchObject({ editada: false, preparada: false })
+  })
+
+  it('aplicarEdicion reemplaza el archivo y la leyenda y marca la foto como editada y preparada', () => {
+    const { result } = renderHook(() => useSubidaFotos({ lugares: 5 }))
+    act(() => {
+      result.current.elegir([archivo('a.jpg'), archivo('b.jpg')])
+    })
+    const editado = archivo('editada.webp')
+    act(() => result.current.aplicarEdicion(result.current.items[0].id, editado, 'Atardecer'))
+    expect(result.current.items[0]).toMatchObject({ archivo: editado, leyenda: 'Atardecer', editada: true, preparada: true, nombre: 'a.jpg' })
+    expect(result.current.items[1]).toMatchObject({ editada: false, preparada: false })
+  })
+
+  it('una foto editada se sube tal cual (ya sale en 1080x1350): no se vuelve a preparar', async () => {
+    FototecaService.subir.mockResolvedValue({ id: 'f' })
+    const { result } = renderHook(() => useSubidaFotos({ lugares: 5 }))
+    act(() => {
+      result.current.elegir([archivo('a.jpg'), archivo('b.jpg')])
+    })
+    const editado = archivo('editada.webp')
+    act(() => result.current.aplicarEdicion(result.current.items[0].id, editado, ''))
+    await act(async () => {
+      await result.current.subir()
+    })
+    expect(prepararFoto).toHaveBeenCalledTimes(1)
+    expect(FototecaService.subir.mock.calls[0][0]).toBe(editado)
+  })
+
+  it('quitarSinEditar saca solo las que todavia no se editaron', () => {
+    const { result } = renderHook(() => useSubidaFotos({ lugares: 5 }))
+    act(() => {
+      result.current.elegir([archivo('a.jpg'), archivo('b.jpg'), archivo('c.jpg')])
+    })
+    act(() => result.current.aplicarEdicion(result.current.items[0].id, archivo('x.webp'), ''))
+    act(() => result.current.quitarSinEditar())
+    expect(result.current.items.map((i) => i.nombre)).toEqual(['a.jpg'])
+  })
 })

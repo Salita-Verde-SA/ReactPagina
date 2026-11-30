@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dimensionesDestino, prepararFoto } from './imagenFototeca'
+import { abrirImagen, dimensionesDestino, exportarFoto, exportarSinEdicion, prepararFoto } from './imagenFototeca'
+import { SALIDA, estadoInicial, matrizExportacion } from './edicionFoto'
 
 describe('dimensionesDestino', () => {
   it('reduce la horizontal por el ancho manteniendo la proporción', () => {
@@ -68,5 +69,78 @@ describe('prepararFoto', () => {
     vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(new Error('no se puede')))
     const original = new File(['abc'], 'foto.jpg', { type: 'image/jpeg' })
     expect(await prepararFoto(original)).toBe(original)
+  })
+})
+
+describe('exportarFoto / exportarSinEdicion', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  function lienzoFalso({ tipoQueDevuelve = 'image/webp', contexto = true } = {}) {
+    const ctx = { setTransform: vi.fn(), drawImage: vi.fn(), filter: '', imageSmoothingQuality: '', imageSmoothingEnabled: false }
+    const lienzo = {
+      width: 0,
+      height: 0,
+      getContext: () => (contexto ? ctx : null),
+      toBlob: vi.fn((cb, tipo) => cb(new Blob(['x'], { type: tipo === 'image/webp' ? tipoQueDevuelve : tipo }))),
+    }
+    const crear = document.createElement.bind(document)
+    vi.spyOn(document, 'createElement').mockImplementation((tag) => (tag === 'canvas' ? lienzo : crear(tag)))
+    return { ctx, lienzo }
+  }
+
+  it('dibuja siempre en 1080x1350 con la matriz del estado y el filtro', async () => {
+    const { ctx, lienzo } = lienzoFalso()
+    const bitmap = { width: 4000, height: 3000, close: vi.fn() }
+    const estado = { ...estadoInicial(), giro: 90, brillo: 20 }
+    const archivo = await exportarFoto(bitmap, estado, 'mi foto.jpg')
+    expect(lienzo.width).toBe(1080)
+    expect(lienzo.height).toBe(1350)
+    expect(ctx.setTransform).toHaveBeenCalledWith(...matrizExportacion(4000, 3000, estado, SALIDA))
+    expect(ctx.filter).toBe('brightness(1.2)')
+    expect(ctx.drawImage).toHaveBeenCalledWith(bitmap, 0, 0)
+    expect(archivo.type).toBe('image/webp')
+    expect(archivo.name).toBe('mi foto.webp')
+  })
+
+  it('una foto sin ajustes no pone filtro y cae a JPEG si no hay WebP', async () => {
+    const { ctx } = lienzoFalso({ tipoQueDevuelve: 'image/png' })
+    const archivo = await exportarFoto({ width: 100, height: 100 }, estadoInicial(), 'x.png')
+    expect(ctx.filter).toBe('none')
+    expect(archivo.type).toBe('image/jpeg')
+    expect(archivo.name).toBe('x.jpg')
+  })
+
+  it('sin contexto de canvas rechaza', async () => {
+    lienzoFalso({ contexto: false })
+    await expect(exportarFoto({ width: 10, height: 10 }, estadoInicial(), 'x.png')).rejects.toThrow()
+  })
+
+  it('abrirImagen aplica la orientacion EXIF', async () => {
+    const bitmap = { width: 5, height: 5 }
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(bitmap))
+    const archivo = new File(['a'], 'a.jpg', { type: 'image/jpeg' })
+    expect(await abrirImagen(archivo)).toBe(bitmap)
+    expect(globalThis.createImageBitmap).toHaveBeenCalledWith(archivo, { imageOrientation: 'from-image' })
+  })
+
+  it('saltar la edicion recorta al centro 4:5 sin ajustes y cierra el bitmap', async () => {
+    const { ctx, lienzo } = lienzoFalso()
+    const cerrar = vi.fn()
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 3000, height: 4000, close: cerrar }))
+    const archivo = await exportarSinEdicion(new File(['a'], 'paisaje.jpg', { type: 'image/jpeg' }))
+    expect([lienzo.width, lienzo.height]).toEqual([1080, 1350])
+    expect(ctx.setTransform).toHaveBeenCalledWith(...matrizExportacion(3000, 4000, estadoInicial(), SALIDA))
+    expect(cerrar).toHaveBeenCalled()
+    expect(archivo.name).toBe('paisaje.webp')
+  })
+
+  it('una imagen chica se agranda a 1080x1350 (escala mayor a 1)', async () => {
+    const { ctx } = lienzoFalso()
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 200, height: 250, close: vi.fn() }))
+    await exportarSinEdicion(new File(['a'], 'chica.png', { type: 'image/png' }))
+    expect(ctx.setTransform.mock.calls[0][0]).toBeGreaterThan(1)
   })
 })

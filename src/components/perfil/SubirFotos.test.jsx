@@ -6,6 +6,26 @@ import { MemoryRouter } from 'react-router-dom'
 vi.mock('../../services/fototecaService', () => ({ FototecaService: { subir: vi.fn() } }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 vi.mock('../../utils/imagenFototeca', () => ({ prepararFoto: vi.fn(async (f) => f) }))
+// El editor tiene su propio test: aca se reemplaza por uno minimo que expone lo que SubirFotos le pasa.
+vi.mock('./EditorFoto', () => ({
+  default: (p) => (
+    <div role="dialog" aria-label={p.titulo}>
+      <span data-testid="accion">{p.accion}</span>
+      <span data-testid="lote">{p.lote.map((i) => i.nombre).join(',')}</span>
+      <span data-testid="indice">{p.indiceLote}</span>
+      <span data-testid="saltar">{String(p.permitirSaltar)}</span>
+      <button type="button" onClick={() => p.onConfirmar({ archivo: new File(['e'], `editada-${p.nombre}.webp`), leyenda: `L-${p.nombre}` })}>
+        confirmar edicion
+      </button>
+      <button type="button" onClick={p.onCerrar}>
+        cerrar editor
+      </button>
+      <button type="button" onClick={() => p.onAgregar([new File(['n'], 'extra.jpg', { type: 'image/jpeg' })])}>
+        agregar desde editor
+      </button>
+    </div>
+  ),
+}))
 
 import { FototecaService } from '../../services/fototecaService'
 import { UserService } from '../../services/UserService'
@@ -26,6 +46,7 @@ function renderHoja({ lugares = 30, onSubidas = vi.fn(), onCerrar = vi.fn() } = 
 }
 
 const campo = () => document.querySelector('input[type="file"]')
+const confirmarEdicion = () => userEvent.click(screen.getByRole('button', { name: 'confirmar edicion' }))
 
 beforeEach(() => {
   FototecaService.subir.mockReset().mockResolvedValue({ id: 'f' })
@@ -46,35 +67,104 @@ describe('SubirFotos', () => {
     expect(screen.getByRole('link', { name: 'Cambiar en Privacidad' })).toHaveAttribute('href', '/configuracion/privacidad')
   })
 
-  it('tiene un único botón primario ("Subir"), deshabilitado sin archivos', async () => {
+  it('tiene un único botón primario ("Subir"), deshabilitado sin archivos', () => {
     renderHoja()
     const subir = screen.getByRole('button', { name: 'Subir' })
     expect(subir).toBeDisabled()
     expect(subir.className).toContain('ui-boton--primario')
     expect(document.querySelectorAll('.ui-boton--primario')).toHaveLength(1)
-    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.png', 'image/png')])
-    expect(screen.getByRole('button', { name: 'Subir' })).toBeEnabled()
-    expect(document.querySelectorAll('.ui-boton--primario')).toHaveLength(1)
-  })
-
-  it('lista cada archivo con su leyenda opcional (máximo 140) y permite quitarlo', async () => {
-    renderHoja()
-    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.png', 'image/png')])
-    expect(screen.getByText('a.jpg')).toBeInTheDocument()
-    const leyendas = screen.getAllByRole('textbox')
-    expect(leyendas).toHaveLength(2)
-    expect(leyendas[0]).toHaveAttribute('maxlength', '140')
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar a.jpg' }))
-    expect(screen.queryByText('a.jpg')).toBeNull()
-    expect(screen.getByText('b.png')).toBeInTheDocument()
   })
 
   it('recorta a los lugares libres y avisa', async () => {
     renderHoja({ lugares: 2 })
     expect(screen.getByText('Podés agregar 2 fotos más.')).toBeInTheDocument()
     await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg'), archivo('c.jpg')])
-    expect(screen.queryByText('c.jpg')).toBeNull()
+    expect(screen.getByTestId('lote')).toHaveTextContent('a.jpg,b.jpg')
+    await userEvent.click(screen.getByRole('button', { name: 'cerrar editor' }))
     expect(screen.getByText('Solo entran 2: dejamos las primeras.')).toBeInTheDocument()
+  })
+})
+
+describe('SubirFotos (editor por foto)', () => {
+  it('al elegir una foto se abre el editor con "Saltar edicion" y el boton final "Subir"', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg')])
+    expect(screen.getByRole('dialog', { name: 'Editar foto' })).toBeInTheDocument()
+    expect(screen.getByTestId('accion')).toHaveTextContent('Subir')
+    expect(screen.getByTestId('saltar')).toHaveTextContent('true')
+    // el editor reemplaza a la hoja mientras esta abierto: solo un dialogo
+    expect(screen.queryByRole('dialog', { name: 'Agregar fotos' })).toBeNull()
+  })
+
+  it('con varias fotos edita de a una: "Siguiente" y despues "Subir", con el lote y la posicion', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg')])
+    expect(screen.getByRole('dialog', { name: 'Editar foto 1 de 2' })).toBeInTheDocument()
+    expect(screen.getByTestId('accion')).toHaveTextContent('Siguiente')
+    expect(screen.getByTestId('lote')).toHaveTextContent('a.jpg,b.jpg')
+    expect(screen.getByTestId('indice')).toHaveTextContent('0')
+    await confirmarEdicion()
+    expect(screen.getByRole('dialog', { name: 'Editar foto 2 de 2' })).toBeInTheDocument()
+    expect(screen.getByTestId('accion')).toHaveTextContent('Subir')
+    expect(screen.getByTestId('indice')).toHaveTextContent('1')
+    expect(FototecaService.subir).not.toHaveBeenCalled()
+  })
+
+  it('al confirmar la ultima sube la tanda con los archivos y descripciones editados, avisa, refresca y cierra', async () => {
+    const { onSubidas, onCerrar } = renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg')])
+    await confirmarEdicion()
+    await confirmarEdicion()
+    await waitFor(() => expect(onCerrar).toHaveBeenCalled())
+    expect(onSubidas).toHaveBeenCalled()
+    expect(FototecaService.subir).toHaveBeenCalledTimes(2)
+    const [primera, segunda] = FototecaService.subir.mock.calls
+    expect(primera[0].name).toBe('editada-a.jpg.webp')
+    expect(primera[1]).toBe('L-a.jpg')
+    expect(segunda[0].name).toBe('editada-b.jpg.webp')
+    expect(await screen.findByText('Listo, subiste tus fotos.')).toBeInTheDocument()
+  })
+
+  it('agregar desde el editor suma la foto a la tanda', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg')])
+    await userEvent.click(screen.getByRole('button', { name: 'agregar desde editor' }))
+    expect(screen.getByTestId('lote')).toHaveTextContent('a.jpg,extra.jpg')
+    expect(screen.getByTestId('accion')).toHaveTextContent('Siguiente')
+  })
+
+  it('cerrar el editor descarta lo que falta editar y deja las ya editadas listas para subir', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg')])
+    await confirmarEdicion()
+    await userEvent.click(screen.getByRole('button', { name: 'cerrar editor' }))
+    expect(screen.getByRole('dialog', { name: 'Agregar fotos' })).toBeInTheDocument()
+    expect(screen.getByText('a.jpg')).toBeInTheDocument()
+    expect(screen.queryByText('b.jpg')).toBeNull()
+    expect(FototecaService.subir).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Subir' })).toBeEnabled()
+  })
+
+  it('sin editar nada, cerrar el editor vuelve al selector vacio', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg')])
+    await userEvent.click(screen.getByRole('button', { name: 'cerrar editor' }))
+    expect(screen.getByRole('button', { name: 'Subir' })).toBeDisabled()
+    expect(screen.queryByText('a.jpg')).toBeNull()
+  })
+})
+
+describe('SubirFotos (subida)', () => {
+  it('lista la foto editada con su descripcion (maximo 140) y permite quitarla', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.png', 'image/png')])
+    await confirmarEdicion()
+    await userEvent.click(screen.getByRole('button', { name: 'cerrar editor' }))
+    const leyenda = screen.getByRole('textbox')
+    expect(leyenda).toHaveValue('L-a.jpg')
+    expect(leyenda).toHaveAttribute('maxlength', '140')
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar a.jpg' }))
+    expect(screen.queryByText('a.jpg')).toBeNull()
   })
 
   it('sube con barra de progreso por archivo (progressbar con aria-valuenow)', async () => {
@@ -87,24 +177,12 @@ describe('SubirFotos', () => {
     }))
     renderHoja()
     await userEvent.upload(campo(), [archivo('a.jpg')])
-    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
+    await confirmarEdicion()
     const barra = await screen.findByRole('progressbar', { name: 'Subiendo a.jpg' })
     expect(barra).toHaveAttribute('aria-valuemin', '0')
     expect(barra).toHaveAttribute('aria-valuemax', '100')
     expect(barra).toHaveAttribute('aria-valuenow', '0')
     avanzar()
-  })
-
-  it('al terminar bien: avisa, refresca y cierra', async () => {
-    const { onSubidas, onCerrar } = renderHoja()
-    await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg')])
-    await userEvent.type(screen.getAllByRole('textbox')[0], 'La previa')
-    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
-    await waitFor(() => expect(onCerrar).toHaveBeenCalled())
-    expect(onSubidas).toHaveBeenCalled()
-    expect(FototecaService.subir).toHaveBeenCalledTimes(2)
-    expect(FototecaService.subir.mock.calls[0][1]).toBe('La previa')
-    expect(await screen.findByText('Listo, subiste tus fotos.')).toBeInTheDocument()
   })
 
   it('un error queda en su archivo con el motivo, no cierra y deja reintentar', async () => {
@@ -113,7 +191,8 @@ describe('SubirFotos', () => {
       .mockResolvedValueOnce({ id: 'f' })
     const { onSubidas, onCerrar } = renderHoja()
     await userEvent.upload(campo(), [archivo('a.jpg'), archivo('b.jpg')])
-    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
+    await confirmarEdicion()
+    await confirmarEdicion()
     expect(await screen.findByText('La foto pesa demasiado. El máximo es 5 MB.')).toBeInTheDocument()
     expect(onSubidas).toHaveBeenCalled()
     expect(onCerrar).not.toHaveBeenCalled()
@@ -137,7 +216,7 @@ describe('SubirFotos', () => {
     }))
     const { onCerrar } = renderHoja()
     await userEvent.upload(campo(), [archivo('a.jpg')])
-    await userEvent.click(screen.getByRole('button', { name: 'Subir' }))
+    await confirmarEdicion()
     await screen.findByRole('progressbar')
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(señal.aborted).toBe(true))

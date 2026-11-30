@@ -118,7 +118,7 @@ export const api = {
  * (rechaza con `AbortError`). Un fallo de red rechaza con `TypeError`, como `fetch`. Un 401 fuera de `/auth/*`
  * avisa a los oyentes de `alRecibir401`.
  */
-api.subirConProgreso = (ruta, formData, { onProgreso, signal } = {}) =>
+api.subirConProgreso = (ruta, formData, { onProgreso, signal, metodo = 'POST' } = {}) =>
   new Promise((resolve, reject) => {
     const abortado = () => new DOMException('Subida cancelada', 'AbortError')
     if (signal?.aborted) {
@@ -126,7 +126,7 @@ api.subirConProgreso = (ruta, formData, { onProgreso, signal } = {}) =>
       return
     }
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', construirUrl(ruta))
+    xhr.open(metodo, construirUrl(ruta))
     xhr.withCredentials = true
     if (onProgreso) {
       xhr.upload.onprogress = (evento) => {

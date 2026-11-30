@@ -5,7 +5,27 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../../services/fototecaService', () => ({
-  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), cambiarLeyenda: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
+  FototecaService: { mia: vi.fn(), deUsuario: vi.fn(), titularAlbum: vi.fn(), cambiarLeyenda: vi.fn(), reemplazarImagen: vi.fn(), borrar: vi.fn(), urlFoto: (f) => `/api${f.url.replace(/^\/api/, '')}` },
+}))
+// El editor tiene su propio test: aca se reemplaza por uno minimo que expone lo que la seccion le pasa.
+vi.mock('./EditorFoto', () => ({
+  default: (p) => (
+    <div role="dialog" aria-label="Editor de prueba">
+      <span data-testid="fuente">{String(p.fuente)}</span>
+      <span data-testid="accion">{p.accion}</span>
+      <span data-testid="leyenda-inicial">{p.leyendaInicial}</span>
+      <span data-testid="saltar">{String(Boolean(p.permitirSaltar))}</span>
+      <button type="button" onClick={() => p.onConfirmar({ archivo: new File(['e'], 'nueva.webp'), leyenda: 'Otra' }).catch(() => {})}>
+        guardar edicion
+      </button>
+      <button type="button" onClick={() => p.onConfirmar({ archivo: new File(['e'], 'nueva.webp'), leyenda: 'Vieja' }).catch(() => {})}>
+        guardar sin cambiar leyenda
+      </button>
+      <button type="button" onClick={p.onCerrar}>
+        cerrar editor
+      </button>
+    </div>
+  ),
 }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 
@@ -287,5 +307,112 @@ describe('SeccionFototeca (descripción en el visor)', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Abrir álbum/ }))
     expect(screen.getByText('Playa', { selector: 'p' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cambiar la descripción de la foto' })).toBeNull()
+  })
+})
+
+describe('SeccionFototeca (menu "•••" y editor en el visor)', () => {
+  const abrirVisorPropio = async (fotos = [foto('a', 'Vieja')]) => {
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: fotos.length, maximo: 30, fotos, titulosAlbumes: [null] })
+    renderSeccion({ propia: true, usuarioId: 'u1' })
+    await userEvent.click(await screen.findByRole('button', { name: /^Abrir álbum/ }))
+  }
+  const elegirDelMenu = async (nombre) => {
+    await userEvent.click(screen.getByRole('button', { name: 'Más opciones de la foto' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: nombre }))
+  }
+
+  it('ajena: el visor no ofrece el menu', async () => {
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotos de Ana', fotosIniciales: [foto('a', 'Playa')] })
+    await userEvent.click(screen.getByRole('button', { name: /^Abrir álbum/ }))
+    expect(screen.queryByRole('button', { name: 'Más opciones de la foto' })).toBeNull()
+  })
+
+  it('Editar foto abre el editor con la imagen actual, la descripcion y "Guardar cambios" (sin saltar)', async () => {
+    await abrirVisorPropio()
+    await elegirDelMenu('Editar foto')
+    expect(screen.getByRole('dialog', { name: 'Editor de prueba' })).toBeInTheDocument()
+    expect(screen.getByTestId('fuente')).toHaveTextContent('/api/usuarios/u1/fototeca/fotos/a')
+    expect(screen.getByTestId('accion')).toHaveTextContent('Guardar cambios')
+    expect(screen.getByTestId('leyenda-inicial')).toHaveTextContent('Vieja')
+    expect(screen.getByTestId('saltar')).toHaveTextContent('false')
+    // el visor se retira mientras se edita
+    expect(screen.queryByRole('dialog', { name: 'Fotos' })).toBeNull()
+  })
+
+  it('guardar reemplaza la imagen, actualiza la descripcion si cambio, recarga y vuelve al visor', async () => {
+    await abrirVisorPropio()
+    FototecaService.reemplazarImagen.mockResolvedValue({ id: 'a' })
+    FototecaService.cambiarLeyenda.mockResolvedValue({})
+    await elegirDelMenu('Editar foto')
+    await userEvent.click(screen.getByRole('button', { name: 'guardar edicion' }))
+    await waitFor(() => expect(FototecaService.reemplazarImagen).toHaveBeenCalledWith('a', expect.any(File)))
+    expect(FototecaService.cambiarLeyenda).toHaveBeenCalledWith('a', 'Otra')
+    expect(await screen.findByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Editor de prueba' })).toBeNull()
+    expect(FototecaService.mia).toHaveBeenCalledTimes(2)
+    expect(await screen.findByText('Listo, actualizamos tu foto.')).toBeInTheDocument()
+  })
+
+  it('si la descripcion no cambio solo reemplaza la imagen', async () => {
+    await abrirVisorPropio()
+    FototecaService.reemplazarImagen.mockResolvedValue({ id: 'a' })
+    await elegirDelMenu('Editar foto')
+    await userEvent.click(screen.getByRole('button', { name: 'guardar sin cambiar leyenda' }))
+    await waitFor(() => expect(FototecaService.reemplazarImagen).toHaveBeenCalled())
+    expect(FototecaService.cambiarLeyenda).not.toHaveBeenCalled()
+  })
+
+  it('si el servidor rechaza, el editor sigue abierto (el propio editor muestra el motivo)', async () => {
+    await abrirVisorPropio()
+    FototecaService.reemplazarImagen.mockRejectedValue(Object.assign(new Error('x'), { status: 429 }))
+    await elegirDelMenu('Editar foto')
+    await userEvent.click(screen.getByRole('button', { name: 'guardar edicion' }))
+    await waitFor(() => expect(FototecaService.reemplazarImagen).toHaveBeenCalled())
+    expect(screen.getByRole('dialog', { name: 'Editor de prueba' })).toBeInTheDocument()
+    expect(FototecaService.mia).toHaveBeenCalledTimes(1)
+  })
+
+  it('cerrar el editor sin guardar vuelve al visor en la misma foto sin llamar al servidor', async () => {
+    await abrirVisorPropio([foto('a', 'Vieja'), foto('b', 'Otra foto')])
+    await userEvent.keyboard('{ArrowRight}')
+    await elegirDelMenu('Editar foto')
+    expect(screen.getByTestId('fuente')).toHaveTextContent('/fotos/b')
+    await userEvent.click(screen.getByRole('button', { name: 'cerrar editor' }))
+    expect(await screen.findByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(screen.getByText('2 de 2')).toBeInTheDocument()
+    expect(FototecaService.reemplazarImagen).not.toHaveBeenCalled()
+  })
+
+  it('Eliminar pide confirmacion, borra, recarga y cierra el visor si era la ultima foto', async () => {
+    await abrirVisorPropio()
+    FototecaService.borrar.mockResolvedValue(undefined)
+    await elegirDelMenu('Eliminar')
+    const confirmacion = await screen.findByRole('dialog', { name: '¿Eliminar esta foto?' })
+    expect(within(confirmacion).getByText('¿Eliminar esta foto?')).toBeInTheDocument()
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 0, maximo: 30, fotos: [], titulosAlbumes: [] })
+    await userEvent.click(within(confirmacion).getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(FototecaService.borrar).toHaveBeenCalledWith('a'))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Fotos' })).toBeNull())
+  })
+
+  it('Eliminar y cancelar la confirmacion no borra nada', async () => {
+    await abrirVisorPropio()
+    await elegirDelMenu('Eliminar')
+    const confirmacion = await screen.findByRole('dialog', { name: '¿Eliminar esta foto?' })
+    await userEvent.click(within(confirmacion).getByRole('button', { name: 'Cancelar' }))
+    expect(FototecaService.borrar).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+  })
+
+  it('al borrar una de varias el visor sigue con las que quedan', async () => {
+    await abrirVisorPropio([foto('a'), foto('b')])
+    await userEvent.keyboard('{ArrowRight}')
+    FototecaService.borrar.mockResolvedValue(undefined)
+    await elegirDelMenu('Eliminar')
+    const confirmacion = await screen.findByRole('dialog', { name: '¿Eliminar esta foto?' })
+    FototecaService.mia.mockResolvedValue({ titulo: 'Fototeca', cantidad: 1, maximo: 30, fotos: [foto('a')], titulosAlbumes: [null] })
+    await userEvent.click(within(confirmacion).getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(FototecaService.borrar).toHaveBeenCalledWith('b'))
+    expect(await screen.findByText('1 de 1')).toBeInTheDocument()
   })
 })
