@@ -21,6 +21,7 @@ import AdminRoute from "./components/rutas/AdminRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { useAuth } from "./hooks/useAuth";
 import { LocalidadProvider } from './context/LocalidadContext';
+import ScrollArriba from './components/rutas/ScrollArriba';
 
 import Marco from "./components/shell/Marco";
 import MarcoAutenticacion from "./components/shell/MarcoAutenticacion";
@@ -162,6 +163,7 @@ function App() {
         <ToastProvider>
         <ConfirmarProvider>
         <Router>
+          <ScrollArriba />
           <AvisoSesionVencida />
           <SincronizarSenales />
           <Routes>
