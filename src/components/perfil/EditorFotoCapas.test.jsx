@@ -97,6 +97,19 @@ describe('EditorFoto (barra de herramientas)', () => {
 })
 
 describe('EditorFoto (capas de texto)', () => {
+  it('el texto de la capa es una pildora (sin caja de Campo), admite saltos y respeta el tope', async () => {
+    dibujar()
+    await marco()
+    await herramienta('Texto')
+    await tocar(0.25, 0.4)
+    const campo = screen.getByLabelText('Texto de la capa')
+    expect(campo).not.toHaveClass('ui-campo')
+    expect(campo.closest('.ui-pildora-campo')).not.toBeNull()
+    expect(campo).toHaveAttribute('maxlength', '120')
+    await userEvent.type(campo, '{Enter}x')
+    expect(campo.value).toContain(String.fromCharCode(10))
+  })
+
   it('con la herramienta Texto, tocar la foto agrega una capa en ese punto y deja editar su texto', async () => {
     dibujar()
     await marco()

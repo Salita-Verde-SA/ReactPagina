@@ -321,8 +321,9 @@ button.perfil-visor__tarjeta { cursor: pointer; }
 .perfil-visor__lapiz { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tinta-sobre-foto); cursor: pointer; }
 .perfil-visor__lapiz .ui-icono { width: 16px; height: 16px; filter: var(--sombra-glifo-foto); }
 .perfil-visor__lapiz:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
-.perfil-visor__edicion { display: flex; align-items: flex-end; gap: 6px; width: min(100%, 520px); justify-self: center; }
-.perfil-visor__edicion > :first-child { flex: 1 1 auto; min-width: 0; }
+.perfil-visor__edicion { width: 100%; max-width: var(--ancho-tarjeta); justify-self: center; }
+.perfil-visor__edicion .ui-pildora-campo { padding-left: 16px; }
+.perfil-visor__edicion .ui-pildora-campo:has(.ui-pildora-campo__inicio) { padding-left: 6px; }
 .perfil-visor__leyenda { margin: 0; max-width: min(520px, 100%); justify-self: center; color: var(--tinta-sobre-foto); font: 500 16px/1.45 var(--fuente-texto); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 @keyframes perfil-visor-abrir { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes perfil-visor-entra { from { opacity: 0.4; transform: scale(1.06); } to { opacity: 1; transform: none; } }

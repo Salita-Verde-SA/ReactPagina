@@ -377,6 +377,26 @@ describe('EditorFoto (acciones)', () => {
     expect(exportarFoto).not.toHaveBeenCalled()
   })
 
+  it('la descripcion es una pildora de un solo campo: sin caja de Campo, placeholder y contador pasado 120', async () => {
+    dibujar({ leyendaInicial: 'a'.repeat(120) })
+    await listo()
+    const campo = screen.getByLabelText('Descripción (opcional)')
+    expect(campo).toHaveAttribute('placeholder', 'Agregá una descripción')
+    expect(campo).not.toHaveClass('ui-campo')
+    expect(campo.closest('.ui-pildora-campo')).not.toBeNull()
+    expect(screen.queryByText('120/140')).toBeNull()
+    await userEvent.type(campo, 'b')
+    expect(screen.getByText('121/140')).toBeInTheDocument()
+  })
+
+  it('Enter en la descripcion no agrega saltos de linea', async () => {
+    dibujar({ leyendaInicial: 'Hola' })
+    await listo()
+    const campo = screen.getByLabelText('Descripción (opcional)')
+    await userEvent.type(campo, '{Enter}mundo')
+    expect(campo).toHaveValue('Holamundo')
+  })
+
   it('la descripcion parte de la actual y admite hasta 140', async () => {
     dibujar({ leyendaInicial: 'La de antes' })
     await listo()

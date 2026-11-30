@@ -47,7 +47,7 @@ import { fototecaTextos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
 import BotonCircular from '../ui/BotonCircular'
-import Campo from '../ui/Campo'
+import CampoPildora from '../ui/CampoPildora'
 import Icono from '../ui/Icono'
 import Spinner from '../ui/Spinner'
 import { Rango, Tarjeta } from './ControlesEditor'
@@ -878,7 +878,7 @@ function EditorFoto({
 
         {bitmap && (
           <section className="editor-foto__tarjeta" data-grupo="descripcion">
-            <Campo etiqueta={T.descripcion} value={leyenda} maxLength={LEYENDA_MAXIMA} onChange={(e) => setLeyenda(e.target.value)} disabled={procesando} />
+            <CampoPildora etiqueta={T.descripcion} placeholder={T.placeholderDescripcion} value={leyenda} maxLength={LEYENDA_MAXIMA} contadorDesde={120} onChange={(e) => setLeyenda(e.target.value)} disabled={procesando} />
           </section>
         )}
 

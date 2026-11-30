@@ -1,0 +1,43 @@
+/* Campo en pildora (CampoPildora): un solo contenedor con vidrio y borde; el foco se muestra una vez, en la pildora (borde mas claro, sin anillo verde). */
+.ui-pildora-campo-grupo { display: grid; gap: 6px; min-width: 0; }
+.ui-pildora-campo { display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; min-height: 44px; padding: 4px 6px 4px 16px; border: 1px solid var(--borde-vidrio); border-radius: var(--radio-pildora); background: var(--elevado); color: var(--tinta); }
+.ui-pildora-campo--foto .ui-pildora-campo__input { font-size: 13px; }
+.ui-pildora-campo--foto { border-color: var(--borde-vidrio-foto); background: var(--vidrio-foto); -webkit-backdrop-filter: var(--blur-vidrio); backdrop-filter: var(--blur-vidrio); color: var(--tinta-sobre-foto); }
+.ui-pildora-campo:has(.ui-pildora-campo__inicio) { padding-left: 6px; }
+.ui-pildora-campo:not(:has(.ui-pildora-campo__acciones)) { padding-right: 16px; }
+.ui-pildora-campo:focus-within { border-color: var(--tinta-suave); box-shadow: 0 0 0 1px var(--tinta-suave); }
+.ui-pildora-campo--foto:focus-within { border-color: color-mix(in srgb, var(--tinta-sobre-foto) 55%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tinta-sobre-foto) 55%, transparent); }
+.ui-pildora-campo__inicio { display: grid; flex: none; place-items: center; border-radius: 50%; }
+.ui-pildora-campo__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: calc(1.35em * 3);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  outline: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  resize: none;
+  color: inherit;
+  font: 600 14px/1.35 var(--fuente-texto);
+  scrollbar-width: thin;
+}
+.ui-pildora-campo__input:focus, .ui-pildora-campo__input:focus-visible { border: 0; outline: 2px solid transparent; box-shadow: none; background: transparent; }
+.ui-pildora-campo__input::placeholder { color: var(--tinta-suave); opacity: 1; }
+.ui-pildora-campo--foto .ui-pildora-campo__input::placeholder { color: var(--tinta-sobre-foto-suave); }
+.ui-pildora-campo__input:disabled { opacity: 0.6; }
+.ui-pildora-campo__contador { flex: none; color: var(--tinta-suave); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-pildora-campo--foto .ui-pildora-campo__contador { color: var(--tinta-sobre-foto-suave); }
+.ui-pildora-campo__acciones { display: inline-flex; flex: none; align-items: center; gap: 2px; }
+.ui-pildora-campo__error { margin: 0; padding: 0 12px; color: var(--peligro-texto); font-size: 13px; }
+
+/* Tactil: 16 px evita el zoom automatico de iOS al enfocar el campo. */
+@media (hover: none), (pointer: coarse) {
+  .ui-pildora-campo__input, .ui-pildora-campo--foto .ui-pildora-campo__input { font-size: 16px; }
+}

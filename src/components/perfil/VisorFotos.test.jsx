@@ -611,6 +611,49 @@ describe('VisorFotos (descripcion en pildora)', () => {
   }
   const pildora = () => document.querySelector('.perfil-visor__pildora')
 
+  it('la edicion ocurre dentro de la misma capsula: placeholder, avatar a la izquierda, guardar y cancelar adentro, sin caja ni anillo verde', async () => {
+    const autor = { nombre: 'Ana Pérez', username: 'ana', foto: '/api/usuarios/u1/foto-perfil' }
+    render(
+      <MemoryRouter>
+        <VisorFotos fotos={[{ ...fotos[0], leyenda: '' }]} indice={0} onCambiar={() => {}} onCerrar={vi.fn()} onLeyenda={vi.fn()} propia autor={autor} />
+      </MemoryRouter>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+    const campo = screen.getByRole('textbox', { name: 'Descripción de la foto' })
+    expect(campo).toHaveAttribute('placeholder', 'Agregá una descripción')
+    expect(campo).not.toHaveClass('ui-campo')
+    const capsula = campo.closest('.ui-pildora-campo--foto')
+    expect(capsula).not.toBeNull()
+    // la capsula de lectura se reemplaza por la editable: una sola en el lugar de la descripcion
+    expect(document.querySelectorAll('.perfil-visor__pildora')).toHaveLength(0)
+    expect(document.querySelectorAll('.ui-pildora-campo')).toHaveLength(1)
+    expect(capsula.firstElementChild.querySelector('.perfil-visor__pildora-avatar')).not.toBeNull()
+    expect(capsula).toContainElement(screen.getByRole('button', { name: 'Guardar descripción' }))
+    expect(capsula).toContainElement(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(document.querySelector('form')).toBeNull()
+    expect(document.querySelector('label.solo-lectores')).not.toBeNull()
+  })
+
+  it('el boton de guardar de la capsula guarda y el de cancelar descarta', async () => {
+    const onLeyenda = vi.fn().mockResolvedValue(undefined)
+    dibujar({ propia: true, onLeyenda })
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+    await userEvent.type(screen.getByRole('textbox'), ' nueva')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar descripción' }))
+    expect(onLeyenda).toHaveBeenCalledWith('a', 'La previa nueva')
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it('el contador solo aparece pasados 120 caracteres', async () => {
+    dibujar({ propia: true }, [{ ...fotos[0], leyenda: 'x'.repeat(120) }])
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la descripción de la foto' }))
+    expect(screen.queryByText(/^\d+\/140$/)).toBeNull()
+    await userEvent.type(screen.getByRole('textbox'), 'y')
+    expect(screen.getByText('121/140')).toBeInTheDocument()
+  })
+
   it('la descripcion va en una pildora debajo de la tarjeta, no dentro de la foto', () => {
     dibujar()
     expect(pildora()).not.toBeNull()

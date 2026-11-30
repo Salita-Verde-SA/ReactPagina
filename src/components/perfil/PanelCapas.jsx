@@ -6,6 +6,7 @@ import { fototecaTextos } from '../../utils/textos'
 import AsaArrastre from '../ui/AsaArrastre'
 import Boton from '../ui/Boton'
 import Campo from '../ui/Campo'
+import CampoPildora from '../ui/CampoPildora'
 import Icono from '../ui/Icono'
 import Segmentado from '../ui/Segmentado'
 import Switch from '../ui/Switch'
@@ -109,7 +110,7 @@ export function TarjetaTexto({ activa, capas, seleccionada, onAgregar, onCambiar
       </Boton>
       {capa && (
         <div className="editor-foto__opciones-capa">
-          <Campo as="textarea" rows={2} etiqueta={C.contenido} value={capa.texto} maxLength={120} onChange={(e) => cambiar({ texto: e.target.value }, 'capa-texto')} />
+          <CampoPildora etiqueta={C.contenido} value={capa.texto} maxLength={120} contadorDesde={100} permiteSalto onChange={(e) => cambiar({ texto: e.target.value }, 'capa-texto')} />
           <Campo as="select" etiqueta={C.fuente} value={capa.fuente} onChange={(e) => cambiar({ fuente: e.target.value })}>
             {FUENTES.map((f) => (
               <option key={f.id} value={f.id}>

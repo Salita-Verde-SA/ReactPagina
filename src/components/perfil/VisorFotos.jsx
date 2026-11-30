@@ -17,7 +17,7 @@ import { fototecaInteraccionesTextos, fototecaTextos, textoDeError } from '../..
 import { useToast } from '../feedback/Toast'
 import BotonCircular from '../ui/BotonCircular'
 import Avatar from '../ui/Avatar'
-import Campo from '../ui/Campo'
+import CampoPildora from '../ui/CampoPildora'
 import Icono from '../ui/Icono'
 import NombreUsuario from '../ui/NombreUsuario'
 import AccionesFoto from './AccionesFoto'
@@ -150,7 +150,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     avisar(ok ? { tipo: 'exito', texto: cerrar ? TI.menu.cerrados : TI.menu.abiertos } : { tipo: 'error', texto: TI.menu.errorCerrar })
   }
   // La capsula es solo de la descripcion: la dueña siempre (con el lapiz); un tercero solo si hay texto.
-  const pildora = Boolean(foto?.leyenda) || (propia && !editando)
+  const pildora = Boolean(foto?.leyenda) || propia
   const hayAnterior = indice > 0
   const haySiguiente = indice < total - 1
   const ir = (delta) => {
@@ -186,14 +186,6 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
       setGuardando(false)
     }
   }
-  const alTeclearCampo = (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      e.stopPropagation()
-      cerrarEdicion()
-    }
-  }
-
   useEffect(() => {
     const alTeclear = (e) => {
       if (hojaAbierta.current || /^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) return
@@ -347,7 +339,41 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                 {interaccionesListas && <AmigosMeGustaFoto amigos={inter.datos.amigosMeGusta} />}
                 {(pildora || (puedeComentar && previa.listo)) && (
                   <div className="perfil-visor__textos">
-                {pildora && (
+                {pildora && propia && editando && (
+                  <CampoPildora
+                    variante="foto"
+                    className="perfil-visor__edicion"
+                    etiqueta={T.campoDescripcion}
+                    placeholder={T.placeholderDescripcion}
+                    value={valor}
+                    onChange={(e) => setValor(e.target.value)}
+                    maxLength={140}
+                    contadorDesde={120}
+                    error={error}
+                    disabled={guardando}
+                    autoFocus
+                    onEnviar={guardar}
+                    onCancelar={cerrarEdicion}
+                    inicio={
+                      autor && (
+                        <span className="perfil-visor__pildora-avatar" aria-hidden="true">
+                          <Avatar src={autor.foto} nombre={autor.nombre} tamanio="xs" />
+                        </span>
+                      )
+                    }
+                    acciones={
+                      <>
+                        <button type="button" className="perfil-visor__lapiz" aria-label={T.guardarDescripcion} onClick={guardar} disabled={guardando}>
+                          <Icono nombre="check" />
+                        </button>
+                        <button type="button" className="perfil-visor__lapiz" aria-label={T.cancelar} onClick={cerrarEdicion} disabled={guardando}>
+                          <Icono nombre="cerrar" />
+                        </button>
+                      </>
+                    }
+                  />
+                )}
+                {pildora && !(propia && editando) && (
                   <div className="perfil-visor__pildora" data-abierta={leyendaAbierta}>
                     {autor && (
                       <span className="perfil-visor__pildora-avatar" aria-hidden="true">
@@ -403,21 +429,6 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           <Icono nombre="chevron" />
         </button>
       </div>
-      {propia && editando ? (
-        <form className="perfil-visor__edicion" onSubmit={guardar} onKeyDown={alTeclearCampo}>
-          <Campo
-            etiqueta={T.campoDescripcion}
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            maxLength={140}
-            error={error}
-            disabled={guardando}
-            autoFocus
-          />
-          <BotonCircular etiqueta={T.guardarDescripcion} icono="check" tamanio="sm" type="submit" disabled={guardando} />
-          <BotonCircular etiqueta={T.cancelar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrarEdicion} disabled={guardando} />
-        </form>
-      ) : null}
       {hoja === 'comentarios' && !escritorio && duenioId && (
         <HojaComentariosFoto
           duenioId={duenioId}
