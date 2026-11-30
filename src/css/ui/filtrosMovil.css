@@ -118,6 +118,7 @@
 .ui-hoja h3 { margin: 0 0 10px; color: var(--tinta-suave); font-size: 14px; font-weight: 700; }
 .ui-hoja__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; }
 .ui-hoja .ui-tile { width: 100%; font-size: 12px; line-height: 1.2; }
+@media (max-width: 399px) { .ui-hoja .ui-tile { font-size: 11px; letter-spacing: -0.01em; } .ui-hoja .ui-tile__etiqueta { overflow-wrap: normal; word-break: keep-all; } }
 .ui-hoja .ui-tile__icono { width: 48px; height: 48px; }
 .ui-hoja__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ui-hoja__campos { display: grid; gap: 12px; }
