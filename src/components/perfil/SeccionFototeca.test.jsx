@@ -536,4 +536,23 @@ describe('SeccionFototeca (borradores)', () => {
     await userEvent.click(within(confirmacion).getByRole('button', { name: 'Cancelar' }))
     expect(BorradoresService.borrar).not.toHaveBeenCalled()
   })
+
+  it('ajena: el visor muestra el titulo del album, o el de la seccion si el album no tiene (nunca vacio)', async () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <ToastProvider>
+          <ConfirmarProvider>
+            <SeccionFototeca titulo="Fotopoto" onGuardar={vi.fn()} propia={false} usuarioId="u1" fotosIniciales={[foto('a')]} titulosAlbumes={['Cumple']} duenio={{ nombre: 'Ana', username: 'ana', foto: null, verificado: false }} />
+          </ConfirmarProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    await userEvent.click(screen.getByRole('button', { name: /^Abrir álbum/ }))
+    expect(document.querySelector('.perfil-visor__titulo')).toHaveTextContent('Cumple')
+    expect(document.querySelector('.perfil-visor__duenio')).toHaveTextContent('de @ana')
+    unmount()
+    renderSeccion({ propia: false, usuarioId: 'u1', titulo: 'Fotopoto', fotosIniciales: [foto('a')], titulosAlbumes: [null], duenio: { nombre: 'Ana', username: 'ana', foto: null, verificado: false } })
+    await userEvent.click(screen.getByRole('button', { name: /^Abrir álbum/ }))
+    expect(document.querySelector('.perfil-visor__titulo')).toHaveTextContent('Fotopoto')
+  })
 })

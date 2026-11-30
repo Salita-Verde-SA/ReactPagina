@@ -66,4 +66,12 @@ describe('flechas del visor de fotos', () => {
     expect(texto).toMatch(/-webkit-line-clamp:\s*2/)
     expect(texto).toMatch(/text-wrap:\s*balance/)
   })
+
+  it('la capsula queda pegada bajo la tarjeta (10 px) y centrada, no al pie de la pantalla', () => {
+    const pildora = reglas('[.]perfil-visor__pildora')
+    expect(pildora).toMatch(/position:\s*absolute/)
+    expect(pildora).toMatch(/top:\s*calc\(100%\s*\+\s*10px\)/)
+    expect(pildora).toMatch(/left:\s*50%/)
+    expect(pildora).toMatch(/translateX\(-50%\)/)
+  })
 })

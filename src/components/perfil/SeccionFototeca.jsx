@@ -280,7 +280,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           indice={visor.foto}
           onCambiar={(foto) => setVisor({ ...visor, foto })}
           onCerrar={() => setVisor(null)}
-          titulo={albumes[visor.album]?.titulo ?? null}
+          titulo={albumes[visor.album]?.titulo || titulo || null}
           autor={duenio ? { ...duenio, propio: propia } : null}
           propia={propia}
           onLeyenda={cambiarLeyenda}
