@@ -551,6 +551,15 @@ describe('VisorFotos (menu de la dueña)', () => {
     expect(onEliminar).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }))
   })
 
+  it('con onMover el menu suma "Mover a otro álbum" antes de Eliminar y llama con la foto activa', async () => {
+    const onMover = vi.fn()
+    dibujar({ propia: true, onMover })
+    await userEvent.click(screen.getByRole('button', { name: BOTON }))
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Editar foto', 'Editar descripción', 'Mover a otro álbum', 'Eliminar'])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Mover a otro álbum' }))
+    expect(onMover).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }))
+  })
+
   it('Editar descripcion abre el campo de siempre', async () => {
     dibujar({ propia: true })
     await userEvent.click(screen.getByRole('button', { name: BOTON }))

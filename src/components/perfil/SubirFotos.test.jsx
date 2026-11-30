@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
-vi.mock('../../services/fototecaService', () => ({ FototecaService: { subir: vi.fn() } }))
+vi.mock('../../services/fototecaService', () => ({ FototecaService: { subir: vi.fn(), crearAlbum: vi.fn(), salidas: vi.fn() } }))
 vi.mock('../../services/borradoresService', () => ({ BorradoresService: { crear: vi.fn() } }))
 vi.mock('../../services/UserService', () => ({ UserService: { privacidad: vi.fn() } }))
 vi.mock('../../utils/imagenFototeca', () => ({ prepararFoto: vi.fn(async (f) => f) }))
@@ -43,7 +43,7 @@ function renderHoja({ lugares = 30, onSubidas = vi.fn(), onCerrar = vi.fn(), onB
   render(
     <MemoryRouter>
       <ToastProvider>
-        <SubirFotos lugares={lugares} onSubidas={onSubidas} onCerrar={onCerrar} onBorradorGuardado={onBorradorGuardado} />
+        <SubirFotos album={{ id: 'a1', titulo: 'Noche', cantidad: 30 - lugares }} onSubidas={onSubidas} onCerrar={onCerrar} onBorradorGuardado={onBorradorGuardado} />
       </ToastProvider>
     </MemoryRouter>
   )
@@ -57,6 +57,8 @@ beforeEach(() => {
   FototecaService.subir.mockReset().mockResolvedValue({ id: 'f' })
   BorradoresService.crear.mockReset().mockResolvedValue({ id: 'b1' })
   UserService.privacidad.mockReset().mockResolvedValue({ audienciaActividad: 'AMIGOS' })
+  FototecaService.crearAlbum.mockReset().mockResolvedValue({ id: 'nuevo', titulo: 'Cumple', cantidad: 0 })
+  FototecaService.salidas.mockReset().mockResolvedValue({ contenido: [], pagina: 0, totalPaginas: 0 })
 })
 
 describe('SubirFotos', () => {
@@ -268,5 +270,73 @@ describe('SubirFotos (guardar como borrador)', () => {
     expect(screen.getByRole('dialog', { name: 'Editar foto' })).toBeInTheDocument()
     expect(onCerrar).not.toHaveBeenCalled()
     expect(onBorradorGuardado).not.toHaveBeenCalled()
+  })
+
+  it('las fotos se suben al álbum elegido (albumId en cada subida)', async () => {
+    renderHoja()
+    await userEvent.upload(campo(), archivo('a.jpg'))
+    await confirmarEdicion()
+    await waitFor(() => expect(FototecaService.subir).toHaveBeenCalled())
+    expect(FototecaService.subir.mock.calls[0][2].albumId).toBe('a1')
+  })
+
+  it('el tope por álbum limita las fotos (28 de 30 deja 2) y lo dice', () => {
+    renderHoja({ lugares: 2 })
+    expect(screen.getByText('Podés agregar 2 fotos más.')).toBeInTheDocument()
+    expect(screen.getByText('Álbum: Noche')).toBeInTheDocument()
+  })
+})
+
+describe('SubirFotos (paso del álbum)', () => {
+  const renderSinAlbum = (props = {}) =>
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <SubirFotos albumes={[{ id: 'p', titulo: 'Verano', cantidad: 5, fecha: '2026-11-01' }, { id: 'q', titulo: 'Lleno', cantidad: 30 }]} onCerrar={() => {}} {...props} />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+
+  it('sin álbum empieza por "¿De qué salida son?" con salidas, álbumes (los llenos deshabilitados) y "Nuevo álbum"', async () => {
+    FototecaService.salidas.mockResolvedValue({
+      contenido: [{ publicacionId: 'pub1', titulo: 'Noche de rock', fechaEvento: '2026-11-10T22:00:00', lugarNombre: 'Club', oculta: false, albumId: null }],
+      pagina: 0, totalPaginas: 1,
+    })
+    renderSinAlbum()
+    expect(await screen.findByText('Noche de rock')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '¿De qué salida son?' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Verano/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Lleno/ })).toBeDisabled()
+    expect(screen.getByRole('heading', { name: 'Nuevo álbum' })).toBeInTheDocument()
+  })
+
+  it('elegir una salida sin álbum lo crea vinculado y pasa a elegir las fotos', async () => {
+    FototecaService.salidas.mockResolvedValue({
+      contenido: [{ publicacionId: 'pub1', titulo: 'Noche de rock', fechaEvento: '2026-11-10T22:00:00', lugarNombre: 'Club', oculta: false, albumId: null }],
+      pagina: 0, totalPaginas: 1,
+    })
+    FototecaService.crearAlbum.mockResolvedValue({ id: 'nuevo', titulo: null, salida: { titulo: 'Noche de rock' }, cantidad: 0 })
+    renderSinAlbum()
+    await userEvent.click(await screen.findByRole('button', { name: /Noche de rock/ }))
+    expect(await screen.findByText('Álbum: Noche de rock')).toBeInTheDocument()
+    expect(FototecaService.crearAlbum).toHaveBeenCalledWith({ publicacionId: 'pub1' })
+  })
+
+  it('con una salida de asistencia oculta avisa que solo la dueña verá el álbum', async () => {
+    FototecaService.salidas.mockResolvedValue({
+      contenido: [{ publicacionId: 'pub1', titulo: 'Noche de rock', fechaEvento: '2026-11-10T22:00:00', lugarNombre: 'Club', oculta: true, albumId: null }],
+      pagina: 0, totalPaginas: 1,
+    })
+    renderSinAlbum()
+    await userEvent.click(await screen.findByRole('button', { name: /Noche de rock/ }))
+    expect(await screen.findByText(/solo vos vas a ver este álbum/)).toBeInTheDocument()
+  })
+
+  it('un álbum nuevo con título se crea libre', async () => {
+    renderSinAlbum()
+    await userEvent.type(await screen.findByLabelText('Título del álbum'), 'Cumple')
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(await screen.findByText('Álbum: Cumple')).toBeInTheDocument()
+    expect(FototecaService.crearAlbum).toHaveBeenCalledWith({ titulo: 'Cumple' })
   })
 })

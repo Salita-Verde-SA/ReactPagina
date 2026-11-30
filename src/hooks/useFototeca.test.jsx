@@ -8,33 +8,37 @@ vi.mock('../services/fototecaService', () => ({
 import { FototecaService } from '../services/fototecaService'
 import { useFototeca } from './useFototeca'
 
-const foto = (id) => ({ id, url: `/api/usuarios/u1/fototeca/fotos/${id}`, ancho: 5, alto: 5, leyenda: null })
+const album = (id, extra = {}) => ({ id, titulo: `Álbum ${id}`, salida: null, fecha: '2026-11-20', cantidad: 2, portada: null, primeras: [], ...extra })
 
 beforeEach(() => {
   Object.values(FototecaService).forEach((fn) => fn.mockReset())
 })
 
 describe('useFototeca', () => {
-  it('propia: pide /me/fototeca y expone título, cantidad, máximo y fotos', async () => {
-    FototecaService.mia.mockResolvedValue({ titulo: 'Mis fotitos', cantidad: 2, maximo: 30, fotos: [foto('a'), foto('b')] })
+  it('propia: pide /me/fototeca y expone título, cantidad, topes y álbumes', async () => {
+    FototecaService.mia.mockResolvedValue({
+      titulo: 'Mis fotitos', cantidad: 2, maximo: 200, maximoPorAlbum: 30, maximoAlbumes: 50, albumes: [album('a'), album('b')],
+    })
     const { result } = renderHook(() => useFototeca('u1', { propia: true }))
     expect(result.current.cargando).toBe(true)
     await waitFor(() => expect(result.current.cargando).toBe(false))
     expect(FototecaService.deUsuario).not.toHaveBeenCalled()
     expect(result.current.titulo).toBe('Mis fotitos')
     expect(result.current.cantidad).toBe(2)
-    expect(result.current.maximo).toBe(30)
-    expect(result.current.fotos.map((f) => f.id)).toEqual(['a', 'b'])
+    expect(result.current.maximo).toBe(200)
+    expect(result.current.maximoPorAlbum).toBe(30)
+    expect(result.current.maximoAlbumes).toBe(50)
+    expect(result.current.albumes.map((a) => a.id)).toEqual(['a', 'b'])
   })
 
-  it('ajena: pide la página de la persona con tamaño 30', async () => {
-    FototecaService.deUsuario.mockResolvedValue({ contenido: [foto('x')], totalElementos: 1 })
+  it('ajena: pide los álbumes visibles de la persona y los topes por defecto', async () => {
+    FototecaService.deUsuario.mockResolvedValue({ titulo: 'Fototeca', albumes: [album('x')] })
     const { result } = renderHook(() => useFototeca('u9', { propia: false }))
     await waitFor(() => expect(result.current.cargando).toBe(false))
-    expect(FototecaService.deUsuario).toHaveBeenCalledWith('u9', { size: 30 })
+    expect(FototecaService.deUsuario).toHaveBeenCalledWith('u9')
     expect(FototecaService.mia).not.toHaveBeenCalled()
-    expect(result.current.fotos.map((f) => f.id)).toEqual(['x'])
-    expect(result.current.cantidad).toBe(1)
+    expect(result.current.albumes.map((a) => a.id)).toEqual(['x'])
+    expect(result.current.maximo).toBe(200)
   })
 
   it('403 es estado "prohibido" y 404 "noEncontrado", sin tratarlo como error', async () => {
@@ -43,7 +47,7 @@ describe('useFototeca', () => {
     await waitFor(() => expect(a.result.current.cargando).toBe(false))
     expect(a.result.current.estado).toBe('prohibido')
     expect(a.result.current.error).toBeNull()
-    expect(a.result.current.fotos).toEqual([])
+    expect(a.result.current.albumes).toEqual([])
 
     FototecaService.deUsuario.mockRejectedValueOnce(Object.assign(new Error('no'), { status: 404 }))
     const b = renderHook(() => useFototeca('u8', { propia: false }))
@@ -60,31 +64,31 @@ describe('useFototeca', () => {
   })
 
   it('recargar vuelve a pedir sin pasar por el esqueleto', async () => {
-    FototecaService.mia.mockResolvedValueOnce({ titulo: 'F', cantidad: 1, maximo: 30, fotos: [foto('a')] })
+    FototecaService.mia.mockResolvedValueOnce({ titulo: 'F', cantidad: 1, albumes: [album('a')] })
     const { result } = renderHook(() => useFototeca('u1', { propia: true }))
     await waitFor(() => expect(result.current.cargando).toBe(false))
-    FototecaService.mia.mockResolvedValueOnce({ titulo: 'F', cantidad: 2, maximo: 30, fotos: [foto('a'), foto('b')] })
+    FototecaService.mia.mockResolvedValueOnce({ titulo: 'F', cantidad: 2, albumes: [album('a'), album('b')] })
     await act(async () => {
       await result.current.recargar()
     })
     expect(result.current.cargando).toBe(false)
-    expect(result.current.fotos).toHaveLength(2)
+    expect(result.current.albumes).toHaveLength(2)
   })
 
-  it('con activo en false no consulta nada y usa las fotos iniciales', async () => {
-    const { result } = renderHook(() => useFototeca('u1', { propia: false, activo: false, iniciales: [foto('z')] }))
+  it('con activo en false no consulta nada y usa los álbumes iniciales', async () => {
+    const { result } = renderHook(() => useFototeca('u1', { propia: false, activo: false, iniciales: [album('z')] }))
     expect(result.current.cargando).toBe(false)
-    expect(result.current.fotos.map((f) => f.id)).toEqual(['z'])
+    expect(result.current.albumes.map((a) => a.id)).toEqual(['z'])
     expect(FototecaService.deUsuario).not.toHaveBeenCalled()
   })
 
-  it('con fotos iniciales las muestra mientras carga la lista completa', async () => {
+  it('con álbumes iniciales los muestra mientras carga la lista completa', async () => {
     let resolver
     FototecaService.deUsuario.mockReturnValue(new Promise((r) => { resolver = r }))
-    const { result } = renderHook(() => useFototeca('u9', { propia: false, iniciales: [foto('i1')] }))
-    expect(result.current.fotos.map((f) => f.id)).toEqual(['i1'])
+    const { result } = renderHook(() => useFototeca('u9', { propia: false, iniciales: [album('i1')] }))
+    expect(result.current.albumes.map((a) => a.id)).toEqual(['i1'])
     expect(result.current.cargando).toBe(false)
-    await act(async () => resolver({ contenido: [foto('i1'), foto('i2')], totalElementos: 2 }))
-    expect(result.current.fotos).toHaveLength(2)
+    await act(async () => resolver({ titulo: 'F', albumes: [album('i1'), album('i2')] }))
+    expect(result.current.albumes).toHaveLength(2)
   })
 })

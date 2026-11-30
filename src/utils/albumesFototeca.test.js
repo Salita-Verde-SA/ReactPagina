@@ -1,31 +1,42 @@
-import { describe, it, expect } from 'vitest'
-import { agruparEnAlbumes, FOTOS_POR_ALBUM, MAX_ALBUMES } from './albumesFototeca'
+import { describe, expect, it } from 'vitest'
+import { fechaCorta, lugaresLibres, tituloAlbum, ESTADOS_AVISO } from './albumesFototeca'
 
-const fotos = (n) => Array.from({ length: n }, (_, i) => ({ id: `f${i}` }))
-
-describe('agruparEnAlbumes', () => {
-  it('sin fotos no hay álbumes', () => {
-    expect(agruparEnAlbumes([], [])).toEqual([])
-    expect(agruparEnAlbumes(undefined)).toEqual([])
+describe('tituloAlbum', () => {
+  it('usa el título del álbum o, sin él, el de la salida', () => {
+    expect(tituloAlbum({ titulo: 'Verano' })).toBe('Verano')
+    expect(tituloAlbum({ titulo: null, salida: { titulo: 'Noche de rock' } })).toBe('Noche de rock')
+    expect(tituloAlbum({ titulo: '  ', salida: null })).toBe('Álbum')
+    expect(tituloAlbum(null)).toBe('Álbum')
   })
+})
 
-  it('corta de a 10 conservando el orden, con índice y título por posición', () => {
-    const albumes = agruparEnAlbumes(fotos(12), [null, 'Verano'])
-    expect(albumes).toHaveLength(2)
-    expect(albumes[0]).toMatchObject({ indice: 0, titulo: null })
-    expect(albumes[0].fotos).toHaveLength(FOTOS_POR_ALBUM)
-    expect(albumes[1]).toMatchObject({ indice: 1, titulo: 'Verano' })
-    expect(albumes[1].fotos.map((f) => f.id)).toEqual(['f10', 'f11'])
+describe('fechaCorta', () => {
+  it('formatea día y mes en español sin depender del huso ni de hoy', () => {
+    expect(fechaCorta('2026-11-20')).toBe('20 nov')
+    expect(fechaCorta('2026-01-05')).toBe('5 ene')
+    expect(fechaCorta('2026-12-31')).toBe('31 dic')
   })
-
-  it('10 exactas es un álbum y 30 son tres; más de 30 no crea un cuarto', () => {
-    expect(agruparEnAlbumes(fotos(10))).toHaveLength(1)
-    expect(agruparEnAlbumes(fotos(30))).toHaveLength(MAX_ALBUMES)
-    expect(agruparEnAlbumes(fotos(35))).toHaveLength(3)
+  it('acepta una fecha con hora y devuelve vacío si no hay o es inválida', () => {
+    expect(fechaCorta('2026-03-09T22:00:00')).toBe('9 mar')
+    expect(fechaCorta(null)).toBe('')
+    expect(fechaCorta('nada')).toBe('')
   })
+})
 
-  it('títulos faltantes, en blanco o no-texto quedan en null y se recortan', () => {
-    const albumes = agruparEnAlbumes(fotos(21), ['  Uno ', '   '])
-    expect(albumes.map((a) => a.titulo)).toEqual(['Uno', null, null])
+describe('lugaresLibres', () => {
+  it('es el menor entre lo que queda en el álbum y en la Fototeca', () => {
+    expect(lugaresLibres({ cantidadAlbum: 28, cantidadTotal: 40, maximoPorAlbum: 30, maximo: 200 })).toBe(2)
+    expect(lugaresLibres({ cantidadAlbum: 0, cantidadTotal: 199, maximoPorAlbum: 30, maximo: 200 })).toBe(1)
+    expect(lugaresLibres({ cantidadAlbum: 30, cantidadTotal: 30, maximoPorAlbum: 30, maximo: 200 })).toBe(0)
+    expect(lugaresLibres({ cantidadAlbum: 0, cantidadTotal: 250, maximoPorAlbum: 30, maximo: 200 })).toBe(0)
+  })
+})
+
+describe('ESTADOS_AVISO', () => {
+  it('solo avisa los estados que esconden el álbum a otras personas', () => {
+    expect(ESTADOS_AVISO.VISIBLE).toBeUndefined()
+    expect(ESTADOS_AVISO.OCULTO_POR_ASISTENCIA).toBeTruthy()
+    expect(ESTADOS_AVISO.SIN_ASISTENCIA).toBeTruthy()
+    expect(ESTADOS_AVISO.SALIDA_NO_DISPONIBLE).toBeUndefined()
   })
 })

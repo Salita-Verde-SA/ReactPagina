@@ -201,7 +201,7 @@ describe('Perfil propio: Fototeca', () => {
   it('muestra la sección con el título del usuario y el estado vacío', async () => {
     renderPagina(usuarioFoto)
     expect(await screen.findByRole('heading', { level: 2, name: 'Mis fotitos' })).toBeInTheDocument()
-    expect(await screen.findByText('Todavía no subiste fotos.')).toBeInTheDocument()
+    expect(await screen.findByText('Todavía no armaste ningún álbum.')).toBeInTheDocument()
   })
 
   it('sin título guardado usa Fototeca', async () => {

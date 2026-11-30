@@ -10,7 +10,9 @@ import BotonCircular from '../ui/BotonCircular'
 import Campo from '../ui/Campo'
 import CampoArchivo from '../ui/CampoArchivo'
 import HojaDialogo from '../ui/HojaDialogo'
+import { lugaresLibres, tituloAlbum } from '../../utils/albumesFototeca'
 import EditorFoto from './EditorFoto'
+import ElegirAlbum from './ElegirAlbum'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.subir
@@ -18,14 +20,17 @@ const E = fototecaTextos.editor
 const LEYENDA_MAXIMA = 140
 
 /**
- * Hoja "Agregar fotos": selección múltiple (JPG, PNG, WebP), leyenda opcional por foto, aviso de quiénes las ven
+ * Hoja "Agregar fotos". Primero el paso "¿De qué salida son?" (`ElegirAlbum`; se saltea si se abre desde un álbum con
+ * `album`): cada foto va a un álbum. Después: selección múltiple (JPG, PNG, WebP), leyenda opcional por foto, aviso de quiénes las ven
  * (la audiencia de la actividad) y subida en cola con una barra de progreso por archivo. Nunca deja elegir más
  * fotos que los `lugares` libres. Si todas suben, avisa, `onSubidas()` refresca la Fototeca y la hoja se cierra;
  * si alguna falla, queda en su fila con el motivo y se puede reintentar. Un único botón primario: "Subir".
  */
-function SubirFotos({ lugares, onSubidas, onCerrar, onBorradorGuardado }) {
+function SubirFotos({ album: albumInicial = null, albumes = [], cantidadTotal = 0, maximo = 200, maximoPorAlbum = 30, onSubidas, onCerrar, onBorradorGuardado }) {
   const { avisar } = useToast()
-  const { items, subiendo, elegir, ponerLeyenda, quitar, aplicarEdicion, quitarSinEditar, subir, cancelar } = useSubidaFotos({ lugares })
+  const [destino, setDestino] = useState(albumInicial ? { album: albumInicial, oculta: albumInicial.estado === 'OCULTO_POR_ASISTENCIA' } : null)
+  const lugares = destino ? lugaresLibres({ cantidadAlbum: destino.album.cantidad ?? 0, cantidadTotal, maximoPorAlbum, maximo }) : 0
+  const { items, subiendo, elegir, ponerLeyenda, quitar, aplicarEdicion, quitarSinEditar, subir, cancelar } = useSubidaFotos({ lugares, albumId: destino?.album.id })
   const [audiencia, setAudiencia] = useState(null)
   const [recorte, setRecorte] = useState(null)
 
@@ -58,6 +63,10 @@ function SubirFotos({ lugares, onSubidas, onCerrar, onBorradorGuardado }) {
   const alCancelar = () => {
     if (subiendo) cancelar()
     else onCerrar()
+  }
+
+  if (!destino) {
+    return <ElegirAlbum albumes={albumes} maximoPorAlbum={maximoPorAlbum} onElegido={(album, datos) => setDestino({ album, oculta: Boolean(datos?.oculta) })} onCerrar={onCerrar} />
   }
 
   const pendientes = items.filter((i) => i.estado !== 'listo')
@@ -106,6 +115,15 @@ function SubirFotos({ lugares, onSubidas, onCerrar, onBorradorGuardado }) {
             <Link to="/configuracion/privacidad">{T.cambiarAudiencia}</Link>
           </p>
         )}
+        <p className="perfil-subir__lugares">
+          {T.albumElegido(tituloAlbum(destino.album))}{' '}
+          {!albumInicial && !subiendo && items.length === 0 && (
+            <button type="button" className="ui-seccion-cabecera__accion" onClick={() => setDestino(null)}>
+              {T.cambiarAlbum}
+            </button>
+          )}
+        </p>
+        {destino.oculta && <p className="perfil-subir__aviso">{T.soloVosVerias}</p>}
         <CampoArchivo
           etiqueta={T.campo}
           icono="subir"

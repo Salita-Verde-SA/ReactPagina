@@ -120,22 +120,21 @@ describe('SeccionesPerfil', () => {
     expect(screen.getByRole('button', { name: 'Cambiar el nombre de la sección' })).toBeInTheDocument()
   })
 
-  it('la Fototeca de otra persona muestra las fotos que trae la sección, sin título editable', () => {
-    const fotos = [
-      { id: 'f1', url: '/api/usuarios/u1/fototeca/fotos/f1', ancho: 4, alto: 3, leyenda: 'La previa' },
-      { id: 'f2', url: '/api/usuarios/u1/fototeca/fotos/f2', ancho: 4, alto: 3, leyenda: null },
-    ]
-    renderPerfil({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fotos de Ana', fotos, hayMas: false }] })
+  it('la Fototeca de otra persona muestra los álbumes que trae la sección, sin título editable', () => {
+    const f1 = { id: 'f1', url: '/api/usuarios/u1/fototeca/fotos/f1', ancho: 4, alto: 5, leyenda: 'La previa' }
+    const f2 = { id: 'f2', url: '/api/usuarios/u1/fototeca/fotos/f2', ancho: 4, alto: 5, leyenda: null }
+    const albumes = [{ id: 'a1', titulo: 'Verano', salida: null, fecha: '2026-11-20', cantidad: 2, portada: f1, primeras: [f1, f2] }]
+    renderPerfil({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fotos de Ana', albumes, hayMas: false }] })
     expect(screen.getByRole('heading', { level: 2, name: 'Fotos de Ana' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Abrir álbum Verano, 2 fotos' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'La previa' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Foto 2 de 2' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cambiar el nombre de la sección' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Agregar fotos' })).toBeNull()
     expect(FototecaService.deUsuario).not.toHaveBeenCalled()
   })
 
   it('una Fototeca ajena vacía no dibuja nada', () => {
-    renderPerfil({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fototeca', fotos: [], hayMas: false }] })
+    renderPerfil({ secciones: [{ tipo: 'FOTOTECA', titulo: 'Fototeca', albumes: [], hayMas: false }] })
     expect(screen.queryByRole('heading', { name: 'Fototeca' })).toBeNull()
   })
 })

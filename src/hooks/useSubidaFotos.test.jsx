@@ -50,7 +50,7 @@ describe('useSubidaFotos', () => {
       orden.push(`fin ${arch.name}`)
       return { id: arch.name, leyenda }
     })
-    const { result } = renderHook(() => useSubidaFotos({ lugares: 5 }))
+    const { result } = renderHook(() => useSubidaFotos({ lugares: 5, albumId: 'a1' }))
     act(() => {
       result.current.elegir([archivo('a.jpg'), archivo('b.jpg')])
     })
@@ -62,6 +62,8 @@ describe('useSubidaFotos', () => {
     expect(orden).toEqual(['inicio a.jpg', 'fin a.jpg', 'inicio b.jpg', 'fin b.jpg'])
     expect(prepararFoto).toHaveBeenCalledTimes(2)
     expect(FototecaService.subir.mock.calls[0][1]).toBe('noche')
+    expect(FototecaService.subir.mock.calls[0][2].albumId).toBe('a1')
+    expect(FototecaService.subir.mock.calls[1][2].albumId).toBe('a1')
     expect(result.current.items.map((i) => i.estado)).toEqual(['listo', 'listo'])
     expect(result.current.items.every((i) => i.progreso === 1)).toBe(true)
     expect(resumen).toEqual({ subidas: 2, fallidas: 0 })
@@ -99,9 +101,22 @@ describe('useSubidaFotos', () => {
       await result.current.subir()
     })
     const errores = result.current.items.map((i) => i.error)
-    expect(errores[0]).toContain('máximo de 30 fotos')
+    expect(errores[0]).toContain('máximo de 200 fotos')
     expect(errores[1]).toContain('muchas fotos seguidas')
     expect(errores[2]).toMatch(/conexión/i)
+  })
+
+  it('un 409 del album lleno tiene su propio copy, distinto del tope total', async () => {
+    FototecaService.subir.mockRejectedValueOnce(Object.assign(new Error('El álbum ya tiene 30 fotos'), { status: 409 }))
+    const { result } = renderHook(() => useSubidaFotos({ lugares: 5, albumId: 'a1' }))
+    act(() => {
+      result.current.elegir([archivo('a.jpg')])
+    })
+    await act(async () => {
+      await result.current.subir()
+    })
+    expect(result.current.items[0].error).toContain('El álbum ya tiene 30 fotos')
+    expect(result.current.items[0].error).not.toContain('200')
   })
 
   it('cancelar aborta la subida en curso y deja pendientes las que no se subieron', async () => {

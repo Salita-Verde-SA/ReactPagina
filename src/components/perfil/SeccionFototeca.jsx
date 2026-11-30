@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBorradores } from '../../hooks/useBorradores'
 import { useFototeca } from '../../hooks/useFototeca'
+import { BorradoresService } from '../../services/borradoresService'
+import { FototecaService } from '../../services/fototecaService'
+import { lugaresLibres } from '../../utils/albumesFototeca'
 import { fototecaTextos, textoDeError } from '../../utils/textos'
 import { useConfirmar } from '../feedback/Confirmar'
 import { useToast } from '../feedback/Toast'
@@ -11,81 +14,95 @@ import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
 import Icono from '../ui/Icono'
 import SeccionCabecera from '../ui/SeccionCabecera'
-import { BorradoresService } from '../../services/borradoresService'
-import { FototecaService } from '../../services/fototecaService'
-import { agruparEnAlbumes } from '../../utils/albumesFototeca'
 import AlbumFototeca from './AlbumFototeca'
 import HojaBorradores, { EntradaBorradores } from './BorradoresFototeca'
 import EditorFoto from './EditorFoto'
+import ElegirAlbum from './ElegirAlbum'
+import HojaAlbum from './HojaAlbum'
+import NuevoAlbum from './NuevoAlbum'
 import OrganizarFototeca from './OrganizarFototeca'
 import PistaFototeca from './PistaFototeca'
 import SubirFotos from './SubirFotos'
-import VisorFotos from './VisorFotos'
 import '../../css/paginas/perfil.css'
+import '../../css/paginas/albumes.css'
 
-const MAXIMO = 30
+const MAXIMO_TITULO = 30
 const ID_TITULO = 'perfil-fototeca'
 const T = fototecaTextos
 
 /**
- * Sección "Fototeca" del perfil. Propia: el título se renombra en el lugar (lápiz como el del @usuario: Enter o ✓
- * guarda, Escape o ✕ cancela; `onGuardar(texto)` devuelve el título efectivo y, si lanza, se muestra el error),
- * las fotos van en una fila con "Agregar fotos" y "Organizar". Ajena: solo la fila de fotos, y solo si hay (la
- * privacidad la decide el servidor; si deja de haber acceso, la sección desaparece). `fotosIniciales` son las
- * primeras que ya trajo `/secciones`; con `hayMas` se completa la lista (hasta 30) por la ruta autorizada.
- * Tocar una miniatura abre el visor. Con `fotoInicial` (id de una foto, p. ej. desde una notificación) abre el visor en
- * esa foto en cuanto cargan las fotos y avisa con `onFotoInicialAbierta()` una sola vez (exista o no la foto).
+ * Sección "Fototeca" del perfil: un diario de salidas. Propia: el título se renombra en el lugar (lápiz como el del
+ * @usuario: Enter o ✓ guarda, Escape o ✕ cancela; `onGuardar(texto)` devuelve el título efectivo y, si lanza, se
+ * muestra el error); los álbumes van en una fila (mazos con portada, título o salida y fecha) con la ficha "Agregar
+ * fotos" a la misma altura y separación, y la cabecera ofrece "Nuevo álbum", "Organizar" y "Borradores (N)". Ajena:
+ * solo la fila de álbumes visibles, y solo si hay (la privacidad, incluida la de cada álbum vinculado a una salida, la
+ * decide el servidor; si deja de haber acceso, la sección desaparece). `albumesIniciales` son los primeros que ya
+ * trajo `/secciones`; con `hayMas` se completa la lista por la ruta autorizada. Tocar un mazo abre la hoja del álbum.
+ * `albumInicial` (id) abre ya ese álbum (p. ej. desde "Fui") y `fotoInicial` (id de una foto, p. ej. desde una
+ * notificación) abre el álbum que la contiene y su visor en esa foto; ambos avisan con `onFotoInicialAbierta()`.
  */
-function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIniciales, titulosAlbumes, hayMas = false, duenio = null, fotoInicial = null, onFotoInicialAbierta }) {
+function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumesIniciales, hayMas = false, duenio = null, fotoInicial = null, albumInicial = null, onFotoInicialAbierta }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState('')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [volverFoco, setVolverFoco] = useState(false)
-  const [visor, setVisor] = useState(null) // { album, foto }
+  const [albumAbierto, setAlbumAbierto] = useState(null) // resumen del álbum abierto
   const [subiendo, setSubiendo] = useState(false)
-  const [organizando, setOrganizando] = useState(false)
-  const [edicion, setEdicion] = useState(null) // { foto, visor }: la foto que se edita y el visor al que se vuelve
+  const [creando, setCreando] = useState(false)
+  const [organizando, setOrganizando] = useState(null) // { album } | {}
+  const [albumNuevo, setAlbumNuevo] = useState(null) // álbum recién creado al que subir fotos
   const { avisar } = useToast()
   const confirmar = useConfirmar()
   // Borradores: solo del perfil propio (en uno ajeno ni se consultan).
   const borradores = useBorradores({ activo: propia && Boolean(usuarioId) })
   const [hojaBorradores, setHojaBorradores] = useState(false)
   const [borradorAbierto, setBorradorAbierto] = useState(null)
+  const [porPublicar, setPorPublicar] = useState(null) // { archivo, leyenda } de un borrador esperando álbum
   const lapiz = useRef(null)
 
   const datos = useFototeca(usuarioId, {
     propia,
     activo: Boolean(usuarioId) && (propia || hayMas),
-    iniciales: propia ? undefined : fotosIniciales,
+    iniciales: propia ? undefined : albumesIniciales,
   })
-  const fotos = datos.estado === 'ok' ? datos.fotos : []
-  const albumes = agruparEnAlbumes(fotos, propia ? datos.titulosAlbumes : titulosAlbumes)
-  const fotoInicialAtendida = useRef(false)
-  const alAbrirFotoInicial = useRef(onFotoInicialAbierta)
-  alAbrirFotoInicial.current = onFotoInicialAbierta
+  const albumes = datos.estado === 'ok' ? datos.albumes : []
+  const cantidadTotal = datos.cantidad ?? 0
+  const libres = lugaresLibres({ cantidadAlbum: 0, cantidadTotal, maximoPorAlbum: datos.maximoPorAlbum, maximo: datos.maximo })
+
+  // Abrir un álbum o una foto de entrada (una sola vez, cuando ya cargaron los álbumes).
+  const entradaAtendida = useRef(false)
+  const alAbrirEntrada = useRef(onFotoInicialAbierta)
+  alAbrirEntrada.current = onFotoInicialAbierta
+  const [fotoAlAbrir, setFotoAlAbrir] = useState(null)
   useEffect(() => {
-    if (!fotoInicial || fotoInicialAtendida.current || datos.cargando) return
-    if (fotos.length === 0 && datos.estado === 'ok' && !propia && hayMas) return
-    fotoInicialAtendida.current = true
-    for (let a = 0; a < albumes.length; a++) {
-      const f = albumes[a].fotos.findIndex((x) => x.id === fotoInicial)
-      if (f >= 0) {
-        setVisor({ album: a, foto: f })
-        break
+    if (entradaAtendida.current || datos.cargando) return
+    if (!fotoInicial && !albumInicial) return
+    if (albumes.length === 0 && datos.estado === 'ok' && !propia && hayMas) return
+    entradaAtendida.current = true
+    let cancelado = false
+    const abrirAlbum = (album, foto) => {
+      if (cancelado || !album) return alAbrirEntrada.current?.()
+      setFotoAlAbrir(foto ?? null)
+      setAlbumAbierto(album)
+      return undefined
+    }
+    if (albumInicial) {
+      abrirAlbum(albumes.find((a) => a.id === albumInicial))
+    } else {
+      const local = albumes.find((a) => a.primeras?.some((f) => f.id === fotoInicial) || a.portada?.id === fotoInicial)
+      if (local) abrirAlbum(local, fotoInicial)
+      else {
+        FototecaService.albumDeFoto(usuarioId, fotoInicial)
+          .then((r) => abrirAlbum(albumes.find((a) => a.id === r?.albumId), fotoInicial))
+          .catch(() => alAbrirEntrada.current?.())
       }
     }
-    alAbrirFotoInicial.current?.()
+    return () => {
+      cancelado = true
+    }
   })
-  const titularAlbum = async (indice, texto) => {
-    await FototecaService.titularAlbum(indice, texto)
-    await datos.recargar()
-  }
-  const cambiarLeyenda = async (fotoId, texto) => {
-    await FototecaService.cambiarLeyenda(fotoId, texto)
-    await datos.recargar()
-  }
-  const TM = T.menuFoto
+
   const TB = T.borradores
   const abrirBorrador = (b) => {
     setHojaBorradores(false)
@@ -98,10 +115,20 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     await borradores.recargar()
     setBorradorAbierto(null)
   }
-  // "Subir" desde un borrador: sube la foto final por el flujo normal y recién ahí borra el borrador.
+  // "Subir" desde un borrador: pide el álbum y recién ahí sube la foto final y borra el borrador.
   const publicarBorrador = async ({ archivo, leyenda }) => {
+    setPorPublicar({ archivo, leyenda })
+  }
+  const subirBorradorA = async (album) => {
     const id = borradorAbierto.id
-    await FototecaService.subir(archivo, leyenda)
+    const { archivo, leyenda } = porPublicar
+    try {
+      await FototecaService.subir(archivo, leyenda, { albumId: album.id })
+    } catch (e) {
+      avisar({ tipo: 'error', texto: textoDeError(e, T.errores.generico) })
+      setPorPublicar(null)
+      return
+    }
     try {
       await BorradoresService.borrar(id)
     } catch {
@@ -110,6 +137,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     await datos.recargar()
     await borradores.recargar()
     avisar({ tipo: 'exito', texto: TB.publicada })
+    setPorPublicar(null)
     setBorradorAbierto(null)
   }
   const eliminarBorrador = async (b) => {
@@ -124,43 +152,6 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
       avisar({ tipo: 'error', texto: textoDeError(e, TB.errorEliminar) })
     }
   }
-  // "Editar foto": el visor se retira mientras dura el editor y se retoma en la misma foto al guardar o cancelar.
-  const editarFoto = (f) => {
-    setEdicion({ foto: f, visor })
-    setVisor(null)
-  }
-  const cerrarEditor = () => {
-    setVisor(edicion?.visor ?? null)
-    setEdicion(null)
-  }
-  const guardarEdicion = async ({ archivo, leyenda }) => {
-    const f = edicion.foto
-    await FototecaService.reemplazarImagen(f.id, archivo)
-    if (leyenda !== (f.leyenda ?? '')) await FototecaService.cambiarLeyenda(f.id, leyenda)
-    await datos.recargar()
-    avisar({ tipo: 'exito', texto: TM.actualizada })
-    cerrarEditor()
-  }
-  const eliminarFoto = async (f) => {
-    const acepto = await confirmar({
-      titulo: TM.confirmarTitulo,
-      mensaje: TM.confirmarMensaje,
-      textoConfirmar: TM.eliminar,
-      destructivo: true,
-    })
-    if (!acepto) return
-    try {
-      await FototecaService.borrar(f.id)
-      const quedan = fotosDelVisor.filter((x) => x.id !== f.id)
-      setVisor(quedan.length === 0 ? null : { ...visor, foto: Math.min(visor.foto, quedan.length - 1) })
-      avisar({ tipo: 'exito', texto: TM.eliminada })
-      await datos.recargar()
-    } catch (e) {
-      avisar({ tipo: 'error', texto: textoDeError(e, TM.errorEliminar) })
-    }
-  }
-  const fotosDelVisor = visor ? (albumes[visor.album]?.fotos ?? []) : []
-  const libres = Math.max(0, (datos.maximo ?? MAXIMO) - (propia ? datos.cantidad : fotos.length))
 
   useEffect(() => {
     if (!editando && volverFoco) {
@@ -184,12 +175,10 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     setError('')
     setEditando(true)
   }
-
   const cerrar = () => {
     setEditando(false)
     setVolverFoco(true)
   }
-
   const guardar = async (evento) => {
     evento?.preventDefault()
     const nuevo = valor.trim()
@@ -208,7 +197,6 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
       setGuardando(false)
     }
   }
-
   const alTeclear = (evento) => {
     if (evento.key === 'Escape') {
       evento.preventDefault()
@@ -216,8 +204,9 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     }
   }
 
-  if (!propia && fotos.length === 0) return null
+  if (!propia && albumes.length === 0) return null
 
+  const puedeCrear = albumes.length < (datos.maximoAlbumes ?? 50)
   const cabecera = propia ? (
     editando ? (
       <form className="perfil-fototeca__edicion" onSubmit={guardar} onKeyDown={alTeclear}>
@@ -225,7 +214,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           etiqueta="Nombre de la sección"
           value={valor}
           onChange={(e) => setValor(e.target.value)}
-          maxLength={MAXIMO}
+          maxLength={MAXIMO_TITULO}
           error={error}
           disabled={guardando}
           autoFocus
@@ -237,22 +226,21 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
       <div className="ui-seccion-cabecera">
         <div className="ui-seccion-cabecera__textos perfil-fototeca__titulo">
           <h2 id={ID_TITULO}>{titulo}</h2>
-          <BotonCircular
-            ref={lapiz}
-            etiqueta="Cambiar el nombre de la sección"
-            icono="editar"
-            tamanio="sm"
-            className="ui-circular--plano"
-            onClick={abrir}
-          />
+          <BotonCircular ref={lapiz} etiqueta="Cambiar el nombre de la sección" icono="editar" tamanio="sm" className="ui-circular--plano" onClick={abrir} />
         </div>
-        {fotos.length > 0 && (
-          <div className="ui-seccion-cabecera__acciones">
-            <button type="button" className="ui-seccion-cabecera__accion" onClick={() => setOrganizando(true)}>
+        <div className="ui-seccion-cabecera__acciones perfil-fototeca__acciones">
+          {puedeCrear && (
+            <button type="button" className="ui-seccion-cabecera__accion" onClick={() => setCreando(true)}>
+              {T.nuevoAlbum.boton}
+            </button>
+          )}
+          {albumes.length > 0 && (
+            <button type="button" className="ui-seccion-cabecera__accion" onClick={() => setOrganizando({})}>
               {T.organizar}
             </button>
-          </div>
-        )}
+          )}
+          <EntradaBorradores cantidad={borradores.borradores.length} onClick={() => setHojaBorradores(true)} />
+        </div>
       </div>
     )
   ) : (
@@ -261,10 +249,10 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
 
   let cuerpo
   if (datos.cargando) {
-    cuerpo = <Esqueleto variante="tarjeta" lineas={1} etiqueta="Cargando fotos…" />
+    cuerpo = <Esqueleto variante="tarjeta" lineas={1} etiqueta="Cargando álbumes…" />
   } else if (datos.error) {
     cuerpo = <Alerta variante="error">{textoDeError(datos.error, T.errorCarga)}</Alerta>
-  } else if (fotos.length === 0) {
+  } else if (albumes.length === 0) {
     cuerpo = (
       <EstadoVacio icono="imagen" texto={T.vacioPropio.texto} accion={{ texto: T.vacioPropio.accion, onClick: () => setSubiendo(true), variante: 'secundario' }} />
     )
@@ -280,13 +268,8 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           </li>
         )}
         {albumes.map((album) => (
-          <li key={album.indice} className="perfil-fototeca__item perfil-fototeca__item--album">
-            <AlbumFototeca
-              album={album}
-              propia={propia}
-              onAbrir={(i) => setVisor({ album: i, foto: 0 })}
-              onTitular={titularAlbum}
-            />
+          <li key={album.id} className="perfil-fototeca__item perfil-fototeca__item--album">
+            <AlbumFototeca album={album} propia={propia} onAbrir={setAlbumAbierto} />
           </li>
         ))}
       </ul>
@@ -297,25 +280,33 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
     <section className="perfil-seccion perfil-fototeca" aria-labelledby={editando ? undefined : ID_TITULO}>
       {cabecera}
       {propia && !editando && nombrePorDefecto && <PistaFototeca usuarioId={usuarioId} onElegir={elegirNombre} onEditar={abrir} />}
-      {propia && borradores.borradores.length > 0 && (
-        <div className="perfil-borradores__fila">
-          <EntradaBorradores cantidad={borradores.borradores.length} onClick={() => setHojaBorradores(true)} />
-        </div>
-      )}
       {cuerpo}
-      {visor !== null && fotosDelVisor[visor.foto] && (
-        <VisorFotos
-          fotos={fotosDelVisor}
-          indice={visor.foto}
-          onCambiar={(foto) => setVisor({ ...visor, foto })}
-          onCerrar={() => setVisor(null)}
-          titulo={albumes[visor.album]?.titulo || titulo || null}
-          autor={duenio ? { ...duenio, propio: propia } : null}
-          duenioId={usuarioId}
+      {albumAbierto && (
+        <HojaAlbum
+          key={albumAbierto.id}
+          usuarioId={usuarioId}
+          album={albumAbierto}
           propia={propia}
-          onLeyenda={cambiarLeyenda}
-          onEditarFoto={editarFoto}
-          onEliminar={eliminarFoto}
+          duenio={duenio}
+          albumes={albumes}
+          cantidadTotal={cantidadTotal}
+          maximo={datos.maximo}
+          maximoPorAlbum={datos.maximoPorAlbum}
+          fotoInicial={fotoAlAbrir}
+          onFotoInicialAbierta={() => {
+            setFotoAlAbrir(null)
+            alAbrirEntrada.current?.()
+          }}
+          onOrganizar={(id) => {
+            setAlbumAbierto(null)
+            setOrganizando({ album: id })
+          }}
+          onCambio={datos.recargar}
+          onCerrar={() => {
+            setAlbumAbierto(null)
+            if (fotoAlAbrir) alAbrirEntrada.current?.()
+            setFotoAlAbrir(null)
+          }}
         />
       )}
       {hojaBorradores && <HojaBorradores borradores={borradores.borradores} onAbrir={abrirBorrador} onEliminar={eliminarBorrador} onCerrar={() => setHojaBorradores(false)} />}
@@ -332,20 +323,49 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, fotosIn
           onCerrar={() => setBorradorAbierto(null)}
         />
       )}
-      {edicion && (
-        <EditorFoto
-          key={edicion.foto.id}
-          fuente={FototecaService.urlFoto(edicion.foto)}
-          nombre={`foto-${edicion.foto.id}`}
-          leyendaInicial={edicion.foto.leyenda ?? ''}
-          titulo={T.editor.titulo}
-          accion={T.editor.guardar}
-          onConfirmar={guardarEdicion}
-          onCerrar={cerrarEditor}
+      {porPublicar && <ElegirAlbum albumes={albumes} maximoPorAlbum={datos.maximoPorAlbum} onElegido={subirBorradorA} onCerrar={() => setPorPublicar(null)} />}
+      {subiendo && (
+        <SubirFotos
+          albumes={albumes}
+          cantidadTotal={cantidadTotal}
+          maximo={datos.maximo}
+          maximoPorAlbum={datos.maximoPorAlbum}
+          onSubidas={datos.recargar}
+          onBorradorGuardado={borradores.recargar}
+          onCerrar={() => setSubiendo(false)}
         />
       )}
-      {subiendo && <SubirFotos lugares={libres} onSubidas={datos.recargar} onBorradorGuardado={borradores.recargar} onCerrar={() => setSubiendo(false)} />}
-      {organizando && <OrganizarFototeca fotos={fotos} onCambio={datos.recargar} onCerrar={() => setOrganizando(false)} />}
+      {albumNuevo && (
+        <SubirFotos
+          album={albumNuevo}
+          albumes={albumes}
+          cantidadTotal={cantidadTotal}
+          maximo={datos.maximo}
+          maximoPorAlbum={datos.maximoPorAlbum}
+          onSubidas={datos.recargar}
+          onBorradorGuardado={borradores.recargar}
+          onCerrar={() => setAlbumNuevo(null)}
+        />
+      )}
+      {creando && (
+        <NuevoAlbum
+          albumes={albumes}
+          maximoPorAlbum={datos.maximoPorAlbum}
+          onCreado={async (album, resumen, { subir } = {}) => {
+            await datos.recargar()
+            if (resumen.total > 0) {
+              avisar({ tipo: resumen.entraron === resumen.total ? 'exito' : 'info', texto: resumen.entraron === resumen.total ? T.nuevoAlbum.creado : T.nuevoAlbum.ingresaron(resumen.entraron, resumen.total) })
+            } else {
+              avisar({ tipo: 'exito', texto: T.nuevoAlbum.creado })
+            }
+            if (subir) setAlbumNuevo({ ...album, cantidad: resumen.entraron })
+          }}
+          onCerrar={() => setCreando(false)}
+        />
+      )}
+      {organizando && (
+        <OrganizarFototeca albumes={albumes} maximoPorAlbum={datos.maximoPorAlbum} albumInicial={organizando.album ?? null} onCambio={datos.recargar} onCerrar={() => setOrganizando(null)} />
+      )}
     </section>
   )
 }

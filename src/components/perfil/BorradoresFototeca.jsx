@@ -8,12 +8,14 @@ import '../../css/paginas/borradores.css'
 const T = fototecaTextos.borradores
 const ITEMS = 'button[role="menuitem"]'
 
-/** Entrada "Borradores (N)" del perfil propio. Sin borradores no se dibuja. */
+/**
+ * Entrada "Borradores (N)" del perfil propio: una acción más de la cabecera de la sección (mismo estilo que
+ * "Organizar"), a la derecha del título. Sin borradores no se dibuja.
+ */
 export function EntradaBorradores({ cantidad, onClick }) {
   if (!cantidad) return null
   return (
-    <button type="button" className="perfil-borradores__entrada" onClick={onClick}>
-      <Icono nombre="editar" />
+    <button type="button" className="ui-seccion-cabecera__accion perfil-borradores__accion" onClick={onClick}>
       {T.entrada(cantidad)}
     </button>
   )

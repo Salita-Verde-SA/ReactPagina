@@ -1,0 +1,158 @@
+/* Álbumes de la Fototeca: chip de la pila, aviso del dueño, hojas de salidas, mover, álbum, nuevo álbum y organizar.
+   Solo tokens (ver `higieneCss.test.js`); cada campo de texto va a 16 px para que iOS no haga zoom. */
+
+/* ---------- Pila (AlbumFototeca) ---------- */
+.perfil-album__tarjeta--vacia { display: grid; place-items: center; color: var(--tinta-suave); }
+.perfil-album__tarjeta--vacia .ui-icono { width: 28px; height: 28px; }
+.perfil-album__chip {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 15;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 5px 9px;
+  border: 1px solid var(--borde-vidrio-foto);
+  border-radius: var(--radio-pildora);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  color: var(--tinta-sobre-foto);
+  font: 600 12px/1.25 var(--fuente-texto);
+  text-align: left;
+  pointer-events: none;
+}
+.perfil-album__chip-titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-album__chip-fecha { flex: none; color: var(--tinta-sobre-foto-suave); font-weight: 500; font-variant-numeric: tabular-nums; }
+.perfil-album__aviso { display: flex; align-items: center; gap: 4px; width: 132px; margin: 8px 0 0; color: var(--tinta-suave); font: 500 12px/1.3 var(--fuente-texto); }
+.perfil-album__aviso .ui-icono { width: 14px; height: 14px; flex: none; }
+
+/* Fila de la sección: las pilas y la ficha "Agregar" comparten caja, arriba y separación */
+.ui-carrusel.perfil-fototeca__fila { gap: 16px; }
+.perfil-fototeca__item { display: flex; flex-direction: column; }
+
+/* ---------- Salidas ---------- */
+.perfil-salidas { display: grid; gap: 10px; min-width: 0; }
+.perfil-salidas__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.perfil-salidas__vacio { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-salidas__fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+  color: var(--tinta);
+  font: 500 14px/1.3 var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+}
+.perfil-salidas__fila:hover:not(:disabled) { background: var(--elevado-hover); }
+.perfil-salidas__fila:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.perfil-salidas__fila:disabled { opacity: 0.6; cursor: default; }
+.perfil-salidas__icono { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--radio-control); background: var(--panel); color: var(--tinta-suave); }
+.perfil-salidas__icono .ui-icono { width: 18px; height: 18px; }
+.perfil-salidas__textos { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.perfil-salidas__textos strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-salidas__textos span { overflow: hidden; color: var(--tinta-suave); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-salidas__marca { flex: none; color: var(--verde-texto); font-size: 12px; font-weight: 600; }
+.perfil-salidas__candado { display: grid; flex: none; color: var(--tinta-suave); }
+.perfil-salidas__candado .ui-icono { width: 16px; height: 16px; }
+
+/* ---------- Mover a otro álbum ---------- */
+.perfil-mover { display: grid; gap: 12px; min-width: 0; }
+.perfil-mover__ayuda { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-mover__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.perfil-mover__fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--elevado);
+  color: var(--tinta);
+  font: 600 14px/1.3 var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+}
+.perfil-mover__fila:hover:not(:disabled) { background: var(--elevado-hover); }
+.perfil-mover__fila:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.perfil-mover__fila:disabled { opacity: 0.55; cursor: default; }
+.perfil-mover__icono { display: grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--tinta-suave); }
+.perfil-mover__icono .ui-icono { width: 18px; height: 18px; }
+.perfil-mover__nombre { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-mover__lugares { flex: none; color: var(--tinta-suave); font-size: 12px; font-weight: 500; }
+
+/* ---------- Hoja de un álbum ---------- */
+.perfil-hoja-album { display: grid; gap: 14px; min-width: 0; max-width: 100%; }
+.perfil-hoja-album__cabecera { display: grid; gap: 4px; min-width: 0; }
+.perfil-hoja-album__titulo { margin: 0; overflow-wrap: anywhere; font: 700 20px/1.25 var(--fuente-titulo, var(--fuente-texto)); }
+.perfil-hoja-album__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-hoja-album__meta a { color: var(--verde-texto); font-weight: 600; text-decoration: none; }
+.perfil-hoja-album__meta a:hover, .perfil-hoja-album__meta a:focus-visible { text-decoration: underline; }
+.perfil-hoja-album__aviso { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--radio-control); background: var(--elevado); color: var(--tinta-suave); font-size: 13px; }
+.perfil-hoja-album__aviso .ui-icono { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.perfil-hoja-album__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.perfil-hoja-album__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.perfil-hoja-album__foto { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; border: 0; border-radius: var(--radio-tarjeta); background: var(--elevado); cursor: pointer; }
+.perfil-hoja-album__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.perfil-hoja-album__foto:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.perfil-hoja-album__portada { position: absolute; left: 6px; top: 6px; padding: 2px 8px; border-radius: var(--radio-pildora); background: var(--vidrio-foto); color: var(--tinta-sobre-foto); font: 600 11px/1.4 var(--fuente-texto); }
+
+/* ---------- Nuevo álbum / editar álbum ---------- */
+.perfil-nuevo-album { display: grid; gap: 14px; min-width: 0; max-width: 100%; }
+.perfil-nuevo-album__paso { margin: 0; color: var(--tinta-suave); font-size: 13px; }
+.perfil-nuevo-album__ayuda { margin: 0; color: var(--tinta-suave); font-size: 14px; }
+.perfil-nuevo-album__subtitulo { margin: 4px 0 0; font: 700 15px/1.3 var(--fuente-texto); }
+.perfil-nuevo-album__campo { min-width: 0; }
+.perfil-nuevo-album__campo .ui-campo { font-size: 16px; }
+.perfil-nuevo-album__acciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.perfil-nuevo-album__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.perfil-nuevo-album__celda { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: var(--radio-control); background: var(--elevado); cursor: pointer; }
+.perfil-nuevo-album__celda img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.perfil-nuevo-album__celda[aria-pressed="true"] { border-color: var(--verde); }
+.perfil-nuevo-album__celda:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.perfil-nuevo-album__marca { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--verde); color: var(--tinta-sobre-verde, var(--tinta)); }
+.perfil-nuevo-album__marca .ui-icono { width: 14px; height: 14px; }
+.perfil-nuevo-album__contador { margin: 0; color: var(--tinta-suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Organizar la Fototeca ---------- */
+.perfil-organizar-albumes { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.perfil-organizar-albumes__fila { display: grid; gap: 8px; min-width: 0; padding: 8px; border-radius: var(--radio-tarjeta); background: var(--elevado); }
+.perfil-organizar-albumes__cabecera { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.perfil-organizar-albumes__miniatura { display: grid; flex: none; place-items: center; width: 44px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radio-control); background: var(--panel); color: var(--tinta-suave); }
+.perfil-organizar-albumes__miniatura img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.perfil-organizar-albumes__textos { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.perfil-organizar-albumes__nombre { overflow: hidden; font: 600 14px/1.3 var(--fuente-texto); text-overflow: ellipsis; white-space: nowrap; }
+.perfil-organizar-albumes__cantidad { color: var(--tinta-suave); font-size: 12px; }
+.perfil-organizar-albumes__acciones { display: flex; flex: none; align-items: center; gap: 2px; }
+.perfil-organizar-albumes__fotos { min-width: 0; }
+.perfil-organizar-fotos__portada { color: var(--verde-texto); font-size: 12px; font-weight: 600; }
+
+/* Móvil: ninguna hoja de álbumes desborda ni empuja a sus hermanas fuera de la pantalla */
+.perfil-hoja-album, .perfil-nuevo-album, .perfil-mover, .perfil-salidas, .perfil-organizar-albumes { box-sizing: border-box; max-width: 100%; }
+.perfil-nuevo-album input, .perfil-nuevo-album textarea, .perfil-organizar-fotos__fila input, .perfil-organizar-fotos__fila textarea { max-width: 100%; box-sizing: border-box; }
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .perfil-nuevo-album .ui-campo, .perfil-organizar-fotos__fila .ui-campo { font-size: 16px; }
+}
+
+/* ---------- Eliminar álbum ---------- */
+.perfil-eliminar__opciones { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.perfil-eliminar__opcion { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--tinta); font-size: 15px; }
+.perfil-eliminar__opcion input { flex: none; width: 20px; height: 20px; accent-color: var(--verde); }
+.perfil-eliminar__destino { max-width: 100%; font-size: 16px; }

@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FototecaService } from '../services/fototecaService'
 
-const MAXIMO_POR_DEFECTO = 30
+const TOPES = { maximo: 200, maximoPorAlbum: 30, maximoAlbumes: 50 }
 
 /**
- * Fotos de una Fototeca: la propia (`GET /me/fototeca`: título, cantidad, máximo y todas) o la de otra persona
- * (`GET /{id}/fototeca?size=30`). `estado`: `ok | prohibido (403) | noEncontrado (404) | error`. Con `iniciales`
- * (las primeras fotos que ya trajo `/secciones`) no muestra esqueleto: las dibuja y completa la lista por detrás.
- * `recargar()` vuelve a pedir sin pasar por el esqueleto (tras subir, borrar u ordenar). Con `activo: false` no consulta.
+ * Álbumes de una Fototeca: la propia (`GET /me/fototeca`: título, cantidad, topes y todos los álbumes en su orden,
+ * con `estado`) o la de otra persona (`GET /{id}/fototeca`: solo los que puede ver, sin `estado`). `estado`:
+ * `ok | prohibido (403) | noEncontrado (404) | error`. Con `iniciales` (los álbumes que ya trajo `/secciones`) no
+ * muestra esqueleto: los dibuja y completa la lista por detrás. `recargar()` vuelve a pedir sin pasar por el
+ * esqueleto (tras subir, mover, borrar u ordenar). Con `activo: false` no consulta.
  */
 export function useFototeca(usuarioId, { propia = false, activo = true, iniciales } = {}) {
   const [datos, setDatos] = useState(() => ({
-    fotos: iniciales ?? [],
+    albumes: iniciales ?? [],
     titulo: null,
-    titulosAlbumes: [],
-    cantidad: iniciales?.length ?? 0,
-    maximo: MAXIMO_POR_DEFECTO,
+    cantidad: 0,
+    ...TOPES,
   }))
   const [cargando, setCargando] = useState(Boolean(activo && usuarioId && !iniciales))
   const [error, setError] = useState(null)
@@ -28,17 +28,16 @@ export function useFototeca(usuarioId, { propia = false, activo = true, iniciale
       vigente.current = llamada
       if (conEsqueleto) setCargando(true)
       try {
-        const respuesta = propia
-          ? await FototecaService.mia()
-          : await FototecaService.deUsuario(usuarioId, { size: MAXIMO_POR_DEFECTO })
+        const respuesta = propia ? await FototecaService.mia() : await FototecaService.deUsuario(usuarioId)
         if (vigente.current !== llamada) return
-        const fotos = propia ? (respuesta?.fotos ?? []) : (respuesta?.contenido ?? [])
+        const albumes = respuesta?.albumes ?? []
         setDatos({
-          fotos,
-          titulo: propia ? (respuesta?.titulo ?? null) : null,
-          titulosAlbumes: propia ? (respuesta?.titulosAlbumes ?? []) : [],
-          cantidad: propia ? (respuesta?.cantidad ?? fotos.length) : (respuesta?.totalElementos ?? fotos.length),
-          maximo: respuesta?.maximo ?? MAXIMO_POR_DEFECTO,
+          albumes,
+          titulo: respuesta?.titulo ?? null,
+          cantidad: respuesta?.cantidad ?? albumes.reduce((suma, a) => suma + (a.cantidad ?? 0), 0),
+          maximo: respuesta?.maximo ?? TOPES.maximo,
+          maximoPorAlbum: respuesta?.maximoPorAlbum ?? TOPES.maximoPorAlbum,
+          maximoAlbumes: respuesta?.maximoAlbumes ?? TOPES.maximoAlbumes,
         })
         setError(null)
         setEstado('ok')
@@ -46,7 +45,7 @@ export function useFototeca(usuarioId, { propia = false, activo = true, iniciale
         if (vigente.current !== llamada) return
         if (e?.status === 403 || e?.status === 404) {
           setEstado(e.status === 403 ? 'prohibido' : 'noEncontrado')
-          setDatos((previo) => ({ ...previo, fotos: [], cantidad: 0 }))
+          setDatos((previo) => ({ ...previo, albumes: [], cantidad: 0 }))
           setError(null)
         } else {
           setEstado('error')

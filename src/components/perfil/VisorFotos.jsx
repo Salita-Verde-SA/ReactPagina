@@ -60,7 +60,7 @@ function ChipAutor({ autor, onCerrar }) {
  * la pila de amigos a los que les gustó, el corazón y "Comentarios" en la fila bajo la foto, y para la dueña "Les gustó"
  * y cerrar comentarios en el menú. Con una hoja abierta las flechas y Escape son de la hoja.
  */
-function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onEliminar, titulo = null, autor = null, duenioId = null }) {
+function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeyenda, onEditarFoto, onMover, onEliminar, titulo = null, autor = null, duenioId = null }) {
   const reducido = usePrefiereMenosMovimiento()
   const tactil = useEntradaTactil()
   const movil = useEsMovil()
@@ -293,6 +293,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                       <MenuFoto
                         onEditarFoto={() => onEditarFoto?.(f)}
                         onEditarDescripcion={abrirEdicion}
+                        onMover={onMover ? () => onMover(f) : undefined}
                         onEliminar={() => onEliminar?.(f)}
                         onLesGusto={interaccionesListas ? () => setHoja('megusta') : undefined}
                         onAlternarComentarios={interaccionesListas ? alternarComentarios : undefined}

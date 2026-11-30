@@ -5,12 +5,13 @@ import { textoErrorSubida } from '../utils/textos'
 
 /**
  * Cola de subida de fotos: una a la vez (secuencial), con progreso por archivo y error por archivo mapeado a copy.
- * Nunca acepta más archivos que los `lugares` libres (`elegir` devuelve cuántos recortó). Cada foto se prepara en el
+ * Todas van al álbum `albumId`. Nunca acepta más archivos que los `lugares` libres, el menor entre lo que queda en el
+ * álbum (30) y en la Fototeca (200) (`elegir` devuelve cuántos recortó). Cada foto se prepara en el
  * cliente antes de subir: las que pasaron por el editor ya salen recortadas a 4:5 y 1080×1350 (`aplicarEdicion`) y no se
  * vuelven a procesar; el resto se reduce a 2048 px sin metadatos (`prepararFoto`). `cancelar()` aborta la subida en curso y deja el
  * resto pendiente. `subir()` resuelve `{ subidas, fallidas }`.
  */
-export function useSubidaFotos({ lugares }) {
+export function useSubidaFotos({ lugares, albumId }) {
   const [items, setItems] = useState([])
   const [subiendo, setSubiendo] = useState(false)
   const itemsRef = useRef([])
@@ -76,6 +77,7 @@ export function useSubidaFotos({ lugares }) {
       try {
         const preparada = item.preparada ? item.archivo : await prepararFoto(item.archivo)
         await FototecaService.subir(preparada, item.leyenda.trim(), {
+          albumId,
           signal: control.current.signal,
           onProgreso: (p) => cambiar(item.id, { progreso: p }),
         })
@@ -93,7 +95,7 @@ export function useSubidaFotos({ lugares }) {
     control.current = null
     setSubiendo(false)
     return { subidas, fallidas }
-  }, [cambiar])
+  }, [cambiar, albumId])
 
   const cancelar = useCallback(() => {
     cancelado.current = true

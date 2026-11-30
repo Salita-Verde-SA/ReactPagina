@@ -86,8 +86,7 @@ function SeccionesPerfil({
                 onGuardar={onGuardarFototeca}
                 propia={propia}
                 usuarioId={usuarioId}
-                fotosIniciales={s.fotos}
-                titulosAlbumes={s.titulosAlbumes}
+                albumesIniciales={s.albumes}
                 hayMas={s.hayMas}
                 duenio={duenio}
                 fotoInicial={fotoInicial}
