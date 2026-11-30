@@ -10,7 +10,7 @@ const T = fototecaInteraccionesTextos
  * relleno verde cuando está activo) y "Comentarios". Son controles sobre una capa flotante, así que van en vidrio. El
  * total de me gusta ya no va acá: vive arriba a la izquierda de la foto (`ConteoMeGustaFoto`).
  */
-function AccionesFoto({ meGusta, onMeGusta, onComentarios, deshabilitado = false }) {
+function AccionesFoto({ meGusta, onMeGusta, onComentarios, refComentarios, deshabilitado = false }) {
   return (
     <div className="perfil-visor__acciones">
       <div className="perfil-visor__acciones-grupo">
@@ -25,6 +25,7 @@ function AccionesFoto({ meGusta, onMeGusta, onComentarios, deshabilitado = false
         />
       </div>
       <BotonCircular
+        ref={refComentarios}
         etiqueta={T.comentarios}
         icono="chat"
         tamanio="sm"

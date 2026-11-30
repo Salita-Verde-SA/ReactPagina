@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useComentariosFoto } from '../../hooks/useComentariosFoto'
 import { useEscritorio } from '../../hooks/useEscritorio'
@@ -10,16 +10,15 @@ import { useToast } from '../feedback/Toast'
 import Alerta from '../ui/Alerta'
 import Avatar from '../ui/Avatar'
 import Boton from '../ui/Boton'
-import Campo from '../ui/Campo'
 import Esqueleto from '../ui/Esqueleto'
 import EstadoVacio from '../ui/EstadoVacio'
 import HojaDialogo from '../ui/HojaDialogo'
 import NombreUsuario from '../ui/NombreUsuario'
+import CompositorComentario from './CompositorComentario'
 import '../../css/paginas/perfil.css'
 import '../../css/paginas/interaccionesFoto.css'
 
 const T = fototecaInteraccionesTextos.hoja
-const MAXIMO = T.maximo
 
 /** Un comentario: avatar, nombre, tiempo y texto plano (los saltos de línea se respetan; nunca se interpreta HTML). */
 function Comentario({ comentario, onEliminar }) {
@@ -66,11 +65,7 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
   const { avisar } = useToast()
   const { items, hayAnteriores, cerrados, cargando, cargandoMas, error, noDisponible, verAnteriores, publicar, borrar, reintentar } =
     useComentariosFoto(duenioId, fotoId)
-  const [texto, setTexto] = useState('')
-  const [errorPublicar, setErrorPublicar] = useState('')
-  const [publicando, setPublicando] = useState(false)
   const lista = useRef(null)
-  const cuerpoRef = useRef(null)
   const alNoDisponible = useRef(onNoDisponible)
   alNoDisponible.current = onNoDisponible
 
@@ -83,30 +78,6 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
   useEffect(() => {
     if (lista.current) lista.current.scrollTop = lista.current.scrollHeight
   }, [ultimo])
-
-  const largo = [...texto].length
-  const sobra = largo > MAXIMO
-  const puedePublicar = texto.trim().length > 0 && !sobra && !publicando
-
-  const enviar = async (evento) => {
-    evento?.preventDefault()
-    if (!puedePublicar) return
-    setPublicando(true)
-    setErrorPublicar('')
-    try {
-      await publicar(texto)
-      onCambio?.(1)
-      setTexto('')
-    } catch (e) {
-      setErrorPublicar(textoDeError(e, T.errorPublicar))
-    } finally {
-      setPublicando(false)
-    }
-  }
-
-  const alTeclear = (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) enviar(e)
-  }
 
   const eliminar = async (comentario) => {
     const acepto = await confirmar({ titulo: T.confirmarTitulo, mensaje: T.confirmarMensaje, textoConfirmar: T.eliminar, destructivo: true })
@@ -149,37 +120,20 @@ function HojaComentariosFoto({ duenioId, fotoId, esDuenio = false, enfocarCompos
 
   const compositor = !cerrados && !cargando && !error
 
-  // Abierta desde "Escribí un comentario…": el cursor queda en el campo apenas aparece.
-  useEffect(() => {
-    if (enfocarCompositor && compositor) cuerpoRef.current?.querySelector('textarea')?.focus()
-  }, [enfocarCompositor, compositor])
-
   return (
     <HojaDialogo titulo={T.titulo} onCerrar={onCerrar} lateral={lateral}>
-      <div className="perfil-comentarios" ref={cuerpoRef}>
+      <div className="perfil-comentarios">
         <div className="perfil-comentarios__lista" ref={lista}>
           {cuerpo}
         </div>
         {compositor && (
-          <form className="perfil-comentarios__compositor" onSubmit={enviar} onKeyDown={alTeclear}>
-            <Campo
-              as="textarea"
-              etiqueta={T.campo}
-              rows={2}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              error={sobra ? `Pasaste el máximo de ${MAXIMO} caracteres.` : undefined}
-              disabled={publicando}
-            />
-            <div className="perfil-comentarios__pie">
-              <span className="perfil-comentarios__aviso">{T.aviso}</span>
-              <span className={`perfil-comentarios__contador${sobra ? ' perfil-comentarios__contador--sobra' : ''}`}>{T.contador(largo, MAXIMO)}</span>
-            </div>
-            {errorPublicar && <Alerta variante="error">{errorPublicar}</Alerta>}
-            <Boton variante="primario" type="submit" disabled={!puedePublicar} aria-busy={publicando}>
-              {publicando ? T.publicando : T.publicar}
-            </Boton>
-          </form>
+          <CompositorComentario
+            enfocar={enfocarCompositor}
+            onPublicar={async (texto) => {
+              await publicar(texto)
+              onCambio?.(1)
+            }}
+          />
         )}
       </div>
     </HojaDialogo>

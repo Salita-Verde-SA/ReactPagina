@@ -48,12 +48,12 @@ beforeEach(() => {
 })
 
 describe('HojaComentariosFoto', () => {
-  it('es un diálogo "Comentarios" con la lista en orden de lectura y el aviso de audiencia', async () => {
+  it('es un diálogo "Comentarios" con la lista en orden de lectura y sin línea de ayuda', async () => {
     dibujar()
     expect(screen.getByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
     const textos = await screen.findAllByText(/^(Primero|Segundo)$/)
     expect(textos.map((n) => n.textContent)).toEqual(['Primero', 'Segundo'])
-    expect(screen.getByText('Lo ve quien puede ver esta foto.')).toBeInTheDocument()
+    expect(screen.queryByText('Lo ve quien puede ver esta foto.')).toBeNull()
   })
 
   it('el texto se muestra como texto, sin interpretar HTML', async () => {
@@ -63,16 +63,20 @@ describe('HojaComentariosFoto', () => {
     expect(document.querySelector('dialog b, [role="dialog"] b, [role="dialog"] img[src="x"]')).toBeNull()
   })
 
-  it('un único botón primario "Publicar", deshabilitado sin texto, y contador de 300', async () => {
+  it('el compositor es la misma píldora que en escritorio: campo de una línea, "Publicar" adentro, sin contador hasta los 250', async () => {
     dibujar()
     await screen.findByText('Primero')
     const publicar = screen.getByRole('button', { name: 'Publicar' })
+    const campo = screen.getByRole('textbox', { name: 'Escribí un comentario' })
     expect(publicar).toBeDisabled()
-    expect(document.querySelectorAll('.ui-boton--primario')).toHaveLength(1)
-    expect(screen.getByText('0 de 300')).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Escribí un comentario'), 'Hola')
-    expect(screen.getByText('4 de 300')).toBeInTheDocument()
+    expect(campo.closest('.perfil-panel__pildora').contains(publicar)).toBe(true)
+    expect(campo).toHaveAttribute('placeholder', 'Agregá un comentario…')
+    expect(campo).toHaveAttribute('rows', '1')
+    expect(screen.queryByText(/de 300$/)).toBeNull()
+    await userEvent.type(campo, 'Hola')
     expect(publicar).toBeEnabled()
+    expect(screen.queryByText(/de 300$/)).toBeNull()
+    expect(document.querySelectorAll('.ui-boton--primario')).toHaveLength(0)
   })
 
   it('publicar agrega el comentario al final y deja el campo vacío', async () => {

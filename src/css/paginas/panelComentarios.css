@@ -1,0 +1,118 @@
+/* Comentarios como columna integrada del visor (escritorio >= 1024 px). Solo tokens (higieneCss).
+   El panel es hijo del carrusel y se ubica a la derecha de la foto activa, con su misma altura. Transform/opacity solamente. */
+.perfil-visor {
+  --ancho-panel: clamp(300px, 28vw, 380px);
+  --hueco-panel: 16px;
+}
+.perfil-visor__carrusel { translate: 0 0; transition: translate 300ms cubic-bezier(0.3, 0.7, 0.2, 1) 80ms; }
+.perfil-visor--comentarios .perfil-visor__carrusel { translate: calc(-0.5 * (var(--ancho-panel) + var(--hueco-panel))) 0; transition-delay: 60ms; }
+
+/* Vecinas: se desvanecen y encogen al abrir (150 ms); al cerrar vuelven al final */
+.perfil-visor__tarjeta:not([data-desfase="0"]) { transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 300ms, scale 220ms ease 150ms; }
+.perfil-visor--comentarios .perfil-visor__tarjeta:not([data-desfase="0"]) { opacity: 0; scale: 0.85; pointer-events: none; transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 150ms ease, scale 150ms ease; }
+
+.perfil-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + var(--hueco-panel));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--ancho-panel);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--borde-vidrio-foto);
+  border-radius: var(--radio-tarjeta);
+  background: var(--vidrio-foto);
+  -webkit-backdrop-filter: var(--blur-vidrio);
+  backdrop-filter: var(--blur-vidrio);
+  color: var(--tinta-sobre-foto);
+}
+.perfil-panel[data-abierta="true"] { animation: perfil-panel-entra 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both; }
+.perfil-panel[data-abierta="false"] { animation: perfil-panel-sale 200ms ease both; pointer-events: none; }
+@keyframes perfil-panel-entra { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@keyframes perfil-panel-sale { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-20px); } }
+
+.perfil-panel__cabecera { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--borde-vidrio-foto); }
+.perfil-panel__autor { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--tinta-sobre-foto); font: 700 14px/1.2 var(--fuente-texto); text-decoration: none; --tick-fondo: var(--tick-fondo-foto); --tick-check: var(--tick-check-foto); }
+.perfil-panel__autor:focus-visible, .perfil-panel__avatar:focus-visible, .perfil-panel__usuario:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.perfil-panel__cerrar.ui-circular { color: var(--tinta-sobre-foto); }
+
+.perfil-panel__lista { display: grid; flex: 1 1 auto; align-content: start; gap: 12px; min-height: 0; padding: 12px; overflow-y: auto; overscroll-behavior: contain; }
+.perfil-panel__items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.perfil-panel__fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.perfil-panel__avatar { display: block; border-radius: 50%; }
+.perfil-panel__texto { margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.perfil-panel__usuario { color: var(--tinta-sobre-foto); text-decoration: none; }
+.perfil-panel__mensaje { white-space: pre-wrap; }
+.perfil-panel__tiempo { display: block; margin-top: 2px; color: var(--tinta-sobre-foto-suave); font-size: 12px; }
+.perfil-panel__aviso { margin: 0; color: var(--tinta-sobre-foto-suave); font-size: 13px; line-height: 1.4; }
+.perfil-panel__anteriores { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--tinta-sobre-foto-suave); font: 600 13px/1.2 var(--fuente-texto); cursor: pointer; }
+.perfil-panel__anteriores:hover { color: var(--tinta-sobre-foto); }
+.perfil-panel__anteriores:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+/* "•••" de un comentario */
+.perfil-panel__menu { position: relative; }
+.perfil-panel__menu-boton { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tinta-sobre-foto-suave); cursor: pointer; }
+.perfil-panel__menu-boton:hover { color: var(--tinta-sobre-foto); }
+.perfil-panel__menu-boton:focus-visible, .perfil-panel__menu-item:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+.perfil-panel__menu-boton .ui-icono { width: 18px; height: 18px; }
+.perfil-panel__menu-lista { position: absolute; top: 30px; right: 0; z-index: 8; display: grid; min-width: 150px; padding: 6px; border-radius: 14px; }
+.perfil-panel__menu-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--radio-control); background: none; color: var(--peligro-texto); font: 600 14px/1.2 var(--fuente-texto); text-align: left; cursor: pointer; }
+.perfil-panel__menu-item .ui-icono { width: 16px; height: 16px; }
+
+/* Compositor (columna de escritorio y hoja móvil): píldora con el campo adentro y "Publicar" (texto) a la derecha. El foco se
+   muestra UNA sola vez, en la píldora: el campo interior nunca dibuja borde, fondo ni anillo propio. */
+.perfil-panel__compositor { display: grid; flex: none; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--borde-vidrio-foto); }
+.perfil-comentarios .perfil-panel__compositor { padding: 4px 0 0; border-top: 0; }
+.perfil-panel__error { margin: 0; color: var(--peligro-texto); font-size: 13px; }
+.perfil-panel__pildora { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 16px; border: 1px solid var(--borde-vidrio-foto); border-radius: var(--radio-pildora); background: var(--vidrio-foto); }
+.perfil-comentarios .perfil-panel__pildora { border-color: var(--borde-vidrio); background: var(--elevado); }
+.perfil-panel__pildora:focus-within { border-color: var(--borde-menu); }
+.perfil-panel__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: calc(1.3em * 4);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  outline: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  resize: none;
+  color: var(--tinta-sobre-foto);
+  font: 500 14px/1.3 var(--fuente-texto);
+}
+.perfil-comentarios .perfil-panel__input { color: var(--tinta); font-size: 16px; }
+.perfil-panel__input:focus, .perfil-panel__input:focus-visible { border: 0; outline: 2px solid transparent; box-shadow: none; background: transparent; }
+.perfil-panel__input::placeholder { color: var(--tinta-sobre-foto-suave); opacity: 1; }
+.perfil-comentarios .perfil-panel__input::placeholder { color: var(--tinta-suave); }
+.perfil-panel__contador { color: var(--tinta-sobre-foto-suave); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perfil-panel__contador--sobra { color: var(--peligro-texto); }
+.perfil-panel__publicar { flex: none; padding: 8px 12px; border: 0; border-radius: var(--radio-pildora); background: none; color: var(--tinta-sobre-foto-suave); font: 700 14px/1 var(--fuente-texto); cursor: default; }
+.perfil-comentarios .perfil-panel__publicar { color: var(--tinta-suave); }
+.perfil-panel__publicar--activo { color: var(--verde); cursor: pointer; }
+.perfil-panel__publicar:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+/* Teclado físico con puntero fino: el anillo de foco va en la píldora, nunca en el campo interior (en táctil no hay anillo) */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .perfil-panel__pildora:has(.perfil-panel__input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }
+}
+
+/* Movimiento reducido: cambio instantáneo */
+.perfil-visor--sin-movimiento .perfil-visor__carrusel,
+.perfil-visor--sin-movimiento .perfil-visor__tarjeta:not([data-desfase="0"]) { transition: none; }
+.perfil-visor--sin-movimiento .perfil-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .perfil-visor__carrusel, .perfil-visor__tarjeta:not([data-desfase="0"]) { transition: none; }
+  .perfil-panel { animation: none !important; }
+}
+
+/* Hoja móvil: "Publicar" activo en verde (la regla de color apagado de arriba es más específica) */
+.perfil-comentarios .perfil-panel__publicar--activo { color: var(--verde-texto); }

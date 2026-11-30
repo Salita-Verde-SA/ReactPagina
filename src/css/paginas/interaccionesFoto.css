@@ -1,32 +1,42 @@
 /* Me gusta y comentarios de las fotos de la Fototeca. Solo tokens (higieneCss). */
 
 /* ---------- Fila bajo la foto activa: [pila de amigos | cápsula | acciones] ---------- */
-.perfil-visor__debajo { flex-wrap: wrap; max-width: calc(100vw - 24px); row-gap: 8px; }
-.perfil-visor__debajo .perfil-visor__pildora { max-width: min(var(--ancho-tarjeta), 100%); }
+/* Debajo de la foto: primero la línea (sin cápsula) de los amigos a los que les gustó, alineada con el borde izquierdo de la
+   tarjeta; después, en una fila, [cápsula de la descripción + píldora para comentar | acciones]. */
+.perfil-visor__debajo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: stretch;
+  gap: 8px;
+  width: max(var(--ancho-tarjeta), min(calc(100vw - 24px), 420px));
+  max-width: calc(100vw - 24px);
+}
+.perfil-visor__debajo .perfil-visor__pildora { max-width: none; }
+.perfil-visor__acciones:only-child, .perfil-visor__amigos + .perfil-visor__acciones { grid-column: 1 / -1; justify-self: center; }
 
+/* Amigos a los que les gustó: avatares chicos superpuestos + una línea de texto apagado. Sin fondo ni borde. */
 .perfil-visor__amigos {
+  grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-self: start;
+  gap: 6px;
   min-width: 0;
-  padding: 4px 12px 4px 6px;
-  border: 1px solid var(--borde-vidrio-foto);
-  border-radius: var(--radio-pildora);
-  background: var(--vidrio-foto);
-  -webkit-backdrop-filter: var(--blur-vidrio);
-  backdrop-filter: var(--blur-vidrio);
-  color: var(--tinta-sobre-foto);
+  max-width: 100%;
+  padding: 0 0 0 2px;
+  color: var(--tinta-sobre-foto-suave);
 }
+.perfil-visor__amigos .ui-avatares { padding-left: 6px; }
+.perfil-visor__amigos .ui-avatares > * { margin-left: -6px; box-shadow: 0 0 0 1.5px var(--vidrio-foto-solido); }
+.perfil-visor__amigos .ui-avatar { width: 20px; height: 20px; font-size: 9px; }
+.perfil-visor__amigos .ui-avatares__mas { min-width: 20px; height: 20px; font-size: 9px; }
 .perfil-visor__amigos-texto {
-  max-width: 150px;
-  font: 600 12px/1.3 var(--fuente-texto);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-/* En pantallas angostas queda solo la pila; el texto es su nombre accesible. */
-@media (max-width: 767px) {
-  .perfil-visor__amigos { padding-right: 6px; }
-  .perfil-visor__amigos-texto { display: none; }
+  min-width: 0;
+  overflow: hidden;
+  font: 500 12px/1.3 var(--fuente-texto);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .perfil-visor__acciones { display: inline-flex; flex: none; align-items: center; gap: 8px; }
@@ -136,16 +146,8 @@ button.perfil-visor__total:focus-visible { outline: 2px solid var(--verde); outl
 .perfil-megusta__lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
 /* Columna bajo la foto: la cápsula de la descripción y, justo abajo, la píldora para comentar (mismo vidrio) */
-.perfil-visor__textos { display: grid; gap: 6px; min-width: 0; max-width: min(var(--ancho-tarjeta), 100%); justify-items: stretch; }
+.perfil-visor__textos { display: grid; gap: 6px; min-width: 0; justify-items: stretch; }
 .perfil-visor__debajo .perfil-visor__textos .perfil-visor__pildora { max-width: none; min-height: 44px; }
 .perfil-visor__pildora--comentar { cursor: pointer; text-align: left; font: inherit; }
 .perfil-visor__pildora--comentar:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 .perfil-visor__pildora--comentar .perfil-visor__leyenda { -webkit-line-clamp: 1; line-clamp: 1; color: var(--tinta-sobre-foto-suave); cursor: pointer; }
-
-/* Angosto: la pila de amigos arriba, y la cápsula con las acciones en la misma línea debajo */
-@media (max-width: 767px) {
-  .perfil-visor__debajo { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 8px; width: min(calc(100vw - 24px), 440px); max-width: none; }
-  .perfil-visor__debajo .perfil-visor__pildora { justify-self: stretch; max-width: none; }
-  .perfil-visor__amigos { grid-column: 1 / -1; }
-  .perfil-visor__acciones:only-child, .perfil-visor__amigos + .perfil-visor__acciones { grid-column: 1 / -1; }
-}

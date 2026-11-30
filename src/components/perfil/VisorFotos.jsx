@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useCierreConAtras } from '../../hooks/useCierreConAtras'
 import { useDialogo } from '../../hooks/useDialogo'
 import { useEntradaTactil } from '../../hooks/useEntradaTactil'
+import { useEscritorio } from '../../hooks/useEscritorio'
 import { useEsMovil } from '../../hooks/useEsMovil'
 import { useInteraccionesFoto } from '../../hooks/useInteraccionesFoto'
 import { useMeGustaFoto } from '../../hooks/useMeGustaFoto'
@@ -26,6 +27,7 @@ import ConteoMeGustaFoto from './ConteoMeGustaFoto'
 import HojaComentariosFoto from './HojaComentariosFoto'
 import HojaMeGustaFoto from './HojaMeGustaFoto'
 import MenuFoto from './MenuFoto'
+import PanelComentariosFoto from './PanelComentariosFoto'
 import '../../css/paginas/perfil.css'
 
 const T = fototecaTextos.visor
@@ -66,6 +68,21 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
   const [hoja, setHoja] = useState(null) // 'comentarios' | 'megusta'
   const hojaAbierta = useRef(null)
   hojaAbierta.current = hoja
+  // Escritorio (>= 1024 px): los comentarios son una columna integrada al lado de la foto activa; en móvil, la hoja.
+  const escritorio = useEscritorio()
+  const columnaAbierta = hoja === 'comentarios' && escritorio
+  const [columnaMontada, setColumnaMontada] = useState(false)
+  const botonComentarios = useRef(null)
+  const cerrarColumnaRef = useRef(null)
+  // Escape cierra primero la hoja o la columna abierta; recién el siguiente cierra el visor.
+  const ref = useDialogo(
+    true,
+    () => {
+      if (cerrarColumnaRef.current) cerrarColumnaRef.current()
+      else if (!hojaAbierta.current) onCerrar()
+    },
+    { focoInicial: 'contenedor' }
+  )
   const [enfocarCompositor, setEnfocarCompositor] = useState(false)
   const [versionPrevia, setVersionPrevia] = useState(0)
   const abrirComentarios = (enfocar = false) => {
@@ -77,7 +94,22 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
     setHoja(null)
     setVersionPrevia((v) => v + 1)
   }
-  const ref = useDialogo(true, () => !hojaAbierta.current && onCerrar(), { focoInicial: 'contenedor' })
+  // La columna se cierra con su animación y el foco vuelve al botón "Comentarios".
+  const cerrarColumna = () => {
+    cerrarHoja()
+    requestAnimationFrame(() => botonComentarios.current?.focus())
+  }
+  cerrarColumnaRef.current = columnaAbierta ? cerrarColumna : null
+  useEffect(() => {
+    if (columnaAbierta) {
+      setColumnaMontada(true)
+      return undefined
+    }
+    if (!columnaMontada) return undefined
+    const t = setTimeout(() => setColumnaMontada(false), 320)
+    return () => clearTimeout(t)
+  }, [columnaAbierta, columnaMontada])
+  const mostrarColumna = columnaAbierta || (columnaMontada && !reducido)
   // El marcador de historial se agrega después de montar: en desarrollo StrictMode monta, desmonta y vuelve a montar,
   // y el `history.back()` de esa limpieza dispararía un popstate tardío que cerraría el visor recién abierto.
   const [atrasListo, setAtrasListo] = useState(false)
@@ -212,7 +244,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
       role="dialog"
       aria-modal="true"
       aria-label={T.titulo}
-      className={`perfil-visor ui-vidrio${reducido ? ' perfil-visor--sin-movimiento' : ''}`}
+      className={`perfil-visor ui-vidrio${reducido ? ' perfil-visor--sin-movimiento' : ''}${columnaAbierta ? ' perfil-visor--comentarios' : ''}`}
     >
       <div
         className="perfil-visor__fondo"
@@ -293,6 +325,23 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
               </button>
             )
           })}
+            {mostrarColumna && duenioId && (
+              <PanelComentariosFoto
+                key={foto.id}
+                duenioId={duenioId}
+                fotoId={foto.id}
+                esDuenio={propia}
+                autor={autor}
+                leyenda={foto.leyenda}
+                abierta={columnaAbierta}
+                onCerrar={cerrarColumna}
+                onNoDisponible={() => {
+                  cerrarHoja()
+                  setSinAcceso(foto.id)
+                }}
+                onCambio={(delta) => inter.parchar((d) => ({ ...d, comentarios: Math.max(0, (d.comentarios ?? 0) + delta) }))}
+              />
+            )}
             {(pildora || duenioId) && (
               <div className="perfil-visor__debajo">
                 {interaccionesListas && <AmigosMeGustaFoto amigos={inter.datos.amigosMeGusta} />}
@@ -332,6 +381,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
                   <AccionesFoto
                     meGusta={meGustaFoto.meGusta}
                     onMeGusta={meGustaFoto.alternar}
+                    refComentarios={botonComentarios}
                     onComentarios={() => abrirComentarios(false)}
                   />
                 )}
@@ -368,7 +418,7 @@ function VisorFotos({ fotos, indice, onCambiar, onCerrar, propia = false, onLeye
           <BotonCircular etiqueta={T.cancelar} icono="cerrar" tamanio="sm" className="ui-circular--plano" onClick={cerrarEdicion} disabled={guardando} />
         </form>
       ) : null}
-      {hoja === 'comentarios' && duenioId && (
+      {hoja === 'comentarios' && !escritorio && duenioId && (
         <HojaComentariosFoto
           duenioId={duenioId}
           fotoId={foto.id}

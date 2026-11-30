@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -23,7 +23,10 @@ vi.mock('../../services/interaccionesFotoService', () => ({
 }))
 
 import { InteraccionesFotoService as S } from '../../services/interaccionesFotoService'
+import { useEscritorio } from '../../hooks/useEscritorio'
+import { usePrefiereMenosMovimiento } from '../../hooks/usePrefiereMenosMovimiento'
 import { ToastProvider } from '../feedback/Toast'
+import { ConfirmarProvider } from '../feedback/Confirmar'
 import VisorFotos from './VisorFotos'
 
 const fotos = [
@@ -322,5 +325,132 @@ describe('VisorFotos: conteo de comentarios junto al total de me gusta', () => {
     await userEvent.type(await screen.findByLabelText('Escribí un comentario'), 'hola')
     await userEvent.click(screen.getByRole('button', { name: 'Publicar' }))
     await waitFor(() => expect(document.querySelector('.perfil-visor__contadores')).toHaveTextContent('3'))
+  })
+})
+
+describe('VisorFotos: comentarios como columna integrada en escritorio', () => {
+  beforeEach(() => {
+    useEscritorio.mockReturnValue(true)
+  })
+  afterEach(() => {
+    useEscritorio.mockReturnValue(false)
+    usePrefiereMenosMovimiento.mockReturnValue(false)
+  })
+
+  const abrirColumna = async (props = {}) => {
+    const onCerrar = props.onCerrar ?? vi.fn()
+    render(<Contenedor {...props} onCerrar={onCerrar} />)
+    const boton = await screen.findByRole('button', { name: 'Comentarios' })
+    boton.focus()
+    await userEvent.click(boton)
+    await screen.findByRole('complementary', { name: 'Comentarios' })
+    return { boton, onCerrar }
+  }
+
+  it('abre una columna dentro del visor, junto a la foto activa, en lugar de una hoja', async () => {
+    await abrirColumna()
+    const panel = screen.getByRole('complementary', { name: 'Comentarios' })
+    expect(panel.closest('.perfil-visor__carrusel')).not.toBeNull()
+    expect(document.querySelector('.ui-hoja')).toBeNull()
+    expect(document.querySelector('.perfil-visor').classList.contains('perfil-visor--comentarios')).toBe(true)
+    expect(panel).toHaveAttribute('data-abierta', 'true')
+  })
+
+  it('el foco pasa al campo de comentar al abrir', async () => {
+    await abrirColumna()
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Escribí un comentario' })).toHaveFocus())
+  })
+
+  it('Escape cierra primero la columna (no el visor) y devuelve el foco al botón "Comentarios"', async () => {
+    const { boton, onCerrar } = await abrirColumna()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Comentarios' })).toBeNull())
+    expect(onCerrar).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(document.querySelector('.perfil-visor').classList.contains('perfil-visor--comentarios')).toBe(false)
+    await waitFor(() => expect(boton).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    expect(onCerrar).toHaveBeenCalledTimes(1)
+  })
+
+  it('la × de la columna la cierra con el mismo foco de vuelta', async () => {
+    const { boton } = await abrirColumna()
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar comentarios' }))
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Comentarios' })).toBeNull())
+    await waitFor(() => expect(boton).toHaveFocus())
+  })
+
+  it('mientras se cierra la columna queda marcada como cerrando (animación) y luego se desmonta', async () => {
+    await abrirColumna()
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar comentarios' }))
+    const panel = screen.queryByRole('complementary', { name: 'Comentarios' })
+    if (panel) expect(panel).toHaveAttribute('data-abierta', 'false')
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Comentarios' })).toBeNull())
+  })
+
+  it('con movimiento reducido se desmonta al instante', async () => {
+    usePrefiereMenosMovimiento.mockReturnValue(true)
+    await abrirColumna()
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar comentarios' }))
+    expect(screen.queryByRole('complementary', { name: 'Comentarios' })).toBeNull()
+  })
+
+  it('las flechas no cambian de foto con la columna abierta', async () => {
+    await abrirColumna()
+    document.querySelector('.perfil-visor').focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(contador()).toHaveTextContent('1 de 3')
+  })
+
+  it('la columna muestra la descripción de la foto y publicar suma al conteo', async () => {
+    S.interacciones.mockResolvedValue(estado({ comentarios: 2 }))
+    S.comentar.mockResolvedValue({ id: 'n1', texto: 'hola', creado: '2026-11-30T12:00:00Z', autor: { id: 'v', username: 'vos', nombre: 'Vos' }, propio: true, puedeBorrar: true })
+    await abrirColumna()
+    expect(within(screen.getByRole('complementary', { name: 'Comentarios' })).getByText('La previa')).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Escribí un comentario' }), 'hola{Enter}')
+    await waitFor(() => expect(document.querySelector('.perfil-visor__contadores')).toHaveTextContent('3'))
+  })
+
+  it('la píldora para comentar bajo la descripción abre la columna con el campo enfocado', async () => {
+    render(<Contenedor />)
+    await userEvent.click(await screen.findByRole('button', { name: /Sé el primero/ }))
+    await screen.findByRole('complementary', { name: 'Comentarios' })
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Escribí un comentario' })).toHaveFocus())
+  })
+
+  it('en móvil sigue siendo la hoja inferior', async () => {
+    useEscritorio.mockReturnValue(false)
+    render(<Contenedor />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Comentarios' }))
+    expect(await screen.findByRole('dialog', { name: 'Comentarios' })).toBeInTheDocument()
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+
+  it('eliminar un comentario: la confirmación queda arriba de todo, Escape la cierra a ella sola y el foco vuelve al "•••"', async () => {
+    S.comentarios.mockResolvedValue({
+      contenido: [{ id: 'c1', texto: 'Mío', creado: '2026-11-30T12:00:00Z', autor: { id: 'v', username: 'vos', nombre: 'Vos' }, propio: true, puedeBorrar: true }],
+      siguiente: null,
+      cerrados: false,
+    })
+    const onCerrar = vi.fn()
+    render(
+      <ConfirmarProvider>
+        <Contenedor onCerrar={onCerrar} />
+      </ConfirmarProvider>
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Comentarios' }))
+    const mas = await screen.findByRole('button', { name: /Opciones del comentario de Vos/ })
+    await userEvent.click(mas)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar' }))
+    const dialogo = await screen.findByRole('dialog', { name: '¿Eliminar este comentario?' })
+    // arriba de todo: es el último hijo de <body> (después del visor) y el foco está adentro
+    expect(document.body.lastElementChild.contains(dialogo) || dialogo.closest('.ui-modal__fondo')).toBeTruthy()
+    expect(dialogo.contains(document.activeElement)).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '¿Eliminar este comentario?' })).toBeNull())
+    expect(screen.getByRole('complementary', { name: 'Comentarios' })).toBeInTheDocument()
+    expect(onCerrar).not.toHaveBeenCalled()
+    expect(S.borrarComentario).not.toHaveBeenCalled()
+    await waitFor(() => expect(mas).toHaveFocus())
   })
 })
