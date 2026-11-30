@@ -261,20 +261,25 @@
 /* Barra inferior del celular: vidrio del header, filo arriba, zona segura abajo */
 .ui-barra-inferior { display: none; }
 @media (max-width: 767px) {
+  /* Barra inferior flotante: píldora de vidrio separada de los bordes (12 px a los lados, 10 px abajo) */
+  body:has(.ui-barra-inferior) { --barra-inferior: 72px; }
   .ui-barra-inferior {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-header);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    height: var(--barra-inferior, 52px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--vidrio-header);
+    align-items: center;
+    height: 56px;
+    padding: 6px;
+    border: 1px solid var(--borde-vidrio);
+    border-radius: var(--radio-pildora);
+    background: var(--vidrio-barra);
     -webkit-backdrop-filter: var(--blur-header);
     backdrop-filter: var(--blur-header);
-    border-top: 1px solid var(--borde-vidrio);
+    box-shadow: var(--sombra-flotante);
   }
   .ui-barra-inferior__item {
     position: relative;
@@ -290,18 +295,9 @@
     -webkit-tap-highlight-color: transparent;
   }
   .ui-barra-inferior__item .ui-icono { width: 22px; height: 22px; }
-  .ui-barra-inferior__item--activo { color: var(--tinta); }
-  .ui-barra-inferior__item--activo::after {
-    content: "";
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    width: 5px;
-    height: 5px;
-    margin-left: -2.5px;
-    border-radius: 50%;
-    background: var(--verde);
-  }
+  /* Activo: píldora interior más clara (como un segmento elegido), sin punto */
+  .ui-barra-inferior__item { height: 44px; border-radius: var(--radio-pildora); transition: background-color 0.2s ease, color 0.2s ease; }
+  .ui-barra-inferior__item--activo { color: var(--tinta); background: var(--elevado-hover); }
   .ui-barra-inferior .ui-contador { top: 3px; right: calc(50% - 22px); }
   .ui-barra-inferior .ui-header__avatar { position: relative; display: block; width: 28px; height: 28px; border-width: 2px; border-radius: 50%; background: var(--elevado); border-style: solid; border-color: var(--elevado); }
   .ui-barra-inferior .ui-header__avatar .ui-avatar__estado--en-linea { right: -4px; bottom: -4px; }
