@@ -251,13 +251,14 @@ describe('SeccionFototeca (álbumes)', () => {
     expect(screen.getByRole('dialog', { name: 'Agregar fotos' })).toBeInTheDocument()
   })
 
-  it('tocar un mazo abre la hoja del álbum con sus fotos', async () => {
+  it('tocar un mazo abre directo sus fotos en el visor (sin la hoja de opciones)', async () => {
     FototecaService.mia.mockResolvedValue(mia([album('p')]))
     FototecaService.albumPropio.mockResolvedValue({ ...album('p'), fotos: [foto('p-1', 'La previa'), foto('p-2')] })
     renderSeccion({ propia: true, usuarioId: 'u1' })
     await userEvent.click(await screen.findByRole('button', { name: 'Abrir álbum Álbum p, 2 fotos' }))
-    expect(await screen.findByRole('dialog', { name: 'Álbum p' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Abrir la foto 1 de 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
+    expect(screen.getByText('1 de 2')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Abrir la foto 1 de 2' })).toBeNull()
     expect(FototecaService.albumPropio).toHaveBeenCalledWith('p')
   })
 
@@ -294,11 +295,11 @@ describe('SeccionFototeca (álbumes)', () => {
 
 describe('SeccionFototeca (entrada directa a un álbum o foto)', () => {
   const avisa = () => vi.fn()
-  it('con albumInicial abre ese álbum y avisa una sola vez al abrir la foto', async () => {
+  it('con albumInicial ("Ver fotos" desde Fui) abre directo las fotos de ese álbum', async () => {
     FototecaService.mia.mockResolvedValue(mia([album('p')]))
     FototecaService.albumPropio.mockResolvedValue({ ...album('p'), fotos: [foto('p-1'), foto('p-2')] })
     renderSeccion({ propia: true, usuarioId: 'u1', albumInicial: 'p' })
-    expect(await screen.findByRole('dialog', { name: 'Álbum p' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Fotos' })).toBeInTheDocument()
   })
 
   it('con fotoInicial en la portada abre el álbum y el visor en esa foto y avisa una sola vez', async () => {

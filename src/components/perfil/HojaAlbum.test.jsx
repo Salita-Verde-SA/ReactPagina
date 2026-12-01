@@ -267,3 +267,20 @@ describe('HojaAlbum (visor de las fotos)', () => {
     expect(onFotoInicialAbierta).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('HojaAlbum: abrir directo y acciones sueltas', () => {
+  it('modo "visor": tocar el álbum abre directo las fotos (sin la hoja); cerrar el visor cierra todo', async () => {
+    const { onCerrar } = dibujar({ modo: 'visor' })
+    await waitFor(() => expect(document.querySelector('.perfil-visor')).not.toBeNull())
+    expect(screen.queryByRole('button', { name: 'Abrir la foto 1 de 3' })).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(onCerrar).toHaveBeenCalled())
+  })
+
+  it('acción "editar": abre solo la edición del álbum, sin la hoja', async () => {
+    dibujar({ accion: 'editar' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Abrir la foto 1 de 3' })).toBeNull())
+    expect(await screen.findByRole('dialog', { name: /Editar álbum/ })).toBeInTheDocument()
+  })
+})
+

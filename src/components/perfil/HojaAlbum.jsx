@@ -44,6 +44,10 @@ function HojaAlbum({
   fotoInicial = null,
   comentarioInicial = null,
   onFotoInicialAbierta,
+  /** 'visor': abre directo las fotos (sin la hoja); 'hoja': la grilla con acciones. */
+  modo = 'hoja',
+  /** Acción suelta desde el "•••" del álbum ('subir' | 'editar' | 'eliminar'): se muestra solo esa hoja. */
+  accion = null,
   onOrganizar,
   onCambio,
   onCerrar,
@@ -52,9 +56,11 @@ function HojaAlbum({
   const { avisar } = useToast()
   const confirmar = useConfirmar()
   const [visor, setVisor] = useState(null) // índice de la foto abierta
-  const [subiendo, setSubiendo] = useState(false)
-  const [editandoAlbum, setEditandoAlbum] = useState(false)
-  const [eliminandoAlbum, setEliminandoAlbum] = useState(false)
+  const [subiendo, setSubiendo] = useState(accion === 'subir')
+  const [editandoAlbum, setEditandoAlbum] = useState(accion === 'editar')
+  const [eliminandoAlbum, setEliminandoAlbum] = useState(accion === 'eliminar')
+  const directo = modo === 'visor' || Boolean(accion)
+  const abrioVisor = useRef(false)
   const [edicion, setEdicion] = useState(null) // { foto, visor }
   const [moviendo, setMoviendo] = useState(null)
   const atendida = useRef(false)
@@ -74,6 +80,14 @@ function HojaAlbum({
     if (i >= 0) setVisor(i)
     alAbrirInicial.current?.()
   })
+
+  // Modo visor: cuando carga, abre la primera foto (o la pedida); sin fotos cae a la hoja para poder agregar.
+  useEffect(() => {
+    if (modo !== 'visor' || abrioVisor.current || datos.cargando || fotoInicial) return
+    abrioVisor.current = true
+    if (fotos.length > 0) setVisor(0)
+  }, [modo, datos.cargando, fotos.length, fotoInicial])
+  const mostrarHoja = !directo || (modo === 'visor' && !datos.cargando && fotos.length === 0)
 
   const refrescar = async () => {
     await datos.recargar()
@@ -141,6 +155,7 @@ function HojaAlbum({
 
   return (
     <>
+    {mostrarHoja && (
     <HojaDialogo titulo={titulo} onCerrar={onCerrar}>
       <div className="perfil-hoja-album">
         <div className="perfil-hoja-album__cabecera">
@@ -182,13 +197,14 @@ function HojaAlbum({
         {cuerpo}
       </div>
     </HojaDialogo>
+    )}
 
       {visor !== null && fotos[visor] && (
         <VisorFotos
           fotos={fotos}
           indice={visor}
           onCambiar={setVisor}
-          onCerrar={() => setVisor(null)}
+          onCerrar={() => { setVisor(null); if (modo === 'visor') onCerrar() }}
           titulo={titulo}
           autor={duenio ? { ...duenio, propio: propia } : null}
           duenioId={usuarioId}
@@ -233,10 +249,10 @@ function HojaAlbum({
           maximo={maximo}
           maximoPorAlbum={maximoPorAlbum}
           onSubidas={refrescar}
-          onCerrar={() => setSubiendo(false)}
+          onCerrar={() => { setSubiendo(false); if (accion) onCerrar() }}
         />
       )}
-      {editandoAlbum && <EditarAlbum album={resumen} onGuardado={refrescar} onCerrar={() => setEditandoAlbum(false)} />}
+      {editandoAlbum && <EditarAlbum album={resumen} onGuardado={refrescar} onCerrar={() => { setEditandoAlbum(false); if (accion) onCerrar() }} />}
       {eliminandoAlbum && (
         <EliminarAlbum
           album={{ ...resumen, cantidad: fotos.length }}
@@ -247,7 +263,7 @@ function HojaAlbum({
             await onCambio?.()
             onCerrar()
           }}
-          onCerrar={() => setEliminandoAlbum(false)}
+          onCerrar={() => { setEliminandoAlbum(false); if (accion) onCerrar() }}
         />
       )}
     </>

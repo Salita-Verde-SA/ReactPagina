@@ -53,4 +53,24 @@ describe('AlbumFototeca', () => {
     rerender(<AlbumFototeca album={album({ estado: 'VISIBLE' })} propia onAbrir={() => {}} />)
     expect(screen.queryByText('Solo vos')).toBeNull()
   })
+
+  it('la dueña tiene "•••" con los ajustes del álbum; elegir uno avisa la acción sin abrir el álbum', async () => {
+    const onAbrir = vi.fn()
+    const onAccion = vi.fn()
+    const a = album()
+    render(<AlbumFototeca album={a} propia onAbrir={onAbrir} onAccion={onAccion} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Opciones del álbum Verano' }))
+    const opciones = screen.getAllByRole('menuitem').map((b) => b.textContent)
+    expect(opciones).toEqual(['Agregar fotos', 'Editar álbum', 'Organizar fotos', 'Ver todas las fotos', 'Eliminar álbum'])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Editar álbum' }))
+    expect(onAccion).toHaveBeenCalledWith(a, 'editar')
+    expect(onAbrir).not.toHaveBeenCalled()
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('las demás personas no ven el "•••"', () => {
+    render(<AlbumFototeca album={album()} onAbrir={() => {}} onAccion={() => {}} />)
+    expect(screen.queryByRole('button', { name: /Opciones del álbum/ })).toBeNull()
+  })
 })
+

@@ -49,6 +49,7 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
   const [guardando, setGuardando] = useState(false)
   const [volverFoco, setVolverFoco] = useState(false)
   const [albumAbierto, setAlbumAbierto] = useState(null) // resumen del álbum abierto
+  const [aperturaAlbum, setAperturaAlbum] = useState({ modo: 'visor', accion: null }) // cómo se abrió
   const [subiendo, setSubiendo] = useState(false)
   const [creando, setCreando] = useState(false)
   const [organizando, setOrganizando] = useState(null) // { album } | {}
@@ -272,7 +273,16 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
         )}
         {albumes.map((album) => (
           <li key={album.id} className="perfil-fototeca__item perfil-fototeca__item--album">
-            <AlbumFototeca album={album} propia={propia} onAbrir={setAlbumAbierto} />
+            <AlbumFototeca
+              album={album}
+              propia={propia}
+              onAbrir={(a) => { setAperturaAlbum({ modo: 'visor', accion: null }); setAlbumAbierto(a) }}
+              onAccion={(a, accion) => {
+                if (accion === 'organizar') { setOrganizando({ album: a.id }); return }
+                setAperturaAlbum(accion === 'ver' ? { modo: 'hoja', accion: null } : { modo: 'hoja', accion })
+                setAlbumAbierto(a)
+              }}
+            />
           </li>
         ))}
       </ul>
@@ -297,6 +307,8 @@ function SeccionFototeca({ titulo, onGuardar, propia = false, usuarioId, albumes
           maximoPorAlbum={datos.maximoPorAlbum}
           fotoInicial={fotoAlAbrir}
           comentarioInicial={comentarioAlAbrir}
+          modo={fotoAlAbrir ? 'visor' : aperturaAlbum.modo}
+          accion={aperturaAlbum.accion}
           onFotoInicialAbierta={() => {
             setFotoAlAbrir(null)
             alAbrirEntrada.current?.()

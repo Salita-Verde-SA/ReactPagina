@@ -213,6 +213,8 @@ export const fototecaTextos = {
     errorCarga: 'No pudimos cargar el álbum. Probá de nuevo.',
     noDisponible: 'Este álbum ya no está disponible.',
     abrirFoto: (n, total) => `Abrir la foto ${n} de ${total}`,
+    opciones: (nombre) => `Opciones del álbum ${nombre}`,
+    menu: { subir: 'Agregar fotos', editar: 'Editar álbum', organizar: 'Organizar fotos', ver: 'Ver todas las fotos', eliminar: 'Eliminar álbum' },
   },
   nuevoAlbum: {
     boton: 'Nuevo álbum',
