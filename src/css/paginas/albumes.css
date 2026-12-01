@@ -163,7 +163,7 @@
 .ui-perfil-fila__fotos:hover, .ui-perfil-fila__fotos:focus-visible { text-decoration: underline; }
 
 /* "•••" de la dueña sobre el álbum: tres puntos blancos sin caja, arriba a la derecha de la portada */
-.perfil-album__menu { position: absolute; top: 2px; right: 2px; z-index: 3; }
+.perfil-album__menu { position: absolute; top: 2px; right: 2px; z-index: 30; }
 .perfil-album__opciones {
   display: grid;
   place-items: center;
@@ -204,3 +204,8 @@
 .perfil-album__menu-item:hover { background: var(--elevado-hover); }
 .perfil-album__menu-item:focus-visible { background: var(--elevado-hover); outline: 2px solid var(--foco); outline-offset: -2px; }
 .perfil-album__menu-item--peligro { color: var(--peligro-texto); }
+
+/* Cabecera propia de la Fototeca: título + "Nuevo álbum", "Organizar" y "Borradores (N)". En pantallas angostas las
+   acciones bajan de renglón en vez de ensanchar la página. */
+.perfil-fototeca .ui-seccion-cabecera { flex-wrap: wrap; row-gap: 4px; min-width: 0; max-width: 100%; }
+.perfil-fototeca__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-width: 0; max-width: 100%; }
