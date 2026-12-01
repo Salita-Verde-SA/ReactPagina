@@ -40,9 +40,52 @@ export function lugaresPendientes(page = 0, opciones) {
   return api.get(`/lugares/pendientes${armarQuery({ page })}`, opciones)
 }
 
-/** Marca un lugar como verificado (solo ADMIN). */
-export function verificarLugar(id) {
-  return api.patch(`/lugares/${encodeURIComponent(id)}/verificar`)
+/**
+ * Marca un lugar como verificado (solo ADMIN). Con `ubicacion` (`{ enlaceMapa }` o `{ latitud, longitud }` y, opcional,
+ * `direccionNormalizada`) también confirma dónde queda; sin ella la ubicación queda pendiente.
+ */
+export function verificarLugar(id, ubicacion) {
+  const ruta = `/lugares/${encodeURIComponent(id)}/verificar`
+  return ubicacion ? api.patch(ruta, ubicacion) : api.patch(ruta)
+}
+
+/** Verifica o corrige solo la ubicación de un lugar (solo ADMIN), sin tocar si está verificado. */
+export function verificarUbicacionLugar(id, ubicacion) {
+  return api.patch(`/lugares/${encodeURIComponent(id)}/ubicacion`, ubicacion)
+}
+
+/** Lugares verificados cuya ubicación falta confirmar o dejó de valer (solo ADMIN; página). */
+export function ubicacionesPendientes(page = 0, opciones) {
+  return api.get(`/lugares/ubicaciones-pendientes${armarQuery({ page })}`, opciones)
+}
+
+const formularioConArchivo = (archivo) => {
+  const formulario = new FormData()
+  formulario.append('archivo', archivo)
+  return formulario
+}
+
+/** Sube o reemplaza el logo (el servidor borra el anterior). */
+export function subirLogoLugar(id, archivo, opciones) {
+  return api.subirConProgreso(`/lugares/${encodeURIComponent(id)}/logo`, formularioConArchivo(archivo), opciones)
+}
+
+export function quitarLogoLugar(id) {
+  return api.delete(`/lugares/${encodeURIComponent(id)}/logo`)
+}
+
+/** Agrega una foto al lugar (máximo 8). */
+export function subirFotoLugar(id, archivo, opciones) {
+  return api.subirConProgreso(`/lugares/${encodeURIComponent(id)}/fotos`, formularioConArchivo(archivo), opciones)
+}
+
+/** El orden completo de las fotos del lugar (permutación exacta). */
+export function ordenarFotosLugar(id, imagenes) {
+  return api.put(`/lugares/${encodeURIComponent(id)}/fotos/orden`, { imagenes })
+}
+
+export function quitarFotoLugar(id, nombre) {
+  return api.delete(`/lugares/${encodeURIComponent(id)}/fotos/${encodeURIComponent(nombre)}`)
 }
 
 /** Sube o reemplaza el video del lugar (MP4/WebM); `duracion` en segundos, ya verificada en el cliente. */

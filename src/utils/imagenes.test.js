@@ -53,3 +53,26 @@ describe('urlImagen', () => {
     expect(urlImagen('logo.png')).toBeNull()
   })
 })
+
+describe('urlObjetoImagen / urlImagenLugar', () => {
+  it('arma la URL del bucket para un nombre de objeto', async () => {
+    const { urlObjetoImagen } = await import('./imagenes')
+    expect(urlObjetoImagen('3f2a-9b.webp')).toMatch(/\/imagenes\/3f2a-9b\.webp$/)
+    expect(urlObjetoImagen('  logo.png ')).toMatch(/\/imagenes\/logo\.png$/)
+  })
+
+  it('rechaza lo que no es un nombre de objeto', async () => {
+    const { urlObjetoImagen } = await import('./imagenes')
+    for (const malo of [null, undefined, '', '   ', '../x.png', 'a/b.png', 'a b.png', '/img/x.png', 'https://x.test/a.png', 42]) {
+      expect(urlObjetoImagen(malo)).toBeNull()
+    }
+  })
+
+  it('urlImagenLugar prefiere rutas y URLs y cae a nombres de objeto', async () => {
+    const { urlImagenLugar } = await import('./imagenes')
+    expect(urlImagenLugar('/img/Lugares/a.jpg')).toBe('/img/Lugares/a.jpg')
+    expect(urlImagenLugar('https://x.test/a.jpg')).toBe('https://x.test/a.jpg')
+    expect(urlImagenLugar('abc.webp')).toMatch(/\/imagenes\/abc\.webp$/)
+    expect(urlImagenLugar(null)).toBeNull()
+  })
+})

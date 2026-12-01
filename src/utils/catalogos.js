@@ -125,6 +125,90 @@ export const subtiposPorLugar = {
     ],
 };
 
+// ---- Géneros de un evento o lugar (catálogo único; el backend es la fuente: `CatalogoGeneros`) ----
+// Un test de contrato compara este catálogo con el fixture que genera el backend (`__fixtures__/catalogoGeneros.json`).
+
+export const MAX_GENEROS = 5
+
+export const GRUPO_GENERO = { MUSICA: 'MUSICA', ESTILO: 'ESTILO', ESPECIAL: 'ESPECIAL' }
+
+/** Todos los géneros válidos, en el orden del backend: `{ slug, etiqueta, grupo }`. */
+export const CATALOGO_GENEROS = [
+  { slug: 'techno', etiqueta: 'Techno', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'house', etiqueta: 'House', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'electronica', etiqueta: 'Electrónica', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'cachengue', etiqueta: 'Cachengue', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'cumbia', etiqueta: 'Cumbia', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'cuarteto', etiqueta: 'Cuarteto', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'trap', etiqueta: 'Trap', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'reggaeton', etiqueta: 'Reggaeton', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'rap', etiqueta: 'Rap x Freestyle', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'rock', etiqueta: 'Rock', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'pop', etiqueta: 'Pop', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'indie', etiqueta: 'Indie', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'jazz', etiqueta: 'Jazz', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'melodico', etiqueta: 'Melódico', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'folklore', etiqueta: 'Folklore', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'tango', etiqueta: 'Tango', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'chamame', etiqueta: 'Chamamé', grupo: GRUPO_GENERO.MUSICA },
+  { slug: 'cerveceria', etiqueta: 'Cervecería', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'vinoteca', etiqueta: 'Vinoteca', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'cocteleria', etiqueta: 'Coctelería', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'vinos', etiqueta: 'Vinos', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'cervezas', etiqueta: 'Cervezas', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'quesos', etiqueta: 'Quesos', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'maridaje', etiqueta: 'Maridaje', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'parrilla', etiqueta: 'Parrilla', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'sushi', etiqueta: 'Sushi', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'italiana', etiqueta: 'Italiana', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'mexicana', etiqueta: 'Mexicana', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'vegano', etiqueta: 'Vegano', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'tenedorlibre', etiqueta: 'Tenedor libre', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'artesanal', etiqueta: 'Artesanal', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'gastronomica', etiqueta: 'Gastronómica', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'ropa', etiqueta: 'Ropa', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'degustacion_vinos', etiqueta: 'Degustación de vinos', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'visita_guiada', etiqueta: 'Visita guiada', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'trekking', etiqueta: 'Trekking', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'turismo', etiqueta: 'Turismo', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'cabalgata', etiqueta: 'Cabalgata', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'kayak', etiqueta: 'Kayak', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'rafting', etiqueta: 'Rafting', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'escalada', etiqueta: 'Escalada', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'mountain_bike', etiqueta: 'Mountain bike', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'parapente', etiqueta: 'Parapente', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'tirolesa', etiqueta: 'Tirolesa y canopy', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'travesia_4x4', etiqueta: 'Travesías 4x4', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'avistaje_aves', etiqueta: 'Avistaje de aves', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'termas', etiqueta: 'Termas', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'ski', etiqueta: 'Ski y snowboard', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'astroturismo', etiqueta: 'Astroturismo', grupo: GRUPO_GENERO.ESTILO },
+  { slug: 'mixto', etiqueta: 'Música mixta', grupo: GRUPO_GENERO.ESPECIAL },
+  { slug: 'variado', etiqueta: 'Variado', grupo: GRUPO_GENERO.ESPECIAL },
+]
+
+/** Lo que ofrece el selector para cada tipo de lugar: `{ estilos, musica }` (slugs). Un tipo sin lista ofrece nada y acepta todo. */
+const MUSICA_COMUN = ['techno', 'house', 'electronica', 'cachengue', 'cumbia', 'cuarteto', 'trap', 'reggaeton', 'rap', 'rock', 'pop', 'indie', 'jazz', 'melodico', 'folklore', 'tango', 'chamame', 'mixto', 'variado']
+export const SUGERIDOS_POR_TIPO = {
+  BAR: { estilos: ['cerveceria', 'vinoteca', 'cocteleria'], musica: MUSICA_COMUN },
+  BOLICHE: { estilos: [], musica: MUSICA_COMUN },
+  FESTIVAL: { estilos: [], musica: MUSICA_COMUN },
+  STAND_UP: { estilos: [], musica: [] },
+  CONCIERTO: { estilos: [], musica: MUSICA_COMUN },
+  TEATRO: { estilos: [], musica: [] },
+  DEGUSTACION: { estilos: ['vinos', 'cervezas', 'quesos', 'maridaje'], musica: MUSICA_COMUN },
+  RESTAURANTE: { estilos: ['parrilla', 'sushi', 'italiana', 'mexicana', 'vegano', 'tenedorlibre'], musica: MUSICA_COMUN },
+  CENTRO_CULTURAL: { estilos: [], musica: MUSICA_COMUN },
+  FERIA: { estilos: ['artesanal', 'gastronomica', 'ropa'], musica: MUSICA_COMUN },
+  CINE_AIRE_LIBRE: { estilos: [], musica: [] },
+  MUSEO: { estilos: [], musica: [] },
+  PENA: { estilos: [], musica: MUSICA_COMUN },
+  CINE: { estilos: [], musica: [] },
+  CASINO: { estilos: [], musica: MUSICA_COMUN },
+  BODEGA: { estilos: ['degustacion_vinos', 'visita_guiada'], musica: MUSICA_COMUN },
+  EXCURSIONES: { estilos: ['trekking', 'turismo', 'cabalgata', 'kayak', 'rafting', 'escalada', 'mountain_bike', 'parapente', 'tirolesa', 'travesia_4x4', 'avistaje_aves', 'termas', 'ski', 'astroturismo'], musica: [] },
+}
+
 /**
  * Etiqueta para mostrar de un género o subtipo (id/slug o etiqueta ya lista): "cocteleria" -> "Coctelería".
  * Un valor desconocido se muestra capitalizado y sin guiones bajos.
@@ -151,5 +235,19 @@ export function todosLosGeneros() {
       if (!vistos.has(id)) vistos.set(id, { id, label })
     }
   }
+  // Los géneros del catálogo que las listas por lugar no traen (house, cumbia, cuarteto, mixto, variado...)
+  for (const { slug, etiqueta } of CATALOGO_GENEROS) {
+    if (!vistos.has(slug)) vistos.set(slug, { id: slug, label: etiqueta })
+  }
   return [...vistos.values()]
+}
+
+/** `{ estilos, musica }` sugeridos para un tipo de lugar (vacíos si el tipo no tiene lista propia). */
+export function sugeridosDe(tipo) {
+  return SUGERIDOS_POR_TIPO[tipo] ?? { estilos: [], musica: [] }
+}
+
+/** `{ slug, etiqueta, grupo }` de un slug del catálogo, o `undefined` si no pertenece. */
+export function generoDelCatalogo(slug) {
+  return CATALOGO_GENEROS.find((g) => g.slug === slug)
 }

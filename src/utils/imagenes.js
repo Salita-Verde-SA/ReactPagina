@@ -14,6 +14,20 @@ export function urlPortada(publicacion) {
   return construirUrl(`/publicaciones/${publicacion.id}/portada`)
 }
 
+/**
+ * URL de un objeto del bucket público de imágenes (`<UUID>.webp`: fotos de evento, logo y fotos de lugar, que el
+ * servidor guarda por nombre); `null` si no tiene la forma de un nombre de objeto.
+ */
+export function urlObjetoImagen(nombre) {
+  if (typeof nombre !== 'string' || !/^[\w-]+(\.[A-Za-z0-9]+)?$/.test(nombre.trim())) return null
+  return construirUrl(`/imagenes/${encodeURIComponent(nombre.trim())}`)
+}
+
+/** Imagen de lugar o usuario: si es un nombre de objeto se sirve de la API; si no, solo rutas del sitio o http(s). */
+export function urlImagenLugar(valor) {
+  return urlImagen(valor) ?? urlObjetoImagen(valor)
+}
+
 /** Imagen de lugar o usuario: solo rutas del sitio o URLs http(s); `null` si no es válida. */
 export function urlImagen(valor) {
   if (typeof valor !== 'string' || !valor.trim()) return null

@@ -28,6 +28,22 @@ describe('fotosDelEvento', () => {
     expect(fotos[1]).toBe('https://x.test/a.jpg')
   })
 
+  it('las fotos guardadas por nombre de objeto salen del bucket de imágenes, en el orden del evento', () => {
+    const fotos = fotosDelEvento({
+      id: 'e1',
+      imagenPortada: 'c.webp',
+      imagenes: ['c.webp', 'a.webp', 'b.webp', 'a.webp'],
+    })
+    expect(fotos).toHaveLength(3)
+    expect(fotos[0]).toMatch(/\/publicaciones\/e1\/portada$/)
+    expect(fotos[1]).toMatch(/\/imagenes\/a\.webp$/)
+    expect(fotos[2]).toMatch(/\/imagenes\/b\.webp$/)
+  })
+
+  it('un nombre con caracteres raros no se convierte en una URL', () => {
+    expect(fotosDelEvento({ id: 'e1', imagenPortada: '/img/p.jpg', imagenes: ['../secreto', 'a b.webp', 'x/y.webp'] })).toEqual(['/img/p.jpg'])
+  })
+
   it('ignora entradas que no son rutas ni URLs válidas y tolera un evento vacío', () => {
     expect(fotosDelEvento({ id: 'e1', imagenPortada: '/img/p.jpg', imagenes: ['javascript:alert(1)', 42, {}] })).toEqual(['/img/p.jpg'])
     expect(fotosDelEvento(null)).toEqual([PLACEHOLDER_PORTADA])

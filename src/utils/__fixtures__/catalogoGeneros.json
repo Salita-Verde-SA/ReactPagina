@@ -1,0 +1,278 @@
+{
+  "maximo" : 5,
+  "entradas" : [ {
+    "slug" : "techno",
+    "etiqueta" : "Techno",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "house",
+    "etiqueta" : "House",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "electronica",
+    "etiqueta" : "Electrónica",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "cachengue",
+    "etiqueta" : "Cachengue",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "cumbia",
+    "etiqueta" : "Cumbia",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "cuarteto",
+    "etiqueta" : "Cuarteto",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "trap",
+    "etiqueta" : "Trap",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "reggaeton",
+    "etiqueta" : "Reggaeton",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "rap",
+    "etiqueta" : "Rap x Freestyle",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "rock",
+    "etiqueta" : "Rock",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "pop",
+    "etiqueta" : "Pop",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "indie",
+    "etiqueta" : "Indie",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "jazz",
+    "etiqueta" : "Jazz",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "melodico",
+    "etiqueta" : "Melódico",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "folklore",
+    "etiqueta" : "Folklore",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "tango",
+    "etiqueta" : "Tango",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "chamame",
+    "etiqueta" : "Chamamé",
+    "grupo" : "MUSICA"
+  }, {
+    "slug" : "cerveceria",
+    "etiqueta" : "Cervecería",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "vinoteca",
+    "etiqueta" : "Vinoteca",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "cocteleria",
+    "etiqueta" : "Coctelería",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "vinos",
+    "etiqueta" : "Vinos",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "cervezas",
+    "etiqueta" : "Cervezas",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "quesos",
+    "etiqueta" : "Quesos",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "maridaje",
+    "etiqueta" : "Maridaje",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "parrilla",
+    "etiqueta" : "Parrilla",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "sushi",
+    "etiqueta" : "Sushi",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "italiana",
+    "etiqueta" : "Italiana",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "mexicana",
+    "etiqueta" : "Mexicana",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "vegano",
+    "etiqueta" : "Vegano",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "tenedorlibre",
+    "etiqueta" : "Tenedor libre",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "artesanal",
+    "etiqueta" : "Artesanal",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "gastronomica",
+    "etiqueta" : "Gastronómica",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "ropa",
+    "etiqueta" : "Ropa",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "degustacion_vinos",
+    "etiqueta" : "Degustación de vinos",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "visita_guiada",
+    "etiqueta" : "Visita guiada",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "trekking",
+    "etiqueta" : "Trekking",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "turismo",
+    "etiqueta" : "Turismo",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "cabalgata",
+    "etiqueta" : "Cabalgata",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "kayak",
+    "etiqueta" : "Kayak",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "rafting",
+    "etiqueta" : "Rafting",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "escalada",
+    "etiqueta" : "Escalada",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "mountain_bike",
+    "etiqueta" : "Mountain bike",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "parapente",
+    "etiqueta" : "Parapente",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "tirolesa",
+    "etiqueta" : "Tirolesa y canopy",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "travesia_4x4",
+    "etiqueta" : "Travesías 4x4",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "avistaje_aves",
+    "etiqueta" : "Avistaje de aves",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "termas",
+    "etiqueta" : "Termas",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "ski",
+    "etiqueta" : "Ski y snowboard",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "astroturismo",
+    "etiqueta" : "Astroturismo",
+    "grupo" : "ESTILO"
+  }, {
+    "slug" : "mixto",
+    "etiqueta" : "Música mixta",
+    "grupo" : "ESPECIAL"
+  }, {
+    "slug" : "variado",
+    "etiqueta" : "Variado",
+    "grupo" : "ESPECIAL"
+  } ],
+  "sugeridos" : {
+    "BAR" : {
+      "estilos" : [ "cerveceria", "vinoteca", "cocteleria" ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "BOLICHE" : {
+      "estilos" : [ ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "FESTIVAL" : {
+      "estilos" : [ ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "STAND_UP" : {
+      "estilos" : [ ],
+      "musica" : [ ]
+    },
+    "CONCIERTO" : {
+      "estilos" : [ ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "TEATRO" : {
+      "estilos" : [ ],
+      "musica" : [ ]
+    },
+    "DEGUSTACION" : {
+      "estilos" : [ "vinos", "cervezas", "quesos", "maridaje" ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "RESTAURANTE" : {
+      "estilos" : [ "parrilla", "sushi", "italiana", "mexicana", "vegano", "tenedorlibre" ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "CENTRO_CULTURAL" : {
+      "estilos" : [ ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "FERIA" : {
+      "estilos" : [ "artesanal", "gastronomica", "ropa" ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "CINE_AIRE_LIBRE" : {
+      "estilos" : [ ],
+      "musica" : [ ]
+    },
+    "MUSEO" : {
+      "estilos" : [ ],
+      "musica" : [ ]
+    },
+    "PENA" : {
+      "estilos" : [ ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "CINE" : {
+      "estilos" : [ ],
+      "musica" : [ ]
+    },
+    "CASINO" : {
+      "estilos" : [ ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "BODEGA" : {
+      "estilos" : [ "degustacion_vinos", "visita_guiada" ],
+      "musica" : [ "techno", "house", "electronica", "cachengue", "cumbia", "cuarteto", "trap", "reggaeton", "rap", "rock", "pop", "indie", "jazz", "melodico", "folklore", "tango", "chamame", "mixto", "variado" ]
+    },
+    "EXCURSIONES" : {
+      "estilos" : [ "trekking", "turismo", "cabalgata", "kayak", "rafting", "escalada", "mountain_bike", "parapente", "tirolesa", "travesia_4x4", "avistaje_aves", "termas", "ski", "astroturismo" ],
+      "musica" : [ ]
+    }
+  }
+}

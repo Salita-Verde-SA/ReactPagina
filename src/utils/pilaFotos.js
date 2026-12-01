@@ -1,4 +1,4 @@
-import { urlImagen, urlPortada } from './imagenes'
+import { urlImagen, urlObjetoImagen, urlPortada } from './imagenes'
 
 /** Tiempo mínimo entre dos pasos de la rueda sobre la pila (un gesto, una foto). */
 export const ENFRIAMIENTO_RUEDA_MS = 350
@@ -16,7 +16,7 @@ export function fotosDelEvento(evento) {
   if (portadaCruda) vistas.add(portadaCruda)
   for (const cruda of Array.isArray(evento?.imagenes) ? evento.imagenes : []) {
     if (typeof cruda !== 'string' || vistas.has(cruda.trim())) continue
-    const url = urlImagen(cruda)
+    const url = urlImagen(cruda) ?? urlObjetoImagen(cruda) // las fotos del evento se guardan por nombre de objeto
     if (!url || vistas.has(url)) continue
     vistas.add(cruda.trim())
     vistas.add(url)

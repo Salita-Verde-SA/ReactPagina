@@ -39,3 +39,38 @@ export function subirPortada(id, archivo) {
   formData.append('archivo', archivo)
   return api.post(`/publicaciones/${encodeURIComponent(id)}/portada`, formData)
 }
+
+// ---- Asistente de creación: borradores, publicar y fotos del evento ----
+
+const enc = encodeURIComponent
+
+/** Crea un borrador vacío en un lugar propio y verificado (hereda los géneros del lugar). */
+export function crearBorrador(lugarId) {
+  return api.post('/publicaciones/borradores', { lugarId })
+}
+
+/** Guardado parcial del borrador: lo que no se envía no se toca. */
+export function guardarBorrador(id, cambios) {
+  return api.patch(`/publicaciones/${enc(id)}/borrador`, cambios)
+}
+
+/** Publica un borrador completo. Si falta algo, el 400 trae `campos` y `paso` (1 fotos, 2 datos, 3 entradas). */
+export function publicarBorrador(id) {
+  return api.post(`/publicaciones/${enc(id)}/publicar`)
+}
+
+/** Sube una foto al final de la lista del evento (máximo 10), con progreso y cancelación. */
+export function subirFotoEvento(id, archivo, { onProgreso, signal } = {}) {
+  const formulario = new FormData()
+  formulario.append('archivo', archivo)
+  return api.subirConProgreso(`/publicaciones/${enc(id)}/imagenes`, formulario, { onProgreso, signal })
+}
+
+/** El orden completo de las fotos (permutación exacta de los nombres actuales); la primera es la portada. */
+export function ordenarFotosEvento(id, imagenes) {
+  return api.put(`/publicaciones/${enc(id)}/imagenes/orden`, { imagenes })
+}
+
+export function eliminarFotoEvento(id, nombre) {
+  return api.delete(`/publicaciones/${enc(id)}/imagenes/${enc(nombre)}`)
+}
