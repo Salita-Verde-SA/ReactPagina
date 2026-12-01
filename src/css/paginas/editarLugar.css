@@ -1,0 +1,11 @@
+.editar-lugar__form { display: grid; gap: 28px; }
+.editar-lugar__logo { display: flex; align-items: center; gap: 16px; }
+.editar-lugar__disco { display: grid; place-items: center; flex: none; width: 96px; height: 96px; overflow: hidden; border-radius: 50%; background: var(--elevado); box-shadow: var(--relieve-sm); color: var(--tinta-suave); }
+.editar-lugar__disco img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.editar-lugar__logo-acciones { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.editar-lugar__miniatura { aspect-ratio: 16 / 10; width: 72px; }
+.editar-lugar__horarios { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.editar-lugar__horarios li { display: grid; grid-template-columns: 96px repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px; }
+.editar-lugar__horarios li > span { padding-bottom: 12px; }
+@media (max-width: 479px) { .editar-lugar__horarios li { grid-template-columns: repeat(2, minmax(0, 1fr)); } .editar-lugar__horarios li > span { grid-column: 1 / -1; padding: 0; } }
+.editar-lugar__acciones { position: sticky; bottom: 0; padding: 12px 0; }

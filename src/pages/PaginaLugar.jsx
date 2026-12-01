@@ -17,7 +17,7 @@ import VideoLugar from '../components/ui/VideoLugar'
 import { lugaresData } from '../utils/catalogos'
 import { textoAmigos } from '../utils/amigosLugar'
 import { horarioDeHoy, textoHorario } from '../utils/horarios'
-import { urlImagen } from '../utils/imagenes'
+import { urlImagenLugar as urlImagen } from '../utils/imagenes'
 import '../css/ui/pagina.css'
 import '../css/paginas/lugar.css'
 

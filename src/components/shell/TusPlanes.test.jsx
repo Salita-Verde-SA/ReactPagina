@@ -47,10 +47,10 @@ describe('TusPlanes', () => {
     expect(screen.queryByRole('link', { name: /\+ crear/i })).not.toBeInTheDocument()
   })
 
-  it('gerente: ve "+ Crear" hacia /crear-evento-boliche', () => {
+  it('gerente: ve "+ Crear" hacia /crear-evento', () => {
     usuarioActual = { id: 'u1', roles: ['USER', 'GERENTE'] }
     renderPlanes()
-    expect(screen.getByRole('link', { name: /\+ crear/i })).toHaveAttribute('href', '/crear-evento-boliche')
+    expect(screen.getByRole('link', { name: /\+ crear/i })).toHaveAttribute('href', '/crear-evento')
   })
 
   it('con planes: lista los eventos, el primero activo, y oculta las filas de invitación', async () => {

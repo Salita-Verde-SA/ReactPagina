@@ -31,10 +31,10 @@ import { ModalContext } from '../context/ModalContext'
 import DetalleEvento from './DetalleEvento'
 
 const evento = (extra = {}) => ({
-  id: 'abc', lugarId: 'l1', genero: 'techno', tipoLugar: 'BOLICHE', imagenPortada: '/img/Generos/TECHNO.jpg',
+  id: 'abc', lugarId: 'l1', generos: ['techno'], tipoLugar: 'BOLICHE', imagenPortada: '/img/Generos/TECHNO.jpg',
   titulo: 'Techno Underground', contenido: 'Una noche inolvidable', fechaEvento: '2026-11-28T23:59:00', horaEvento: '23:59',
   likes: 5, cobraEntrada: true, tiposEntrada: [{ nombre: 'General', precio: 6000, cupo: 50 }, { nombre: 'VIP', precio: 9000, cupo: 10 }],
-  verificacionEdad: true, edadMinima: 18, linkUbicacion: '', lugarNombre: 'Nikki Club', localidad: 'CAPITAL', ...extra,
+  verificacionEdad: true, edadMinima: 18, ubicacion: null, lugarNombre: 'Nikki Club', localidad: 'CAPITAL', ...extra,
 })
 const lugar = (extra = {}) => ({ id: 'l1', nombre: 'Nikki Club', direccion: 'Av. San Martín 1200', latitud: -32.89, longitud: -68.84, verificado: true, ...extra })
 const pagina = (items) => ({ contenido: items, pagina: 0, tamanio: 8, totalElementos: items.length, totalPaginas: 1 })
@@ -185,7 +185,7 @@ describe('DetalleEvento: más en el lugar y parecidos', () => {
   })
 
   it('sin género pide solo el tipo de lugar y si todo queda vacío no muestra "Parecidos"', async () => {
-    obtenerEvento.mockResolvedValue(evento({ genero: null }))
+    obtenerEvento.mockResolvedValue(evento({ generos: [] }))
     buscarEventos.mockResolvedValue(pagina([evento()]))
     montar()
     await waitFor(() => expect(buscarEventos).toHaveBeenCalled())

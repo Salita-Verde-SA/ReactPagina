@@ -40,7 +40,7 @@ function TusPlanes() {
       <div className="ui-lateral__titulo">
         <h2>Tus planes</h2>
         {esGerente(usuario) && (
-          <Link to="/crear-evento-boliche" className="ui-boton ui-boton--secundario ui-boton--chico">
+          <Link to="/crear-evento" className="ui-boton ui-boton--secundario ui-boton--chico">
             + Crear
           </Link>
         )}

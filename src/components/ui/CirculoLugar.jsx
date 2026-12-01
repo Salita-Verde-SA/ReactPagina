@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { urlImagen } from '../../utils/imagenes'
+import { urlImagenLugar as urlImagen } from '../../utils/imagenes'
 import { condicionesDeVideo, puedeReproducirVideo, urlVideoLugar } from '../../utils/video'
 
 /** Un solo video de círculo reproduce a la vez: el controlador de módulo pausa el anterior. */

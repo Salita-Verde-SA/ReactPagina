@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ModalContext } from '../context/ModalContext';
 import { useAuth } from '../hooks/useAuth';
 import { LOCALIDADES } from '../utils/localidades';
@@ -32,6 +32,7 @@ const etiquetaTipo = (tipo) => lugaresData.find((l) => l.tipoLugar === tipo)?.al
 function VistaAdminBoliche() {
   const { showModal } = useContext(ModalContext);
   const { usuario } = useAuth();
+  const navigate = useNavigate();
   const [seccionActiva, setSeccionActiva] = useState('estadisticas');
   const [estadisticaVisible, setEstadisticaVisible] = useState('general');
 
@@ -89,11 +90,13 @@ function VistaAdminBoliche() {
   const lugarPrincipal = lugaresAprobados[0] || lugares[0] || null;
 
   const handleEliminarEvento = (evento) => {
-    showModal('Confirmar eliminación', `¿Eliminar "${evento.titulo}"?`, 'danger', async () => {
+    const borrador = evento.estado === 'BORRADOR';
+    const nombre = evento.titulo || 'este borrador';
+    showModal(borrador ? 'Descartar borrador' : 'Confirmar eliminación', borrador ? `¿Descartar "${nombre}"? Se borran también sus fotos.` : `¿Eliminar "${nombre}"?`, 'danger', async () => {
       try {
         await eliminarEvento(evento.id);
         setEventos((previos) => previos.filter((e) => e.id !== evento.id));
-        showModal('Evento eliminado', `"${evento.titulo}" ha sido eliminado.`, 'info');
+        showModal(borrador ? 'Borrador descartado' : 'Evento eliminado', borrador ? `"${nombre}" se descartó.` : `"${nombre}" ha sido eliminado.`, 'info');
       } catch (error) {
         showModal(TEXTOS.errorTitulo, error.message || 'No se pudo eliminar el evento.', 'error');
       }
@@ -141,10 +144,12 @@ function VistaAdminBoliche() {
         { ...lugarCreado, nombre: lugarCreado.nombre || nuevoNombreLugar.trim(), direccion: lugarCreado.direccion || nuevaDireccionLugar.trim(), tipo: lugarCreado.tipo || nuevoTipoLugar, verificado: false },
       ]);
 
+      // El alta es corta: logo, fotos, géneros y horarios se completan en la página del lugar
+      const irAlLugar = () => navigate(`/gerente/lugares/${lugarCreado.id}`);
       if (comprobanteFallo) {
-        showModal('Lugar creado', 'El lugar se creó pero no se pudo subir el comprobante. Volvé a intentarlo más tarde.', 'warning');
+        showModal('Lugar creado', 'El lugar se creó pero no se pudo subir el comprobante. Volvé a intentarlo más tarde.', 'warning', irAlLugar);
       } else {
-        showModal('Solicitud Enviada', 'El nuevo lugar fue enviado a verificación.', 'success');
+        showModal('Solicitud Enviada', 'El nuevo lugar fue enviado a verificación.', 'success', irAlLugar);
       }
 
       setNuevoNombreLugar('');
@@ -227,7 +232,7 @@ function VistaAdminBoliche() {
         volverA="/"
         volverTexto="Volver al sitio"
         acciones={
-          <Boton variante="secundario" to="/crear-evento-boliche">
+          <Boton variante="secundario" to="/crear-evento">
             <Icono nombre="mas" /> Crear evento
           </Boton>
         }
@@ -257,20 +262,30 @@ function VistaAdminBoliche() {
             const total = evento.entradasTotales || 0;
             const vendidas = Math.max(0, total - (evento.entradasDisponibles || 0));
             const pasado = esPasado(evento);
+            const borrador = evento.estado === 'BORRADOR';
             return (
               <li className="gerente-fila" key={evento.id}>
-                <img className="gerente-fila__foto" src={urlPortada(evento)} alt={evento.titulo} />
+                <img className="gerente-fila__foto" src={urlPortada(evento)} alt={evento.titulo || 'Borrador sin título'} />
                 <div className="gerente-fila__info">
-                  <h3>{evento.titulo}</h3>
-                  <p>{evento.lugarNombre} · {formatearFechaEvento(evento.fechaEvento, evento.horaEvento)}</p>
-                  <p>{total > 0 ? `${vendidas} / ${total} entradas` : 'Sin cupo definido'}</p>
+                  <h3>{evento.titulo || 'Sin título'}</h3>
+                  <p>{evento.lugarNombre}{evento.fechaEvento ? ` · ${formatearFechaEvento(evento.fechaEvento, evento.horaEvento)}` : ''}</p>
+                  {!borrador && <p>{total > 0 ? `${vendidas} / ${total} entradas` : 'Sin cupo definido'}</p>}
                 </div>
-                <Insignia variante={pasado ? undefined : 'verificado'}>{pasado ? 'Pasado' : 'Activo'}</Insignia>
+                <Insignia variante={borrador || pasado ? undefined : 'verificado'}>{borrador ? 'Borrador' : pasado ? 'Pasado' : 'Activo'}</Insignia>
                 <div className="gerente-fila__acciones">
-                  <Link to={`/editar-evento/${evento.id}`} className="ui-circular ui-circular--sm" aria-label={`Editar ${evento.titulo}`}>
-                    <Icono nombre="editar" />
-                  </Link>
-                  <BotonCircular etiqueta={`Eliminar ${evento.titulo}`} icono="papelera" tamanio="sm" onClick={() => handleEliminarEvento(evento)} />
+                  {borrador ? (
+                    <>
+                      <Boton variante="secundario" to={`/editar-evento/${evento.id}`} aria-label={`Continuar ${evento.titulo || 'borrador'}`}>Continuar</Boton>
+                      <Boton variante="fantasma" onClick={() => handleEliminarEvento(evento)} aria-label={`Descartar ${evento.titulo || 'borrador'}`}>Descartar</Boton>
+                    </>
+                  ) : (
+                    <>
+                      <Link to={`/editar-evento/${evento.id}`} className="ui-circular ui-circular--sm" aria-label={`Editar ${evento.titulo}`}>
+                        <Icono nombre="editar" />
+                      </Link>
+                      <BotonCircular etiqueta={`Eliminar ${evento.titulo}`} icono="papelera" tamanio="sm" onClick={() => handleEliminarEvento(evento)} />
+                    </>
+                  )}
                 </div>
               </li>
             );
@@ -361,6 +376,7 @@ function VistaAdminBoliche() {
                   <p>{lugar.direccion}{lugar.tipo ? ` · ${etiquetaTipo(lugar.tipo)}` : ''}</p>
                 </div>
                 <Insignia variante={lugar.verificado ? 'verificado' : undefined}>{lugar.verificado ? 'Verificado' : 'Pendiente'}</Insignia>
+                <Boton variante="secundario" to={`/gerente/lugares/${lugar.id}`} aria-label={`Editar ${lugar.nombre}`}>Editar</Boton>
                 {lugar.verificado && (
                   <Boton variante="secundario" onClick={() => handleLugarClick(lugar)} aria-label={`Ver estadísticas de ${lugar.nombre}`}>
                     Estadísticas

@@ -3,13 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
-vi.mock('../services/lugaresService', () => ({ lugaresPendientes: vi.fn(), verificarLugar: vi.fn() }))
+vi.mock('../services/lugaresService', () => ({ lugaresPendientes: vi.fn(), verificarLugar: vi.fn(), ubicacionesPendientes: vi.fn(), verificarUbicacionLugar: vi.fn() }))
 vi.mock('../context/ModalContext', async () => {
   const React = await import('react')
   return { ModalContext: React.createContext(null) }
 })
 
-import { lugaresPendientes, verificarLugar } from '../services/lugaresService'
+import { lugaresPendientes, ubicacionesPendientes, verificarLugar, verificarUbicacionLugar } from '../services/lugaresService'
 import { ModalContext } from '../context/ModalContext'
 import VistaAdministrador from './VistaAdministrador'
 
@@ -34,6 +34,8 @@ beforeEach(() => {
   showModal.mockReset()
   lugaresPendientes.mockReset().mockResolvedValue(pagina([pendiente('p1', 'Bar Uno'), pendiente('p2', 'Bar Dos')]))
   verificarLugar.mockReset().mockResolvedValue({ id: 'p1', verificado: true })
+  ubicacionesPendientes.mockReset().mockResolvedValue(pagina([]))
+  verificarUbicacionLugar.mockReset().mockResolvedValue({ id: 'u1' })
 })
 
 describe('VistaAdministrador', () => {
@@ -103,7 +105,7 @@ describe('VistaAdministrador: sistema de diseño', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     const tabs = screen.getByRole('tablist', { name: 'Secciones de administración' })
     expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'Pendientes', 'Usuarios', 'Aprobados', 'Estadísticas', 'Configuración',
+      'Pendientes', 'Ubicaciones pendientes', 'Usuarios', 'Aprobados', 'Estadísticas', 'Configuración',
     ])
     expect(within(tabs).getByRole('tab', { name: 'Pendientes' })).toHaveAttribute('aria-selected', 'true')
   })
@@ -129,3 +131,61 @@ describe('VistaAdministrador: sistema de diseño', () => {
     expect(lugaresPendientes).toHaveBeenLastCalledWith(1)
   })
 })
+
+describe('VistaAdministrador: ubicación del lugar', () => {
+  const campoMapa = (id) => document.getElementById(`mapa-${id}`)
+
+  it('verificar con un enlace manda la ubicación y la dirección normalizada', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
+    await user.type(campoMapa('p1'), 'https://www.google.com/maps/@-32.88,-68.84,17z')
+    await user.type(document.getElementById('dir-p1'), 'Av. San Martín 123')
+    const tarjeta = screen.getByRole('heading', { name: 'Bar Uno', level: 3 }).closest('article')
+    await user.click(within(tarjeta).getByRole('button', { name: /Verificar/ }))
+    await waitFor(() =>
+      expect(verificarLugar).toHaveBeenCalledWith('p1', { enlaceMapa: 'https://www.google.com/maps/@-32.88,-68.84,17z', direccionNormalizada: 'Av. San Martín 123' })
+    )
+  })
+
+  it('sin enlace verifica solo el lugar (la ubicación queda pendiente)', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
+    const tarjeta = screen.getByRole('heading', { name: 'Bar Uno', level: 3 }).closest('article')
+    await user.click(within(tarjeta).getByRole('button', { name: /Verificar/ }))
+    await waitFor(() => expect(verificarLugar).toHaveBeenCalledWith('p1'))
+    expect(verificarLugar.mock.calls[0]).toHaveLength(1)
+  })
+
+  it('si el servidor no entiende el enlace muestra su motivo junto al campo y conserva el lugar', async () => {
+    const error = Object.assign(new Error('Datos inválidos'), { datos: { campos: { enlaceMapa: 'Pegá el enlace completo del mapa o las coordenadas' } } })
+    verificarLugar.mockRejectedValue(error)
+    const user = userEvent.setup()
+    renderPanel()
+    await screen.findByRole('heading', { name: 'Bar Uno', level: 3 })
+    await user.type(campoMapa('p1'), 'https://maps.app.goo.gl/abc')
+    const tarjeta = screen.getByRole('heading', { name: 'Bar Uno', level: 3 }).closest('article')
+    await user.click(within(tarjeta).getByRole('button', { name: /Verificar/ }))
+    expect(await within(tarjeta).findByText('Pegá el enlace completo del mapa o las coordenadas')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bar Uno', level: 3 })).toBeInTheDocument()
+    expect(showModal).not.toHaveBeenCalled()
+  })
+
+  it('la sección Ubicaciones pendientes lista los lugares y confirma la ubicación sin tocar verificado', async () => {
+    ubicacionesPendientes.mockResolvedValue(pagina([pendiente('u1', 'Bar Mudado')]))
+    const user = userEvent.setup()
+    renderPanel()
+    await user.click(screen.getByRole('tab', { name: 'Ubicaciones pendientes' }))
+    const titulo = await screen.findByRole('heading', { name: 'Bar Mudado', level: 3 })
+    const tarjeta = titulo.closest('article')
+    await user.click(within(tarjeta).getByRole('button', { name: /Confirmar ubicación/ }))
+    expect(await within(tarjeta).findByText(/Pegá el enlace completo/)).toBeInTheDocument()
+    expect(verificarUbicacionLugar).not.toHaveBeenCalled()
+    await user.type(document.getElementById('ub-mapa-u1'), '-32.88, -68.84')
+    await user.click(within(tarjeta).getByRole('button', { name: /Confirmar ubicación/ }))
+    await waitFor(() => expect(verificarUbicacionLugar).toHaveBeenCalledWith('u1', { enlaceMapa: '-32.88, -68.84' }))
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Bar Mudado', level: 3 })).not.toBeInTheDocument())
+  })
+})
+

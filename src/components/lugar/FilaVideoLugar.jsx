@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { subirVideoLugar, borrarVideoLugar } from '../../services/lugaresService'
 import { leerDuracionVideo, urlVideoLugar, validarVideoLocal } from '../../utils/video'
-import { urlImagen } from '../../utils/imagenes'
+import { urlImagenLugar as urlImagen } from '../../utils/imagenes'
 import { textoDeError } from '../../utils/textos'
 import { useConfirmar } from '../feedback/Confirmar'
 import { useToast } from '../feedback/Toast'

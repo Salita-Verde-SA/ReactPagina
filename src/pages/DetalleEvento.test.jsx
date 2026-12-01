@@ -46,10 +46,10 @@ import { ModalContext } from '../context/ModalContext'
 import DetalleEvento from './DetalleEvento'
 
 const evento = (extra = {}) => ({
-  id: 'abc', publicadorId: 'p1', lugarId: 'l1', genero: 'techno', imagenPortada: '/img/Generos/TECHNO.jpg',
+  id: 'abc', publicadorId: 'p1', lugarId: 'l1', generos: ['techno'], imagenPortada: '/img/Generos/TECHNO.jpg',
   titulo: 'Noche Techno', contenido: 'Una noche inolvidable', fechaEvento: '2026-12-05T22:00:00', horaEvento: '22:00',
   likes: 5, cobraEntrada: true, tiposEntrada: [{ nombre: 'General', precio: 20000, cupo: 50 }, { nombre: 'VIP', precio: 32000, cupo: 10 }],
-  verificacionEdad: true, edadMinima: 18, linkUbicacion: '', lugarNombre: 'Club Uno', localidad: 'CAPITAL', ...extra,
+  verificacionEdad: true, edadMinima: 18, ubicacion: null, lugarNombre: 'Club Uno', localidad: 'CAPITAL', ...extra,
 })
 const lugar = (extra = {}) => ({ id: 'l1', nombre: 'Club Uno', latitud: -32.89, longitud: -68.84, ...extra })
 const PAGINA_VACIA = { contenido: [], pagina: 0, tamanio: 5, totalElementos: 0, totalPaginas: 0 }
@@ -143,13 +143,23 @@ describe('DetalleEvento: datos de la API', () => {
 describe('DetalleEvento: mapa', () => {
   const botonMapa = () => screen.queryByRole('link', { name: /ver ubicación/i })
 
-  it('con linkUbicacion abre esa URL en una pestaña nueva con noopener', async () => {
-    obtenerEvento.mockResolvedValue(evento({ linkUbicacion: 'https://maps.app.goo.gl/xyz' }))
+  it('con ubicacion.enlaceMapa abre esa URL en una pestaña nueva con noopener', async () => {
+    obtenerEvento.mockResolvedValue(evento({ ubicacion: { direccion: 'Calle 1', enlaceMapa: 'https://maps.app.goo.gl/xyz', propia: false, verificada: true } }))
     renderDetalle()
     await screen.findByRole('heading', { name: 'Noche Techno' })
     await waitFor(() => expect(botonMapa()).toHaveAttribute('href', 'https://maps.app.goo.gl/xyz'))
     expect(botonMapa()).toHaveAttribute('target', '_blank')
     expect(botonMapa().getAttribute('rel')).toMatch(/noopener/)
+  })
+
+  it('con cuatro géneros muestra dos y "+2"', async () => {
+    obtenerEvento.mockResolvedValue(evento({ generos: ['cocteleria', 'house', 'techno', 'rock'] }))
+    renderDetalle()
+    await screen.findByRole('heading', { name: 'Noche Techno' })
+    expect(await screen.findByText('Coctelería')).toBeInTheDocument()
+    expect(screen.getByText('House')).toBeInTheDocument()
+    expect(screen.getByText('+2')).toBeInTheDocument()
+    expect(screen.queryByText('Rock')).toBeNull()
   })
 
   it('sin link usa las coordenadas del lugar', async () => {

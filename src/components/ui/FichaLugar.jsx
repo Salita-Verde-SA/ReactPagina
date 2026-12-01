@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { lugaresData } from '../../utils/catalogos'
-import { urlImagen } from '../../utils/imagenes'
+import { urlImagenLugar as urlImagen } from '../../utils/imagenes'
 import Icono from './Icono'
 import '../../css/paginas/inicio.css'
 import '../../css/paginas/perfil.css'

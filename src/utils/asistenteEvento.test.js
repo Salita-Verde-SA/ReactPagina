@@ -303,7 +303,7 @@ describe('cuerpo del borrador', () => {
 })
 
 describe('ida y vuelta estado <-> API', () => {
-  const sinIdsNiFotos = ({ fotos, tipos, ...resto }) => ({ ...resto, tipos: tipos.map(({ id, ...t }) => t) })
+  const sinIdsNiFotos = (estado) => ({ ...estado, fotos: undefined, tipos: estado.tipos.map((t) => ({ ...t, id: undefined })) })
 
   it('estadoDesdeEvento(cuerpoBorrador(estado)) equivale al estado (sin las fotos, que viven aparte)', () => {
     const original = completo({

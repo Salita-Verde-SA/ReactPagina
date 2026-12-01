@@ -164,7 +164,7 @@ describe('VistaAdminBoliche: lugares', () => {
     expect(body).not.toHaveProperty('administradorId')
     await waitFor(() => expect(subirComprobanteLugar).toHaveBeenCalledWith('l3', archivo))
     expect(await lugaresSeccion().findByRole('heading', { name: 'Bar Nuevo', level: 3 })).toBeInTheDocument()
-    expect(showModal).toHaveBeenCalledWith('Solicitud Enviada', expect.any(String), 'success')
+    expect(showModal).toHaveBeenCalledWith('Solicitud Enviada', expect.any(String), 'success', expect.any(Function))
   })
 
   it('con la localidad por defecto envía la del usuario', async () => {
@@ -206,7 +206,7 @@ describe('VistaAdminBoliche: sistema de diseño', () => {
     renderPanel()
     expect(await screen.findByRole('heading', { level: 1, name: 'Club Uno' })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: /Crear evento/ })).toHaveAttribute('href', '/crear-evento-boliche')
+    expect(screen.getByRole('link', { name: /Crear evento/ })).toHaveAttribute('href', '/crear-evento')
     expect(screen.getByRole('tab', { name: 'Estadísticas' })).toHaveAttribute('aria-selected', 'true')
   })
 
@@ -251,3 +251,32 @@ describe('VistaAdminBoliche: sistema de diseño', () => {
     expect(tabs).toHaveClass('ui-segmentado')
   })
 })
+
+describe('VistaAdminBoliche: borradores y lugares', () => {
+  const borrador = { id: 'b1', titulo: 'Mi borrador', lugarId: 'l1', lugarNombre: 'Club Uno', estado: 'BORRADOR', entradasTotales: 0, entradasDisponibles: 0 }
+
+  it('un borrador lleva la insignia, "Continuar" hacia el asistente y "Descartar" con confirmación', async () => {
+    misEventos.mockResolvedValue(pagina([borrador, eventoA]))
+    eliminarEvento.mockResolvedValue(null)
+    const user = userEvent.setup()
+    renderPanel()
+    await user.click(screen.getByRole('tab', { name: 'Eventos' }))
+    const fila = (await screen.findByRole('heading', { name: 'Mi borrador', level: 3 })).closest('li')
+    expect(within(fila).getByText('Borrador')).toBeInTheDocument()
+    expect(within(fila).getByRole('link', { name: /Continuar/ })).toHaveAttribute('href', '/editar-evento/b1')
+    await user.click(within(fila).getByRole('button', { name: /Descartar/ }))
+    expect(showModal).toHaveBeenCalledWith('Descartar borrador', expect.stringContaining('Mi borrador'), 'danger', expect.any(Function))
+    await showModal.mock.calls.at(-1)[3]()
+    expect(eliminarEvento).toHaveBeenCalledWith('b1')
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Mi borrador', level: 3 })).not.toBeInTheDocument())
+  })
+
+  it('cada lugar enlaza a su página de edición', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await irA(user, 'Lugares')
+    const fila = (await lugaresSeccion().findByRole('heading', { name: 'Club Uno', level: 3 })).closest('li')
+    expect(within(fila).getByRole('link', { name: /Editar Club Uno/ })).toHaveAttribute('href', '/gerente/lugares/l1')
+  })
+})
+

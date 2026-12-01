@@ -57,7 +57,8 @@ import PaginaLugar from "./pages/PaginaLugar";
 import Notificaciones from "./pages/Notificaciones";
 
 import Localidades from './pages/Localidades';
-import CrearEventoBoliche from './pages/CrearEventoBoliche';
+import AsistenteEvento from './pages/AsistenteEvento';
+import EditarLugar from './pages/EditarLugar';
 import PoliticaPrivacidadContenido from "./pages/PoliticaPrivacidadContenido";
 import AmigosBusquedaySolicitudes from "./pages/AmigosBusquedaySolicitudes";
 import Solicitudes from "./pages/Solicitudes";
@@ -217,8 +218,10 @@ function App() {
 
               {/* Gerente */}
               <Route path="/vista-admin-boliche" element={<GerenteRoute><VistaAdminBoliche /></GerenteRoute>} />
-              <Route path="/crear-evento-boliche" element={<GerenteRoute><CrearEventoBoliche /></GerenteRoute>} />
-              <Route path="/editar-evento/:eventoId" element={<GerenteRoute><CrearEventoBoliche /></GerenteRoute>} />
+              <Route path="/crear-evento" element={<GerenteRoute><AsistenteEvento /></GerenteRoute>} />
+              <Route path="/crear-evento-boliche" element={<Navigate to="/crear-evento" replace />} />
+              <Route path="/gerente/lugares/:id" element={<GerenteRoute><EditarLugar /></GerenteRoute>} />
+              <Route path="/editar-evento/:eventoId" element={<GerenteRoute><AsistenteEvento /></GerenteRoute>} />
 
               {/* Administrador de la plataforma */}
               <Route path="/vista-administrador" element={<AdminRoute><VistaAdministrador /></AdminRoute>} />

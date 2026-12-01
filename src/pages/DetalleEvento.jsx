@@ -22,7 +22,8 @@ import Boton from '../components/ui/Boton'
 import Carrusel from '../components/ui/Carrusel'
 import Icono from '../components/ui/Icono'
 import TickVerificado from '../components/ui/TickVerificado'
-import { generosData, lugaresData } from '../utils/catalogos'
+import { lugaresData } from '../utils/catalogos'
+import { chipsGeneros, generoPrincipal } from '../utils/generosEvento'
 import { cantidadSeleccion, estadoCta, formatearPrecio, itemsSeleccion, opcionesDeEntrada, precioDesde, totalSeleccion } from '../utils/entradas'
 import { fechaDatoClave } from '../utils/fechasUi'
 
@@ -33,9 +34,9 @@ const RELACIONADOS = 8
 /** Cuánto dura el estado "recién agregado" del CTA. */
 const DURACION_AGREGADO_MS = 3000
 
-/** Enlace del mapa: `linkUbicacion`, o las coordenadas del lugar; `null` si no hay ninguno. */
+/** Enlace del mapa: el que arma el servidor para la ubicación del evento, o las coordenadas del lugar; `null` si no hay. */
 function urlMapa(evento, lugar) {
-  if (evento.linkUbicacion?.trim()) return evento.linkUbicacion.trim()
+  if (evento.ubicacion?.enlaceMapa?.trim()) return evento.ubicacion.enlaceMapa.trim()
   if (Number.isFinite(lugar?.latitud) && Number.isFinite(lugar?.longitud)) {
     return `https://www.google.com/maps?q=${lugar.latitud},${lugar.longitud}`
   }
@@ -58,8 +59,9 @@ function EventosRelacionados({ evento, nombreLugar }) {
       : Promise.resolve(null)
     const filtros = { orden: 'fecha', size: RELACIONADOS + 4 }
     if (evento.tipoLugar) filtros.tipoLugar = evento.tipoLugar
-    if (evento.genero) filtros.genero = evento.genero
-    const pedidoParecidos = evento.tipoLugar || evento.genero
+    const principal = generoPrincipal(evento)
+    if (principal) filtros.genero = principal
+    const pedidoParecidos = evento.tipoLugar || principal
       ? Promise.resolve().then(() => buscarEventos(filtros, opciones)).catch(() => null)
       : Promise.resolve(null)
 
@@ -71,7 +73,7 @@ function EventosRelacionados({ evento, nombreLugar }) {
       setParecidos((deParecidos?.contenido ?? []).filter((e) => !vistos.has(e.id)).slice(0, RELACIONADOS))
     })
     return () => controlador.abort()
-  }, [evento.id, evento.lugarId, evento.tipoLugar, evento.genero])
+  }, [evento])
 
   return (
     <>
@@ -205,7 +207,8 @@ function DetalleEvento() {
     temporizadorAgregado.current = setTimeout(() => setAgregado(null), DURACION_AGREGADO_MS)
   }
   const ctaConAccion = { ...cta, onClick: alPulsarCta }
-  const generoChip = evento.genero ? generosData.find((g) => g.id === evento.genero)?.label ?? evento.genero : null
+  const generos = chipsGeneros(evento)
+  const direccion = evento.ubicacion?.direccion || lugar?.direccion
 
   const celdas = [
     { etiqueta: 'Cuándo', valor: fechaDatoClave(evento.fechaEvento), detalle: evento.horaEvento ? `${evento.horaEvento} h` : null },
@@ -227,7 +230,10 @@ function DetalleEvento() {
                     {tipoLugar.label}
                   </span>
                 )}
-                {generoChip && <span className="ui-chip-dato">{generoChip}</span>}
+                {generos.visibles.map((g) => (
+                  <span key={g} className="ui-chip-dato">{g}</span>
+                ))}
+                {generos.resto > 0 && <span className="ui-chip-dato" aria-label={`${generos.resto} géneros más`}>{`+${generos.resto}`}</span>}
                 {conEdad && <span className="ui-chip-dato">{`+${evento.edadMinima}`}</span>}
               </div>
 
@@ -268,11 +274,11 @@ function DetalleEvento() {
             </section>
           )}
 
-          {(mapa || lugar?.direccion) && (
+          {(mapa || direccion) && (
             <section className="ui-evento-detalle__ubicacion" aria-labelledby="titulo-ubicacion">
               <h2 id="titulo-ubicacion">Ubicación</h2>
               <div className="ui-evento-detalle__ubicacion-fila">
-                {lugar?.direccion && <p>{lugar.direccion}</p>}
+                {direccion && <p>{direccion}</p>}
                 {mapa && (
                   <a className="ui-boton ui-boton--secundario" href={mapa} target="_blank" rel="noopener noreferrer" aria-label="Cómo llegar: ver ubicación en el mapa">
                     Cómo llegar
