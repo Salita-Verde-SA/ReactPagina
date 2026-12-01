@@ -23,8 +23,8 @@ describe('SeccionGeneros', () => {
   })
 
   it('un slug fuera del catálogo se muestra tal cual en vez de romper', () => {
-    renderSeccion({ generos: ['cumbia'], tiposLugar: [] })
-    expect(screen.getByText('cumbia')).toBeInTheDocument()
+    renderSeccion({ generos: ['polka-espacial'], tiposLugar: [] })
+    expect(screen.getByText('polka-espacial')).toBeInTheDocument()
   })
 
   it('vacía: el dueño ve la pista y un tercero nada', () => {

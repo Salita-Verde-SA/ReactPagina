@@ -7,7 +7,6 @@ import { colorPromedio, hayAjustesPixel, procesarPixeles } from '../../utils/aju
 import {
   ANGULO_MAXIMO,
   FILTROS,
-  SALIDA,
   ZOOM_MAXIMO,
   dimensionesGiradas,
   espejar,
@@ -43,7 +42,8 @@ import { moverIndice } from '../../utils/reordenar'
 import { deshacer, historialNuevo, puedeDeshacer, puedeRehacer, registrar, rehacer } from '../../utils/historialEdicion'
 import { estadoParaBorrador, restaurarBorrador } from '../../utils/borradorFoto'
 import { abrirImagen, exportarFoto, exportarOriginalReducido } from '../../utils/imagenFototeca'
-import { fototecaTextos, textoDeError } from '../../utils/textos'
+import { FOTOTECA, aspectoDe } from '../../utils/formatosFoto'
+import { formatosFotoTextos, fototecaTextos, textoDeError } from '../../utils/textos'
 import Alerta from '../ui/Alerta'
 import Boton from '../ui/Boton'
 import BotonCircular from '../ui/BotonCircular'
@@ -85,6 +85,8 @@ const H = {
 }
 const BARRA_MOVIL = [H.mover, H.girar, H.espejar, H.ajustes, H.curvas, H.filtros, H.texto, H.stickers, H.marco, H.comparar, H.deshacer, H.rehacer]
 const BARRA_ESCRITORIO = [H.mover, H.texto, H.stickers, H.marco, H.comparar, H.deshacer, H.rehacer]
+/** Herramientas de capas (texto, stickers y marco decorativo): solo en formatos con `capas`. */
+const SOLO_CAPAS = new Set(['texto', 'stickers', 'marco'])
 /** Qué tarjetas muestra (en móvil) cada herramienta de modo. */
 const GRUPO_DE = { mover: 'recorte', ajustes: 'ajustes', curvas: 'curvas', filtros: 'filtros', texto: 'texto', stickers: 'stickers', marco: 'marco' }
 /** Resolución de la vista previa de las capas y el marco (mitad de la exportación); las capas son relativas al marco. */
@@ -190,7 +192,9 @@ function MiniaturaLote({ archivo }) {
  *
  * `fuente`: `File`/`Blob` o URL de una foto ya subida (se baja con la sesión). `lote`/`indiceLote` (opcionales) muestran
  * las fotos de la tanda; `onAgregar(files)` agrega más. `onConfirmar({ archivo, leyenda })` recibe el resultado;
- * `permitirSaltar` suma "Saltar edición" (recorte centrado sin ajustes).
+ * `permitirSaltar` suma "Saltar edición" (recorte centrado sin ajustes). `formato` (utils/formatosFoto, defecto la Fototeca
+ * 4:5 a 1080×1350) fija la proporción del marco y la salida y qué herramientas se ofrecen: el logo de un lugar es 1:1 con
+ * máscara circular y las fotos de evento y de lugar no llevan leyenda, texto, stickers, marco ni borradores.
  */
 function EditorFoto({
   fuente,
@@ -201,6 +205,8 @@ function EditorFoto({
   permitirSaltar = false,
   borrador = null,
   onGuardarBorrador,
+  formato = FOTOTECA,
+  textos = null,
   lote = null,
   indiceLote = 0,
   onAgregar,
@@ -235,6 +241,12 @@ function EditorFoto({
   const entrada = useRef(null)
   const arrastre = useRef(null)
   const estado = historial.presente
+  const aspecto = aspectoDe(formato)
+  // Los textos que dicen la proporción cambian con el formato; `textos` los pisa a mano.
+  const tx = { recorteNombre: T.secciones.recorte, recorteInfo: T.recorteInfo, marco: T.marco, ...formatosFotoTextos[formato.id], ...textos }
+  const salida = formato.salida
+  const miniatura = { ancho: MINIATURA.ancho, alto: Math.round(MINIATURA.ancho / aspecto) }
+  const resultadoTam = { ancho: RESULTADO.ancho, alto: Math.round(RESULTADO.ancho / aspecto) }
   const capasRef = useRef(estado.capas)
   capasRef.current = estado.capas
 
@@ -317,13 +329,13 @@ function EditorFoto({
       if (hayAjustesPixel(vista)) {
         contexto.setTransform(1, 0, 0, 1, 0, 0)
         contexto.filter = 'none'
-        const r = rectRecorte(ancho, alto, vista)
+        const r = rectRecorte(ancho, alto, vista, aspecto)
         const region = { x: r.x * escala, y: r.y * escala, ancho: r.ancho * escala, alto: r.alto * escala }
         contexto.putImageData(procesarPixeles(contexto.getImageData(0, 0, canvas.width, canvas.height), vista, { region }), 0, 0)
       }
     })
     return () => cancelar(id)
-  }, [bitmap, ancho, alto, girada.ancho, girada.alto, vista])
+  }, [bitmap, ancho, alto, girada.ancho, girada.alto, vista, aspecto])
 
   // Los stickers de imagen se descargan aparte (una vez, con caché) y recién ahí se redibujan.
   const [imagenesSticker, setImagenesSticker] = useState(() => new Map())
@@ -350,19 +362,19 @@ function EditorFoto({
     dibujarCapas(contexto, vista.capas, SALIDA_VISTA, imagenesSticker)
   }, [bitmap, vista.capas, vista.marco, imagenesSticker])
 
-  const recorte = bitmap ? rectRecorte(ancho, alto, estado) : null
+  const recorte = bitmap ? rectRecorte(ancho, alto, estado, aspecto) : null
 
   /** Aplica un cambio al estado y lo anota en el historial (los cambios seguidos de una `clave` se agrupan). */
   const aplicar = (cambio, clave = null) =>
     setHistorial((h) => registrar(h, cambio(h.presente), { clave, ahora: Date.now() }))
-  const moverFraccion = (dx, dy) => aplicar((e) => mover(ancho, alto, e, dx, dy), 'marco')
+  const moverFraccion = (dx, dy) => aplicar((e) => mover(ancho, alto, e, dx, dy, aspecto), 'marco')
   /** Cambia un valor del estado; el recorte vuelve a acotarse (zoom y enderezado cambian el tamaño máximo del marco). */
   const poner = (clave, valor) =>
     aplicar((e) => {
       const siguiente = { ...e, [clave]: valor }
-      return clave === 'zoom' || clave === 'angulo' ? normalizarRecorte(ancho, alto, siguiente) : siguiente
+      return clave === 'zoom' || clave === 'angulo' ? normalizarRecorte(ancho, alto, siguiente, aspecto) : siguiente
     }, clave)
-  const restablecer = (neutro) => aplicar((e) => normalizarRecorte(ancho, alto, { ...e, ...neutro }))
+  const restablecer = (neutro) => aplicar((e) => normalizarRecorte(ancho, alto, { ...e, ...neutro }, aspecto))
   const cambiarZoom = (zoom) => poner('zoom', Math.min(ZOOM_MAXIMO, Math.max(1, zoom)))
 
   // ---- capas de texto y emoji ----
@@ -532,13 +544,14 @@ function EditorFoto({
   }
 
   const usarHerramienta = (id) => {
-    if (id === 'girar') aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1)))
+    if (id === 'girar') aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1), aspecto))
     else if (id === 'espejar') aplicar(espejar)
     else if (id === 'deshacer') setHistorial(deshacer)
     else if (id === 'rehacer') setHistorial(rehacer)
     else if (id !== 'comparar') setHerramienta(id)
   }
-  const barraHerramientas = escritorio ? BARRA_ESCRITORIO : BARRA_MOVIL
+  const herramientasDelFormato = (lista) => (formato.capas ? lista : lista.filter((h) => !SOLO_CAPAS.has(h.id)))
+  const barraHerramientas = herramientasDelFormato(escritorio ? BARRA_ESCRITORIO : BARRA_MOVIL)
   const deshabilitada = (id) => !bitmap || (id === 'deshacer' && !puedeDeshacer(historial)) || (id === 'rehacer' && !puedeRehacer(historial))
 
   // Barra de herramientas (ARIA toolbar): Tab entra una vez, las flechas recorren los botones habilitados.
@@ -561,7 +574,8 @@ function EditorFoto({
     setError('')
     let archivo
     try {
-      archivo = await exportarFoto(bitmap, estadoUsado, nombre)
+      // La Fototeca exporta con la salida por defecto de exportarFoto (1080×1350); los demás formatos la piden explícita.
+      archivo = await exportarFoto(bitmap, estadoUsado, nombre, ...(formato.salida === FOTOTECA.salida ? [] : [salida]))
     } catch {
       setError(T.errorExportar)
       setProcesando(false)
@@ -635,7 +649,7 @@ function EditorFoto({
           ref={marcoRef}
           role="group"
           tabIndex={0}
-          aria-label={T.marco}
+          aria-label={tx.marco}
           className="editor-foto__marco"
           style={{
             left: `${(recorte.x / girada.ancho) * 100}%`,
@@ -677,7 +691,7 @@ function EditorFoto({
           {capaActual && modoCapas && !comparando && (
             <CajaCapa capa={capaActual} medir={medir} imagenes={imagenesSticker} onPresionar={alPresionarCaja} onMover={alArrastrarCapa} onSoltar={alSoltarCapa} onTeclear={alTeclearCaja} onAsa={{ presionar: alPresionarAsa, mover: alArrastrarCapa, soltar: alSoltarCapa }} />
           )}
-          <span className="editor-foto__medida">{`${SALIDA.ancho} × ${SALIDA.alto} px`}</span>
+          <span className="editor-foto__medida">{`${salida.ancho} × ${salida.alto} px`}</span>
         </div>
       </div>
     )
@@ -691,8 +705,8 @@ function EditorFoto({
       role="dialog"
       aria-modal="true"
       aria-label={titulo}
-      className="editor-foto"
-      style={ambiente ? { '--ambiente': ambiente } : undefined}
+      className={`editor-foto${formato.circular ? ' editor-foto--circular' : ''}`}
+      style={{ ...(ambiente ? { '--ambiente': ambiente } : null), '--editor-aspecto': `${salida.ancho} / ${salida.alto}` }}
     >
       <header className="editor-foto__cabecera">
         <h2>{titulo}</h2>
@@ -758,8 +772,8 @@ function EditorFoto({
                     <LienzoResultado
                       bitmap={bitmap}
                       estado={{ ...estadoInicial(), giro: estado.giro, espejo: estado.espejo, filtro: id }}
-                      ancho={MINIATURA.ancho}
-                      alto={MINIATURA.alto}
+                      ancho={miniatura.ancho}
+                      alto={miniatura.alto}
                       aria-hidden="true"
                     />
                   </button>
@@ -767,12 +781,12 @@ function EditorFoto({
               </div>
             </Tarjeta>
 
-            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={SECCIONES.recorte.nombre} editada={editado(SECCIONES.recorte.neutro) || estado.giro !== 0 || estado.espejo} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
-              <p className="editor-foto__ayuda">{T.recorteInfo}</p>
+            <Tarjeta id="editor-foto-recorte" grupo="recorte" activa={grupoActivo === 'recorte'} nombre={tx.recorteNombre} editada={editado(SECCIONES.recorte.neutro) || estado.giro !== 0 || estado.espejo} onRestablecer={() => restablecer(SECCIONES.recorte.neutro)}>
+              <p className="editor-foto__ayuda">{tx.recorteInfo}</p>
               {rangos(SECCIONES.recorte)}
               <div className="editor-foto__giros">
-                <BotonCircular etiqueta={T.girarIzquierda} icono="rotar-izq" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, -1)))} />
-                <BotonCircular etiqueta={T.girarDerecha} icono="rotar-der" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1)))} />
+                <BotonCircular etiqueta={T.girarIzquierda} icono="rotar-izq" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, -1), aspecto))} />
+                <BotonCircular etiqueta={T.girarDerecha} icono="rotar-der" tamanio="sm" onClick={() => aplicar((e) => normalizarRecorte(ancho, alto, girar(e, 1), aspecto))} />
               </div>
             </Tarjeta>
           </div>
@@ -834,8 +848,8 @@ function EditorFoto({
             <LienzoResultado
               bitmap={bitmap}
               estado={estado}
-              ancho={RESULTADO.ancho}
-              alto={RESULTADO.alto}
+              ancho={resultadoTam.ancho}
+              alto={resultadoTam.alto}
               conPixeles
               className="editor-foto__resultado"
               role="img"
@@ -846,10 +860,14 @@ function EditorFoto({
 
         {bitmap && (
           <div className="editor-foto__tarjetas">
-            <TarjetaCapas activa={modoCapas} capas={capas} seleccionada={capaSel} onSeleccionar={setCapaSel} onReordenar={(desde, hasta) => cambiarCapas((c) => moverIndice(c, desde, hasta))} />
-            <TarjetaTexto activa={grupoActivo === 'texto'} capas={capas} seleccionada={capaSel} onAgregar={() => agregarTexto()} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
-            <TarjetaStickers activa={grupoActivo === 'stickers'} capas={capas} seleccionada={capaSel} onAgregar={agregarSticker} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
-            <TarjetaMarco activa={grupoActivo === 'marco'} marco={estado.marco} onElegir={(m) => aplicar((e) => ({ ...e, marco: m }))} />
+            {formato.capas && (
+              <>
+                <TarjetaCapas activa={modoCapas} capas={capas} seleccionada={capaSel} onSeleccionar={setCapaSel} onReordenar={(desde, hasta) => cambiarCapas((c) => moverIndice(c, desde, hasta))} />
+                <TarjetaTexto activa={grupoActivo === 'texto'} capas={capas} seleccionada={capaSel} onAgregar={() => agregarTexto()} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
+                <TarjetaStickers activa={grupoActivo === 'stickers'} capas={capas} seleccionada={capaSel} onAgregar={agregarSticker} onCambiar={cambiarCapa} onEliminar={eliminarCapa} />
+                <TarjetaMarco activa={grupoActivo === 'marco'} marco={estado.marco} onElegir={(m) => aplicar((e) => ({ ...e, marco: m }))} />
+              </>
+            )}
 
             {['luz', 'color', 'detalle'].map((clave) => (
               <Tarjeta
@@ -876,7 +894,7 @@ function EditorFoto({
           </div>
         )}
 
-        {bitmap && (
+        {bitmap && formato.leyenda && (
           <section className="editor-foto__tarjeta" data-grupo="descripcion">
             <CampoPildora etiqueta={T.descripcion} placeholder={T.placeholderDescripcion} value={leyenda} maxLength={LEYENDA_MAXIMA} contadorDesde={120} onChange={(e) => setLeyenda(e.target.value)} disabled={procesando} />
           </section>
@@ -895,7 +913,7 @@ function EditorFoto({
                 </Boton>
               )}
             </div>
-            {onGuardarBorrador && (
+            {onGuardarBorrador && formato.borradores && (
               <Boton variante="secundario" className="editor-foto__guardar-borrador" onClick={guardarBorrador} disabled={procesando}>
                 {procesando ? T.guardandoBorrador : T.guardarBorrador}
               </Boton>

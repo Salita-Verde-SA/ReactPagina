@@ -118,22 +118,22 @@ export function recorteParaAspecto(ancho, alto, { zoom = 1, cx = 0.5, cy = 0.5, 
   return { x: centro.x - w / 2, y: centro.y - h / 2, ancho: w, alto: h }
 }
 
-/** Marco de recorte (en pixeles de la imagen girada) para el estado dado. */
-export function rectRecorte(ancho, alto, estado) {
+/** Marco de recorte (en pixeles de la imagen girada) para el estado dado; `aspecto` es ancho/alto (defecto 4:5). */
+export function rectRecorte(ancho, alto, estado, aspecto = ASPECTO) {
   const g = dimensionesGiradas(ancho, alto, estado.giro)
-  return recorteParaAspecto(g.ancho, g.alto, estado)
+  return recorteParaAspecto(g.ancho, g.alto, estado, aspecto)
 }
 
 /** Devuelve el estado con zoom y centro acotados para que el marco quede dentro de la imagen. */
-export function normalizarRecorte(ancho, alto, estado) {
+export function normalizarRecorte(ancho, alto, estado, aspecto = ASPECTO) {
   const g = dimensionesGiradas(ancho, alto, estado.giro)
-  const r = recorteParaAspecto(g.ancho, g.alto, estado)
+  const r = recorteParaAspecto(g.ancho, g.alto, estado, aspecto)
   return { ...estado, zoom: acotar(estado.zoom, 1, ZOOM_MAXIMO), cx: (r.x + r.ancho / 2) / g.ancho, cy: (r.y + r.alto / 2) / g.alto }
 }
 
 /** Mueve el marco `dx`, `dy` (fracciones del ancho y alto de la imagen girada) y lo mantiene dentro. */
-export function mover(ancho, alto, estado, dx, dy) {
-  return normalizarRecorte(ancho, alto, { ...estado, cx: estado.cx + dx, cy: estado.cy + dy })
+export function mover(ancho, alto, estado, dx, dy, aspecto = ASPECTO) {
+  return normalizarRecorte(ancho, alto, { ...estado, cx: estado.cx + dx, cy: estado.cy + dy }, aspecto)
 }
 
 /** Gira 90 grados (`sentido` 1 = horario, -1 = antihorario). El marco vuelve al centro con zoom 1. */
@@ -194,7 +194,8 @@ function matrizEnderezada(ancho, alto, estado) {
  */
 export function matrizExportacion(ancho, alto, estado, salida = SALIDA) {
   const g = dimensionesGiradas(ancho, alto, estado.giro)
-  const r = recorteParaAspecto(g.ancho, g.alto, estado)
+  // El marco tiene la proporcion de la salida (4:5 para la Fototeca y los eventos, 1:1 para un logo, 16:10 para portadas)
+  const r = recorteParaAspecto(g.ancho, g.alto, estado, salida.ancho / salida.alto)
   const k = salida.ancho / r.ancho
   return multiplicar([k, 0, 0, k, -r.x * k, -r.y * k], matrizEnderezada(ancho, alto, estado))
 }

@@ -9,6 +9,7 @@ import { hayAjustesPixel, procesarPixeles } from './ajustesFoto'
 import { dibujarCapas, dibujarMarco } from './capasFoto'
 import { hayStickersDeImagen, precargarStickers } from './stickersFoto'
 import { SALIDA, estadoInicial, filtroCss, matrizExportacion } from './edicionFoto'
+import { FOTOTECA } from './formatosFoto'
 
 export const LADO_MAXIMO = 2048
 const CALIDAD = 0.85
@@ -94,11 +95,11 @@ export async function exportarOriginalReducido(bitmap, nombre = 'foto') {
   return archivo
 }
 
-/** "Saltar edición": recorte centrado 4:5 a 1080×1350 sin ajustes. */
-export async function exportarSinEdicion(archivo) {
+/** "Saltar edición": recorte centrado a la salida del formato (defecto 4:5, 1080×1350) sin ajustes. */
+export async function exportarSinEdicion(archivo, formato = FOTOTECA) {
   const bitmap = await abrirImagen(archivo)
   try {
-    return await exportarFoto(bitmap, estadoInicial(), archivo.name)
+    return await exportarFoto(bitmap, estadoInicial(), archivo.name, formato.salida)
   } finally {
     bitmap.close?.()
   }
