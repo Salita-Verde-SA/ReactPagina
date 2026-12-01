@@ -394,3 +394,6 @@ button.perfil-visor__tarjeta { cursor: pointer; }
 .perfil-visor--vuelve .perfil-visor__escenario { transition: transform 200ms ease-out; }
 .perfil-visor--vuelve, .perfil-visor--vuelve .perfil-visor__fondo { transition: background 200ms ease-out, opacity 200ms ease-out; }
 .perfil-visor--sin-movimiento.perfil-visor--vuelve .perfil-visor__escenario, .perfil-visor--sin-movimiento .perfil-visor__escenario { transition: none; }
+
+/* "Compartir perfil": cuadrado solo con ícono, de la misma altura que los botones de al lado (38 px celular, 34 desde 768) y con un ícono chico */
+.perfil-cabecera__acciones .ui-circular .ui-icono { width: 17px; height: 17px; }
